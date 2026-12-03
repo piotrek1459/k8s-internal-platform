@@ -40,7 +40,7 @@ Older dated reports remain evidence only for their recorded source and scope.
 | Milestone | Completed implementation/evidence | Remaining acceptance or implementation |
 | --- | --- | --- |
 | M0 | Reference hardware/OS/storage records, pinned native K3s, published ARM64/AMD64 demo bundles, reference-Pi manual Helm functional baseline and v0.1.8 separate-workstation LAN access. | No open listed M0 item; the repeated baseline and published v0.1.12 installer checks passed. Manual functional E2E acceptance remains M4. |
-| M1 | Workload/Service/ownership/probe/private-entrypoint chart, healthy/unhealthy workflows, v0.1.3 temporary-files compatibility and v0.1.8 reference-LAN routing. | Published defaults passed; v0.1.11 rollout continuity failed (373/375). The Service-routing correction passed published v0.1.12 native acceptance. New installer-managed LAN/discovery work is planned below. |
+| M1 | Workload/Service/ownership/probe/private-entrypoint chart, healthy/unhealthy workflows, v0.1.3 temporary-files compatibility and v0.1.8 reference-LAN routing. | Published defaults passed; v0.1.11 rollout continuity failed (373/375). The Service-routing correction passed published v0.1.12 native acceptance. Installer-managed LAN/discovery source is implemented; its new published Pi gate remains below. |
 | M2 | Validated API, atomic migrations/acceptance, serial worker, frozen snapshots, configuration Secrets and native persistence; source crash/restoration/disclosure matrix. | No open listed M2 acceptance item; published recovery/disclosure and request-continuity gates passed. |
 | M3 | Released setup/auth/forms/history/Secret and credential management/logs/events; source queued/running refresh, native v0.1.7 Secret cleanup/retry and v0.1.8 LAN HTTPS/browser/URL acceptance. | Prior published installer/browser/security gates passed. New browser onboarding and automatic URL acceptance remain below. |
 | M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | LAN-first implementation/native acceptance, the revised manual E2E walkthrough and final evaluation reconciliation; published v0.1.12 accepted routing/system/default/retention checks. |
@@ -92,7 +92,7 @@ probes, resources, ownership and private routes.
 
 **Completion boundary:** source chart behavior and published compatibility are
 verified, including native LAN routing. Resource calibration and explicit native
-profile checks are retained. Source chart 0.1.3 adds native shutdown delay and
+profile checks are retained. Source chart 0.1.4 retains native shutdown delay and
 requires Kubernetes 1.34+. [Published v0.1.11](../tests/experiments/2026-11-27-v0.1.11-native.md) passed default/hook checks,
 but rollout continuity failed (373/375). The correction passed [published v0.1.12 native acceptance](../tests/experiments/2026-11-27-v0.1.12-native.md).
 
@@ -299,8 +299,8 @@ compatibility passed in v0.1.3.
 
 1. The published recovery/security, measured-profile and routing cycles through
    v0.1.12 are accepted, with their source/native results retained separately.
-2. Implement and source-test the [LAN-first plan](lan-onboarding-plan.md), prepare
-   the feature PR, then obtain administrator merge/manual release when Pi access
+2. Complete source/CI validation of the implemented [LAN-first plan](lan-onboarding-plan.md),
+   review its feature PR, then obtain administrator merge/manual release when Pi access
    is available. Perform published native/browser validation and the revised manual
    walkthrough; retain actual outcomes, errors and release/host/image identities.
 3. Review that record and reconcile final M4 evidence before closing issue #16.
@@ -317,8 +317,8 @@ and provide the basis for manual test procedures.
 
 ### A. First LAN deployment
 
-1. The platform is installed, the administrator account is created, and private access and DNS are configured.
-2. A demonstration image is built on the development machine and published.
+1. The installer configures home access and prints the browser address; the administrator completes protected setup.
+2. A public compatible image is selected, or an application image is built/published independently.
 3. Its reference, port, and readiness endpoint are submitted through the UI.
 4. The persisted operation reaches completion and the LAN URL is accessed from another device.
 5. Logs and history are inspected; application traffic is verified while the broker is restarted.

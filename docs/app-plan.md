@@ -28,7 +28,8 @@ This file is the **index**. The detailed plan is split across focused documents:
 
 | Document | Covers |
 | --- | --- |
-| [lan-onboarding-plan.md](lan-onboarding-plan.md) | Planned installer-managed home HTTP/HTTPS, discovery, browser onboarding, isolation, source/CI validation and later release/Pi gates. |
+| [lan-onboarding-plan.md](lan-onboarding-plan.md) | Installer-managed home HTTP/HTTPS implementation and remaining source/CI/native gates. |
+| [home-network.md](home-network.md) | Implemented profile/agent/PKI ownership, addressing, policies, failure behavior and API boundaries. |
 | [status.md](status.md) | Current implementation, known limitations, verification boundaries and immediate next work. |
 | [architecture.md](architecture.md) | System architecture: deployment targets, scope and delivery sequence, cluster layout, components, traffic paths, databases, permissions, and UI structure. |
 | [api-and-data.md](api-and-data.md) | Application contract (inputs, health, scaling, storage), platform data model, and the HTTP API with examples. |

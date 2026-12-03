@@ -239,6 +239,9 @@ explicit; planned rows are not callable interfaces.
 | `POST /api/v1/tokens` | Creation of an application-scoped automation token; its value is displayed once. | Planned |
 | `DELETE /api/v1/tokens/{id}` | Automation token revocation. | Planned |
 | `GET /api/v1/system` | Version, host architecture, configured capability names and cluster reachability. | Version, architecture, cluster reachability and capability names; capacity planned |
+| `GET /api/v1/connection` and `GET /ca.crt` | Public profile/URL and home HTTPS CA identity/download; no setup credential. | Implemented for device enrollment |
+| `GET /api/v1/network` | Home configuration, versioned policy and separate host observation. | Implemented; administrator session required |
+| `PUT /api/v1/network` | Independent source CIDRs with CAS and actual-client self-lockout checks. | Implemented for home profiles; application links wait for gateway acknowledgement |
 | `GET /api/v1/settings` | Supported non-secret platform settings. | Planned |
 | `PATCH /api/v1/settings` | Supported preference changes; host-level changes remain in installer tooling. | Planned |
 | `POST /api/v1/images/inspect` | Image/credential inspection, reporting architecture, digest, and suggested ports. | Implemented for anonymous and stored private credentials |

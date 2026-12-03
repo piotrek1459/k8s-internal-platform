@@ -1,7 +1,8 @@
 # LAN-first installation and browser onboarding — implementation plan
 
-Date: 2026-12-03. Status: planned; no implementation or native acceptance is
-claimed. This plan records the requested replacement of routine SSH/Kubernetes
+Date: 2026-12-03. Status: source implementation; final source/CI validation and
+published native acceptance are separate gates. [Implementation details](home-network.md)
+record the selected contracts. This plan records the requested replacement of routine SSH/Kubernetes
 network setup with installer-managed LAN access and browser application management.
 The reference is Raspberry Pi 5/ARM64 and a Mac on the same home LAN.
 
@@ -34,15 +35,16 @@ before the final core walkthrough. It does not retroactively fail prior runs.
 
 ## 2. Installation profiles and defaults
 
-The following interface is proposed; these arguments are not currently available.
+The source installer implements the following interface; published v0.1.12 does
+not support these profile arguments.
 
 | Profile | Management access | Certificates/client preparation |
 | --- | --- | --- |
-| `home-http` | Selected private IPv4 address, proposed port 8080. | No certificate or client trust setup; credentials and sessions are unencrypted on the LAN. |
-| `home-https` | Installer-managed private hostname and HTTPS listener, proposed port 8443. | Automatic private CA/server certificates and renewal; guided one-time CA trust per client device. |
+| `home-http` | Selected private IPv4 address, port 8080. | No certificate or client trust setup; credentials and sessions are unencrypted on the LAN. |
+| `home-https` | Installer-managed private hostname and HTTPS listener, port 8443. | Automatic private CA/server certificates and renewal; guided one-time CA trust per client device. |
 | `ssh-only` | Existing loopback/SSH development and recovery path. | No LAN management listener. |
 
-Proposed arguments: `--profile`, `--interface`, `--bind-address`,
+Implemented arguments: `--profile`, `--interface`, `--bind-address`,
 `--management-cidrs`, `--application-cidrs`, and an optional listener-port override.
 Normal installations shall not require a separate JSON file. The existing
 `--lan-config` supplied-certificate mode shall remain supported with explicit
@@ -76,9 +78,9 @@ Application URLs shall use separate automatically managed names; paths beneath
 the management origin and alternate ports on the same management IP are not an
 application isolation design. Cookies are not isolated by port.
 
-The first domain-free discovery candidate is mDNS, using an installation-specific
+The selected domain-free discovery mechanism is Avahi mDNS, using an installation-specific
 name prefix and exact per-application records, for example
-`notes-kip-7f2a.local`. The installation identity and allocated names shall persist.
+`app-notes-kip-123456abcdef.local`. The installation identity and allocated names shall persist.
 The existing `home.arpa` mode remains available for explicitly configured DNS.
 
 A small discovery spike is required before committing to the publisher mechanism:
@@ -212,11 +214,10 @@ cryptographically random alternative; do not replace it with `Math.random()`.
 Test actual HTTP origins distinct from localhost, plus the trusted HTTPS profile.
 Existing workload log escaping, Secret handling and disclosure controls remain.
 
-The current [manual procedure](../tests/manual/README.md) describes v0.1.12 and
-is not the desired final user experience. Replace its primary path with the click
-workflow only after the feature exists. Move operator API commands, failure
-injection, resource inspection and reboot evidence into a separate acceptance
-runbook. Keep release-specific historical procedures clearly identified.
+The [manual walkthrough](../tests/manual/README.md) follows the implemented UI
+flow. Operator/native checks live in the [acceptance runbook](../tests/manual/native-acceptance.md);
+the [v0.1.12 operator procedure](../tests/manual/operator-v0.1.12.md) remains
+explicitly historical. Actual administrator outcomes are still required.
 
 ## 7. Implementation order and PR scope
 

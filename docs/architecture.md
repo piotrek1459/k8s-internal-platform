@@ -21,6 +21,12 @@ The restricted private listener and stateless recovery have native acceptance.
 Public hosting, application volumes, verified backup restoration, cross-version
 upgrades, high availability and extended monitoring remain separate requirements.
 
+The [home-network architecture](home-network.md) details installer-selected HTTP/HTTPS,
+exact local names, the unprivileged host agent, versioned source policies and
+CA ownership. The platform and applications remain in the same cluster; the
+host agent supplies discovery/PKI integration without granting the broker host
+or cluster-administrator access. Native acceptance remains a separate gate.
+
 ## Deployment targets: host-agnostic by design
 
 The platform is intended for installation on an administrator-controlled Linux

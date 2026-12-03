@@ -1,4 +1,8 @@
-# Private LAN HTTPS
+# Supplied-certificate private LAN HTTPS
+
+For installer-managed home HTTP/HTTPS, automatic discovery and certificate renewal,
+use [installation](installation.md) and [home networking](home-network.md). This
+document covers the separate explicit `--lan-config` operator mode.
 
 This optional installation mode provides private management and application URLs
 in the same single-node K3s cluster. Published v0.1.8 passed reference-Pi LAN

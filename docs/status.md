@@ -19,22 +19,27 @@ embedded first-party Helm chart.
 | UI/API | CamelCase workload status, nested error messages, object-shaped Secret versions, Secret-reference submission, lifecycle/history screens and recovery retry. | Released diagnostics include bounded application logs/events and drift inspection; the complete configuration editor remains planned. LAN selection is enabled only when private ingress is explicitly configured. |
 | Application lifecycle | Digest-pinned deployment, update, scale 2/0/1, restart, reapply, rollback and deletion with retained history. | Replicas on one node do not provide host availability. Application data volumes remain M5 scope. |
 | Resource profile and draining | Published v0.1.12 application chart 0.1.3 and broker defaults use measured 25m/48Mi requests and 250m/128Mi limits. A native five-second preStop sleep allows routing propagation before shutdown; lifecycle drift is reported. | Six joined Pi load trials passed 7,200 steady requests; cold/cached pulls and native explicit-profile checks are retained. Direct-Helm source comparison reduced observed rollout failures from 31/375 to 0/375 across three updates. Published embedded-chart/default checks passed on native Go/Nginx. The Service-routing correction passed [published v0.1.12](../tests/experiments/2026-11-27-v0.1.12-native.md) with 2,400/2,400 rollout/broker-outage app requests. The old v0.1.11 failure remains retained. |
-| Temporary files | A Pod-local `/tmp` emptyDir, introduced in chart `0.1.1` and retained through source chart `0.1.3`, provides temporary storage with a 64Mi size limit and non-root filesystem-group access. | Published `v0.1.3` passed unpatched browser deployment of unprivileged Nginx and real HTTP verification on the Pi. The volume is ephemeral; it does not provide M5 persistence. |
+| Temporary files | A Pod-local `/tmp` emptyDir, introduced in chart `0.1.1` and retained through source chart `0.1.4`, provides temporary storage with a 64Mi size limit and non-root filesystem-group access. | Published `v0.1.3` passed unpatched browser deployment of unprivileged Nginx and real HTTP verification on the Pi. The volume is ephemeral; it does not provide M5 persistence. |
 | Execution snapshots | Image digest, exact Secret references, chart version, embedded chart content digest, canonical values hash and stable restart token are recorded before apply. | A different chart artifact is refused; old chart retrieval and rollback across chart changes are not implemented. See the M7 boundary and core acceptance tracker. |
 | Recovery | Interrupted success requires target release identity, matching chart/values and healthy matching live resources. Current source clears failed-candidate fields, restores the prior route/absence and retries restoration without executing a failed candidate again. | Four external crash barriers and the restoration/disclosure matrix have disposable-cluster coverage. Published v0.1.10 passed native failed restoration/verification, guarded retry and disclosure checks; its six broker replacements retained the original session/PVC. Ambiguous/pending state remains blocked. |
 | Configuration Secrets | From v0.1.6: immutable versions, exact references, durable deletion reservations, UID/ownership-guarded physical removal and retry. Published v0.1.7 verified browser creation/versioning, reference refusal, deleted-history cleanup and partial retry across actual broker replacement on the Pi. | Controlled negative-path disclosure passed published v0.1.10; historical orphan collection remains separate. Original v0.1.7 session/PVC/history survived the native retry and reinstall/reboot checks. |
 | Registry credentials | Immutable Kubernetes Docker configuration Secrets support inspection and kubelet pulls. SQLite contains metadata only. Credentials are registry-scoped and deletion is guarded by active/rollback references. | Password creation does not itself verify registry access. Credential rotation and external registry-provider variations require separate acceptance. |
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing, capacity and metrics remain open; controlled disclosure paths passed published native v0.1.10 acceptance. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
+| Home onboarding (source) | Installer profiles, terminal/protected expiring setup code, generated local app URLs, device enrollment and network policies. App chart 0.1.4 selects the owned home ingress class. | Source/CI evidence remains separate from administrator merge/manual release and Pi/Mac validation; cross-version and profile/address migration are refused. |
 | Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. | Application volumes, off-device backups and verified data restoration remain M5 scope. |
 
 ## Known correctness and integration gaps
 
-The 2026-12-03 review adds [LAN-first onboarding](lan-onboarding-plan.md):
-installer-managed home HTTP/HTTPS, protected browser setup, automatic LAN app
-URLs and independent management/application source policies. This is planned
-implementation, not a released capability. The command-heavy v0.1.12 procedure
-remains a current-release operator reference until the new browser flow exists.
+The [LAN-first implementation](home-network.md) adds home HTTP/HTTPS profiles,
+protected installer setup, flat Avahi-discovered app names, automatic exact-SAN
+certificates, independent source policies and browser network settings. The
+[implementation plan](lan-onboarding-plan.md) retains the source/CI and published
+native gates. Source tests and PR checks do not establish native systemd, physical
+multicast, Mac trust UI or reboot acceptance. No home-profile release/Pi pass is
+claimed. The [manual guide](../tests/manual/README.md) now follows installation and
+UI clicks; [operator/native checks](../tests/manual/native-acceptance.md) and the
+[v0.1.12 procedure](../tests/manual/operator-v0.1.12.md) are separate references.
 
 The previous status/restart acceptance skips have been removed. E2E acceptance
 requires a non-empty suite with zero failures, zero skips and no expected-failure

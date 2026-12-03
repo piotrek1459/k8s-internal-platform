@@ -17,8 +17,9 @@ prerelease setting. Normal releases are the default. Published assets
 are listed on the [GitHub Releases page](https://github.com/piotrek1459/k8s-internal-platform/releases).
 
 The [installation guide](docs/installation.md) describes ARM64/AMD64 bundles,
-the dedicated Linux installer and initial SSH access. Its `v0.1.12` commands
-are version examples; the downloaded guide matches the selected release.
+the dedicated Linux installer and home HTTP/HTTPS browser access. Source examples
+use a release-version placeholder; the downloaded guide matches its release.
+Home-profile source/native boundaries are recorded in [status](docs/status.md).
 
 Published v0.1.12 passed reference-Pi installation, trusted LAN UI/API, defaults,
 lifecycle, repeated rollout continuity, steady load, unhealthy-update restoration
@@ -30,7 +31,10 @@ The [preceding evaluation](tests/experiments/2026-11-26-core-evaluation.md) and
 controls and the earlier failed v0.1.11 trace. The [manual E2E walkthrough](tests/manual/README.md)
 is the remaining administrator acceptance step in [status](docs/status.md).
 
-Private HTTPS requires the [configuration and trust setup](docs/private-lan.md).
+Home profiles provide automatic app names and installer-managed access; HTTPS
+requires one explicit CA trust step per client. See the [browser walkthrough](tests/manual/README.md)
+and [home-network architecture](docs/home-network.md). The [supplied-certificate
+operator mode](docs/private-lan.md) remains available.
 Public hosting, application volumes, verified backup restoration and cross-version
 upgrades retain separate acceptance boundaries.
 
