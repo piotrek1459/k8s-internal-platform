@@ -254,3 +254,13 @@ export function getAppEvents(id: string): Promise<ApplicationEvents> {
 export function getAppDrift(id: string): Promise<ApplicationDrift> {
 	return request('GET', `/api/v1/apps/${id}/drift`);
 }
+
+export function getConnection(): Promise<import('./types.js').ConnectionInfo> {
+ return request('GET', '/api/v1/connection');
+}
+export function getNetwork(): Promise<import('./types.js').NetworkState> {
+ return request('GET', '/api/v1/network');
+}
+export function updateNetwork(policy: import('./types.js').NetworkPolicy): Promise<import('./types.js').NetworkPolicy> {
+ return request('PUT', '/api/v1/network', policy);
+}

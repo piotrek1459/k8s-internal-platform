@@ -1,4 +1,5 @@
 <script lang="ts">
+ import { newRequestKey } from '$lib/idempotency.js';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -23,7 +24,7 @@
 	let canRemoveBlockedCreate = $state(false);
 
 	function newKey() {
-		return crypto.randomUUID();
+		return newRequestKey();
 	}
 
 	async function loadRevisions() {
@@ -52,6 +53,15 @@
 			loading = false;
 		}
 	});
+
+ onMount(() => {
+  let active = true;
+  const timer = setInterval(async () => {
+   if (app?.access?.discoveryState === undefined) return;
+   try { const latest = await getApp(id); if (active) app = latest; } catch { if (active && app?.access) app = { ...app, access: { ...app.access, discoveryState: 'unavailable' } }; }
+  }, 3000);
+  return () => { active = false; clearInterval(timer); };
+ });
 
 	async function handleRecover() {
 		if (!app || actionPending) return;
@@ -184,8 +194,18 @@
 		{#if app.access?.url}
 			<div class="mb-4 text-sm">
 				<p class="text-gray-500 text-xs mb-1">Private application URL</p>
-				<a href={app.access.url} target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">{app.access.url}</a>
-				<p class="text-xs text-gray-500 mt-1">Configured URL. DNS, certificate trust and client reachability require separate verification.</p>
+                {#if app.access.discoveryState === undefined}
+                 <a href={app.access.url} target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">{app.access.url}</a>
+                 <p class="text-xs text-gray-500 mt-1">Configured URL. DNS, certificate trust and client reachability require separate verification.</p>
+                {:else}
+                 <code class="block mb-2">{app.access.url}</code>
+                 {#if app.access.discoveryState === 'published'}
+                  <a href={app.access.url} target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">Open application</a>
+                  <p class="text-xs text-gray-500 mt-1">Address published on the local network. This device must support local discovery and, for HTTPS, trust the platform CA.</p>
+                 {:else}
+                  <p role="status">{app.access.discoveryState === 'pending' ? 'Preparing the local address…' : 'Local address status is unavailable.'} Check <a class="text-blue-700 underline" href="/settings/network">Network</a> for connection details.</p>
+                 {/if}
+                {/if}
 			</div>
 		{/if}
 		<dl class="grid grid-cols-2 gap-4 text-sm max-w-lg">

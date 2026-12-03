@@ -5,7 +5,8 @@
 	const navItems = [
 		{ href: '/apps', label: 'Applications', icon: '⬡' },
 		{ href: '/secrets', label: 'Secrets', icon: '🔑' },
-		{ href: '/credentials', label: 'Registries', icon: '📦' }
+		{ href: '/credentials', label: 'Registries', icon: '📦' },
+ { href: '/settings/network', label: 'Network', icon: '⌁' }
 	];
 </script>
 

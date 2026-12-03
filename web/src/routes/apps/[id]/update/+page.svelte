@@ -1,4 +1,5 @@
 <script lang="ts">
+ import { newRequestKey } from '$lib/idempotency.js';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -65,7 +66,7 @@
 				body.environment = env;
 			}
 
-			const res = await updateApp(id, crypto.randomUUID(), body);
+			const res = await updateApp(id, newRequestKey(), body);
 			goto(`/apps/${id}/operation?op=${res.operationId}`);
 		} catch (e) {
 			submitError = e instanceof Error ? e.message : 'Update failed';
