@@ -18,7 +18,7 @@ import (
 )
 
 // PrivateNetwork is installation configuration, not a DNS/TLS readiness claim.
-// The private gateway supplies TLS; the broker never trusts forwarding headers
+// The private gateway supplies the configured transport; the broker never trusts forwarding headers
 // to decide whether a cookie should be Secure.
 type PrivateNetwork struct {
 	GatewaySourceAddress string `json:"-"`

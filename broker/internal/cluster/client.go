@@ -1,7 +1,8 @@
 // Package cluster adapts the Kubernetes API to the platform's ClusterObserver and
 // SecretManager ports using client-go. It uses the broker pod's in-cluster service
 // account; it never loads an administrator kubeconfig. All reads and writes are
-// scoped to the applications namespace the broker manages.
+// scoped to the applications namespace the broker manages, except the owned
+// home-network ConfigMaps explicitly allowed in platform-system.
 package cluster
 
 import (
