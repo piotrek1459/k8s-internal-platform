@@ -2,10 +2,18 @@ package httpapi
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"crypto/x509"
 	"encoding/json"
+	"encoding/pem"
+	"math/big"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"k8s-internal-platform/broker/internal/platform"
 )
@@ -84,5 +92,39 @@ func TestHomeRejectsPrefixesContainingPublicOrClusterAddresses(t *testing.T) {
 		if n.Validate() == nil {
 			t.Fatalf("unsafe prefix accepted: %s", prefix)
 		}
+	}
+}
+
+func TestCADownloadReturnsOnlyPublicCertificateMaterial(t *testing.T) {
+	public, private, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	template := &x509.Certificate{SerialNumber: big.NewInt(1), IsCA: true, BasicConstraintsValid: true, KeyUsage: x509.KeyUsageCertSign, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour)}
+	der, err := x509.CreateCertificate(rand.Reader, template, template, public, private)
+	if err != nil {
+		t.Fatal(err)
+	}
+	certificate := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+	adjacent := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: []byte("must-not-be-downloaded")})
+	file := filepath.Join(t.TempDir(), "ca.pem")
+	if err = os.WriteFile(file, append(certificate, adjacent...), 0600); err != nil {
+		t.Fatal(err)
+	}
+	n := homeConfig()
+	n.Profile = "home-https"
+	router := NewRouter(Config{PrivateNetwork: n, HomeCAFile: file})
+	rec := httptest.NewRecorder()
+	router.handleCA(rec, httptest.NewRequest("GET", "http://example/ca.crt", nil))
+	if rec.Code != 200 || rec.Body.String() != string(certificate) {
+		t.Fatal("download included material beyond the public CA", rec.Code)
+	}
+	if err = os.WriteFile(file, adjacent, 0600); err != nil {
+		t.Fatal(err)
+	}
+	rec = httptest.NewRecorder()
+	router.handleCA(rec, httptest.NewRequest("GET", "http://example/ca.crt", nil))
+	if rec.Code != 503 || strings.Contains(rec.Body.String(), "PRIVATE KEY") {
+		t.Fatal("invalid CA response", rec.Code)
 	}
 }

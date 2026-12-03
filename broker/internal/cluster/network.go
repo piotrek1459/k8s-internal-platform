@@ -62,6 +62,9 @@ func (c *Client) UpdateNetwork(ctx context.Context, policy platform.NetworkPolic
 	if err != nil {
 		return policy, err
 	}
+	if current.Data == nil {
+		current.Data = map[string]string{}
+	}
 	current.Data["policy.json"] = string(raw)
 	updated, err := c.cs.CoreV1().ConfigMaps(networkNamespace).Update(ctx, current, metav1.UpdateOptions{})
 	if apierrors.IsConflict(err) {

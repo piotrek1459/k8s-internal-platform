@@ -69,6 +69,18 @@ func (r *Router) handleCA(w http.ResponseWriter, req *http.Request) {
 		http.Error(w, "Certificate is unavailable", http.StatusServiceUnavailable)
 		return
 	}
+	block, _ := pem.Decode(raw)
+	if block == nil {
+		http.Error(w, "Certificate is invalid", http.StatusServiceUnavailable)
+		return
+	}
+	certificate, err := x509.ParseCertificate(block.Bytes)
+	if err != nil || !certificate.IsCA {
+		http.Error(w, "Certificate is invalid", http.StatusServiceUnavailable)
+		return
+	}
+	// Return only the parsed public certificate, never adjacent PEM/key material.
+	raw = pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certificate.Raw})
 	w.Header().Set("Content-Type", "application/x-pem-file")
 	w.Header().Set("Content-Disposition", `attachment; filename="platform-ca.crt"`)
 	w.Header().Set("Cache-Control", "no-store")

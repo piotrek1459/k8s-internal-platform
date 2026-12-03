@@ -15,6 +15,7 @@ def check(value,message):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--no-proxy-server'])
     context=browser.new_context()
+    visitor=pw.request.new_context()
     page=context.new_page();page.set_default_timeout(30000)
     page.on('dialog',lambda dialog:dialog.accept())
     def api(method,path,body=None):
@@ -87,8 +88,16 @@ with sync_playwright() as pw:
         cross=application.evaluate('''async u=>{try {await fetch(u+'/api/v1/auth/session',{method:'DELETE',credentials:'include',headers:{'X-Requested-With':'fetch'}});return 'allowed'}catch{return 'blocked'}}''',url)
         check(cross=='blocked','App origin could mutate platform session');application.close()
         for destination,headers in ((url,{'Host':'unconfigured.local'}),(app_url.rstrip('/'),{'X-Forwarded-Host':config['host'],'X-Forwarded-Proto':'https'})):
-            r=context.request.get(destination+'/api/v1/auth/me',headers=headers)
-            check(r.status in (404,421),'Unknown/forwarded app host reached management')
+            try:
+                r=visitor.get(destination+'/api/v1/auth/me',headers=headers)
+            except Exception as error:
+                # Node derives SNI from an explicit Host header. Require the
+                # server's specific unrecognized-name alert, never a generic
+                # trust/DNS/timeout failure, for this unknown-host negative.
+                check(secure and headers.get('Host')=='unconfigured.local' and
+                      ('tlsv1 unrecognized name' in str(error) or 'SSL alert number 112' in str(error)),
+                      'Unexpected transport failure in host-boundary probe')
+            else:check(r.status in (404,421),'Unknown/forwarded app host reached management')
         page.goto(url+'/apps/'+app+'/update');page.get_by_label('Image reference').fill(config['image2'])
         click(page.get_by_role('button',name='Apply update',exact=True),'PATCH','/apps/'+app);response_version(app_url,'v2')
         details(app);page.get_by_role('button',name='History',exact=True).click()
@@ -115,7 +124,7 @@ with sync_playwright() as pw:
         while get('/network')['status'].get('appliedVersion')!=restricted['version']:
             check(time.monotonic()<deadline,'Restricted policy was not acknowledged');time.sleep(2)
         for fields in ({},{'X-Forwarded-For':config['address'],'X-Real-IP':config['address'],'Forwarded':'for='+config['address']}):
-            r=context.request.get(app_url+'version',headers=fields)
+            r=visitor.get(app_url+'version',headers=fields)
             check(r.status==403,'Forged headers bypassed application source policy')
         check(get('/auth/me')['administratorId'],'Application policy excluded management')
         code,_=api('PUT','/network',{**original_policy,'version':restricted['version'],'managementCIDRs':[config['address']+'/32']})
@@ -133,4 +142,4 @@ with sync_playwright() as pw:
     except Exception:
         Path('/fixture/browser-failure.txt').write_text(page.url+'\n'+page.locator('body').inner_text()[:4000])
         raise
-    finally:context.close();browser.close()
+    finally:visitor.dispose();context.close();browser.close()

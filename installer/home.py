@@ -472,9 +472,9 @@ class RESTKube:
 
 def gateway_ack(config, state, version, certificate):
     """Verify live file-provider generation and, for TLS, the actual peer leaf."""
+    context = ssl.create_default_context(cafile=str(Path(state) / 'pki' / 'ca.crt')) if config['profile'] == 'home-https' else None
     raw = socket.create_connection((config['address'], config['port']), timeout=3)
-    if config['profile'] == 'home-https':
-        context = ssl.create_default_context(cafile=str(Path(state) / 'pki' / 'ca.crt'))
+    if context:
         try:
             raw = context.wrap_socket(raw, server_hostname=config['managementHostname'])
             if hashlib.sha256(raw.getpeercert(binary_form=True)).hexdigest() != certificate:
