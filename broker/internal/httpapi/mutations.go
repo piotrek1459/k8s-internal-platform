@@ -59,6 +59,10 @@ func (r *Router) handleUpdateApp(w http.ResponseWriter, req *http.Request) {
 	}
 
 	in := toUpdateInput(body, curRev.Spec)
+	if in.Exposure != nil {
+		prepared := r.prepareExposure(app.Name, *in.Exposure, false)
+		in.Exposure = &prepared
+	}
 	newSpec, err := applications.ValidateUpdate(curRev.Spec, in)
 	if err != nil {
 		writeError(w, r.cfg.Logger, reqID, err)

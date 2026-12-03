@@ -1,4 +1,5 @@
 <script lang="ts">
+ import { newRequestKey } from '$lib/idempotency.js';
 	import { getSystem, inspectImage, listSecrets, listCredentials, createApp, ApiError } from '$lib/api.js';
 	import OperationProgress from '$components/OperationProgress.svelte';
 	import type { Secret, RegistryCredential, ImageInspectResult } from '$lib/types.js';
@@ -22,10 +23,13 @@
 	// Step 3 – Access
 	let hostname = $state('');
 	let lanAvailable = $state(false);
+ let managedLAN = $state(false);
 	let applicationDomain = $state('');
 	$effect(() => { getSystem().then(s => {
 		lanAvailable = s.capabilities.includes('private-ingress');
 		applicationDomain = s.privateNetwork?.applicationDomain ?? '';
+ managedLAN = !!s.privateNetwork?.profile;
+ if (managedLAN) exposureMode = 'lan';
 	}).catch(() => {}); });
 	let exposureMode = $state<'internal' | 'lan' | 'public'>('internal');
 
@@ -92,7 +96,7 @@
 			if (k.trim()) env[k.trim()] = v;
 		}
 		try {
-			const key = `create-${name}-${Date.now()}`;
+			const key = `create-${newRequestKey()}`;
 			const res = await createApp(key, {
 				name: name.trim(),
 				image: image.trim(),
@@ -102,7 +106,7 @@
 				environment: Object.keys(env).length > 0 ? env : undefined,
 				health: readinessPath ? { readinessPath } : undefined,
 				secretRefs: secretRef.secretId ? [{ environmentVariable: secretRef.envVar, secretId: secretRef.secretId, version: secretRef.version }] : undefined,
-				exposure: { mode: exposureMode, hostname: exposureMode === 'lan' ? hostname.trim() : undefined }
+				exposure: { mode: exposureMode, hostname: exposureMode === 'lan' && !managedLAN ? hostname.trim() : undefined }
 			});
 			operationId = res.operationId;
 			step = 6;
@@ -222,7 +226,7 @@
 {:else if step === 3}
 	<h2 class="text-lg font-semibold text-gray-900 mb-4">Access</h2>
 	<div class="space-y-2">
-		{#each [['internal', 'Internal (cluster-only, no ingress route)'], ['lan', 'Private LAN (accessible on your local network)']] as [value, label]}
+		{#each [['internal', 'Internal (cluster-only, no ingress route)'], ['lan', managedLAN ? 'Local network (automatic address)' : 'Private LAN (accessible on your local network)']] as [value, label]}
 			<label class="flex items-start gap-3 p-3 border rounded cursor-pointer hover:bg-gray-50 transition-colors
 				{exposureMode === value ? 'border-blue-400 bg-blue-50' : 'border-gray-200'}">
 				<input type="radio" name="exposure" {value} disabled={value === 'lan' && !lanAvailable} bind:group={exposureMode} class="mt-0.5" />
@@ -234,7 +238,9 @@
 			<span class="text-sm">Public (requires networking configuration — available in a future release)</span>
 		</label>
 	</div>
-	{#if exposureMode === 'lan'}
+	{#if exposureMode === 'lan' && managedLAN}
+ <p class="text-sm text-gray-600 mt-3">An address is assigned automatically. Devices on the permitted local network can open the app without a platform account.</p>
+ {:else if exposureMode === 'lan'}
 		<label for="hostname" class="block text-sm mt-3">LAN hostname</label>
 		<input id="hostname" bind:value={hostname} placeholder={applicationDomain ? `app.${applicationDomain}` : 'app.pi.home.arpa'} class="w-full border rounded px-3 py-2" />
 		{#if applicationDomain}
@@ -244,7 +250,7 @@
 	{/if}
 	<div class="flex gap-2 mt-4">
 		<button onclick={() => goToStep(2)} class="px-4 py-2 border border-gray-300 text-sm rounded hover:bg-gray-50 transition-colors">← Back</button>
-		<button onclick={() => goToStep(4)} disabled={exposureMode === 'lan' && !hostname.trim()} class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded transition-colors">Next →</button>
+		<button onclick={() => goToStep(4)} disabled={exposureMode === 'lan' && !managedLAN && !hostname.trim()} class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded transition-colors">Next →</button>
 	</div>
 
 <!-- Step 4: Configuration -->
@@ -312,7 +318,7 @@
 		<div class="mt-4 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{submitError}</div>
 	{/if}
 	<div class="flex gap-2 mt-6">
-		<button onclick={() => goToStep(4)} disabled={exposureMode === 'lan' && !hostname.trim()} class="px-4 py-2 border border-gray-300 text-sm rounded hover:bg-gray-50 transition-colors">← Back</button>
+		<button onclick={() => goToStep(4)} disabled={exposureMode === 'lan' && !managedLAN && !hostname.trim()} class="px-4 py-2 border border-gray-300 text-sm rounded hover:bg-gray-50 transition-colors">← Back</button>
 		<button onclick={deploy} disabled={submitting}
 			class="px-6 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium text-sm rounded transition-colors">
 			{submitting ? 'Deploying…' : 'Deploy'}

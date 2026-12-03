@@ -5,6 +5,14 @@ release includes a Go broker with an embedded Svelte UI, a durable SQLite queue,
 digest-pinned application deployment, update, scaling, restart, rollback,
 configuration Secrets and private registry authentication stored in Kubernetes.
 
+Home installation supports `home-http`, `home-https` and `ssh-only` profiles.
+Home apps receive automatic local addresses. HTTPS includes an installation CA,
+exact-name certificates/renewal and guided per-device trust. Protected expiring
+setup codes are delivered through the installer; ordinary logs never receive
+home codes. Management and application source policies are independent. The
+source/native acceptance boundary remains in `docs/status.md`; published
+v0.1.12 evidence predates this onboarding feature.
+
 Download `install.sh`, `SHA256SUMS` and `INSTALL.md` to begin. Native OCI bundles
 are provided for dedicated ARM64/AMD64 Linux/systemd hosts. Docker, Go, Node.js
 and registry accounts are not required on the target. K3s/Helm are pinned and

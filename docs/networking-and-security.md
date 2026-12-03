@@ -27,6 +27,14 @@ recovery, network policies, registry-destination restrictions and verified
 backup/restore retain their separate acceptance requirements. The sections below
 specify target controls; [current status](status.md) records evidence boundaries.
 
+Installer-managed `home-http` and `home-https` add automatic flat local names,
+independent management/application source CIDRs and a restricted host agent. HTTPS
+uses exact SAN certificates and per-device CA trust; HTTP explicitly exposes the
+plaintext consequence. [Home networking](home-network.md) defines current ownership,
+Host/Origin/cookie isolation and gateway acknowledgement. Kubernetes NetworkPolicy
+is a separate capability from these gateway source policies; its earlier roadmap
+status is unchanged. Published native acceptance of the home profiles is pending.
+
 ## Networking: LAN first, public access later
 
 ### Visibility and authentication

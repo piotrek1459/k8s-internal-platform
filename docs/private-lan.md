@@ -1,4 +1,8 @@
-# Private LAN HTTPS
+# Supplied-certificate private LAN HTTPS
+
+For installer-managed home HTTP/HTTPS, automatic discovery and certificate renewal,
+use [installation](installation.md) and [home networking](home-network.md). This
+document covers the separate explicit `--lan-config` operator mode.
 
 This optional installation mode provides private management and application URLs
 in the same single-node K3s cluster. Published v0.1.8 passed reference-Pi LAN
@@ -73,7 +77,8 @@ source selection uses the default remote-address behavior of
 
 ## 1. Install and bootstrap through SSH
 
-Complete the [native installation](installation.md), create the administrator
+For a fresh release containing home profiles, select `--profile ssh-only` for
+this operator procedure. Complete the [native installation](installation.md), create the administrator
 through the loopback bootstrap and verify a healthy cluster. LAN is configured
 after installation so that its TLS Secret can be created explicitly. This does
 not enable cross-version upgrades or replace unrelated installations.

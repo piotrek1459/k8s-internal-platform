@@ -118,3 +118,12 @@ class CommandProgressTests(unittest.TestCase):
                     environment.run("read-token", "private-argument-value", private=True, timeout=10)
             self.assertNotIn("private-argument-value", str(error.exception))
             self.assertFalse((Path(folder) / "commands.log").exists())
+
+class BrowserHeaderRedactionTests(unittest.TestCase):
+    def test_request_failure_headers_do_not_export_sessions_or_bearer_tokens(self):
+        with tempfile.TemporaryDirectory() as folder:
+            environment=support.Environment(Path(folder))
+            value=environment.redact('Call log:\n  - cookie: __Host-platform_session=private-session\n  - Authorization: Bearer private-token\nSet-Cookie: platform_session=private-cookie; HttpOnly\nHTTP status: 403\n')
+            for private in ('private-session','private-token','private-cookie'):
+                self.assertNotIn(private,value)
+            self.assertIn('HTTP status: 403',value)

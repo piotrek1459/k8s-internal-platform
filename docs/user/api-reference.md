@@ -10,6 +10,14 @@ The examples use the default local environment and a separate application with a
 `api-demo-<timestamp>` name. Commands are executed from the repository root in **Bash**. The UI
 and curl use separate sessions, even when browser login has already succeeded.
 
+For a home installation, use the printed management URL instead of loopback;
+HTTPS requires normal CA trust (`curl --cacert` with the verified public CA is
+also supported). The home HTTPS cookie is `__Host-platform_session`; curl's
+cookie jar handles it automatically. Public connection and authenticated network
+policy contracts are in [OpenAPI](../../api/openapi.yaml). The examples below
+remain the local development/API path; normal home setup uses the
+[browser walkthrough](../../tests/manual/README.md).
+
 ## 1. Start the platform and establish shell helpers
 
 Keep a management forward running in another terminal:

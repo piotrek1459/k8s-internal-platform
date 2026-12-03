@@ -18,7 +18,7 @@ changing production interfaces solely for test placement.
 | `tests/e2e/` | Fresh platform build, API/browser workflows and release-bundle installation. | Nightly, manual and release gate. |
 | `tests/e2e/fixtures/workload/` | Controlled readiness and actual workload-origin requests; standard-library Go test image. | Fixture unit checks on every PR; real use in E2E. |
 | `tests/evaluation/` | Explicit reference-host lifecycle, pull/cache and cgroup/HTTP system experiments. | Opt-in Pi/workstation run; evidence regressions on every PR. |
-| `tests/manual/` | Complete release-to-cleanup Mac/Pi manual E2E procedure and result checklist. | Administrator-run functional acceptance. |
+| `tests/manual/` | Primary install/browser click walkthrough, separate native operator checklist and historical v0.1.12 reference. | Administrator-run functional acceptance. |
 | `tests/experiments/` | Dated curated evidence and historical reports. | Documentation. |
 
 ## Fast regression checks on every pull request
@@ -118,6 +118,14 @@ Coverage includes:
   and continued application traffic through broker Pod replacement.
 - Unhealthy rollout with verified restoration of the prior snapshot before
   mutation unlock, plus preserved previous application traffic.
+- Home HTTP/HTTPS profiles on real Traefik/Avahi, ordinary libc local names,
+  HTTP insecure-context mutation keys and a normally trusted isolated browser.
+  Fresh installer-code browser setup/replay refusal, UI default-LAN
+  deploy/update/rollback/scale/restart/delete, cookie/origin separation,
+  independent policies, forged-header refusal, self-lockout, name conflict/recovery,
+  unprivileged agent restart and same-CA leaf renewal preserve application Pods.
+  No home-profile resolver override or certificate-ignore flag is used. Physical
+  multicast, systemd and Mac trust UI retain their native gate.
 - Native OCI/chart packaging and startup on a second fresh node without a registry.
 - An observed pending first install interrupted with runtime SIGKILL on the owned
   k3d node: unchanged Helm evidence, durable lock/409 across broker replacement,

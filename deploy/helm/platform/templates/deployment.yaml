@@ -51,6 +51,10 @@ spec:
     metadata:
       labels:
         {{- include "platform.labels" . | nindent 8 }}
+      {{- if .Values.home.enabled }}
+      annotations:
+        platform.local/home: {{ .Values.home | toJson | sha256sum | quote }}
+      {{- end }}
     spec:
       serviceAccountName: {{ .Release.Name }}-broker
       # The broker needs its service-account token to reach the Kubernetes API.
@@ -78,15 +82,24 @@ spec:
             - name: PLATFORM_APPS_NAMESPACE
               value: {{ .Values.appsNamespace | quote }}
             - name: PLATFORM_PRIVATE_INGRESS_ENABLED
-              value: {{ or .Values.privateIngressEnabled .Values.privateLAN.enabled | quote }}
+              value: {{ or .Values.privateIngressEnabled .Values.privateLAN.enabled .Values.home.enabled | quote }}
             - name: PLATFORM_SECURE_COOKIES
-              value: {{ or .Values.secureCookies .Values.privateLAN.enabled | quote }}
+              value: {{ or .Values.secureCookies .Values.privateLAN.enabled (and .Values.home.enabled (eq .Values.home.profile "home-https")) | quote }}
             - name: PLATFORM_PRIVATE_MANAGEMENT_HOSTNAME
-              value: {{ ternary .Values.privateLAN.managementHostname "" .Values.privateLAN.enabled | quote }}
+              value: {{ ternary .Values.home.managementHostname (ternary .Values.privateLAN.managementHostname "" .Values.privateLAN.enabled) .Values.home.enabled | quote }}
             - name: PLATFORM_PRIVATE_APPLICATION_DOMAIN
-              value: {{ ternary .Values.privateLAN.applicationDomain "" .Values.privateLAN.enabled | quote }}
+              value: {{ ternary .Values.home.applicationDomain (ternary .Values.privateLAN.applicationDomain "" .Values.privateLAN.enabled) .Values.home.enabled | quote }}
             - name: PLATFORM_PRIVATE_HTTPS_PORT
-              value: {{ ternary (toString .Values.privateLAN.httpsPort) "" .Values.privateLAN.enabled | quote }}
+              value: {{ ternary (toString .Values.home.port) (ternary (toString .Values.privateLAN.httpsPort) "" .Values.privateLAN.enabled) .Values.home.enabled | quote }}
+            {{- if .Values.home.enabled }}
+            - {name: PLATFORM_HOME_PROFILE, value: {{ .Values.home.profile | quote }}}
+            - {name: PLATFORM_HOME_GATEWAY_SOURCE, value: {{ .Values.home.gatewaySourceAddress | quote }}}
+            - {name: PLATFORM_HOME_ADDRESS, value: {{ .Values.home.address | quote }}}
+            - {name: PLATFORM_HOME_SUBNET, value: {{ .Values.home.subnet | quote }}}
+            - {name: PLATFORM_HOME_INTERFACE, value: {{ .Values.home.interface | quote }}}
+            - {name: PLATFORM_HOME_CA_FILE, value: /etc/platform-network/ca.crt}
+            - {name: PLATFORM_BOOTSTRAP_FILE, value: /etc/platform-setup/setup.json}
+            {{- end }}
             {{- if .Values.insecureRegistries }}
             - name: PLATFORM_INSECURE_REGISTRIES
               value: {{ .Values.insecureRegistries | quote }}
@@ -115,7 +128,17 @@ spec:
           volumeMounts:
             - name: metadata
               mountPath: /var/lib/platform
+            {{- if .Values.home.enabled }}
+            - {name: home-public, mountPath: /etc/platform-network, readOnly: true}
+            - {name: home-setup, mountPath: /etc/platform-setup, readOnly: true}
+            {{- end }}
       volumes:
         - name: metadata
           persistentVolumeClaim:
             claimName: {{ .Release.Name }}-metadata
+      {{- if .Values.home.enabled }}
+        - name: home-public
+          configMap: {name: platform-home-public}
+        - name: home-setup
+          secret: {secretName: platform-home-bootstrap, defaultMode: 0440}
+      {{- end }}

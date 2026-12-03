@@ -710,6 +710,14 @@ class Workflows(unittest.TestCase):
         from private_lan import verify_private_lan
         verify_private_lan(self)
 
+    def test_76_home_http(self):
+        from home_lan import verify_home_lan
+        verify_home_lan(self, 'home-http')
+
+    def test_77_home_https(self):
+        from home_lan import verify_home_lan
+        verify_home_lan(self, 'home-https')
+
     def test_80_release_bundle_deploys_on_a_fresh_cluster(self):
         from bundle import verify_bundle_installation
         verify_bundle_installation(self.e)

@@ -101,6 +101,7 @@ class Environment:
         for value in sorted({value for value in self.secret_values if value}, key=len, reverse=True):
             text = text.replace(value, "[REDACTED]")
             text = text.replace(base64.b64encode(value.encode()).decode(), "[REDACTED]")
+        text = re.sub(r"(?im)^(\s*-?\s*(?:cookie|set-cookie|authorization):)[^\r\n]*", r"\1 [REDACTED]", text)
         return re.sub(r"(?m)^  [A-Za-z0-9_-]{32}[ \t]*$", "  [REDACTED]", text)
 
     def record(self, message, **details):

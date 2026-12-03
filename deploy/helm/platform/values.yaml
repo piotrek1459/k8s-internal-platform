@@ -60,3 +60,23 @@ privateLAN:
   tlsSecretName: platform-private-tls
   # Traefik v3.7.19, multi-architecture Docker Official Image index.
   image: docker.io/library/traefik@sha256:a6c0194dda77bcb804824580f36fa7edc56e315b1acfe933366c8b52844a78a4
+
+# Installer-owned home profile. Home names and gateway configuration are generated
+# by the release installer; private CA keys never enter these values.
+home:
+  enabled: false
+  schemaVersion: 1
+  profile: home-http
+  installationID: ""
+  interface: ""
+  address: ""
+  subnet: ""
+  port: 8080
+  managementHostname: ""
+  applicationDomain: ""
+  managementCIDRs: []
+  applicationCIDRs: []
+  caCertificate: ""
+  gatewayConfiguration: ""
+  gatewaySourceAddress: ""
+  setupRevision: ""
