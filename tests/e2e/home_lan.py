@@ -91,6 +91,9 @@ def verify_home_lan(case, profile):
             (folder/'client.json').write_text(json.dumps(cfg));(folder/'client.json').chmod(0o600)
             e.run('docker','run','-d','--name',client,'--network',network_name,'--hostname','owned-home-browser',
                 '-v',str(folder)+':/fixture','-v',str(ROOT/'tests/e2e/fixtures/home-client')+':/scripts:ro',image,private=True)
+            client_ip=json.loads(e.run('docker','inspect',client,private=True).stdout)[0]['NetworkSettings']['Networks'][network_name]['IPAddress']
+            cfg['clientAddress']=client_ip
+            (folder/'client.json').write_text(json.dumps(cfg))
             e.run('docker','exec',client,'bash','-ec','mkdir -p /run/dbus; dbus-daemon --system --fork; avahi-daemon --daemonize --no-chroot',private=True)
             if profile=='home-https':
                 # Trust only the owned CA, inside this disposable OS/NSS store.
@@ -107,7 +110,6 @@ def verify_home_lan(case, profile):
             case.assertEqual(e.resource('ingress',result['app']),[])
             # A separate retained workload isolates host-agent changes from app
             # lifecycle mutations. No application restart is allowed here.
-            client_ip=json.loads(e.run('docker','inspect',client,private=True).stdout)[0]['NetworkSettings']['Networks'][network_name]['IPAddress']
             conflict_host='app-'+cfg['name']+'-probe-'+c['applicationDomain']
             e.run('docker','exec','-d',client,'/usr/bin/python3','/scripts/conflict.py',conflict_host,client_ip,private=True)
             deadline=time.monotonic()+15

@@ -135,6 +135,21 @@ with sync_playwright() as pw:
         while get('/network')['status'].get('appliedVersion')!=restored['version']:
             check(time.monotonic()<deadline,'Restored policy not acknowledged');time.sleep(2)
         response_version(app_url,'v1')
+        # Restrict administration to this actual client, retaining broad app
+        # access. The agent's host is now excluded: its live gateway probe must
+        # acknowledge the stamped policy even on the real HTTP 403 response.
+        code,limited=api('PUT','/network',{**original_policy,'version':restored['version'],'managementCIDRs':[config['clientAddress']+'/32']})
+        check(code==202,'Current-client management restriction was refused')
+        deadline=time.monotonic()+150
+        while get('/network')['status'].get('appliedVersion')!=limited['version']:
+            check(time.monotonic()<deadline,'Gateway did not acknowledge management denial for the agent peer');time.sleep(2)
+        check(get('/auth/me')['administratorId'],'Current administrator lost access')
+        response_version(app_url,'v1')
+        code,reset=api('PUT','/network',{**original_policy,'version':limited['version']})
+        check(code==202,'Management policy could not be restored')
+        deadline=time.monotonic()+150
+        while get('/network')['status'].get('appliedVersion')!=reset['version']:
+            check(time.monotonic()<deadline,'Restored management policy not acknowledged');time.sleep(2)
         details(app);expect(page.get_by_role('link',name='Open application',exact=True)).to_have_attribute('href',app_url)
         click(page.get_by_role('button',name='Delete',exact=True),'DELETE','/apps/'+app)
         check(get('/apps/'+app+'/revisions')['items'],'Deleted application lost history')
