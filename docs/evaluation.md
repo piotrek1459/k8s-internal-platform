@@ -63,8 +63,8 @@ The measured defaults and hook presence passed [published v0.1.11 checks](../tes
 under a separately retained plan fixed before collection. Application-rollout HTTP
 failed its zero-error target (373/375). The [source routing correction](../tests/experiments/2026-11-27-rollout-routing.md)
 retains controlled native comparisons and source CI. The [v0.1.12 report](../tests/experiments/2026-11-27-v0.1.12-native.md)
-accepts the unmodified published correction. The original calibration plan/results are unchanged; human
-measurements remain pending.
+accepts the unmodified published correction. The original calibration plan/results
+are unchanged. Human operator time remains unmeasured.
 
 ## Targets and interpretation
 
@@ -80,12 +80,15 @@ not a population estimate. Network/cache conditions, client overhead, background
 load, thermal throttling and missing evidence limit interpretation. Human time
 and scripted execution time are never combined.
 
-## Human timed walkthrough
+## Manual functional acceptance
 
-The administrator agreed to perform a short timed walkthrough. System benchmarks
-can proceed independently; human active operator time remains pending until the
-completed record is supplied. The procedure and recording template are maintained
-alongside the evaluation tooling. The human trial compares equivalent prepared
-Helm and UI/API tasks, states its operator-step definition and pauses active time
-during passive deployment waits. No participant observation or usability result
-is inferred from browser automation.
+On 2026-12-03 the timed human Helm/UI comparison was replaced by the
+[manual E2E walkthrough](../tests/manual/README.md). It supplies complete Mac/Pi
+commands, image sources, LAN trust, browser/API lifecycle and recovery, persistence
+and cleanup checks. Actual outcomes and deviations must be recorded and reviewed
+before closing the manual M4 gate. There is no operator-step or timing CSV.
+
+The original system benchmark plans/results remain unchanged, including their
+explicitly absent human measurements. The scripted API/manual-Helm comparison
+remains system evidence. Neither it nor a successful manual functional walkthrough
+establishes human productivity or a usability comparison.

@@ -1,10 +1,15 @@
 # Reference core evaluation — 2026-11-25/26
 
+> Procedure update — 2026-12-03: the timed human comparison was replaced by the
+> [manual E2E walkthrough](../manual/README.md). Historical pending-human statements
+> below describe the scope at collection; numeric results, machine summaries and
+> raw artifacts are unchanged.
+
 Published **v0.1.10**, source `c9caa4782d4d3a1d63093be06abf2d199d3b7e3f`,
 was measured on the reference Raspberry Pi. The runtime was not rebuilt or patched.
 The [machine summary](2026-11-26-core-evaluation.json) retains artifact hashes,
 per-run results, original/excluded attempts and the measured preset decision.
-The [protocol](../../docs/evaluation.md) and [operator walkthrough](../evaluation/HUMAN.md)
+The [protocol](../../docs/evaluation.md) and [operator walkthrough](../manual/README.md)
 separate system measurements from the still-pending human trial. **M0–M4 is not
 declared complete by this report.** Published-default validation and the human record remain required.
 
@@ -169,7 +174,7 @@ route convergence. Subsequent published-default validation retains separate evid
 
 The human active-time/step record remains pending. The administrator must merge
 and manually release this PR, followed by published native/default validation and
-completion of the [short timed walkthrough](../evaluation/HUMAN.md). Issue #16
+completion of the [short timed walkthrough](../manual/README.md). Issue #16
 remains open until the applicable evidence is complete. M5–M8 remain separate.
 
 ## Source verification and final native state

@@ -1,5 +1,9 @@
 # Administrator UI walkthrough
 
+The [manual E2E walkthrough](../../tests/manual/README.md) supplies a complete
+reference-Pi/Mac installation, LAN setup, pinned public image pair, browser/API
+lifecycle, recovery and cleanup procedure.
+
 Commands are executed from the repository root. The default workflow runs in the
 `platform-local` cluster, with the management UI on port 8080 and an application
 forward on port 8081. Installation, rebuilds and local access are managed through

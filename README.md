@@ -27,8 +27,8 @@ Kubernetes Service IPs. The [native report](tests/experiments/2026-11-27-v0.1.12
 retains exact source/image identities, release CI and raw observations.
 The [preceding evaluation](tests/experiments/2026-11-26-core-evaluation.md) and
 [routing study](tests/experiments/2026-11-27-rollout-routing.md) preserve calibration,
-controls and the earlier failed v0.1.11 trace. The [human timed walkthrough](tests/evaluation/HUMAN.md)
-is the final M4 requirement in [status](docs/status.md).
+controls and the earlier failed v0.1.11 trace. The [manual E2E walkthrough](tests/manual/README.md)
+is the remaining administrator acceptance step in [status](docs/status.md).
 
 Private HTTPS requires the [configuration and trust setup](docs/private-lan.md).
 Public hosting, application volumes, verified backup restoration and cross-version

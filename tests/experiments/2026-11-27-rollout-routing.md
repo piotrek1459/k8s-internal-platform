@@ -1,5 +1,10 @@
 # Private rollout routing correction — 2026-11-27
 
+> Procedure update — 2026-12-03: the timed human comparison was replaced by the
+> [manual E2E walkthrough](../manual/README.md). Historical pending-human statements
+> below describe the scope at collection; numeric results, machine summaries and
+> raw artifacts are unchanged.
+
 The private controller in current source forwards to Kubernetes Service ClusterIPs
 instead of rebuilding a Pod-address upstream list for each replacement.
 [PR #25](https://github.com/piotrek1459/k8s-internal-platform/pull/25) contains the
@@ -119,6 +124,6 @@ removed. One healthy owned LAN demo remains on the original published installati
 Passwords, cookie material and private keys are excluded from these artifacts.
 
 The next sequence is administrator merge/manual release, validation of that exact
-published release on the Pi, then the [human Helm/UI walkthrough](../evaluation/HUMAN.md).
+published release on the Pi, then the [human Helm/UI walkthrough](../manual/README.md).
 Issue #16 and M0–M4 remain open until those criteria pass. Application volumes,
 public hosting, upgrades and extended monitoring remain separate M5–M8 work.

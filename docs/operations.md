@@ -22,7 +22,7 @@ have published v0.1.10 evidence, including native failure/retry/disclosure check
 Published v0.1.11 also passed [native default/system/retention checks](../tests/experiments/2026-11-27-v0.1.11-native.md),
 but application-rollout continuity failed (373/375). The [source routing correction](../tests/experiments/2026-11-27-rollout-routing.md)
 passed [published v0.1.12 Pi acceptance](../tests/experiments/2026-11-27-v0.1.12-native.md).
-Human operator measurements, backup/restore,
+Manual E2E acceptance, backup/restore,
 upgrades and metrics retain separate acceptance requirements;
 local startup or a healthy update does not establish those results.
 

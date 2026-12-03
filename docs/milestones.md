@@ -26,7 +26,7 @@ identified separately below.
 
 ## Implementation readiness and entry criteria
 
-Updated: 2026-11-27. The audit includes merged PR #24 and
+Updated: 2026-12-03. The audit includes merged PR #24 and
 [published v0.1.11 native acceptance](../tests/experiments/2026-11-27-v0.1.11-native.md),
 published `v0.1.10`, its [recovery/native report](../tests/experiments/2026-11-25-v0.1.10-native.md),
 the [v0.1.8 LAN native report](../tests/experiments/2026-11-24-v0.1.8-native.md),
@@ -39,11 +39,11 @@ Older dated reports remain evidence only for their recorded source and scope.
 
 | Milestone | Completed implementation/evidence | Remaining acceptance or implementation |
 | --- | --- | --- |
-| M0 | Reference hardware/OS/storage records, pinned native K3s, published ARM64/AMD64 demo bundles, reference-Pi manual Helm functional baseline and v0.1.8 separate-workstation LAN access. | No open listed M0 item; the repeated baseline and published v0.1.12 installer checks passed. Human operator comparison remains M4. |
+| M0 | Reference hardware/OS/storage records, pinned native K3s, published ARM64/AMD64 demo bundles, reference-Pi manual Helm functional baseline and v0.1.8 separate-workstation LAN access. | No open listed M0 item; the repeated baseline and published v0.1.12 installer checks passed. Manual functional E2E acceptance remains M4. |
 | M1 | Workload/Service/ownership/probe/private-entrypoint chart, healthy/unhealthy workflows, v0.1.3 temporary-files compatibility and v0.1.8 reference-LAN routing. | Published defaults passed; v0.1.11 rollout continuity failed (373/375). The Service-routing correction passed published v0.1.12 native acceptance; no open listed M1 item. |
 | M2 | Validated API, atomic migrations/acceptance, serial worker, frozen snapshots, configuration Secrets and native persistence; source crash/restoration/disclosure matrix. | No open listed M2 acceptance item; published recovery/disclosure and request-continuity gates passed. |
 | M3 | Released setup/auth/forms/history/Secret and credential management/logs/events; source queued/running refresh, native v0.1.7 Secret cleanup/retry and v0.1.8 LAN HTTPS/browser/URL acceptance. | No open listed M3 acceptance item; published installer, browser and controlled failure/security gates passed. |
-| M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | The human active-time/step trial and final evaluation reconciliation; published v0.1.12 accepted routing/system/default/retention checks. |
+| M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | The manual E2E walkthrough and final evaluation reconciliation; published v0.1.12 accepted routing/system/default/retention checks. |
 | M5–M8 | Native installer/release distribution portions of M7 are implemented and the Pi core install/reinstall/reboot run passed. | Application data/backup, public hosting, supported upgrades/automation and extended monitoring retain their separate requirements. |
 
 The two former status/restart E2E skips are removed: both are required assertions.
@@ -66,13 +66,13 @@ Manual application deployment remains relevant to the operator-effort baseline.
 - [x] Healthy v1/v2 and deliberately unhealthy v3 are distributed as native ARM64/AMD64 OCI images. **Evidence:** both published release bundles and `release.json`; a registry account is not required.
 - [x] Pinned K3s provisioning on the Pi reaches a Ready node and records version/configuration. **Evidence:** the published `v0.1.2` installer and reboot run. This replaces the earlier manual-K3s-install method, not the manual Helm comparison.
 - [x] A local manual Helm install/update/unhealthy-update/explicit-recovery procedure and results are recorded. **Evidence:** [local baseline](../tests/experiments/2026-10-14-local-m0-m1.md) and `tests/integration/helm-lifecycle.sh`. The dated raw local run was removed; its curated report is historical evidence.
-- [x] Repeat and retain the manual Helm functional baseline on the reference Pi with current pins/images and raw results. **Evidence:** [v0.1.3 Pi baseline](../tests/experiments/2026-11-23-core-acceptance.md#direct-helm-baseline-on-the-pi), exact commands, source/archive hashes, values, responses and history. Operator active time remains M4 work; the current repeated backend comparison is retained in the [evaluation](../tests/experiments/2026-11-26-core-evaluation.md).
+- [x] Repeat and retain the manual Helm functional baseline on the reference Pi with current pins/images and raw results. **Evidence:** [v0.1.3 Pi baseline](../tests/experiments/2026-11-23-core-acceptance.md#direct-helm-baseline-on-the-pi), exact commands, source/archive hashes, values, responses and history. Manual functional E2E acceptance remains M4 work; the current repeated backend comparison is retained in the [evaluation](../tests/experiments/2026-11-26-core-evaluation.md).
 - [x] Verify application access from another LAN device through the intended private route. **Evidence:** published v0.1.8, direct workstation hosts/CA trust, normal browser and actual app HTTPS, source/header/SNI/IPv6 isolation and reinstall/reboot retention. [Native report](../tests/experiments/2026-11-24-v0.1.8-native.md). Router wildcard DNS was not automated.
 - [x] Publish and verify the installer preflight exit-status correction. **Evidence:** unmodified v0.1.9 installer, all read-only preflight variants, fresh installation, normal trusted LAN browser/API flows, original session/identity/config retention across same-version rerun and actual reboot. [Native report](../tests/experiments/2026-11-24-v0.1.9-native.md). The v0.1.8 failure remains historical evidence.
 
 **Completion boundary:** host installation and reference-LAN runtime access are
 verified, including the corrected published v0.1.9 installer. Controlled
-system measurements are retained; the human operator comparison remains M4.
+system measurements are retained; manual functional E2E acceptance remains M4.
 
 ## M1 — Application chart (core)
 
@@ -178,13 +178,13 @@ Application data volumes remain outside this milestone.
 - [x] Retain the predefined targets/repetitions, equivalent cached API/manual Helm system comparison, resource/pull observations, environment identities and raw results. **Evidence:** [calibration dataset](../tests/experiments/2026-11-26-core-evaluation.md) and [v0.1.11 repetition](../tests/experiments/2026-11-27-v0.1.11-native.md).
 - [x] Validate the measured defaults and native hook presence through the unmodified published embedded platform chart on the reference Pi. **Evidence:** v0.1.11 omitted-resource Go/Nginx checks, load/lifecycle, reinstall/reboot and final cleanup audit.
 - [x] Accept published application-rollout HTTP continuity after correction. **Evidence:** unmodified v0.1.12 passed three update/rollback/restart trials plus broker replacement (2,400/2,400 app requests), steady Go/Nginx load, unhealthy-update restoration and same-version/reboot retention. [Native report](../tests/experiments/2026-11-27-v0.1.12-native.md). The failed v0.1.11 and controlled Pod-address traces remain retained.
-- [ ] Complete the human portion of the [minimum core evaluation](#minimum-core-evaluation-m4). **Acceptance:** actual Helm/UI operator steps and active/elapsed time, outcomes and equivalent task/cache preparation are recorded and reviewed. The [walkthrough](../tests/evaluation/HUMAN.md) is prepared; the CSV remains unfilled.
+- [ ] Complete the [manual E2E walkthrough](../tests/manual/README.md). **Acceptance:** actual installation/browser/LAN, UI/API lifecycle/recovery, reinstall/reboot and cleanup outcomes are recorded as Pass/Fail/Not run and reviewed. The 2026-12-03 scope revision replaces the timed human comparison; no operator-time or usability measurement is required or claimed.
 
 **Completion boundary:** supported healthy lifecycle and failed-update restoration
 are verified. The new failure/interruption matrix has source-cluster evidence;
 published v0.1.10 native acceptance is complete. The repeated system/resource
 dataset and native source-chart drain comparison are retained. Published v0.1.12 accepted the default/Service-routing correction and native
-lifecycle/load/restoration/retention checks. The human walkthrough and final
+lifecycle/load/restoration/retention checks. The manual E2E walkthrough and final
 evaluation reconciliation remain open. M5–M8 do not replace these core obligations.
 
 ## M5 — Application persistence and backup (extension)
@@ -277,7 +277,7 @@ evaluated against the lightweight core profile.
 - [ ] Dashboards cover deployment outcomes and duration, API errors and latency, restarts, ready replicas, and disk capacity. **Acceptance:** each dashboard displays measured platform data.
 - [ ] Alerts cover repeated deployment failures and sustained resource pressure. **Acceptance:** controlled failure scenarios trigger the expected alerts.
 - [ ] Functional, performance, and failure evaluation covers the implemented extensions. **Acceptance:** raw results and environment metadata are recorded according to the [evaluation plan](#tests-and-thesis-evaluation).
-- [ ] The manual-baseline comparison is repeated for extended workflows where applicable. **Acceptance:** operator steps, active time, and deployment timings use the same definitions as the core evaluation.
+- [ ] The system baseline and manual functional walkthrough cover extended workflows where applicable. **Acceptance:** repeated system measurements retain comparable workloads, while manual checks record actual functional outcomes.
 
 **Completion evidence:** reproducible extension results and measured
 observability overhead, supplementing the mandatory core evaluation.
@@ -289,8 +289,8 @@ compatibility passed in v0.1.3.
 
 1. The published recovery/security, measured-profile and routing cycles through
    v0.1.12 are accepted, with their source/native results retained separately.
-2. Perform the agreed human walkthrough last and retain actual steps, active/elapsed
-   time, outcomes and equivalent preparation. Automation does not supply this record.
+2. Perform the [manual E2E walkthrough](../tests/manual/README.md) and retain
+   actual functional outcomes, errors, retries and release/host/image identities.
 3. Review that record and reconcile final M4 evidence before closing issue #16.
    The core demonstration and summary follow; M5–M8 remain separate.
 
@@ -361,7 +361,7 @@ implemented M0–M4 workflows. The required dataset includes:
 - Deployment from public and private registries, valid and unhealthy updates, rollback with exact secret versions, restart, stateless scaling, and deletion.
 - Duplicate-request and client-disconnection handling, platform pod replacement with retained state, and interrupted or failed recovery with durable mutation blocking.
 - Authentication, secret non-disclosure, private route isolation, and continued application traffic during broker unavailability.
-- A comparison with the M0 manual Helm baseline using a stated definition of an operator step and recorded active operator time.
+- The retained system comparison with the M0 manual Helm baseline and a completed administrator manual E2E functional record. The timed human comparison was replaced on 2026-12-03; human operator effort is not measured.
 - Deployment and update duration with cold and cached pulls distinguished, failure detection and verified recovery time, and idle and loaded resource use.
 
 Measurements use recorded procedures, numerical acceptance targets, repetitions,
@@ -394,7 +394,7 @@ reference-host K3s runs provide evidence for the advertised deployment targets.
 Evaluation compares the platform with the same manual Helm deployment baseline.
 The full measurement set comprises:
 
-- Operator steps and active operator time under a stated step definition.
+- Manual end-to-end functional outcomes and supporting evidence; no human timing or operator-step measurement.
 - Deployment and update duration, with cold image pulls and cached runs separated.
 - Failure detection and verified recovery time.
 - Idle and loaded CPU, RAM, and disk use; M8 adds comparison with the full observability profile.

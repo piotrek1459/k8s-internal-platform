@@ -276,7 +276,8 @@ in native rollout acceptance. The [controlled correction study](../tests/experim
 separates the original failed trace, temporary native experiments and source CI
 from [published v0.1.12 native acceptance](../tests/experiments/2026-11-27-v0.1.12-native.md). The installed published
 configuration passed repeated rollout, broker-outage, load, restoration and
-reinstall/reboot checks; the human evaluation remains pending.
+reinstall/reboot checks. The [manual E2E walkthrough](../tests/manual/README.md)
+provides the current administrator acceptance procedure.
 
 ## SSH fallback, renewal and diagnosis
 

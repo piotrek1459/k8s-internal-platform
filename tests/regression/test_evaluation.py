@@ -30,7 +30,6 @@ def module(name):
 
 common = module('common')
 load = module('load')
-human = module('human')
 analyzer = module('analyze')
 
 
@@ -80,20 +79,6 @@ class EvaluationTests(unittest.TestCase):
                          {'cpuRequest': '75m', 'cpuLimit': '250m', 'memoryRequest': '48Mi', 'memoryLimit': '128Mi'})
         with self.assertRaises(ValueError):
             common.derive_reference_preset(0, 1)
-
-    def test_absent_human_data_remains_pending(self):
-        for value in (human.summarize(), human.summarize(EVALUATION / 'human.csv')):
-            self.assertEqual(value['status'], 'pending')
-            self.assertFalse(value['humanOperatorTimeMeasured'])
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / 'human.csv'
-            header = (EVALUATION / 'human.csv').read_text()
-            path.write_text(header + 't,p,0.1.10,ui,deploy-update-delete,1,20,30,5,true,true,\n')
-            self.assertEqual(human.summarize(path)['status'], 'incomplete')
-            path.write_text(path.read_text() + 't,p,0.1.10,helm,deploy-update-delete,2,25,40,6,false,true,\n')
-            result = human.summarize(path)
-            self.assertTrue(result['pairedTrialsComplete'])
-            self.assertFalse(result['allTasksSucceeded'])
 
     def test_invalid_numbers_are_not_statistics(self):
         for value in (float('nan'), float('inf'), -1, True):

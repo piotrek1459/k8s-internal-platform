@@ -1,6 +1,6 @@
 # Implementation status and next work
 
-Updated: 2026-11-27. This document distinguishes implemented behavior, executed
+Updated: 2026-12-03. This document distinguishes implemented behavior, executed
 verification and remaining scope. Plans and passing unit tests are not evidence
 of acceptance on every deployment target.
 
@@ -83,8 +83,10 @@ defaults and original session/identity/configuration retention through same-vers
 rerun and reboot passed. The [native report](../tests/experiments/2026-11-27-v0.1.12-native.md) retains all results.
 The original v0.1.11 trace remains failed; the controlled source study does not
 retroactively establish its exact internal timing or explain older login timeouts.
-Only the human active-time/step trial and final M4 reconciliation remain open.
-Automated timings never supply human measurements. These remain in
+The remaining administrator gate is the [manual E2E walkthrough](../tests/manual/README.md)
+and final M4 reconciliation. On 2026-12-03 this functional procedure replaced the
+timed Helm/UI comparison. No human operator-time or usability result is claimed.
+These remain in
 [issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) and the
 [audited checklists](milestones.md). Public routing, application volumes,
 verified backup/restore and upgrades retain separate boundaries.
@@ -93,8 +95,8 @@ verified backup/restore and upgrades retain separate boundaries.
 
 - The [v0.1.12 native report](../tests/experiments/2026-11-27-v0.1.12-native.md) accepts the unmodified published routing
   correction, repeated lifecycle/HTTP, load, failure restoration and retention.
-  Release E2E passed 27/0/0 with 115 verified HTTPS observations. The human
-  comparison remains pending.
+  Release E2E passed 27/0/0 with 115 verified HTTPS observations. The administrator
+  manual E2E result remains pending.
 - The [v0.1.11 native report](../tests/experiments/2026-11-27-v0.1.11-native.md) records unmodified published installation,
   omitted-resource default checks, embedded-chart request continuity, repeated
   measurements, retained identities/sessions across reinstall/reboot and cleanup.
@@ -102,7 +104,8 @@ verified backup/restore and upgrades retain separate boundaries.
 - The [2026-11-26 evaluation](../tests/experiments/2026-11-26-core-evaluation.md)
   retains the fixed plans, raw gzip traces, excluded collector attempts,
   native preset validation and old/source-chart rollout comparison. Evidence
-  integrity and recomputation run on every PR; the human record remains empty.
+  integrity and recomputation run on every PR. Historical reports retain the
+  original unmeasured human fields; the current manual gate is functional.
   [Source CI](https://github.com/piotrek1459/k8s-internal-platform/actions/runs/45832187594)
   passed 27/0/0, including 56 verified HTTPS requests across update/rollback,
   at runtime commit `2921645`; downloaded digest/JUnit/trace were verified.
@@ -210,12 +213,13 @@ reliability. Measurements must record release/source, host, pins and conditions.
 ## Next implementation order
 
 Published v0.1.12 completed the rollout correction and native acceptance cycle.
-No listed M0–M3 implementation/acceptance item remains open. The human comparison
-is the final M4 requirement.
+No listed M0–M3 implementation/acceptance item remains open. The manual functional
+E2E walkthrough and review are the final M4 requirements.
 
-1. Complete the [timed Helm/UI walkthrough](../tests/evaluation/HUMAN.md) using the
-   prepared v0.1.12 brief. Retain actual steps, active/elapsed time, outcomes and
-   equivalent task/cache preparation; automated durations do not supply this record.
+1. Complete the [manual E2E walkthrough](../tests/manual/README.md): published
+   installation, Mac browser/LAN setup, public-image UI lifecycle, bundled-image
+   API recovery, same-version reinstall, reboot and fixture cleanup. Record actual
+   Pass/Fail/Not run outcomes and deviations. No timing CSV is required.
 2. Review the record, reconcile final M4 evidence and close issue #16 when all
    criteria are met. Prepare the agreed core demonstration and summary afterward.
 3. Proceed to application volumes/verified backup restoration (M5), public hosting
