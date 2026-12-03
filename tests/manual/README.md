@@ -6,6 +6,11 @@ same-version reinstall, reboot, and fixture cleanup. Commands target **v0.1.12**
 on the reference ARM64 Raspberry Pi. No repository checkout, Docker, Go, Node.js,
 manual Helm deployment or operator-time measurement is required.
 
+The requested [LAN-first browser experience](../../docs/lan-onboarding-plan.md)
+is planned separately. This v0.1.12 procedure includes operator setup commands;
+it does not describe the future installer-managed onboarding flow. The replacement
+click-oriented guide will accompany the implemented feature.
+
 If installation and browser login already work through SSH, complete section 1,
 then continue at section 4. Existing administrator credentials remain in use.
 If certificates were already created, use section 5's verification commands;

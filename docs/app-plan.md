@@ -2,14 +2,17 @@
 
 Updated: 2026-12-03. Status: the published core functional/recovery/security
 workflows have reference-Pi acceptance and repeated system/resource data is retained;
-published v0.1.12 accepted the rollout correction; the manual E2E walkthrough is the final M4 gate. This document accompanies
+published v0.1.12 accepted the rollout correction. The new LAN-first onboarding
+feature and its browser/native acceptance remain before final core reconciliation. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
 scope and supplied university requirements. The plan records target requirements and does not contain thesis chapters.
 [Implementation status and next work](status.md) records current capabilities,
 verification evidence and known gaps.
 
 The rollout correction from PR #25 passed [published v0.1.12 Pi acceptance](../tests/experiments/2026-11-27-v0.1.12-native.md).
-The manual E2E result remains required before final core reconciliation/issue closure.
+The [LAN-first implementation plan](lan-onboarding-plan.md) records the new HTTP/HTTPS
+profiles, automatic app URLs, browser onboarding and deferred Pi acceptance. The
+feature and revised manual E2E result remain required before core issue closure.
 
 The broker, Svelte UI, application/platform charts and unified local workflow are
 implemented. Native installation, trusted LAN UI/API workflows, guarded recovery,
@@ -25,6 +28,7 @@ This file is the **index**. The detailed plan is split across focused documents:
 
 | Document | Covers |
 | --- | --- |
+| [lan-onboarding-plan.md](lan-onboarding-plan.md) | Planned installer-managed home HTTP/HTTPS, discovery, browser onboarding, isolation, source/CI validation and later release/Pi gates. |
 | [status.md](status.md) | Current implementation, known limitations, verification boundaries and immediate next work. |
 | [architecture.md](architecture.md) | System architecture: deployment targets, scope and delivery sequence, cluster layout, components, traffic paths, databases, permissions, and UI structure. |
 | [api-and-data.md](api-and-data.md) | Application contract (inputs, health, scaling, storage), platform data model, and the HTTP API with examples. |

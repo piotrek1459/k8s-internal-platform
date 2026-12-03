@@ -30,6 +30,12 @@ embedded first-party Helm chart.
 
 ## Known correctness and integration gaps
 
+The 2026-12-03 review adds [LAN-first onboarding](lan-onboarding-plan.md):
+installer-managed home HTTP/HTTPS, protected browser setup, automatic LAN app
+URLs and independent management/application source policies. This is planned
+implementation, not a released capability. The command-heavy v0.1.12 procedure
+remains a current-release operator reference until the new browser flow exists.
+
 The previous status/restart acceptance skips have been removed. E2E acceptance
 requires a non-empty suite with zero failures, zero skips and no expected-failure
 waivers; its summary records the tested source commit. Recovery no
@@ -83,8 +89,9 @@ defaults and original session/identity/configuration retention through same-vers
 rerun and reboot passed. The [native report](../tests/experiments/2026-11-27-v0.1.12-native.md) retains all results.
 The original v0.1.11 trace remains failed; the controlled source study does not
 retroactively establish its exact internal timing or explain older login timeouts.
-The remaining administrator gate is the [manual E2E walkthrough](../tests/manual/README.md)
-and final M4 reconciliation. On 2026-12-03 this functional procedure replaced the
+The new LAN-first onboarding feature, its released native/browser acceptance,
+the revised [manual E2E walkthrough](../tests/manual/README.md) and final M4
+reconciliation remain open. On 2026-12-03 this functional procedure replaced the
 timed Helm/UI comparison. No human operator-time or usability result is claimed.
 These remain in
 [issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) and the
@@ -212,17 +219,21 @@ reliability. Measurements must record release/source, host, pins and conditions.
 
 ## Next implementation order
 
-Published v0.1.12 completed the rollout correction and native acceptance cycle.
-No listed M0–M3 implementation/acceptance item remains open. The manual functional
-E2E walkthrough and review are the final M4 requirements.
+Published v0.1.12 completed its rollout correction and native acceptance cycle.
+The 2026-12-03 review adds installer-managed LAN onboarding and automatic app URLs;
+prior accepted criteria do not establish this new behavior.
 
-1. Complete the [manual E2E walkthrough](../tests/manual/README.md): published
-   installation, Mac browser/LAN setup, public-image UI lifecycle, bundled-image
-   API recovery, same-version reinstall, reboot and fixture cleanup. Record actual
-   Pass/Fail/Not run outcomes and deviations. No timing CSV is required.
-2. Review the record, reconcile final M4 evidence and close issue #16 when all
-   criteria are met. Prepare the agreed core demonstration and summary afterward.
-3. Proceed to application volumes/verified backup restoration (M5), public hosting
-   (M6), upgrades and extended observability under their separate criteria.
+1. Implement the [LAN-first plan](lan-onboarding-plan.md) while Pi access is
+   unavailable. Use isolated local/CI environments for both profiles and retain
+   explicit native-only uncertainties.
+2. Prepare one feature PR with passing fast and complete E2E checks. Administrator
+   review and merge precede publication; a plan or merged source is not Pi acceptance.
+3. When Pi access is available, the administrator manually dispatches Release from
+   the intended branch HEAD. Verify the exact published assets and source.
+4. Inventory the Pi, obtain any necessary reset authorization, and validate the
+   published installer, normal Mac browser workflows, automatic URLs/isolation,
+   same-version retention and reboot. Record actual outcomes and deviations.
+5. Reconcile the revised manual evidence and close issue #16 only when its gates
+   pass. Prepare the core demonstration/summary afterward. M5–M8 remain separate.
 
 The [milestone checklists](milestones.md) retain the complete project plan.
