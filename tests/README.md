@@ -17,7 +17,8 @@ changing production interfaces solely for test placement.
 | `tests/integration/` | Owned baseline cluster and direct Helm lifecycle experiment. | Explicit local invocation. |
 | `tests/e2e/` | Fresh platform build, API/browser workflows and release-bundle installation. | Nightly, manual and release gate. |
 | `tests/e2e/fixtures/workload/` | Controlled readiness and actual workload-origin requests; standard-library Go test image. | Fixture unit checks on every PR; real use in E2E. |
-| `tests/evaluation/` | Explicit reference-host lifecycle, pull/cache, cgroup/HTTP experiments and human timed walkthrough. | Opt-in Pi/workstation run; evidence regressions on every PR. |
+| `tests/evaluation/` | Explicit reference-host lifecycle, pull/cache and cgroup/HTTP system experiments. | Opt-in Pi/workstation run; evidence regressions on every PR. |
+| `tests/manual/` | Complete release-to-cleanup Mac/Pi manual E2E procedure and result checklist. | Administrator-run functional acceptance. |
 | `tests/experiments/` | Dated curated evidence and historical reports. | Documentation. |
 
 ## Fast regression checks on every pull request
@@ -265,7 +266,7 @@ retains repeated resource/system data, explicit native preset checks and old/sou
 chart request traces. The [v0.1.11 report](experiments/2026-11-27-v0.1.11-native.md)
 records published defaults, repeated lifecycle/load, trusted browser and retention
 checks, and the failed application-rollout continuity target (373/375). The [v0.1.12 report](experiments/2026-11-27-v0.1.12-native.md) accepts the published
-routing correction; the human timed walkthrough remains open. Artifact integrity, raw
+routing correction; the manual E2E walkthrough remains open. Artifact integrity, raw
 resource/lifecycle recomputation and preservation of the failed continuity outcome
 run on every PR. Helper failures and unconfirmed request timeouts remain
 separate observations rather than passing attempts or claimed fixes.
@@ -386,11 +387,13 @@ records why `x509 -checkhost` exit status was insufficient on OpenSSL 3.0 and th
 81-case regression results on OpenSSL 3.0.13 and 3.6.2. Valid private-CA-issued
 leaves remain accepted by installer identity checks without configuring OS trust.
 
-## Reference-host system and human evaluation
+## Reference-host system evaluation and manual acceptance
 
 The [evaluation guide](evaluation/README.md) defines explicit native commands,
 owned cleanup and retained raw evidence. The [fixed protocol](../docs/evaluation.md)
-separates system timings from the [human walkthrough](evaluation/HUMAN.md).
-No human measurements are inferred from automation. The fast Python suite
+separates system measurements from the [manual E2E walkthrough](manual/README.md).
+The latter provides every setup/lifecycle/cleanup command and a functional result
+checklist. The former timed human comparison and CSV tools were removed; no human
+operator-time or usability result is inferred. The fast Python suite
 checks incomplete data, invalid statistics, cache classification and fixture
 ownership without contacting or mutating a cluster.

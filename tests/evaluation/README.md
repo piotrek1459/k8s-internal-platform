@@ -132,19 +132,17 @@ A missing image reference with all layers present is **not** a fully cold pull;
 fully cold, partial-cache and all-content-cached results remain separate. A reset
 refusal is evidence and must not be bypassed by broad pruning.
 
-## Human trial
+## Manual functional acceptance
 
-The [short walkthrough](HUMAN.md) compares prepared equivalent Helm and UI tasks.
-Record actual observations in a private copy of [human.csv](human.csv). No rows
-means pending, never zero seconds. Validate a supplied result with:
+The [manual E2E walkthrough](../manual/README.md) replaces the timed human
+comparison as of 2026-12-03. It covers installation, normal Mac browser/LAN setup,
+public UI images, bundled API images, lifecycle/recovery, reinstall/reboot and
+cleanup. Record real functional outcomes in its Markdown checklist. No comparison
+CSV or human timing parser is required.
 
-```bash
-python3 tests/evaluation/human.py --input .local/human.csv --output .local/human-result.json
-```
-
-A paired result requires both methods, distinct order positions and valid active/
-elapsed time and step counts. The supplied observations remain a single
-administrator case study. Automated/backend timings cannot fill the human record.
+The original benchmark plan and curated results remain unchanged; their pending
+human fields describe the scope at collection. Automated backend timings remain
+system measurements and do not establish human operator time or usability.
 
 Curated raw JSONL may be retained as deterministic `.jsonl.gz` files. The analyzer
 reads those when the corresponding plaintext file is absent and hashes the expanded

@@ -1,15 +1,15 @@
 # Application platform plan (index)
 
-Updated: 2026-11-27. Status: the published core functional/recovery/security
+Updated: 2026-12-03. Status: the published core functional/recovery/security
 workflows have reference-Pi acceptance and repeated system/resource data is retained;
-published v0.1.12 accepted the rollout correction; the human trial is the final M4 gate. This document accompanies
+published v0.1.12 accepted the rollout correction; the manual E2E walkthrough is the final M4 gate. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
 scope and supplied university requirements. The plan records target requirements and does not contain thesis chapters.
 [Implementation status and next work](status.md) records current capabilities,
 verification evidence and known gaps.
 
 The rollout correction from PR #25 passed [published v0.1.12 Pi acceptance](../tests/experiments/2026-11-27-v0.1.12-native.md).
-The human comparison remains last before final core reconciliation/issue closure.
+The manual E2E result remains required before final core reconciliation/issue closure.
 
 The broker, Svelte UI, application/platform charts and unified local workflow are
 implemented. Native installation, trusted LAN UI/API workflows, guarded recovery,
@@ -104,9 +104,9 @@ agreed thesis requirements and cannot be inferred from a milestone label.
 UI/API contracts, restart, verified failed-update restoration and private image
 pulls are implemented. Bounded logs/events and owned-field drift reports are implemented in source.
 Published v0.1.10 passed native private LAN administration and the controlled
-failure/browser/security gate. Remaining core work is measured reference-host
-evaluation of the new published defaults/draining behavior and the agreed human
-timed walkthrough. Manual releases and nightly/API/browser acceptance are implemented.
+failure/browser/security gate. The published defaults/routing and reference-host system evaluation passed through
+v0.1.12. The remaining administrator acceptance uses the complete manual E2E
+walkthrough. Manual releases and nightly/API/browser acceptance are implemented.
 The [status report](status.md#next-implementation-order) defines that order.
 [Milestone acceptance](milestones.md#implementation-readiness-and-entry-criteria)
 continues to require evidence for hardware, networking, failure recovery and
@@ -119,6 +119,7 @@ records completed implementation separately from pending acceptance. Remaining
 core work is tracked in [issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16).
 Functional evidence is recorded in the [native report](../tests/experiments/2026-11-25-v0.1.10-native.md).
 The [evaluation protocol](evaluation.md) retains completed resource/system
-measurements and defines the remaining [short human walkthrough](../tests/evaluation/HUMAN.md).
-Automated timings cannot establish human active operator time; the corresponding
-record remains pending until the administrator performs the trial.
+measurements. The remaining [manual E2E walkthrough](../tests/manual/README.md)
+records functional outcomes from installation through cleanup. The timed human
+Helm/UI comparison was replaced on 2026-12-03; no operator-time or usability
+measurement is claimed.

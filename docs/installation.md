@@ -34,6 +34,9 @@ failed rollout trace; the [controlled study](../tests/experiments/2026-11-27-rol
 records the source correction. The preceding [v0.1.10 report](../tests/experiments/2026-11-25-v0.1.10-native.md)
 retains the native forced-restoration/disclosure matrix and earlier observations.
 
+For a complete Mac/Pi procedure with image references, UI/API lifecycle, LAN HTTPS,
+recovery and cleanup, follow the [manual E2E walkthrough](../tests/manual/README.md).
+
 ## 1. Prepare the host
 
 A 64-bit OS, systemd, enabled memory cgroups, at least 2 GiB RAM and 6 GiB free
@@ -209,7 +212,7 @@ registry resolution; the imported image is already available on the node.
 For UI deployment, supply an image available in a reachable public registry and
 built for the host architecture. The HTTP profile keeps the root filesystem
 read-only and supplies writable, Pod-local `/tmp` storage through application
-chart `0.1.1` and retained in source `0.1.2`. The temporary volume has a `64Mi` size limit and is discarded with
+chart `0.1.1` and retained in published chart `0.1.3`. The temporary volume has a `64Mi` size limit and is discarded with
 the Pod; it is not persistent application storage. Unprivileged Nginx on port
 `8080` with readiness path `/` is the reference compatibility check. Inspect
 the image, select its actual container port and readiness path, then deploy with

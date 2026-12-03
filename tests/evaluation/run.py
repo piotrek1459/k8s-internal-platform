@@ -269,7 +269,7 @@ class Experiment:
         acceptance = lifecycle_acceptance(self.timings, self.plan, include_failure)
         write_json(self.folder / 'summary.json', {'acceptance': acceptance, 'runID': self.run_id, 'planSHA256': canonical_hash(self.plan),
             'methods': results, 'failureScenariosIncluded': include_failure, 'humanOperatorTime': None,
-            'humanTrialStatus': 'pending', 'coreEvaluationComplete': False, 'ownedFixturesRemaining': self.owned,
+            'manualWalkthroughStatus': 'not-recorded', 'coreEvaluationComplete': False, 'ownedFixturesRemaining': self.owned,
             'originalApplicationsRetained': True})
         return acceptance['passed']
 
