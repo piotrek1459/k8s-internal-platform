@@ -1,5 +1,19 @@
-{{- if .Values.privateLAN.enabled }}
-{{- $lan := .Values.privateLAN }}
+{{- if or .Values.privateLAN.enabled .Values.home.enabled }}
+{{- $home := .Values.home.enabled }}
+{{- if and $home .Values.privateLAN.enabled }}{{ fail "home and supplied-certificate LAN modes are mutually exclusive" }}{{ end }}
+{{- if and $home (or (ne .Release.Name "platform") (ne .Release.Namespace "platform-system") (ne .Values.appsNamespace "platform-apps")) }}{{ fail "home profiles require the dedicated platform/platform-system installation" }}{{ end }}
+{{- $lan := deepCopy .Values.privateLAN }}
+{{- $class := "platform-private" }}
+{{- if $home }}
+{{- $_ := set $lan "address" .Values.home.address }}
+{{- $_ := set $lan "httpsPort" .Values.home.port }}
+{{- $_ := set $lan "tlsSecretName" "platform-private-tls" }}
+{{- $_ := set $lan "managementHostname" .Values.home.managementHostname }}
+{{- $_ := set $lan "applicationDomain" .Values.home.applicationDomain }}
+{{- $_ := set $lan "allowedCIDRs" (list .Values.home.subnet) }}
+{{- $class = "platform-home" }}
+{{- end }}
+{{- $tls := or (not $home) (eq .Values.home.profile "home-https") }}
 {{- if or (eq $lan.managementHostname $lan.applicationDomain) (hasSuffix (printf ".%s" $lan.applicationDomain) $lan.managementHostname) }}
 {{- fail "management hostname must be outside the application domain" }}
 {{- end }}
@@ -69,7 +83,7 @@ subjects:
 apiVersion: networking.k8s.io/v1
 kind: IngressClass
 metadata:
-  name: platform-private
+  name: {{ $class }}
 spec:
   controller: traefik.io/ingress-controller
 ---
@@ -78,8 +92,22 @@ kind: ConfigMap
 metadata:
   name: {{ .Release.Name }}-private
   namespace: {{ .Release.Namespace }}
+  {{- if $home }}
+  labels:
+    app.kubernetes.io/part-of: k8s-internal-platform
+    platform.local/installation-id: {{ .Values.home.installationID | quote }}
+  {{- end }}
 data:
   dynamic.yaml: |
+    {{- if $home }}
+    {{- $existing := lookup "v1" "ConfigMap" .Release.Namespace (printf "%s-private" .Release.Name) }}
+    {{- if $existing }}
+    {{- if ne (index $existing.metadata.labels "platform.local/installation-id") .Values.home.installationID }}{{ fail "existing home gateway ownership differs" }}{{ end }}
+    {{- index $existing.data "dynamic.yaml" | nindent 4 }}
+    {{- else }}
+    {{- .Values.home.gatewayConfiguration | nindent 4 }}
+    {{- end }}
+    {{- else }}
     http:
       middlewares:
         private-source:
@@ -93,6 +121,7 @@ data:
         default:
           minVersion: VersionTLS12
           sniStrict: true
+    {{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -133,14 +162,30 @@ spec:
             - --global.sendanonymoususage=false
             - --api.dashboard=false
             - --entrypoints.private.address={{ $lan.address }}:{{ $lan.httpsPort }}
+            {{- if $tls }}
             - --entrypoints.private.http.tls=true
+            {{- end }}
+            {{- if $home }}
+            - --entrypoints.private.http.middlewares=configuration-stamp@file,private-source@file
+            {{- if $tls }}
+            - --entrypoints.enrollment.address={{ $lan.address }}:8080
+            - --entrypoints.enrollment.forwardedheaders.insecure=false
+            {{- end }}
+            {{- else }}
             - --entrypoints.private.http.middlewares=private-source@file
+            {{- end }}
             - --entrypoints.private.forwardedheaders.insecure=false
+            {{- if $home }}
+            # Watch the projected volume directory: ConfigMap updates replace symlinks.
+            - --providers.file.directory=/configuration
+            - --providers.file.watch=true
+            {{- else }}
             - --providers.file.filename=/configuration/dynamic.yaml
+            {{- end }}
             - --providers.kubernetesingress=true
             # Keep upstream addresses stable while Kubernetes replaces app Pods.
             - --providers.kubernetesingress.nativelbbydefault=true
-            - --providers.kubernetesingress.ingressclass=platform-private
+            - --providers.kubernetesingress.ingressclass={{ $class }}
             - --providers.kubernetesingress.namespaces={{ .Release.Namespace }},{{ .Values.appsNamespace }}
             - --providers.kubernetesingress.labelselector=app.kubernetes.io/part-of=k8s-internal-platform
             - --entrypoints.health.address=127.0.0.1:9000
@@ -168,15 +213,20 @@ spec:
             periodSeconds: 20
           volumeMounts:
             - {name: configuration, mountPath: /configuration, readOnly: true}
+            {{- if $tls }}
             - {name: certificates, mountPath: /certificates, readOnly: true}
+            {{- end }}
       volumes:
         - name: configuration
           configMap:
             name: {{ .Release.Name }}-private
+        {{- if $tls }}
         - name: certificates
           secret:
             secretName: {{ $lan.tlsSecretName }}
             defaultMode: 0440
+        {{- end }}
+{{- if not $home }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -200,4 +250,5 @@ spec:
                 name: {{ .Release.Name }}
                 port:
                   name: http
+{{- end }}
 {{- end }}

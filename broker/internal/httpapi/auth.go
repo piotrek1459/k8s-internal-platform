@@ -39,7 +39,16 @@ func (r *Router) handleSetupStatus(w http.ResponseWriter, req *http.Request) {
 		writeError(w, r.cfg.Logger, requestID(req), err)
 		return
 	}
-	writeJSON(w, r.cfg.Logger, http.StatusOK, map[string]bool{"setupAvailable": available})
+	initialized := false
+	if r.cfg.Store != nil {
+		_, exists, err := r.cfg.Store.GetAdministrator(req.Context())
+		if err != nil {
+			writeError(w, r.cfg.Logger, requestID(req), err)
+			return
+		}
+		initialized = exists
+	}
+	writeJSON(w, r.cfg.Logger, http.StatusOK, map[string]bool{"setupAvailable": available, "initialized": initialized})
 }
 
 func (r *Router) handleSetup(w http.ResponseWriter, req *http.Request) {
@@ -80,7 +89,7 @@ func (r *Router) handleLogin(w http.ResponseWriter, req *http.Request) {
 }
 
 func (r *Router) handleLogout(w http.ResponseWriter, req *http.Request) {
-	if c, err := req.Cookie(sessionCookieName); err == nil {
+	if c, err := req.Cookie(r.sessionCookieName()); err == nil {
 		_ = r.cfg.Auth.Logout(req.Context(), c.Value)
 	}
 	// Clear the cookie regardless, so the browser does not keep sending it.
@@ -103,7 +112,7 @@ func (r *Router) handleMe(w http.ResponseWriter, req *http.Request) {
 // development or loopback bootstrap only, per docs/api-and-data.md.
 func (r *Router) sessionCookie(value string, expires time.Time) *http.Cookie {
 	c := &http.Cookie{
-		Name:     sessionCookieName,
+		Name:     r.sessionCookieName(),
 		Value:    value,
 		Path:     "/",
 		HttpOnly: true,
@@ -137,4 +146,11 @@ func bearerToken(req *http.Request) string {
 		return h[len(prefix):]
 	}
 	return ""
+}
+
+func (r *Router) sessionCookieName() string {
+	if r.cfg.PrivateNetwork.Profile == "home-https" {
+		return "__Host-platform_session"
+	}
+	return sessionCookieName
 }

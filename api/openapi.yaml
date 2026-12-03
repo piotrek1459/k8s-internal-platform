@@ -1,7 +1,7 @@
 # Management API contract for the Kubernetes application-deployment platform.
 #
 # This schema documents the implemented core/lifecycle API and credential
-# metadata and bounded application diagnostics. Settings, automation tokens, application
+# metadata, private network settings and bounded application diagnostics. Automation tokens, application
 # volumes and observability endpoints remain planned. Current implementation
 # remaining boundaries are recorded in docs/status.md; fixed contracts
 # are distinguished from planned features and host-specific acceptance.
@@ -37,6 +37,7 @@ tags:
   - name: secrets
   - name: registry-credentials
   - name: diagnostics
+  - name: network
 
 paths:
   /healthz:
@@ -140,6 +141,74 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Me" }
         "401": { $ref: "#/components/responses/Error" }
+
+  /api/v1/connection:
+    get:
+      tags: [network]
+      summary: Public connection and device enrollment information
+      security: []
+      description: Contains public URL/profile/CA identity only. No account or setup credential is returned.
+      responses:
+        "200":
+          description: Installation connection details.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConnectionInfo" }
+        "503": { $ref: "#/components/responses/Error" }
+
+  /ca.crt:
+    get:
+      tags: [network]
+      summary: Download the home HTTPS public certificate authority
+      security: []
+      responses:
+        "200":
+          description: PEM public CA; compare its fingerprint with the trusted installer output before trusting it.
+          content:
+            application/x-pem-file:
+              schema: { type: string }
+        "404": { description: This installation does not use a managed private CA. }
+        "503": { description: Public CA temporarily unavailable. }
+
+  /api/v1/network:
+    get:
+      tags: [network]
+      summary: Read the home configuration, versioned access policy and host observation
+      responses:
+        "200":
+          description: Configured policy and separately observed applied state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkState" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { description: Network settings are unavailable for this profile. }
+        "503": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [network]
+      summary: Replace independent management and application source policies
+      description: >-
+        Requires X-Requested-With and the current policy version. Ranges must be
+        distinct, canonical IPv4 CIDRs inside the installation subnet. A policy
+        excluding the actual administrator source is refused. Acceptance does
+        not imply gateway acknowledgement; read appliedVersion in network status.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NetworkPolicy" }
+      responses:
+        "202":
+          description: Saved policy; the host agent applies it asynchronously.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkPolicy" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { description: This profile has no managed network settings. }
+        "409": { description: Policy would exclude the current administrator or object ownership differs. }
+        "412": { description: Policy version changed; reload settings before retrying. }
+        "503": { $ref: "#/components/responses/Error" }
 
   /api/v1/system:
     get:
@@ -602,6 +671,11 @@ paths:
 
 components:
   securitySchemes:
+    homeSessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-platform_session
+      description: Home HTTPS uses a Secure, host-only, HttpOnly cookie at path /.
     sessionCookie:
       type: apiKey
       in: cookie
@@ -656,9 +730,10 @@ components:
 
     SetupStatus:
       type: object
-      required: [setupAvailable]
+      required: [setupAvailable, initialized]
       properties:
         setupAvailable: { type: boolean }
+        initialized: { type: boolean, description: "Whether an administrator already exists; no account details are exposed." }
 
     SetupRequest:
       type: object
@@ -691,14 +766,82 @@ components:
         capabilities:
           type: array
           items: { type: string }
-        privateNetwork:
+        privateNetwork: { $ref: "#/components/schemas/PrivateNetwork" }
+
+    PrivateNetwork:
+      type: object
+      description: Installation configuration; observation and client reachability are separate.
+      required: [managementHostname, applicationDomain]
+      properties:
+        managementHostname: { type: string }
+        applicationDomain: { type: string, description: "In home profiles, an installation-specific flat-name suffix, not a DNS zone." }
+        httpsPort: { type: integer, minimum: 1024, maximum: 65535, description: "Supplied-certificate legacy profile only." }
+        port: { type: integer, minimum: 1024, maximum: 65535 }
+        profile: { type: string, enum: [home-http, home-https] }
+        scheme: { type: string, enum: [http, https] }
+        address: { type: string, format: ipv4 }
+        subnet: { type: string }
+        interface: { type: string }
+
+    ConnectionInfo:
+      type: object
+      required: [profile, managementURL, encrypted]
+      properties:
+        profile: { type: string, enum: [ssh-only, provided-https, home-http, home-https] }
+        managementURL: { type: string, description: "Empty for the SSH-only profile." }
+        encrypted: { type: boolean }
+        discovery: { type: string, enum: [mdns] }
+        caFingerprint: { type: string, pattern: "^[a-f0-9]{64}$", description: "SHA-256 of DER-encoded public CA." }
+        caURL: { type: string }
+
+    NetworkPolicy:
+      type: object
+      additionalProperties: false
+      required: [version, managementCIDRs, applicationCIDRs]
+      properties:
+        version: { type: string, minLength: 1 }
+        managementCIDRs:
+          type: array
+          minItems: 1
+          maxItems: 16
+          uniqueItems: true
+          items: { type: string }
+        applicationCIDRs:
+          type: array
+          minItems: 1
+          maxItems: 16
+          uniqueItems: true
+          items: { type: string }
+
+    NetworkState:
+      type: object
+      required: [configuration, managementURL, policy, status]
+      properties:
+        configuration: { $ref: "#/components/schemas/PrivateNetwork" }
+        managementURL: { type: string, format: uri }
+        policy: { $ref: "#/components/schemas/NetworkPolicy" }
+        status:
           type: object
-          description: Configured private endpoint; does not establish DNS, certificate trust or reachability.
-          required: [managementHostname, applicationDomain, httpsPort]
+          required: [state]
           properties:
-            managementHostname: { type: string }
-            applicationDomain: { type: string }
-            httpsPort: { type: integer, minimum: 1024, maximum: 65535 }
+            state: { type: string, enum: [pending, ready, degraded] }
+            observedAt: { type: string, format: date-time }
+            appliedVersion: { type: string }
+            error: { type: string, description: "Bounded problem code; no command output or credentials." }
+            certificate:
+              type: object
+              properties:
+                expiresAt: { type: string }
+                fingerprint: { type: string }
+            names:
+              type: object
+              additionalProperties:
+                type: object
+                required: [applicationId, ingressUID, state]
+                properties:
+                  applicationId: { type: string }
+                  ingressUID: { type: string }
+                  state: { type: string, enum: [pending, published, conflict] }
 
     ImageInspectRequest:
       type: object
@@ -742,7 +885,7 @@ components:
       required: [mode]
       properties:
         mode: { type: string, enum: [internal, lan] }
-        hostname: { type: string }
+        hostname: { type: string, description: "Omit in home profiles for an automatically allocated stable LAN name." }
 
     Health:
       type: object
@@ -872,6 +1015,10 @@ components:
             revisionId: { type: string }
             hostname: { type: string }
             url: { type: string, format: uri }
+            discoveryState:
+              type: string
+              enum: [pending, published, unavailable]
+              description: Host publication and gateway acknowledgement, not proof of client reachability.
 
     ApplicationSummary:
       type: object
@@ -1079,3 +1226,4 @@ components:
 # locally (health and the credential-protected setup/session entry points).
 security:
   - sessionCookie: []
+  - homeSessionCookie: []

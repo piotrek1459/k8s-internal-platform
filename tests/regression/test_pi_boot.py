@@ -38,7 +38,7 @@ source "$1"
 STATE_ROOT="$2/state"
 preflight() { printf 'Host checks passed.\n'; }
 download() { printf 'Unexpected download\n' >&2; exit 99; }
-main --version v0.1.8 --check
+main --version v0.1.8 --profile ssh-only --check
 test -z "$WORK"
 test ! -e "$STATE_ROOT"
 ''', 'bash', str(ROOT / 'installer/install.sh'), directory], capture_output=True, text=True)
@@ -51,6 +51,6 @@ test ! -e "$STATE_ROOT"
 source "$1"
 STATE_ROOT="$2/state"
 preflight() { return 17; }
-main --version v0.1.8 --check
+main --version v0.1.8 --profile ssh-only --check
 ''', 'bash', str(ROOT / 'installer/install.sh'), directory], capture_output=True, text=True)
             self.assertEqual(result.returncode, 17, result.stderr)

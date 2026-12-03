@@ -15,8 +15,9 @@ import (
 
 // Client holds a Kubernetes clientset and the namespace the broker manages.
 type Client struct {
-	cs        kubernetes.Interface
-	namespace string
+	cs              kubernetes.Interface
+	namespace       string
+	networkIdentity string
 }
 
 // NewInCluster builds a Client from the pod's in-cluster configuration. It fails

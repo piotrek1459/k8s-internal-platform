@@ -24,12 +24,20 @@ def assemble(directory, version, commit, prerelease=False):
     # links to this release rather than leaving them broken outside a checkout.
     source_version = (Path(__file__).resolve().parent / "version.txt").read_text().strip()
     installer = directory / "install.sh"
-    installer.write_text(installer.read_text().replace("v" + source_version, "v" + version))
+    installer_text = installer.read_text().replace("v" + source_version, "v" + version)
+    if "HOME_PY_SOURCE=''" in installer_text:
+        home_source = (Path(__file__).resolve().parents[1] / "installer/home.py").read_text()
+        marker = "__PLATFORM_HOME_SOURCE__"
+        if marker in home_source:
+            raise ValueError("Invalid embedded helper delimiter")
+        embedded = 'HOME_PY_SOURCE="$(cat <<\'' + marker + "'\n" + home_source + "\n" + marker + '\n)"'
+        installer_text = installer_text.replace("HOME_PY_SOURCE=''", embedded, 1)
+    installer.write_text(installer_text)
     guide = directory / "INSTALL.md"
     guide_text = guide.read_text()
     # Documentation examples may advance independently of the source build's
     # fallback version. Derive their version from the guide's own declaration.
-    declaration = re.search(r"^The examples below use `(v[0-9]+\.[0-9]+\.[0-9]+)`\.", guide_text, re.MULTILINE)
+    declaration = re.search(r"^The examples below use `(v(?:[0-9]+\.[0-9]+\.[0-9]+|MAJOR\.MINOR\.PATCH))`\.", guide_text, re.MULTILINE)
     example = declaration[1] if declaration else "v" + source_version
     selected = "v" + version
     # Render runnable examples while retaining historical acceptance statements.

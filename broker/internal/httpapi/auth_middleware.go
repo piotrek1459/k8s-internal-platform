@@ -29,7 +29,7 @@ func (r *Router) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 	return r.requireCSRF(func(w http.ResponseWriter, req *http.Request) {
 		reqID := requestID(req)
 
-		cookie, err := req.Cookie(sessionCookieName)
+		cookie, err := req.Cookie(r.sessionCookieName())
 		if err != nil {
 			writeError(w, r.cfg.Logger, reqID, platform.Errorf(platform.CodeUnauthenticated, "authentication required"))
 			return

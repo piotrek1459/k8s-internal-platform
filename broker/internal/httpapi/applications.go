@@ -134,7 +134,9 @@ func (r *Router) handleCreateApp(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	spec, err := applications.ValidateCreate(toCreateInput(body))
+	in := toCreateInput(body)
+	in.Exposure = r.prepareExposure(body.Name, in.Exposure, true)
+	spec, err := applications.ValidateCreate(in)
 	if err != nil {
 		writeError(w, r.cfg.Logger, reqID, err)
 		return

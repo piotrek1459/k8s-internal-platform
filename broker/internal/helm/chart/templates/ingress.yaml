@@ -8,6 +8,9 @@ metadata:
     {{- include "application.labels" . | nindent 4 }}
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: {{ .Values.ingress.entrypoint | quote }}
+    {{- if eq .Values.ingress.className "platform-home" }}
+    traefik.ingress.kubernetes.io/router.middlewares: application-source@file
+    {{- end }}
     {{- if .Values.ingress.tls.enabled }}
     traefik.ingress.kubernetes.io/router.tls: "true"
     {{- end }}
