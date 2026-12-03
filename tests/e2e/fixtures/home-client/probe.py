@@ -37,7 +37,10 @@ call('POST','/auth/session',{'password':config['password']})
 path=Path('/fixture/probe.json')
 if sys.argv[1] in ('create','create-conflict'):
     accepted=mutation('POST','/apps',{'name':config['name']+'-probe','image':config['image1'],'profile':'http','containerPort':8080,'health':{'readinessPath':'/readyz'}})
-    result={'id':accepted['applicationId']};path.write_text(json.dumps(result));path.chmod(0o600)
+    # Only public app identity/URL is shared with the host runner. Native Linux
+    # bind mounts retain the container's root UID; the parent must read this
+    # record while credentials remain in the separate private client.json.
+    result={'id':accepted['applicationId']};path.write_text(json.dumps(result));path.chmod(0o644)
     deadline=time.monotonic()+180
     while True:
         app=call('GET','/apps/'+result['id'])
