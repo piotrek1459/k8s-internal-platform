@@ -55,7 +55,10 @@ func (c *Client) UpdateNetwork(ctx context.Context, policy platform.NetworkPolic
 	if current.ResourceVersion != policy.Version {
 		return policy, platform.Errorf(platform.CodeVersionConflict, "network policy changed; reload settings")
 	}
-	raw, err := json.Marshal(policy)
+	raw, err := json.Marshal(struct {
+		ManagementCIDRs  []string `json:"managementCIDRs"`
+		ApplicationCIDRs []string `json:"applicationCIDRs"`
+	}{policy.ManagementCIDRs, policy.ApplicationCIDRs})
 	if err != nil {
 		return policy, err
 	}
