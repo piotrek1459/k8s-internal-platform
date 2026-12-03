@@ -120,7 +120,8 @@ Coverage includes:
   mutation unlock, plus preserved previous application traffic.
 - Home HTTP/HTTPS profiles on real Traefik/Avahi, ordinary libc local names,
   HTTP insecure-context mutation keys and a normally trusted isolated browser.
-  UI default-LAN deploy/update/rollback/scale/restart/delete, cookie/origin separation,
+  Fresh installer-code browser setup/replay refusal, UI default-LAN
+  deploy/update/rollback/scale/restart/delete, cookie/origin separation,
   independent policies, forged-header refusal, self-lockout, name conflict/recovery,
   unprivileged agent restart and same-CA leaf renewal preserve application Pods.
   No home-profile resolver override or certificate-ignore flag is used. Physical

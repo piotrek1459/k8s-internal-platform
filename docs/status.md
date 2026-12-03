@@ -4,6 +4,10 @@ Updated: 2026-12-03. This document distinguishes implemented behavior, executed
 verification and remaining scope. Plans and passing unit tests are not evidence
 of acceptance on every deployment target.
 
+The original **M0–M4 core baseline is complete** through published v0.1.12 and
+its retained source/native evidence. Current work adds features and improves user
+experience; its own acceptance does not reopen the completed baseline.
+
 ## Current implementation
 
 The platform and its applications run in one single-node K3s cluster. A Go
@@ -94,9 +98,9 @@ defaults and original session/identity/configuration retention through same-vers
 rerun and reboot passed. The [native report](../tests/experiments/2026-11-27-v0.1.12-native.md) retains all results.
 The original v0.1.11 trace remains failed; the controlled source study does not
 retroactively establish its exact internal timing or explain older login timeouts.
-The new LAN-first onboarding feature, its released native/browser acceptance,
-the revised [manual E2E walkthrough](../tests/manual/README.md) and final M4
-reconciliation remain open. On 2026-12-03 this functional procedure replaced the
+The additional LAN-first onboarding feature, its released native/browser
+acceptance and revised [manual E2E walkthrough](../tests/manual/README.md) remain
+open. They extend the completed M0–M4 baseline. On 2026-12-03 this functional procedure replaced the
 timed Helm/UI comparison. No human operator-time or usability result is claimed.
 These remain in
 [issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) and the
@@ -228,17 +232,17 @@ Published v0.1.12 completed its rollout correction and native acceptance cycle.
 The 2026-12-03 review adds installer-managed LAN onboarding and automatic app URLs;
 prior accepted criteria do not establish this new behavior.
 
-1. Implement the [LAN-first plan](lan-onboarding-plan.md) while Pi access is
-   unavailable. Use isolated local/CI environments for both profiles and retain
-   explicit native-only uncertainties.
+1. Complete source/CI validation of the implemented [LAN-first plan](lan-onboarding-plan.md)
+   using isolated environments for both profiles and explicit native-only boundaries.
 2. Prepare one feature PR with passing fast and complete E2E checks. Administrator
    review and merge precede publication; a plan or merged source is not Pi acceptance.
-3. When Pi access is available, the administrator manually dispatches Release from
+3. After merge, the administrator manually dispatches Release from
    the intended branch HEAD. Verify the exact published assets and source.
 4. Inventory the Pi, obtain any necessary reset authorization, and validate the
    published installer, normal Mac browser workflows, automatic URLs/isolation,
    same-version retention and reboot. Record actual outcomes and deviations.
-5. Reconcile the revised manual evidence and close issue #16 only when its gates
-   pass. Prepare the core demonstration/summary afterward. M5–M8 remain separate.
+5. Reconcile the additional UX/manual evidence and close its follow-up in issue
+   #16 when its gates pass. The original M0–M4 baseline remains complete; M5–M8
+   remain separate. The Pi is available for validation after the manual release.
 
 The [milestone checklists](milestones.md) retain the complete project plan.

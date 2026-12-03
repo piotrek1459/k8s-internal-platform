@@ -33,6 +33,10 @@ def verify_home_lan(case, profile):
         e.fixture_image_tags.append(image)
     agent=e.name+'-home-agent';client=e.name+'-home-browser'
     configured=False
+    fresh_pvc=e.name+'-'+profile+'-metadata'
+    baseline_identity=e.client.get('/auth/me')['administratorId']
+    baseline_apps={a['id'] for a in e.client.get('/apps')['items']}
+    baseline_pvc=json.loads(e.kubectl('-n','platform-system','get','pvc','platform-metadata','-o','json').stdout)['metadata']['uid']
     with tempfile.TemporaryDirectory(prefix='platform-home-e2e-') as directory:
         folder=Path(directory);state=folder/'state';state.mkdir()
         original=json.loads(e.run(ROOT/'.local/bin/helm','--kubeconfig',e.config,'get','values','platform','-n','platform-system','-o','json',private=True).stdout)
@@ -53,6 +57,13 @@ def verify_home_lan(case, profile):
             e.management.__exit__(None,None,None)
             configured=True
             e.run(ROOT/'.local/bin/helm','--kubeconfig',e.config,'upgrade','platform',ROOT/'deploy/helm/platform','-n','platform-system','--reuse-values','--values',folder/'values.json','--atomic','--wait','--timeout','180s',timeout=420)
+            # Exercise protected first setup with fresh metadata. The baseline
+            # PVC remains untouched; this is an external fixture, not a product
+            # reset switch or an installer migration path.
+            kube.apply({'apiVersion':'v1','kind':'PersistentVolumeClaim','metadata':{'name':fresh_pvc,'namespace':'platform-system','labels':{'platform.local/e2e-run':e.name}},
+                'spec':{'accessModes':['ReadWriteOnce'],'resources':{'requests':{'storage':'256Mi'}}}})
+            e.kubectl('-n','platform-system','patch','deployment','platform','--type=strategic','-p',json.dumps({'spec':{'template':{'spec':{'volumes':[{'name':'metadata','persistentVolumeClaim':{'claimName':fresh_pvc}}]}}}}))
+            e.kubectl('-n','platform-system','rollout','status','deployment/platform','--timeout=180s')
             token=None
             for _ in range(60):
                 obj=kube.get('secret','platform-home-agent-token');home.owned(obj,c)
@@ -87,7 +98,7 @@ def verify_home_lan(case, profile):
                 result=e.kubectl('auth','can-i',verb,resource,'-n',namespace,'--as',account,check=False)
                 case.assertEqual(result.stdout.strip(),'no')
             url=('http' if profile=='home-http' else 'https')+'://'+c['managementHostname']+':'+str(c['port'])
-            cfg={'profile':profile,'url':url,'host':c['managementHostname'],'address':address,'password':e.password,'image1':e.image('v1'),'image2':e.image('v2'),'name':'home-'+secrets.token_hex(3)}
+            cfg={'profile':profile,'url':url,'host':c['managementHostname'],'address':address,'password':e.password,'setupCode':setup['token'],'image1':e.image('v1'),'image2':e.image('v2'),'name':'home-'+secrets.token_hex(3)}
             (folder/'client.json').write_text(json.dumps(cfg));(folder/'client.json').chmod(0o600)
             e.run('docker','run','-d','--name',client,'--network',network_name,'--hostname','owned-home-browser',
                 '-v',str(folder)+':/fixture','-v',str(ROOT/'tests/e2e/fixtures/home-client')+':/scripts:ro',image,private=True)
@@ -154,7 +165,7 @@ def verify_home_lan(case, profile):
             case.assertEqual({p['metadata']['uid'] for p in e.resource('pods',probe['id'])},before,'Host reconciliation replaced application Pods')
             e.run('docker','exec',client,'python','/scripts/probe.py','delete',private=True,timeout=400)
             case.assertEqual(e.resource('deployments,services,ingresses',probe['id']),[])
-            result['checks'] += ['owned name conflict and recovery without reallocation','agent restart without app replacement'] + (['automatic leaf renewal with unchanged CA and app Pods'] if profile=='home-https' else [])
+            result['checks'] += ['fresh installer-code browser setup and replay refusal','owned name conflict and recovery without reallocation','agent restart without app replacement'] + (['automatic leaf renewal with unchanged CA and app Pods'] if profile=='home-https' else [])
             e.record('Home profile: real Avahi/libc names, ordinary browser origin/trust and complete UI lifecycle passed',**result)
         finally:
             if configured:
@@ -162,6 +173,15 @@ def verify_home_lan(case, profile):
                 with contextlib.suppress(Exception):
                     status=json.loads(kube.get('configmap','platform-home-status')['data']['status.json'])
                     (e.artifacts/(profile+'-status.json')).write_text(json.dumps(status,indent=2))
+                # Preserve bounded process/endpoint evidence before a cleanup
+                # rollout replaces the broker. Never export Pod specs or Secrets.
+                with contextlib.suppress(Exception):
+                    pods=json.loads(e.kubectl('-n','platform-system','get','pods','-o','json').stdout)['items']
+                    witness=[{'name':p['metadata']['name'],'uid':p['metadata']['uid'],'phase':p.get('status',{}).get('phase'),
+                        'conditions':p.get('status',{}).get('conditions',[]),
+                        'containers':[{'name':v['name'],'ready':v.get('ready'),'restartCount':v.get('restartCount'),'state':v.get('state'),'lastState':v.get('lastState')} for v in p.get('status',{}).get('containerStatuses',[])]}
+                        for p in pods if p['metadata'].get('labels',{}).get('app.kubernetes.io/name') in ('platform','platform-private')]
+                    (e.artifacts/(profile+'-processes.json')).write_text(e.redact(json.dumps(witness,indent=2)))
                 if (folder/'browser-failure.txt').exists():
                     (e.artifacts/(profile+'-browser-failure.txt')).write_text(e.redact((folder/'browser-failure.txt').read_text()))
                 for name in (client,agent):e.run('docker','rm','-f',name,private=True,check=False)
@@ -170,7 +190,20 @@ def verify_home_lan(case, profile):
                 for record in ('app.json','probe.json'):
                     if (folder/record).exists():
                         app=json.loads((folder/record).read_text())['id']
-                        if any(a['id']==app for a in e.client.get('/apps')['items']):e.delete(app)
+                        remaining=e.resource('deployments,services,ingresses',app)
+                        if remaining:
+                            release='app-'+app.replace('_','-')
+                            for obj in remaining:
+                                case.assertEqual(obj['metadata'].get('labels',{}).get('app.kubernetes.io/part-of'),'k8s-internal-platform')
+                                case.assertEqual(obj['metadata'].get('annotations',{}).get('meta.helm.sh/release-name'),release)
+                            e.run(ROOT/'.local/bin/helm','--kubeconfig',e.config,'uninstall',release,'-n','platform-apps','--wait','--timeout','60s',timeout=120)
+                case.assertEqual(e.client.get('/auth/me')['administratorId'],baseline_identity,'Baseline account/session changed')
+                case.assertEqual({a['id'] for a in e.client.get('/apps')['items']},baseline_apps,'Baseline applications changed')
+                case.assertEqual(json.loads(e.kubectl('-n','platform-system','get','pvc','platform-metadata','-o','json').stdout)['metadata']['uid'],baseline_pvc)
+                pvc=json.loads(e.kubectl('-n','platform-system','get','pvc',fresh_pvc,'--ignore-not-found','-o','json').stdout or 'null')
+                if pvc:
+                    case.assertEqual(pvc['metadata'].get('labels',{}).get('platform.local/e2e-run'),e.name)
+                    e.kubectl('-n','platform-system','delete','pvc',fresh_pvc)
             for name in ('platform-home-bootstrap','platform-private-tls'):
                 obj=kube.find('secret',name)
                 if obj:

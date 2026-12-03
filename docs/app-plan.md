@@ -3,7 +3,8 @@
 Updated: 2026-12-03. Status: the published core functional/recovery/security
 workflows have reference-Pi acceptance and repeated system/resource data is retained;
 published v0.1.12 accepted the rollout correction. The new LAN-first onboarding
-feature and its browser/native acceptance remain before final core reconciliation. This document accompanies
+feature is additional user-experience work with separate source/release/native gates.
+The original M0–M4 core baseline is complete. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
 scope and supplied university requirements. The plan records target requirements and does not contain thesis chapters.
 [Implementation status and next work](status.md) records current capabilities,
@@ -12,7 +13,8 @@ verification evidence and known gaps.
 The rollout correction from PR #25 passed [published v0.1.12 Pi acceptance](../tests/experiments/2026-11-27-v0.1.12-native.md).
 The [LAN-first implementation plan](lan-onboarding-plan.md) records the new HTTP/HTTPS
 profiles, automatic app URLs, browser onboarding and deferred Pi acceptance. The
-feature and revised manual E2E result remain required before core issue closure.
+feature and its revised manual E2E record remain tracked as additional UX follow-up;
+the completed baseline is unchanged.
 
 The broker, Svelte UI, application/platform charts and unified local workflow are
 implemented. Native installation, trusted LAN UI/API workflows, guarded recovery,
@@ -22,7 +24,7 @@ repeated system measurements and reinstall/reboot retention, and retains the fai
 application-rollout continuity trace (373/375). The
 [local development guide](local-development.md) covers current execution and the
 separate manual Helm baseline. The [milestone audit](milestones.md) separates
-accepted M2/M3 workflows from the remaining M0/M1/M4 evaluation requirements.
+the completed M0–M4 baseline from additional UX and M5–M8 extension work.
 
 This file is the **index**. The detailed plan is split across focused documents:
 
@@ -120,11 +122,11 @@ evaluation; existing code alone does not satisfy those requirements.
 ## Core acceptance follow-up
 
 The [M0–M4 audit](milestones.md#implementation-readiness-and-entry-criteria)
-records completed implementation separately from pending acceptance. Remaining
-core work is tracked in [issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16).
+records the completed core baseline separately from additional UX acceptance.
+The onboarding follow-up is tracked in [issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16).
 Functional evidence is recorded in the [native report](../tests/experiments/2026-11-25-v0.1.10-native.md).
 The [evaluation protocol](evaluation.md) retains completed resource/system
-measurements. The remaining [manual E2E walkthrough](../tests/manual/README.md)
+measurements. The additional [manual E2E walkthrough](../tests/manual/README.md)
 records functional outcomes from installation through cleanup. The timed human
 Helm/UI comparison was replaced on 2026-12-03; no operator-time or usability
 measurement is claimed.

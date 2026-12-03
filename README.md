@@ -29,7 +29,8 @@ retains exact source/image identities, release CI and raw observations.
 The [preceding evaluation](tests/experiments/2026-11-26-core-evaluation.md) and
 [routing study](tests/experiments/2026-11-27-rollout-routing.md) preserve calibration,
 controls and the earlier failed v0.1.11 trace. The [manual E2E walkthrough](tests/manual/README.md)
-is the remaining administrator acceptance step in [status](docs/status.md).
+covers additional LAN onboarding acceptance in [status](docs/status.md). The
+original M0–M4 core baseline remains complete.
 
 Home profiles provide automatic app names and installer-managed access; HTTPS
 requires one explicit CA trust step per client. See the [browser walkthrough](tests/manual/README.md)

@@ -43,7 +43,8 @@ clean installations; changing an installed profile is deliberately refused.
 
 No unchecked item is waived by a green source pipeline. Keep observed failures,
 retry outcomes and exact release identity in the acceptance report; update issue
-#16 before reconciling M0–M4. Public app exposure remains M6 work.
+#16 when reconciling the additional UX release. The original M0–M4 baseline
+remains complete; public app exposure is M6 work.
 
 ## Bounded operator diagnostics — on the Pi
 

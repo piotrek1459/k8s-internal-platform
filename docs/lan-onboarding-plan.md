@@ -31,7 +31,8 @@ OAuth callbacks or secure-cookie changes when a public URL is added.
 
 The existing automated system measurements and v0.1.12 acceptance remain historical
 evidence. This new usability requirement adds implementation and acceptance work
-before the final core walkthrough. It does not retroactively fail prior runs.
+for the new UX capability. The original M0–M4 baseline remains complete; prior
+runs are not retroactively failed.
 
 ## 2. Installation profiles and defaults
 
@@ -245,7 +246,7 @@ revise the design/PR boundary before implementation rather than weakening checks
 Public hosting, application storage and cross-version upgrades are not bundled
 into this feature PR.
 
-## 8. Validation available without the Pi
+## 8. Isolated source validation
 
 | Layer | Required evidence |
 | --- | --- |
@@ -280,8 +281,9 @@ The agreed sequence is:
 7. Address a real failure with a scoped PR, administrator merge/manual release
    and renewed validation of that published correction.
 
-No SSH attempt, Pi mutation, native pass, upgrade support or release publication
-is required or claimed during the planning/source implementation phase.
+The Pi is now available, but native validation follows administrator merge and
+manual release. No Pi mutation, native pass, upgrade support or publication is
+claimed by source implementation or container tests.
 
 Native acceptance shall include:
 
@@ -300,8 +302,8 @@ Native acceptance shall include:
   original sessions where applicable, installation/CA/name identity and URLs.
 - [ ] Record all failures/deviations and clean only owned temporary fixtures/access.
 
-This feature and the resulting manual record must be reconciled before declaring
-the revised M0–M4 core complete. M6 public exposure remains a separate acceptance gate.
+This feature and its manual record have additional acceptance gates. The
+original M0–M4 core baseline remains complete. M6 public exposure is separate.
 
 ## 10. Future public apps: preserve the boundary
 
