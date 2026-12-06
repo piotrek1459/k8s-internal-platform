@@ -251,9 +251,25 @@ class StandaloneHomeInstallerTests(unittest.TestCase):
             # No sibling helper is present: the downloaded installer is standalone.
             result=subprocess.run(['bash','-c','source "$1"; home_source','bash',str(installer)],capture_output=True,check=True,text=True)
             self.assertEqual(result.stdout.strip(),(ROOT/'installer/home.py').read_text().strip())
+            # A downloaded release must retain its checksummed helper even if
+            # an unrelated/stale helper is present in the download directory.
+            (folder/'home.py').write_text('raise RuntimeError("adjacent-helper-selected")\n')
+            result=subprocess.run(['bash','-c','source "$1"; home_source','bash',str(installer)],capture_output=True,check=True,text=True)
+            self.assertEqual(result.stdout.strip(),(ROOT/'installer/home.py').read_text().strip())
             guide=(folder/'INSTALL.md').read_text()
             self.assertIn('--version v9.8.7 --profile home-http',guide)
             self.assertNotIn('/download/vMAJOR.MINOR.PATCH/',guide)
+
+    def test_source_checkout_requires_its_helper_when_none_is_embedded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory);installer=folder/'install.sh'
+            installer.write_text((ROOT/'installer/install.sh').read_text())
+            result=subprocess.run(['bash','-c','source "$1"; home_source','bash',str(installer)],capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn('Home network helper is unavailable',result.stderr)
+            (folder/'home.py').write_text((ROOT/'installer/home.py').read_text())
+            result=subprocess.run(['bash','-c','source "$1"; home_source','bash',str(installer)],capture_output=True,check=True,text=True)
+            self.assertEqual(result.stdout.strip(),(ROOT/'installer/home.py').read_text().strip())
 
 class PublisherOwnershipTests(unittest.TestCase):
     def test_conflicts_are_retried_and_only_tracked_removed_names_are_freed(self):

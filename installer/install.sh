@@ -19,9 +19,13 @@ RENEW_SETUP=false
 # The release assembler embeds the reviewed Python source before checksumming.
 HOME_PY_SOURCE=''
 home_source() {
+    # Published installers use only the helper covered by their own checksum.
+    # An adjacent file is a development-checkout fallback, never an override.
+    if [[ -n "$HOME_PY_SOURCE" ]]; then printf '%s' "$HOME_PY_SOURCE"; return; fi
     local sibling
     sibling="$(dirname "${BASH_SOURCE[0]}")/home.py"
-    if [[ -f "$sibling" ]]; then cat "$sibling"; else printf '%s' "$HOME_PY_SOURCE"; fi
+    [[ -f "$sibling" ]] || fail 'Home network helper is unavailable; use the complete source checkout or the verified release installer.'
+    cat "$sibling"
 }
 home_tool() { python3 -c "$(home_source)" "$@"; }
 home_configuration() {
