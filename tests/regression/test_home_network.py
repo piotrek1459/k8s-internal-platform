@@ -172,6 +172,46 @@ class HomePKITests(unittest.TestCase):
                 self.assertEqual(kube.objects[('secret', name)], saved)
 
 
+class HomePodNetworkReadinessTests(unittest.TestCase):
+    def test_waits_for_the_single_nodes_assigned_pod_network(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory)
+            kube = FakeKube()
+            home.prepare(config(), state, kube)
+            observations = [
+                {'items': [{}]},
+                {'items': [{'spec': {}}]},
+                {'items': [{'spec': {'podCIDR': '10.42.0.0/24'}}]},
+            ]
+            with patch.object(kube, 'get', side_effect=observations) as get, patch.object(home.time, 'sleep') as sleep:
+                result = home.values(config(), state, kube)
+            self.assertEqual(result['home']['gatewaySourceAddress'], '10.42.0.1')
+            self.assertEqual(get.call_count, 3)
+            self.assertEqual(sleep.call_count, 2)
+
+    def test_missing_pod_network_has_a_bounded_actionable_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory)
+            kube = FakeKube()
+            home.prepare(config(), state, kube)
+            with patch.object(kube, 'get', return_value={'items': [{'spec': {}}]}), patch.object(home.time, 'monotonic', side_effect=[0, 30]), self.assertRaisesRegex(RuntimeError, 'managed_pod_network_not_ready'):
+                home.values(config(), state, kube)
+
+    def test_assigned_invalid_or_multiple_node_networks_are_not_retried(self):
+        cases = [
+            ([{'spec': {'podCIDR': '10.99.0.0/24'}}], 'unexpected_managed_pod_network'),
+            ([{'spec': {'podCIDR': '10.42.0.0/24'}}] * 2, 'home_requires_one_managed_node'),
+        ]
+        for nodes, error in cases:
+            with self.subTest(nodes=nodes), tempfile.TemporaryDirectory() as directory:
+                state = Path(directory)
+                kube = FakeKube()
+                home.prepare(config(), state, kube)
+                with patch.object(kube, 'get', return_value={'items': nodes}), patch.object(home.time, 'sleep') as sleep, self.assertRaisesRegex(ValueError, error):
+                    home.values(config(), state, kube)
+                sleep.assert_not_called()
+
+
 class HomeRouteOwnershipTests(unittest.TestCase):
     def fixture(self):
         app = 'app_' + 'a'*16;name = 'app-' + app.replace('_', '-')

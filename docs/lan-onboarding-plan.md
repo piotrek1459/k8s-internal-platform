@@ -1,8 +1,8 @@
 # LAN-first installation and browser onboarding — implementation plan
 
-Updated: 2026-12-06. Status: source implementation and initial 29-case source
-acceptance complete; final PR checks and published native acceptance are separate
-gates. The [source record](../tests/experiments/2026-12-06-home-onboarding-source.md)
+Updated: 2026-12-06. Status: PR #27 merged and v0.1.13 published; native acceptance
+is partial and requires an installer correction. The [native record](../tests/experiments/2026-12-06-v0.1.13-home-native.md)
+retains results and pending gates. The [source record](../tests/experiments/2026-12-06-home-onboarding-source.md)
 identifies the tested revisions. [Implementation details](home-network.md)
 record the selected contracts. This plan records the requested replacement of routine SSH/Kubernetes
 network setup with installer-managed LAN access and browser application management.
@@ -272,7 +272,7 @@ The agreed sequence is:
 1. Implement and validate the feature locally/CI before native installation.
 2. Prepare the feature PR with exact test evidence and remaining native gates.
    The administrator reviews and merges it.
-3. The Pi is available. The administrator manually dispatches Release
+3. The administrator manually dispatches Release
    from the intended branch HEAD. Neither PR nor merge publishes automatically.
 4. Verify the exact published assets/source/image digests and CI artifact results.
 5. Inventory the current Pi. Cross-version installation remains refused: use a
@@ -283,16 +283,19 @@ The agreed sequence is:
 7. Address a real failure with a scoped PR, administrator merge/manual release
    and renewed validation of that published correction.
 
-The Pi is now available, but native validation follows administrator merge and
-manual release. No Pi mutation, native pass, upgrade support or publication is
-claimed by source implementation or container tests.
+PR #27 and manual v0.1.13 publication completed this sequence through initial
+native validation. Both browser workflows and HTTP retention passed, but the
+first fresh HTTP installation failed before retry. The source Pod CIDR guard
+requires its own corrective release/native cycle. SSH subsequently became
+unreachable; remaining physical checks resume when access returns.
 
 Native acceptance shall include:
 
 - [ ] Fresh HTTP-profile installation prints a working IP address and protected
   setup instructions; the Mac completes normal browser setup without a tunnel.
-- [ ] Fresh HTTPS profile provisions the gateway/PKI; guided device trust yields
+- [x] Fresh HTTPS profile provisions the gateway/PKI; guided device trust yields
   warning-free login and app access without manual certificate generation.
+  **Evidence:** v0.1.13 first-attempt installation and ordinary trusted Mac Chromium workflow.
 - [ ] A new public reference image deploys through the UI with a generated LAN URL;
   the Mac opens it without hosts-file edits. Verify a second supported LAN device.
 - [ ] Verify real multicast/name collision behavior and report guest/VLAN limitations.

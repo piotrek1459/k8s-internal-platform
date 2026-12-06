@@ -249,10 +249,21 @@ def prepare(config, state, kube, renew_setup=False):
 def values(config, state, kube):
     # Kube-proxy may SNAT host-network -> ClusterIP traffic to the node's CNI
     # bridge. Trust only that reserved host address, never the Pod CIDR.
-    nodes = kube.get('node')['items']
-    if len(nodes) != 1:
-        raise ValueError('home_requires_one_managed_node')
-    pod_network = ipaddress.ip_network(nodes[0]['spec']['podCIDR'])
+    # Kubelet Ready can precede allocation of the PodCIDR on a fresh
+    # native node. Wait only for that missing field; reject invalid topology or
+    # an assigned unexpected network immediately.
+    deadline = time.monotonic() + 30
+    while True:
+        nodes = kube.get('node')['items']
+        if len(nodes) != 1:
+            raise ValueError('home_requires_one_managed_node')
+        cidr = nodes[0].get('spec', {}).get('podCIDR')
+        if cidr:
+            break
+        if time.monotonic() >= deadline:
+            raise RuntimeError('managed_pod_network_not_ready')
+        time.sleep(1)
+    pod_network = ipaddress.ip_network(cidr)
     if pod_network.version != 4 or not pod_network.subnet_of(ipaddress.ip_network('10.42.0.0/16')) or pod_network.num_addresses < 4:
         raise ValueError('unexpected_managed_pod_network')
     proxy = str(pod_network.network_address + 1)

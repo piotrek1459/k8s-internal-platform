@@ -199,6 +199,9 @@ broker crash recovery.
 The [2026-12-06 home-onboarding source record](experiments/2026-12-06-home-onboarding-source.md)
 retains 29 passing cases, both fresh home profiles, the artifact digest and the
 separate final-PR/native gates. It does not record a published home-profile Pi pass.
+The [v0.1.13 native record](experiments/2026-12-06-v0.1.13-home-native.md)
+separately records both real Mac browser workflows, HTTP reinstall/reboot
+retention, the failed first HTTP installation and outstanding hardware gates.
 
 | Report | Scope |
 | --- | --- |
