@@ -86,6 +86,11 @@ identify the owned `platform-e2e-*` resources for inspection.
 Local UI checks and E2E startup both run `npm ci` in `web/`. Run them serially in
 one checkout or use separate worktrees. GitHub jobs already use separate workspaces.
 
+CI summarizes strict acceptance before uploading artifacts. Uploads have a
+five-minute timeout so an upload stall cannot consume the remaining job budget
+before the summary runs. Upload failure still fails the workflow; missing or
+invalid test evidence is never accepted.
+
 Coverage includes:
 
 - Invalid/valid browser bootstrap, login, logout, CSRF and consumed-token rejection.
