@@ -1,0 +1,121 @@
+{{- if .Values.home.enabled }}
+{{- $home := .Values.home }}
+{{- range $name := list "platform-home-access" "platform-home-status" "platform-home-public" }}
+{{- $existing := lookup "v1" "ConfigMap" $.Release.Namespace $name }}
+{{- if and $existing (ne (index $existing.metadata.labels "platform.local/installation-id") $home.installationID) }}{{ fail "existing home object ownership differs" }}{{ end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app.kubernetes.io/part-of: k8s-internal-platform
+    platform.local/installation-id: {{ $home.installationID | quote }}
+data:
+  {{- if eq $name "platform-home-access" }}
+  policy.json: {{ if $existing }}{{ index $existing.data "policy.json" | quote }}{{ else }}{{ dict "managementCIDRs" $home.managementCIDRs "applicationCIDRs" $home.applicationCIDRs | toJson | quote }}{{ end }}
+  {{- else if eq $name "platform-home-status" }}
+  status.json: {{ if $existing }}{{ index $existing.data "status.json" | quote }}{{ else }}'{"state":"pending"}'{{ end }}
+  {{- else }}
+  ca.crt: {{ $home.caCertificate | quote }}
+  {{- end }}
+---
+{{- end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: platform-home-agent
+  namespace: {{ .Release.Namespace }}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: platform-home-agent-token
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/part-of: k8s-internal-platform
+    platform.local/installation-id: {{ $home.installationID | quote }}
+  annotations:
+    kubernetes.io/service-account.name: platform-home-agent
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: platform-home-agent
+  namespace: {{ .Release.Namespace }}
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["platform-home-access", "platform-home-status", "platform-private"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["platform-home-status", "platform-private"]
+    verbs: ["update"]
+  {{- if eq $home.profile "home-https" }}
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["platform-private-tls"]
+    verbs: ["get", "update"]
+  {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-home-agent
+  namespace: {{ .Release.Namespace }}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: platform-home-agent}
+subjects:
+  - {kind: ServiceAccount, name: platform-home-agent, namespace: {{ .Release.Namespace }}}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: platform-home-agent-read
+  namespace: {{ .Values.appsNamespace }}
+rules:
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-home-agent-read
+  namespace: {{ .Values.appsNamespace }}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: platform-home-agent-read}
+subjects:
+  - {kind: ServiceAccount, name: platform-home-agent, namespace: {{ .Release.Namespace }}}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: platform-home-network
+  namespace: {{ .Release.Namespace }}
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["platform-home-access", "platform-home-status"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["platform-home-access"]
+    verbs: ["update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-home-network
+  namespace: {{ .Release.Namespace }}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: platform-home-network}
+subjects:
+  - {kind: ServiceAccount, name: {{ .Release.Name }}-broker, namespace: {{ .Release.Namespace }}}
+{{- end }}

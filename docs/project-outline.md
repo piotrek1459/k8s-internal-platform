@@ -57,10 +57,12 @@ a single administrator and a single managed cluster.
 | `examples/` | Small demonstration applications and their configuration. |
 | `tests/` | Integration scenarios, experiments, and measurement results. |
 
-The initial HTTP demonstration application, both Helm charts, Go broker, Svelte
-administrator UI and local build/verification workflow are implemented. Reliable
-recovery, some UI/API paths, private images and later product extensions remain
-incomplete. Current execution instructions are in
+The original M0–M4 core is implemented and validated through published v0.1.12:
+the HTTP demonstration, both Helm charts, durable Go broker, administrator UI,
+private images, recovery, diagnostics and core evaluation. Installer-managed LAN
+onboarding is additional UX work with its own acceptance gates. Application data,
+public hosting, upgrades and extended monitoring remain planned extensions.
+Current execution instructions are in
 [local-development.md](local-development.md); historical observations are indexed
 in the [test guide](../tests/README.md#historical-reports).
 

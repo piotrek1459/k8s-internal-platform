@@ -101,3 +101,4 @@ print("Private controller uses native Service routing within its class/namespace
 fi
 
 
+python3 "$PLATFORM_ROOT/tests/checks/home.py" "$PLATFORM_HELM"

@@ -372,8 +372,13 @@ def verify_private_lan(case):
                     client.mutate('POST','/apps/'+app+'/rollback',{'version':client.get('/apps/'+app)['version'],'revisionId':previous})
                     wait_version(hostname,'v1')
                     wait_retired_pods(case, app, old)
+            # Restoring the provider template replaces the gateway Pod. Its
+            # process ping can be Ready before the TLS/file provider is loaded.
+            # Establish real verified transport before the missing-route probe.
+            wait_http(200)
             case.assertEqual(e.resource('ingresses',internal),[])
-            case.assertEqual(client.fetch('/version',host='internal.apps.home.arpa')[1],404)
+            error,code,_=client.fetch('/version',host='internal.apps.home.arpa')
+            case.assertEqual((error,code),(0,404),'Missing-route check requires a real HTTP 404, not a transport failure')
             verify_public_listener_refusal(case)
             with socket.socket(socket.AF_INET6,socket.SOCK_STREAM) as probe:
                 probe.settimeout(2)

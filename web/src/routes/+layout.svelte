@@ -7,7 +7,7 @@
 	let { children }: Props = $props();
 
 	// Routes that don't show the sidebar (unauthenticated).
-	const bare = ['/setup', '/login'];
+	const bare = ['/setup', '/login', '/connect'];
 	const showSidebar = $derived(!bare.some(p => page.url.pathname.startsWith(p)));
 </script>
 

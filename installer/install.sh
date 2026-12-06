@@ -7,11 +7,183 @@ TOOL_ROOT=/usr/local/lib/k8s-internal-platform
 KUBECONFIG_PATH=/etc/rancher/k3s/k3s.yaml
 WORK=
 LAN_CONFIG=
+HOME_PROFILE=
+HOME_INTERFACE=
+HOME_ADDRESS=
+HOME_PORT=
+MANAGEMENT_CIDRS=
+APPLICATION_CIDRS=
+HOME_JSON=
+RENEW_SETUP=false
+
+# The release assembler embeds the reviewed Python source before checksumming.
+HOME_PY_SOURCE=''
+home_source() {
+    # Published installers use only the helper covered by their own checksum.
+    # An adjacent file is a development-checkout fallback, never an override.
+    if [[ -n "$HOME_PY_SOURCE" ]]; then printf '%s' "$HOME_PY_SOURCE"; return; fi
+    local sibling
+    sibling="$(dirname "${BASH_SOURCE[0]}")/home.py"
+    [[ -f "$sibling" ]] || fail 'Home network helper is unavailable; use the complete source checkout or the verified release installer.'
+    cat "$sibling"
+}
+home_tool() { python3 -c "$(home_source)" "$@"; }
+home_configuration() {
+    local options=(configure --profile "$HOME_PROFILE" --state "$STATE_ROOT")
+    [[ -z "$HOME_INTERFACE" ]] || options+=(--interface "$HOME_INTERFACE")
+    [[ -z "$HOME_ADDRESS" ]] || options+=(--address "$HOME_ADDRESS")
+    [[ -z "$HOME_PORT" ]] || options+=(--port "$HOME_PORT")
+    [[ -z "$MANAGEMENT_CIDRS" ]] || options+=(--management-cidrs "$MANAGEMENT_CIDRS")
+    [[ -z "$APPLICATION_CIDRS" ]] || options+=(--application-cidrs "$APPLICATION_CIDRS")
+    home_tool "${options[@]}"
+}
+choose_profile() {
+    if [[ -f "$STATE_ROOT/release.env" && ! -f "$STATE_ROOT/home.json" && "$HOME_PROFILE" == home-* ]]; then
+        fail 'Changing an existing SSH/supplied-certificate installation to a home profile is unsupported; configuration was retained.'
+    fi
+    if [[ -f "$STATE_ROOT/home.json" ]]; then
+        local installed
+        installed="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["profile"])' "$STATE_ROOT/home.json")"
+        [[ -z "$HOME_PROFILE" || "$HOME_PROFILE" == "$installed" ]] || fail 'Changing the installed access profile is unsupported; configuration was retained.'
+        HOME_PROFILE="$installed"
+    fi
+    if [[ -z "$HOME_PROFILE" && -n "$LAN_CONFIG" ]]; then
+        [[ -z "$HOME_INTERFACE$HOME_ADDRESS$HOME_PORT$MANAGEMENT_CIDRS$APPLICATION_CIDRS" && "$RENEW_SETUP" == false ]] || fail 'Home network options require a home profile.'
+        return
+    fi
+    if [[ -z "$HOME_PROFILE" && -f "$STATE_ROOT/release.env" ]]; then HOME_PROFILE=ssh-only; fi
+    if [[ -z "$HOME_PROFILE" ]]; then
+        if [[ -t 0 && -t 1 ]]; then
+            local choice default=3
+            if [[ -r /proc/device-tree/model ]] && grep -q 'Raspberry Pi' /proc/device-tree/model; then default=1; fi
+            printf 'Access profile:\n  1) Home HTTP — immediate LAN IP access; passwords/sessions are unencrypted on the LAN\n  2) Home HTTPS — managed certificates; trust the CA once on each client\n  3) SSH only — no LAN listener\n'
+            read -r -p "Profile [$default]: " choice
+            case "${choice:-$default}" in 1) HOME_PROFILE=home-http ;; 2) HOME_PROFILE=home-https ;; 3) HOME_PROFILE=ssh-only ;; *) fail 'Invalid access profile.' ;; esac
+        else fail 'Noninteractive installation requires --profile home-http, home-https or ssh-only.'; fi
+    fi
+    case "$HOME_PROFILE" in home-http|home-https|ssh-only) ;; *) fail 'Unknown access profile.' ;; esac
+    [[ -z "$LAN_CONFIG" ]] || fail '--profile and --lan-config are mutually exclusive.'
+    if [[ "$HOME_PROFILE" == ssh-only ]]; then
+        [[ -z "$HOME_INTERFACE$HOME_ADDRESS$HOME_PORT$MANAGEMENT_CIDRS$APPLICATION_CIDRS" && "$RENEW_SETUP" == false ]] || fail 'Home network options require a home profile.'
+    else
+        for command in python3 ip openssl; do command -v "$command" >/dev/null || fail "Home profiles require $command."; done
+        HOME_JSON="$(home_configuration)" || fail 'Home network validation failed; select a private interface/address explicitly and check its port/CIDRs.'
+    fi
+}
+home_dependencies() {
+    if ! command -v avahi-daemon >/dev/null || ! /usr/bin/python3 -c 'import dbus' 2>/dev/null; then
+        command -v apt-get >/dev/null || fail 'Home profiles require avahi-daemon and python3-dbus from the supported Debian/Raspberry Pi OS repositories.'
+        printf 'Installing home-network dependencies from the operating-system repositories.\n'
+        apt-get update
+        apt-get install -y --no-install-recommends avahi-daemon python3-dbus
+    fi
+    systemctl enable --now avahi-daemon
+    if id kip-network >/dev/null 2>&1; then
+        [[ -f "$STATE_ROOT/network-agent-owner" && "$(cat "$STATE_ROOT/network-agent-owner")" == "$(id -u kip-network):$(id -g kip-network)" ]] || fail 'The kip-network account is not owned by this installation.'
+    else
+        useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kip-network
+        printf '%s:%s\n' "$(id -u kip-network)" "$(id -g kip-network)" > "$STATE_ROOT/network-agent-owner"
+        chmod 0600 "$STATE_ROOT/network-agent-owner"
+    fi
+}
+home_prepare() {
+    "$TOOL_ROOT/helm" show values "$WORK/bundle/platform-chart.tgz" | grep '^home:' >/dev/null || fail 'The selected release does not support home profiles; no network configuration was replaced.'
+    home_dependencies
+    home_source > "$TOOL_ROOT/home.py"
+    chmod 0644 "$TOOL_ROOT/home.py"
+    printf '%s' "$HOME_JSON" > "$WORK/home.json"
+    "$TOOL_ROOT/kubectl" --kubeconfig "$KUBECONFIG_PATH" create namespace platform-system --dry-run=client -o json |
+        "$TOOL_ROOT/kubectl" --kubeconfig "$KUBECONFIG_PATH" apply -f - >/dev/null
+    local options=(prepare --config "$WORK/home.json" --state "$STATE_ROOT" --tools "$TOOL_ROOT" --kubeconfig "$KUBECONFIG_PATH")
+    if [[ "$RENEW_SETUP" == true ]]; then
+        local status
+        status="$("$TOOL_ROOT/kubectl" --kubeconfig "$KUBECONFIG_PATH" get --raw /api/v1/namespaces/platform-system/services/platform:80/proxy/api/v1/setup/status)" || fail 'Setup state is unavailable; code renewal was refused.'
+        python3 -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if r.get("initialized") is False else 1)' <<< "$status" || fail 'The administrator already exists; setup-code renewal was refused.'
+        options+=(--renew-setup)
+    fi
+    home_tool "${options[@]}"
+    home_tool values --state "$STATE_ROOT" --tools "$TOOL_ROOT" --kubeconfig "$KUBECONFIG_PATH" > "$WORK/home-values.json"
+}
+home_service() {
+    home_tool credentials --state "$STATE_ROOT" --tools "$TOOL_ROOT" --kubeconfig "$KUBECONFIG_PATH"
+    local unit=/etc/systemd/system/platform-network.service
+    if [[ -e "$unit" ]]; then grep -q '^# Owned by k8s-internal-platform$' "$unit" || fail 'An unrelated platform-network service already exists.'; fi
+    cat > "$unit" <<UNIT
+# Owned by k8s-internal-platform
+[Unit]
+Description=Platform LAN discovery and certificate reconciliation
+After=k3s.service avahi-daemon.service network-online.target
+Wants=network-online.target
+Requires=k3s.service avahi-daemon.service
+[Service]
+User=kip-network
+Group=kip-network
+ExecStart=/usr/bin/python3 $TOOL_ROOT/home.py agent --state $STATE_ROOT --tools $TOOL_ROOT --kubeconfig $STATE_ROOT/network-agent.kubeconfig
+Restart=on-failure
+RestartSec=5
+RuntimeDirectory=kip-network
+RuntimeDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+CapabilityBoundingSet=
+[Install]
+WantedBy=multi-user.target
+UNIT
+    systemctl daemon-reload
+    systemctl enable platform-network.service
+    systemctl restart platform-network.service
+    local status attempt
+    for ((attempt=0; attempt<60; attempt++)); do
+        status="$("$TOOL_ROOT/kubectl" --kubeconfig "$KUBECONFIG_PATH" --request-timeout=8s -n platform-system get configmap platform-home-status -o json 2>/dev/null)" || status='{}'
+        if python3 -c 'import json,sys; v=json.loads(json.load(sys.stdin).get("data",{}).get("status.json","{}")); sys.exit(0 if v.get("state")=="ready" else 1)' <<< "$status"; then return; fi
+        sleep 3
+    done
+    fail 'Home network integration is not ready. Check systemctl status platform-network and the owned network status; no profile downgrade was applied.'
+}
+home_instructions() {
+    python3 - "$STATE_ROOT/home.json" "$STATE_ROOT/setup.json" <<'PY'
+import datetime,json,sys
+from pathlib import Path
+config=json.loads(Path(sys.argv[1]).read_text())
+scheme='http' if config['profile']=='home-http' else 'https'
+if scheme=='http':
+ print('Home HTTP is unencrypted on the permitted LAN.')
+ print('Open http://'+config['address']+':'+str(config['port'])+'/setup in a browser.')
+else:
+ print('Connect this device: http://'+config['address']+':8080/connect')
+ print('After CA trust, open https://'+config['managementHostname']+':'+str(config['port'])+'/setup')
+print('The installer-owned setup credential is in '+sys.argv[2]+' (root access only).')
+PY
+    if [[ "$HOME_PROFILE" == home-https ]]; then
+        printf 'Verify the CA fingerprint using this trusted terminal output:\n'
+        openssl x509 -in "$STATE_ROOT/pki/ca.crt" -noout -fingerprint -sha256
+    fi
+    local status
+    status="$("$TOOL_ROOT/kubectl" --kubeconfig "$KUBECONFIG_PATH" get --raw /api/v1/namespaces/platform-system/services/platform:80/proxy/api/v1/setup/status)" || fail 'Setup state is unavailable.'
+    if python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get("setupAvailable") else 1)' <<< "$status"; then
+        if [[ -t 1 ]]; then
+            python3 - "$STATE_ROOT/setup.json" <<'PY'
+import json,sys
+from pathlib import Path
+credential=json.loads(Path(sys.argv[1]).read_text())
+print('One-time setup code (expires '+credential['expiresAt']+'): '+credential['token'])
+PY
+        else printf 'Setup code was not printed because output is redirected. Read the protected credential file privately.\n'; fi
+    else printf 'Setup is closed or the code expired. Existing administrators use /login; unused expired codes can be renewed with --renew-setup.\n'; fi
+}
 
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 usage() {
     cat <<'HELP'
-Usage: sudo bash install.sh --version v0.1.2 [--check] [--prepare-host]
+Usage: sudo bash install.sh --version vMAJOR.MINOR.PATCH --profile home-http|home-https|ssh-only [--check] [--prepare-host]
        sudo bash install.sh --version v0.1.2 --bundle FILE --checksum FILE
        sudo bash install.sh --version v0.1.2 --lan-config FILE
 
@@ -25,6 +197,12 @@ upgrading a different installed platform version is not supported by this instal
 --lan-config enables private HTTPS on an existing same-version installation.
 Requires Python 3, OpenSSL and an existing TLS Secret; see the LAN setup guide.
 The validated configuration is retained on subsequent same-version reruns.
+Home profiles configure LAN access and automatic app names during installation.
+Optional: --interface NAME --bind-address IPv4 --port PORT
+          --management-cidrs CIDR,... --application-cidrs CIDR,...
+--renew-setup rotates an expired unused setup code; existing accounts are retained.
+Home HTTPS requires one-time CA trust per client; home HTTP is unencrypted.
+Profile/address migration is refused. No public internet route is created.
 HELP
 }
 
@@ -265,6 +443,10 @@ install_platform() {
         check_lan_certificate
         lan_options=(--values "$WORK/lan-values.json" --atomic --cleanup-on-fail)
     fi
+    if [[ "$HOME_PROFILE" == home-* ]]; then
+        home_prepare
+        lan_options=(--values "$WORK/home-values.json" --atomic --cleanup-on-fail)
+    fi
     for key in PLATFORM_IMAGE DEMO_V1_IMAGE DEMO_V2_IMAGE DEMO_V3_IMAGE; do
         image="${!key}"
         case "$key" in PLATFORM_IMAGE) archive=platform-image.oci.tar ;; DEMO_V1_IMAGE) archive=demo-v1.oci.tar ;; DEMO_V2_IMAGE) archive=demo-v2.oci.tar ;; DEMO_V3_IMAGE) archive=demo-v3.oci.tar ;; esac
@@ -291,6 +473,7 @@ PY
                 printf 'Private HTTPS configured. Verify local DNS and certificate trust using the LAN setup guide.\n'
             fi
             printf 'Installed platform v%s. Metadata is retained across same-version reruns.\n' "$PLATFORM_VERSION"
+            if [[ "$HOME_PROFILE" == home-* ]]; then home_service; home_instructions; return; fi
             printf 'On the Pi: sudo %s/kubectl --kubeconfig %s -n platform-system port-forward --address 127.0.0.1 service/platform 8080:80\n' "$TOOL_ROOT" "$KUBECONFIG_PATH"
             if [[ -z "$LAN_CONFIG" ]]; then
                 printf 'Use an SSH local forward and open http://127.0.0.1:8080/setup. Retrieve the token from current broker logs.\n'
@@ -309,10 +492,11 @@ main() {
         case "$1" in
             -h|--help) usage; return ;;
             --check) check=true; shift ;;
+            --renew-setup) RENEW_SETUP=true; shift ;;
             --prepare-host) PREPARE_HOST=true; shift ;;
-            --version|--bundle|--checksum|--lan-config)
+            --version|--bundle|--checksum|--lan-config|--profile|--interface|--bind-address|--port|--management-cidrs|--application-cidrs)
                 [[ $# -ge 2 ]] || fail "Missing value for $1"
-                case "$1" in --version) REQUESTED_VERSION="${2#v}" ;; --bundle) bundle="$2" ;; --checksum) checksum="$2" ;; --lan-config) LAN_CONFIG="$2" ;; esac
+                case "$1" in --version) REQUESTED_VERSION="${2#v}" ;; --bundle) bundle="$2" ;; --checksum) checksum="$2" ;; --lan-config) LAN_CONFIG="$2" ;; --profile) HOME_PROFILE="$2" ;; --interface) HOME_INTERFACE="$2" ;; --bind-address) HOME_ADDRESS="$2" ;; --port) HOME_PORT="$2" ;; --management-cidrs) MANAGEMENT_CIDRS="$2" ;; --application-cidrs) APPLICATION_CIDRS="$2" ;; esac
                 shift 2 ;;
             *) fail "Unknown argument: $1" ;;
         esac
@@ -330,6 +514,8 @@ main() {
         fi
     fi
     preflight
+    choose_profile
+    [[ "$check" != true || "$RENEW_SETUP" == false ]] || fail '--check cannot renew a setup code.'
     if [[ "$check" == true ]]; then return 0; fi
     [[ -z "$LAN_CONFIG" || -x "$TOOL_ROOT/kubectl" ]] || fail 'Install without LAN first, then create the TLS Secret and rerun with --lan-config.'
     WORK="$(mktemp -d /tmp/platform-install.XXXXXX)"

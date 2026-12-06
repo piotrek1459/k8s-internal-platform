@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-06",
+  "scope": "source acceptance; not published native acceptance",
+  "sourceCommit": "a1e026d27f2f990395de3c86d42a9564f1959283",
+  "run": {
+    "id": 47216429357,
+    "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/47216429357",
+    "startedAt": "2026-12-03T22:21:09Z",
+    "completedAt": "2026-12-03T23:02:07Z",
+    "conclusion": "success"
+  },
+  "artifact": {
+    "id": 15781034975,
+    "name": "e2e-results-47216429357-1",
+    "sizeBytes": 40367,
+    "digest": "sha256:edecceaf32db961de01ae60936ed75e76d9eb45ee15fa79afa9ab1e892a63888",
+    "downloadedDigestVerified": true
+  },
+  "tests": {
+    "total": 29,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "cases": [
+      "workflows.Workflows.test_00_browser_bootstrap",
+      "workflows.Workflows.test_01_authentication_and_csrf",
+      "workflows.Workflows.test_02_invalid_requests_do_not_create_workloads",
+      "workflows.Workflows.test_03_workload_management_boundaries",
+      "workflows.Workflows.test_05_api_lifecycle_and_idempotency",
+      "workflows.Workflows.test_07_lost_response_and_moved_tag_retries",
+      "workflows.Workflows.test_10_browser_application_lifecycle",
+      "workflows.Workflows.test_12_browser_running_operation_resume",
+      "workflows.Workflows.test_15_private_registry_inspection_and_pull",
+      "workflows.Workflows.test_20_configuration_secrets_and_snapshot_rollback",
+      "workflows.Workflows.test_25_secret_deletion_failure_and_retry",
+      "workflows.Workflows.test_30_missing_registry_image_is_rejected",
+      "workflows.Workflows.test_32_crash_before_helm_mutation",
+      "workflows.Workflows.test_33_crash_during_pending_release",
+      "workflows.Workflows.test_34_crash_after_cluster_apply",
+      "workflows.Workflows.test_35_crash_before_terminal_sql",
+      "workflows.Workflows.test_36_failed_restoration_and_verification_retry",
+      "workflows.Workflows.test_37_secret_disclosure_failure_paths",
+      "workflows.Workflows.test_40_reapply_after_service_deletion",
+      "workflows.Workflows.test_45_application_diagnostics_and_drift",
+      "workflows.Workflows.test_50_broker_replacement_preserves_session_and_app",
+      "workflows.Workflows.test_70_unhealthy_update_restores_previous_snapshot",
+      "workflows.Workflows.test_75_private_lan_https",
+      "workflows.Workflows.test_76_home_http",
+      "workflows.Workflows.test_77_home_https",
+      "workflows.Workflows.test_80_release_bundle_deploys_on_a_fresh_cluster",
+      "workflows.Workflows.test_90_status_contract",
+      "workflows.Workflows.test_91_application_restart",
+      "workflows.Workflows.test_95_pending_first_install_and_queued_browser_resume"
+    ]
+  },
+  "homeProfiles": [
+    {
+      "profile": "home-http",
+      "secureContext": false,
+      "checks": [
+        "normal DNS",
+        "insecure LAN context",
+        "UI deploy",
+        "update",
+        "rollback",
+        "restart",
+        "scale",
+        "stable URL",
+        "cookie isolation",
+        "app-origin refusal",
+        "UI policy save",
+        "gateway acknowledgement",
+        "delete/history",
+        "fresh installer-code browser setup and replay refusal",
+        "owned name conflict and recovery without reallocation",
+        "agent restart without app replacement"
+      ]
+    },
+    {
+      "profile": "home-https",
+      "secureContext": true,
+      "checks": [
+        "normal DNS",
+        "ordinary TLS trust",
+        "UI deploy",
+        "update",
+        "rollback",
+        "restart",
+        "scale",
+        "stable URL",
+        "cookie isolation",
+        "app-origin refusal",
+        "UI policy save",
+        "gateway acknowledgement",
+        "delete/history",
+        "fresh installer-code browser setup and replay refusal",
+        "owned name conflict and recovery without reallocation",
+        "agent restart without app replacement",
+        "automatic leaf renewal with unchanged CA and app Pods"
+      ]
+    }
+  ],
+  "legacyPrivateRouteRequests": {
+    "total": 115,
+    "successful": 115
+  },
+  "evidenceSHA256": {
+    "private-lan-rollout-requests.json": "10ae13b7fcc2f198b4a00b6caf02034247bd7d4081a1388ddf46895947eb7936",
+    "steps.json": "335ebba093db9e7ab3d355741497dc8e9b05b1b6e94e639f8da50c69cdf33685",
+    "home-https-processes.json": "8570fb9fa735ac61bf1b08a4d361cc8c66fcdfa0d5550718393eeadb75060790",
+    "home-http-status.json": "13b5b2c0ef956c5528e5f938bca518932e8c28b141393b7afce1b8b8f7c6122b",
+    "junit.xml": "aea21de2dc1e1eaf0a6b0a87ef812ad3aceda7ab5bad6aa7a1b5f10d8cca23f6",
+    "home-http-processes.json": "8fa1e9be8e729c7bd04fcc8ad74b0324e2a385de24e4442312cffc33611ae3a9",
+    "home-https-status.json": "d6dfafc9ddae6d1316ce43ccadfc2edc53d79e80e9fd07c68447061116b582a5"
+  },
+  "packagingFollowUp": {
+    "sourceCommit": "bf971de",
+    "change": "Prefer the checksummed embedded helper; refuse source execution without its helper",
+    "regressionsBeforeFix": "2 failing cases",
+    "pythonRegressionsAfterFix": 123,
+    "shellSyntaxPassed": true,
+    "finalFeatureHeadGate": "See PR #27; this recorded full run predates the follow-up."
+  },
+  "publishedHomeProfileNativeAcceptancePassed": false,
+  "remaining": [
+    "Administrator merge and manual release",
+    "Exact published-asset Pi/Mac installation for both profiles",
+    "Physical multicast and second-device access",
+    "Mac trust UI",
+    "Independent allowed/excluded sources and listener isolation",
+    "Same-version retention and real reboot",
+    "Actual manual walkthrough outcomes and owned cleanup"
+  ]
+}

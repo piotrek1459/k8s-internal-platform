@@ -1,8 +1,8 @@
 # Local development and verification
 
-Updated: 2026-11-08. The Go broker, Svelte administrator UI and healthy local
-application lifecycle are implemented. The [status report](status.md) distinguishes
-verified behavior from outstanding recovery, UI integration and native hardware
+Updated: 2026-12-06. The M0–M4 core is complete, including the durable broker,
+administrator UI, lifecycle, recovery and core evaluation. The [status report](status.md)
+distinguishes source evidence, published native results and additional LAN UX
 acceptance. [Manual releases](../release/README.md) and the
 [native installation procedure](installation.md) are separate from the local k3d
 workflow below.
@@ -40,8 +40,8 @@ explains suite locations, prerequisites and the optional `--suite` selector. Fas
 checks run on every PR. The separate E2E workflow builds a fresh platform, drives
 Chromium and the API, verifies real resources and HTTP responses, and exercises
 OCI release bundles on another fresh cluster. It runs nightly at 02:00 UTC,
-manually and as a release gate once its workflow is available on the default
-branch. Native Raspberry Pi installation remains a separate acceptance step.
+manually and as a release gate. New home profiles retain a separate published-asset
+Raspberry Pi/Mac acceptance step; v0.1.12 native evidence covers the prior baseline.
 
 ## Real-cluster broker integration
 

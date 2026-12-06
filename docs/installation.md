@@ -1,269 +1,129 @@
 # Linux installation
 
-The examples below use `v0.1.12`. Select a version available through the
-[manual release workflow](../release/README.md). The downloaded guide contains
-commands rendered for its selected release version.
+The examples below use `vMAJOR.MINOR.PATCH`. Use a release built from the
+home-network onboarding source. Source checkout examples contain a placeholder;
+the downloaded guide renders its selected version. Published v0.1.12 uses the
+[earlier operator procedure](reference/installation-v0.1.12.md) and does not accept
+these home-profile flags.
 
-The initial release targets a dedicated, single-node Linux host: Raspberry Pi 5
-with 8 GB RAM and 64-bit Raspberry Pi OS, or an AMD64 Linux server with systemd.
-The platform and its managed applications run in the same K3s cluster. The
-installer provisions K3s, imports native OCI images and installs the platform
-chart. Docker, Go and Node.js are not required on the target host.
+A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and
+64-bit Raspberry Pi OS, or a supported systemd Linux server. The platform and
+applications share one K3s cluster. Docker, Go and Node.js are not needed on the
+host. Existing unrelated K3s installations and cross-version upgrades are refused.
 
-Published `v0.1.7` passed reference-Pi fresh installation, core lifecycle,
-diagnostics/drift repair, physical Secret cleanup and retry across broker
-replacement, same-version reinstall and reboot. The original v0.1.7 administrator/
-session/app/history/PVC identity and real HTTP remained unchanged. The
-[native report](../tests/experiments/2026-11-23-v0.1.7-native.md) records exact evidence.
-The preceding v0.1.5 cleanup failures were corrected in v0.1.6 and verified in
-v0.1.7; v0.1.6 itself was not run natively. Cross-version upgrades, public HTTPS,
-application volumes and verified backup restoration remain outside this installer.
-The reference test reset archived only verified owned test state; it was not an
-upgrade or restoration test.
-The [implementation status](status.md) records the remaining boundaries. Existing
-unrelated K3s installations are refused; this installer is for a dedicated host.
+## Prepare and download — on the Pi/server
 
-Published v0.1.12 passed fresh installation, all applicable successful preflight
-variants, normally trusted LAN browser/API workflows, omitted-resource defaults,
-repeated rollout continuity, steady load and unhealthy-update restoration.
-Original identities, sessions, data/configuration hashes and actual HTTPS survived
-same-version rerun and automatic host-reboot recovery. The [native report](../tests/experiments/2026-11-27-v0.1.12-native.md)
-retains exact release/source/digest identities and raw results.
-The [v0.1.11 report](../tests/experiments/2026-11-27-v0.1.11-native.md) retains its
-failed rollout trace; the [controlled study](../tests/experiments/2026-11-27-rollout-routing.md)
-records the source correction. The preceding [v0.1.10 report](../tests/experiments/2026-11-25-v0.1.10-native.md)
-retains the native forced-restoration/disclosure matrix and earlier observations.
-
-For a complete Mac/Pi procedure with image references, UI/API lifecycle, LAN HTTPS,
-recovery and cleanup, follow the [manual E2E walkthrough](../tests/manual/README.md).
-
-## 1. Prepare the host
-
-A 64-bit OS, systemd, enabled memory cgroups, at least 2 GiB RAM and 6 GiB free
-space under `/var/lib` are required. The reference Pi has 32 GB microSD storage;
-adequate free space must remain available for images, SQLite and K3s. An SSD is
-preferable for sustained database use. Internet access is needed for GitHub
-release assets, the pinned K3s distribution, Helm and K3s system images.
-
-On Raspberry Pi OS:
+Enable SSH for installation, connect to the host, and ensure at least 2 GiB RAM
+and 6 GiB free under `/var/lib`. Reserve the selected LAN address in the router;
+profile/address migration is not supported. Home profiles require an actual
+private IPv4 LAN, compatible mDNS clients and multicast on that local link.
 
 ```bash
-uname -m                         # aarch64
-cat /proc/1/comm                  # systemd
-free -h
-df -h /var/lib
-```
-
-If the installer reports missing memory cgroups, an explicit preparation step is
-available after the installer has been downloaded and verified:
-
-```bash
-sudo bash install.sh --version v0.1.12 --prepare-host
-# Exit status 20 means that the boot file was prepared and a reboot is required.
-sudo reboot
-# Reconnect over SSH, then rerun --check and the normal installation.
-```
-
-On Raspberry Pi OS, this backs up the existing boot command line, removes an
-explicit `cgroup_disable=memory` argument if present, and appends
-`cgroup_memory=1 cgroup_enable=memory` on the existing single line. A malformed
-multiline file is refused. The active controller is checked after reboot; a
-firmware-injected disable argument in `/proc/cmdline` alone is not the acceptance
-signal. The [K3s Raspberry Pi requirements](https://docs.k3s.io/installation/requirements?os=pi)
-describe these kernel settings. `--check` is always read-only and cannot be
-combined with `--prepare-host`. The installer never reboots automatically.
-
-## 2. Download and inspect the installer
-
-Run on the Pi/server as the normal SSH user:
-
-```bash
-mkdir -p ~/platform-v0.1.12
-cd ~/platform-v0.1.12
-curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.1.12/install.sh
-curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.1.12/SHA256SUMS
+sudo apt-get update
+sudo apt-get install -y curl ca-certificates python3 openssl iproute2
+mkdir -p ~/platform-install
+cd ~/platform-install
+curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/vMAJOR.MINOR.PATCH/install.sh
+curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/vMAJOR.MINOR.PATCH/SHA256SUMS
 awk '$2 == "install.sh"' SHA256SUMS | sha256sum -c -
 less install.sh
-sudo bash install.sh --version v0.1.12 --check
 ```
 
-The checksum detects a damaged download. Both files are obtained from the same
-GitHub release; this is not an independent signature or offline trust root.
-`--check` performs read-only host checks without installation or downloads.
+Checksums detect damaged downloads; files from the same release are not an
+independent signature. The installer downloads pinned K3s/Helm, native OCI images
+and the chart. Home access also pulls the pinned Traefik image and installs
+`avahi-daemon`/`python3-dbus` from the OS repositories if missing. Internet access
+is required for these dependencies; a predownloaded bundle is not an air-gap mode.
 
-## 3. Install
+## Choose access and install
+
+| Profile | Browser address | Device preparation |
+| --- | --- | --- |
+| `home-http` | Printed private IP, normally `http://192.168.68.227:8080/` | Immediate access; passwords and sessions are unencrypted on the permitted LAN. |
+| `home-https` | Printed `https://platform-kip-ID.local:8443/` | Managed private CA/certificates; trust the public CA once on each client. |
+| `ssh-only` | Loopback through SSH | Recovery/development option; no LAN listener. |
+
+For immediate access on a trusted home LAN:
 
 ```bash
-sudo bash install.sh --version v0.1.12
+sudo bash install.sh --version vMAJOR.MINOR.PATCH --profile home-http --check
+sudo bash install.sh --version vMAJOR.MINOR.PATCH --profile home-http
 ```
 
-The architecture is detected automatically. The matching bundle is downloaded and
-verified before installation. It contains the platform OCI image, three demo OCI
-images, the platform chart, application namespace configuration and compatibility
-metadata. Images are imported into K3s containerd and referenced by digest; no
-registry account is required. The broker uses `imagePullPolicy: Never` for its
-bundled image. Traefik and ServiceLB are disabled; the management Service is
-ClusterIP. K3s Secret encryption is enabled, and the kubeconfig has mode `0600`.
+For encrypted administration and apps, substitute `home-https` in both commands.
+An interactive installation offers these choices; HTTP is recommended on a Pi
+with the plaintext consequence shown. Noninteractive installation requires an
+explicit profile. `--check` does not install dependencies or change host files.
 
-Important locations:
+If multiple private interfaces/addresses exist, select them explicitly. The real
+interface prefix is used; `/24` is not assumed. Ports already in use are refused.
 
-| Location | Purpose |
+```bash
+sudo bash install.sh --version vMAJOR.MINOR.PATCH --profile home-http \
+  --interface eth0 --bind-address 192.168.68.227 --port 8080 \
+  --management-cidrs 192.168.68.0/24 --application-cidrs 192.168.68.0/24
+```
+
+CIDR flags take comma-separated canonical IPv4 ranges inside the selected LAN.
+By default both policies permit that LAN. A subnet overlapping K3s Pod/Service
+networks is refused. No public/wildcard/IPv6 HTTP listener, router forwarding or DNS
+service configuration is created. Guest isolation and routed VLANs may prevent
+mDNS access even when devices share an SSID.
+
+On a Pi missing memory cgroups, the installer refuses before installation and
+identifies the boot configuration. Rerun the same command with `--prepare-host`
+to authorize its narrowly scoped cgroup edit, reboot as instructed, then rerun
+preflight and installation. Existing enabled parameters are retained.
+
+## Open the printed address — on the Mac/client
+
+For HTTP, open the printed IP URL directly. For HTTPS, open the printed
+`http://PI_IP:8080/connect` page. Compare its public CA fingerprint with the
+trusted installer terminal output. Download the CA and follow **Connect this
+device**; on a Mac this uses Keychain Access and explicit SSL trust. Select
+**Test secure connection**, then **Continue to platform**. No warning bypass is
+required. The enrollment listener accepts public connection assets only.
+
+At **Setup**, enter the installer setup code, choose a password and create the
+administrator. Then sign in. The code is single-use and expires one hour after
+issuance. It is printed only to an interactive terminal; redirected/CI output
+contains the protected file path rather than the code. The root-only file is
+`/etc/k8s-internal-platform/setup.json`; treat its contents as a credential.
+
+For an expired unused code, repeat the same installation command with
+`--renew-setup`. Renewal is refused once an administrator exists. Password recovery
+is a separate capability; reinstalling never resets an existing account.
+
+Continue with the [browser walkthrough](../tests/manual/README.md). Routine app
+management requires no SSH tunnel, hosts-file edit, certificate generation or
+Kubernetes command. Public internet application access remains separate work;
+management remains private when public app routes are added in the future.
+
+## Retention and recovery
+
+Same-version reruns retain installation/CA/name identity, the account, policy and
+application history. The agent starts at boot and renews exact owned HTTPS names
+from the same host CA. Gateway acknowledgement is asynchronous; app links remain
+**Preparing** while certificates/configuration propagate. Workload readiness and
+client reachability are separate observations.
+
+| Location | Ownership/purpose |
 | --- | --- |
-| `/etc/k8s-internal-platform/owner` | Installer ownership marker. |
-| `/etc/k8s-internal-platform/release.env` | Installed version, pins and demo digest references; mode `0600`. |
-| `/usr/local/lib/k8s-internal-platform/` | Pinned Helm and installer-owned K3s kubectl/ctr aliases. |
-| `/etc/rancher/k3s/config.yaml` | K3s configuration. |
-| `/etc/rancher/k3s/k3s.yaml` | Root-readable cluster credentials. |
-| Platform PVC | SQLite metadata, accounts, sessions and operation history. |
+| `/etc/k8s-internal-platform/home.json` | Installer-owned profile/address identity. |
+| `/etc/k8s-internal-platform/setup.json` | Root-only expiring setup credential. |
+| `/etc/k8s-internal-platform/pki/` | Host CA, readable only by root/the dedicated agent; never broker-readable. |
+| `/etc/k8s-internal-platform/network-agent.kubeconfig` | Dedicated agent credential with bounded Kubernetes permissions. |
+| `/usr/local/lib/k8s-internal-platform/` | Reviewed host helper and pinned owned tools. |
+| `platform-network.service` | Unprivileged discovery/certificate reconciliation. |
+| Platform PVC | SQLite metadata, accounts, sessions, revisions and history. |
 
-Same-version reruns preserve the account and application history. An installation
-with another recorded platform version is refused. Failed partial installations
-retain their ownership marker for diagnosis and a same-version retry. No automatic
-uninstall, host reset or application-data deletion is performed.
+Existing home profile/interface/address migration and conversion from an installed
+SSH/supplied-certificate profile are refused. Independent access policies can be
+changed in **Network**, with version guards and self-lockout refusal. An interrupted
+same-version installation can be retried; no automatic reset or data deletion occurs.
 
-A bundle downloaded separately can be used with:
-
-```bash
-sudo bash install.sh --version v0.1.12 \
-  --bundle platform-v0.1.12-linux-arm64.tar.gz --checksum SHA256SUMS
-```
-
-Use `linux-amd64` on AMD64. This option still downloads K3s and Helm as needed;
-it is not an air-gapped installer.
-
-## 4. Open the UI over SSH
-
-Define the installer-owned Kubernetes command in each Pi/server shell:
-
-```bash
-pkubectl() {
-  sudo /usr/local/lib/k8s-internal-platform/kubectl \
-    --kubeconfig /etc/rancher/k3s/k3s.yaml "$@"
-}
-```
-
-Keep this command running on the Pi/server:
-
-```bash
-pkubectl -n platform-system port-forward --address 127.0.0.1 service/platform 8080:80
-```
-
-In another terminal on the workstation, substitute the actual SSH destination:
-
-```bash
-ssh -N -L 8080:127.0.0.1:8080 USER@PI_HOST
-```
-
-The two foreground commands can alternatively be combined from the workstation:
-
-```bash
-ssh -t -L 127.0.0.1:8080:127.0.0.1:8080 USER@PI_HOST \
-  'sudo /usr/local/lib/k8s-internal-platform/kubectl --kubeconfig /etc/rancher/k3s/k3s.yaml -n platform-system port-forward --address 127.0.0.1 service/platform 8080:80'
-```
-
-Keep the SSH command running while using the UI. This one-command access path
-was verified against the reference Pi after its reboot.
-
-Open **http://127.0.0.1:8080/setup** locally. Retrieve the bootstrap token privately
-on the Pi/server:
-
-```bash
-pkubectl -n platform-system logs deployment/platform | grep -A 3 'Bootstrap token'
-```
-
-The bootstrap token is used once to create the administrator. Subsequent sign-in
-uses the chosen password at `/login`. Do not publish the token, logs containing
-it, passwords or the kubeconfig. If an unused token expires, restart the broker
-Pod and read the current Pod's logs before retrying setup.
-
-Health and system information can be inspected through the SSH tunnel:
-
-```bash
-curl -fsS http://127.0.0.1:8080/readyz
-```
-
-The `/api/v1/system` endpoint requires an authenticated session; authentication
-and all mutation headers are documented in the [API guide](user/api-reference.md).
-
-## Optional private LAN HTTPS
-
-After SSH bootstrap, v0.1.8 or a later release can enable a private
-management/application listener with `--lan-config FILE`. Follow the [LAN guide](private-lan.md) for the
-existing TLS Secret, Python 3/OpenSSL prerequisites, explicit address/source CIDRs,
-local DNS, client trust and same-version configuration retention. Public routing
-remains disabled. Secure-cookie installations preserve TLS through the documented
-SSH fallback rather than signing in through a plain-HTTP forward.
-
-## 5. Deploy the bundled demo
-
-Read the exact demo image reference on the server:
-
-```bash
-sudo awk -F= '$1 == "DEMO_V1_IMAGE" {print $2}' /etc/k8s-internal-platform/release.env
-```
-
-The bundled canonical name is local-only and has no registry endpoint. The
-current UI wizard requires successful registry inspection, so the bundled demo
-must be created through the [API walkthrough](user/api-reference.md), using the
-`DEMO_V1_IMAGE` value as `image`. Set the HTTP profile, port `8080`, readiness path
-`/readyz`, one replica and Internal exposure. A digest-pinned request bypasses
-registry resolution; the imported image is already available on the node.
-
-For UI deployment, supply an image available in a reachable public registry and
-built for the host architecture. The HTTP profile keeps the root filesystem
-read-only and supplies writable, Pod-local `/tmp` storage through application
-chart `0.1.1` and retained in published chart `0.1.3`. The temporary volume has a `64Mi` size limit and is discarded with
-the Pod; it is not persistent application storage. Unprivileged Nginx on port
-`8080` with readiness path `/` is the reference compatibility check. Inspect
-the image, select its actual container port and readiness path, then deploy with
-Internal exposure. Public image availability
-and public application exposure are separate settings. Operation success and an
-actual HTTP response must both be verified.
-
-Find the application's Service and forward it on the server:
-
-```bash
-pkubectl -n platform-apps get services
-pkubectl -n platform-apps port-forward --address 127.0.0.1 service/APP_SERVICE 8081:80
-```
-
-Add a second workstation tunnel, then open the application:
-
-```bash
-ssh -N -L 8081:127.0.0.1:8081 USER@PI_HOST
-curl -fsS http://127.0.0.1:8081/version
-```
-
-Use `DEMO_V2_IMAGE` for a healthy update. The v3 image deliberately fails readiness
-and is reserved for failure tests. A failed update attempts to restore the
-previous successful snapshot. Its operation remains failed; the mutation lock is
-released only after release identity and live resources have been verified.
-Unresolved restoration remains `needs_attention`.
-
-Public applications require a reachable registry and an image built for the
-host architecture. Public domain routing is a separate planned capability.
-The [UI guide](user/README.md) and [API guide](user/api-reference.md) describe the
-application lifecycle; their `platform.sh` commands apply to local k3d development
-rather than native host installation.
-
-## 6. Validate the reference Pi
-
-Record the host model, OS, architecture, free space and installed pins. Confirm
-setup, a v1 deployment, v2 update, scale 2/0/1, rollback, deletion and retained
-history. Reboot the host and confirm that K3s, the broker, login and a retained
-application recover. Results must identify the release and host; the disposable k3d suite does not
-substitute for native installation or reboot evidence.
-
-For diagnosis:
-
-```bash
-sudo systemctl status k3s --no-pager
-pkubectl get nodes
-pkubectl -n platform-system get pods,pvc
-pkubectl -n platform-system logs deployment/platform
-pkubectl -n platform-apps get deployments,pods,services
-```
-
-Logs can contain a setup token before administrator creation. Review and redact
-locally before sharing. Recovery, backup and removal procedures must be reviewed
-before retaining valuable application data on this platform.
+`--lan-config FILE` retains the explicit supplied-certificate operator mode; it is
+mutually exclusive with home options. Its [technical guide](private-lan.md) and the
+[SSH-only procedure](reference/installation-v0.1.12.md#4-open-the-ui-over-ssh) remain
+available. A failed home agent does not downgrade HTTPS. Operator diagnostics,
+native checks and owned cleanup are in the [acceptance runbook](../tests/manual/native-acceptance.md).

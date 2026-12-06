@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { getSetupStatus, setup, ApiError } from '$lib/api.js';
+	import { getSetupStatus, getConnection, setup, ApiError } from '$lib/api.js';
 
 	let available = $state(false);
 	let checking = $state(true);
 	let token = $state('');
+ let installed = $state(false);
 	let password = $state('');
 	let confirm = $state('');
 	let error = $state('');
@@ -13,7 +14,8 @@
 
 	onMount(async () => {
 		try {
-			const s = await getSetupStatus();
+			const [s, connection] = await Promise.all([getSetupStatus(), getConnection()]);
+ installed = connection.profile.startsWith('home-');
 			if (!s.setupAvailable) goto('/login');
 			available = true;
 		} catch {
@@ -46,7 +48,7 @@
 	<div class="w-full max-w-md">
 		<h1 class="text-2xl font-semibold text-gray-900 mb-2">Platform setup</h1>
 		<p class="text-sm text-gray-500 mb-6">
-			Enter the one-time bootstrap token from the broker logs and choose an administrator password.
+			{installed ? 'Enter the one-time setup code shown by the installer and choose an administrator password.' : 'Enter the one-time bootstrap token from the broker logs and choose an administrator password.'}
 		</p>
 
 		{#if error}
@@ -55,7 +57,7 @@
 
 		<form onsubmit={handleSubmit} class="space-y-4">
 			<div>
-				<label for="token" class="block text-sm font-medium text-gray-700 mb-1">Bootstrap token</label>
+				<label for="token" class="block text-sm font-medium text-gray-700 mb-1">{installed ? 'Setup code' : 'Bootstrap token'}</label>
 				<input
 					id="token"
 					type="text"

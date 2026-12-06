@@ -10,13 +10,14 @@ are in [operations.md](operations.md#deployment-execution-recovery-and-reconcili
 ## Current implementation boundary
 
 The HTTP application profile, durable operations, metadata persistence,
-configuration Secret APIs and healthy lifecycle are implemented. The supported
-local walkthrough uses Internal exposure and an anonymous local registry.
-[Implementation status](status.md) records response-shape defects, incomplete
-private credentials and recovery, and the remaining hardware acceptance.
+configuration Secrets, private registry credentials, lifecycle, verified recovery
+and bounded diagnostics are implemented. The local walkthrough uses Internal
+exposure and an anonymous local registry. Home profiles add generated LAN URLs,
+protected setup and network policy/status APIs. [Implementation status](status.md)
+distinguishes completed core validation from additional source/release/native gates.
 
 The requirements below include planned behavior. Application storage, production
-LAN/public routing, automation tokens and complete diagnostics are not available.
+public routing, automation tokens and a durable searchable log archive are not available.
 The endpoint table identifies the implemented subset; executable current commands
 are in the [API walkthrough](user/api-reference.md).
 
@@ -239,6 +240,9 @@ explicit; planned rows are not callable interfaces.
 | `POST /api/v1/tokens` | Creation of an application-scoped automation token; its value is displayed once. | Planned |
 | `DELETE /api/v1/tokens/{id}` | Automation token revocation. | Planned |
 | `GET /api/v1/system` | Version, host architecture, configured capability names and cluster reachability. | Version, architecture, cluster reachability and capability names; capacity planned |
+| `GET /api/v1/connection` and `GET /ca.crt` | Public profile/URL and home HTTPS CA identity/download; no setup credential. | Implemented for device enrollment |
+| `GET /api/v1/network` | Home configuration, versioned policy and separate host observation. | Implemented; administrator session required |
+| `PUT /api/v1/network` | Independent source CIDRs with CAS and actual-client self-lockout checks. | Implemented for home profiles; application links wait for gateway acknowledgement |
 | `GET /api/v1/settings` | Supported non-secret platform settings. | Planned |
 | `PATCH /api/v1/settings` | Supported preference changes; host-level changes remain in installer tooling. | Planned |
 | `POST /api/v1/images/inspect` | Image/credential inspection, reporting architecture, digest, and suggested ports. | Implemented for anonymous and stored private credentials |

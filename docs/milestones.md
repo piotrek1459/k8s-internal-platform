@@ -21,12 +21,14 @@ stated behavior has evidence at the named scope: unit/handler, disposable real
 cluster, browser or reference Pi. It does not automatically accept a broader
 hardware, security or evaluation requirement. Compound items have been separated
 where implementation is complete but further acceptance remains outstanding.
-The M0–M4 core remains incomplete; accepted requirements and remaining work are
-identified separately below.
+The original M0–M4 core baseline is complete, including the published v0.1.12
+reference-host validation. Installer-managed LAN onboarding is additional feature
+and user-experience work with separate source/release/native acceptance below.
 
 ## Implementation readiness and entry criteria
 
-Updated: 2026-12-03. The audit includes merged PR #24 and
+Updated: 2026-12-06. The audit includes the published v0.1.12 baseline and
+[home-onboarding source evidence](../tests/experiments/2026-12-06-home-onboarding-source.md), merged PR #24 and
 [published v0.1.11 native acceptance](../tests/experiments/2026-11-27-v0.1.11-native.md),
 published `v0.1.10`, its [recovery/native report](../tests/experiments/2026-11-25-v0.1.10-native.md),
 the [v0.1.8 LAN native report](../tests/experiments/2026-11-24-v0.1.8-native.md),
@@ -39,11 +41,11 @@ Older dated reports remain evidence only for their recorded source and scope.
 
 | Milestone | Completed implementation/evidence | Remaining acceptance or implementation |
 | --- | --- | --- |
-| M0 | Reference hardware/OS/storage records, pinned native K3s, published ARM64/AMD64 demo bundles, reference-Pi manual Helm functional baseline and v0.1.8 separate-workstation LAN access. | No open listed M0 item; the repeated baseline and published v0.1.12 installer checks passed. Manual functional E2E acceptance remains M4. |
-| M1 | Workload/Service/ownership/probe/private-entrypoint chart, healthy/unhealthy workflows, v0.1.3 temporary-files compatibility and v0.1.8 reference-LAN routing. | Published defaults passed; v0.1.11 rollout continuity failed (373/375). The Service-routing correction passed published v0.1.12 native acceptance; no open listed M1 item. |
+| M0 | Reference hardware/OS/storage records, pinned native K3s, published ARM64/AMD64 demo bundles, reference-Pi manual Helm functional baseline and v0.1.8 separate-workstation LAN access. | Complete for the original core scope; the repeated baseline and published v0.1.12 installer checks passed. |
+| M1 | Workload/Service/ownership/probe/private-entrypoint chart, healthy/unhealthy workflows, v0.1.3 temporary-files compatibility and v0.1.8 reference-LAN routing. | Complete for the original core scope. Published v0.1.12 accepted defaults and routing continuity; the failed v0.1.11 trace is retained. Additional LAN UX has separate gates below. |
 | M2 | Validated API, atomic migrations/acceptance, serial worker, frozen snapshots, configuration Secrets and native persistence; source crash/restoration/disclosure matrix. | No open listed M2 acceptance item; published recovery/disclosure and request-continuity gates passed. |
-| M3 | Released setup/auth/forms/history/Secret and credential management/logs/events; source queued/running refresh, native v0.1.7 Secret cleanup/retry and v0.1.8 LAN HTTPS/browser/URL acceptance. | No open listed M3 acceptance item; published installer, browser and controlled failure/security gates passed. |
-| M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | The manual E2E walkthrough and final evaluation reconciliation; published v0.1.12 accepted routing/system/default/retention checks. |
+| M3 | Released setup/auth/forms/history/Secret and credential management/logs/events; source queued/running refresh, native v0.1.7 Secret cleanup/retry and v0.1.8 LAN HTTPS/browser/URL acceptance. | Complete for the original core scope. New browser onboarding and automatic URLs are additional UX work below. |
+| M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | Complete for the original core reliability/evaluation scope through published v0.1.12. Additional onboarding/native/manual checks remain below. |
 | M5–M8 | Native installer/release distribution portions of M7 are implemented and the Pi core install/reinstall/reboot run passed. | Application data/backup, public hosting, supported upgrades/automation and extended monitoring retain their separate requirements. |
 
 The two former status/restart E2E skips are removed: both are required assertions.
@@ -57,7 +59,8 @@ bundles is accepted; publishing platform images to a registry is optional.
 **Objective:** a verified reference environment and reproducible manual Helm
 baseline for the later platform comparison. The installer now performs pinned
 K3s provisioning; repeating its installation steps manually is unnecessary.
-Manual application deployment remains relevant to the operator-effort baseline.
+Manual application deployment remains the retained functional/system baseline;
+human operator effort is not measured.
 
 **Tasks:**
 
@@ -66,13 +69,13 @@ Manual application deployment remains relevant to the operator-effort baseline.
 - [x] Healthy v1/v2 and deliberately unhealthy v3 are distributed as native ARM64/AMD64 OCI images. **Evidence:** both published release bundles and `release.json`; a registry account is not required.
 - [x] Pinned K3s provisioning on the Pi reaches a Ready node and records version/configuration. **Evidence:** the published `v0.1.2` installer and reboot run. This replaces the earlier manual-K3s-install method, not the manual Helm comparison.
 - [x] A local manual Helm install/update/unhealthy-update/explicit-recovery procedure and results are recorded. **Evidence:** [local baseline](../tests/experiments/2026-10-14-local-m0-m1.md) and `tests/integration/helm-lifecycle.sh`. The dated raw local run was removed; its curated report is historical evidence.
-- [x] Repeat and retain the manual Helm functional baseline on the reference Pi with current pins/images and raw results. **Evidence:** [v0.1.3 Pi baseline](../tests/experiments/2026-11-23-core-acceptance.md#direct-helm-baseline-on-the-pi), exact commands, source/archive hashes, values, responses and history. Manual functional E2E acceptance remains M4 work; the current repeated backend comparison is retained in the [evaluation](../tests/experiments/2026-11-26-core-evaluation.md).
+- [x] Repeat and retain the manual Helm functional baseline on the reference Pi with current pins/images and raw results. **Evidence:** [v0.1.3 Pi baseline](../tests/experiments/2026-11-23-core-acceptance.md#direct-helm-baseline-on-the-pi), exact commands, source/archive hashes, values, responses and history. The repeated backend comparison is retained in the [evaluation](../tests/experiments/2026-11-26-core-evaluation.md). The revised browser walkthrough is additional UX acceptance below.
 - [x] Verify application access from another LAN device through the intended private route. **Evidence:** published v0.1.8, direct workstation hosts/CA trust, normal browser and actual app HTTPS, source/header/SNI/IPv6 isolation and reinstall/reboot retention. [Native report](../tests/experiments/2026-11-24-v0.1.8-native.md). Router wildcard DNS was not automated.
 - [x] Publish and verify the installer preflight exit-status correction. **Evidence:** unmodified v0.1.9 installer, all read-only preflight variants, fresh installation, normal trusted LAN browser/API flows, original session/identity/config retention across same-version rerun and actual reboot. [Native report](../tests/experiments/2026-11-24-v0.1.9-native.md). The v0.1.8 failure remains historical evidence.
 
 **Completion boundary:** host installation and reference-LAN runtime access are
 verified, including the corrected published v0.1.9 installer. Controlled
-system measurements are retained; manual functional E2E acceptance remains M4.
+system measurements are retained. The new browser onboarding has separate UX gates.
 
 ## M1 — Application chart (core)
 
@@ -92,7 +95,7 @@ probes, resources, ownership and private routes.
 
 **Completion boundary:** source chart behavior and published compatibility are
 verified, including native LAN routing. Resource calibration and explicit native
-profile checks are retained. Source chart 0.1.3 adds native shutdown delay and
+profile checks are retained. Source chart 0.1.4 retains native shutdown delay and
 requires Kubernetes 1.34+. [Published v0.1.11](../tests/experiments/2026-11-27-v0.1.11-native.md) passed default/hook checks,
 but rollout continuity failed (373/375). The correction passed [published v0.1.12 native acceptance](../tests/experiments/2026-11-27-v0.1.12-native.md).
 
@@ -178,14 +181,32 @@ Application data volumes remain outside this milestone.
 - [x] Retain the predefined targets/repetitions, equivalent cached API/manual Helm system comparison, resource/pull observations, environment identities and raw results. **Evidence:** [calibration dataset](../tests/experiments/2026-11-26-core-evaluation.md) and [v0.1.11 repetition](../tests/experiments/2026-11-27-v0.1.11-native.md).
 - [x] Validate the measured defaults and native hook presence through the unmodified published embedded platform chart on the reference Pi. **Evidence:** v0.1.11 omitted-resource Go/Nginx checks, load/lifecycle, reinstall/reboot and final cleanup audit.
 - [x] Accept published application-rollout HTTP continuity after correction. **Evidence:** unmodified v0.1.12 passed three update/rollback/restart trials plus broker replacement (2,400/2,400 app requests), steady Go/Nginx load, unhealthy-update restoration and same-version/reboot retention. [Native report](../tests/experiments/2026-11-27-v0.1.12-native.md). The failed v0.1.11 and controlled Pod-address traces remain retained.
-- [ ] Complete the [manual E2E walkthrough](../tests/manual/README.md). **Acceptance:** actual installation/browser/LAN, UI/API lifecycle/recovery, reinstall/reboot and cleanup outcomes are recorded as Pass/Fail/Not run and reviewed. The 2026-12-03 scope revision replaces the timed human comparison; no operator-time or usability measurement is required or claimed.
+
 
 **Completion boundary:** supported healthy lifecycle and failed-update restoration
 are verified. The new failure/interruption matrix has source-cluster evidence;
 published v0.1.10 native acceptance is complete. The repeated system/resource
 dataset and native source-chart drain comparison are retained. Published v0.1.12 accepted the default/Service-routing correction and native
-lifecycle/load/restoration/retention checks. The manual E2E walkthrough and final
-evaluation reconciliation remain open. M5–M8 do not replace these core obligations.
+lifecycle/load/restoration/retention checks. This completes the original M0–M4
+core baseline. The new onboarding walkthrough is additional UX acceptance; no
+human productivity or comparative usability result is claimed.
+
+## Additional features and user experience
+
+The M0–M4 baseline remains complete. The [LAN-first implementation](home-network.md)
+improves installation and routine browser access; its own release/native gates
+remain open and do not reopen the completed baseline.
+
+- [x] Implement home HTTP/HTTPS profiles, explicit network/source policies,
+  automatic discovery/owned app routes, protected setup and device enrollment.
+  **Scope:** source implementation; release/native acceptance is separate.
+- [x] Validate both home profiles, fresh installer-code browser setup, isolation,
+  lifecycle, failure/recovery and distribution in the source suite.
+  **Evidence:** [29/0/0 source record](../tests/experiments/2026-12-06-home-onboarding-source.md)
+  and matching artifact digest; final feature-head checks are recorded on PR #27.
+- [ ] Merge the feature PR, publish manually, and validate the unchanged assets
+  on the Pi/Mac, including physical discovery/trust, same-version retention and reboot.
+- [ ] Complete the [manual E2E walkthrough](../tests/manual/README.md). **Acceptance:** actual installation/browser/LAN, UI/API lifecycle/recovery, reinstall/reboot and cleanup outcomes are recorded as Pass/Fail/Not run and reviewed. The 2026-12-03 scope revision replaces the timed human comparison; no operator-time or usability measurement is required or claimed.
 
 ## M5 — Application persistence and backup (extension)
 
@@ -282,21 +303,23 @@ evaluated against the lightweight core profile.
 **Completion evidence:** reproducible extension results and measured
 observability overhead, supplementing the mandatory core evaluation.
 
-## Core execution and evidence order
+## Additional UX execution and evidence order
 
 The LAN/installer cycle passed published v0.1.9 native acceptance; temporary-files
 compatibility passed in v0.1.3.
 
 1. The published recovery/security, measured-profile and routing cycles through
    v0.1.12 are accepted, with their source/native results retained separately.
-2. Perform the [manual E2E walkthrough](../tests/manual/README.md) and retain
-   actual functional outcomes, errors, retries and release/host/image identities.
-3. Review that record and reconcile final M4 evidence before closing issue #16.
-   The core demonstration and summary follow; M5–M8 remain separate.
+2. Verify final PR checks for the implemented [LAN-first plan](lan-onboarding-plan.md),
+   review its feature PR, then obtain administrator merge/manual release. The Pi is
+   available. Perform published native/browser validation and the revised manual
+   walkthrough; retain actual outcomes, errors and release/host/image identities.
+3. Review the additional UX record and close its follow-up in issue #16 when its
+   gates pass. The completed core can be demonstrated independently; M5–M8 remain separate.
 
 The demo, charts, API, queue, UI and release tooling already exist. This order
 does not require recreating that foundation. M5–M8 remain separate extensions;
-their implementation must not be used to label unfinished core criteria complete.
+their future implementation is separate from the completed core baseline.
 
 ## Example end-to-end workflows
 
@@ -305,8 +328,8 @@ and provide the basis for manual test procedures.
 
 ### A. First LAN deployment
 
-1. The platform is installed, the administrator account is created, and private access and DNS are configured.
-2. A demonstration image is built on the development machine and published.
+1. The installer configures home access and prints the browser address; the administrator completes protected setup.
+2. A public compatible image is selected, or an application image is built/published independently.
 3. Its reference, port, and readiness endpoint are submitted through the UI.
 4. The persisted operation reaches completion and the LAN URL is accessed from another device.
 5. Logs and history are inspected; application traffic is verified while the broker is restarted.

@@ -8,6 +8,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -106,18 +107,32 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		Inspector:             registry.NewInspector(nil).WithInsecureRegistries(insecureRegistries).WithRegistryAliases(registryAliases),
 		Version:               buildVersion,
 	}
-	if os.Getenv("PLATFORM_PRIVATE_MANAGEMENT_HOSTNAME") != "" || os.Getenv("PLATFORM_PRIVATE_APPLICATION_DOMAIN") != "" || os.Getenv("PLATFORM_PRIVATE_HTTPS_PORT") != "" {
+	if os.Getenv("PLATFORM_HOME_PROFILE") != "" || os.Getenv("PLATFORM_PRIVATE_MANAGEMENT_HOSTNAME") != "" || os.Getenv("PLATFORM_PRIVATE_APPLICATION_DOMAIN") != "" || os.Getenv("PLATFORM_PRIVATE_HTTPS_PORT") != "" {
 		port, err := strconv.Atoi(os.Getenv("PLATFORM_PRIVATE_HTTPS_PORT"))
 		if err != nil {
-			return fmt.Errorf("private HTTPS port must be an integer")
+			return fmt.Errorf("private listener port must be an integer")
 		}
-		cfg.PrivateNetwork = httpapi.PrivateNetwork{
-			ManagementHostname: os.Getenv("PLATFORM_PRIVATE_MANAGEMENT_HOSTNAME"),
-			ApplicationDomain:  os.Getenv("PLATFORM_PRIVATE_APPLICATION_DOMAIN"),
-			HTTPSPort:          port,
+		profile := os.Getenv("PLATFORM_HOME_PROFILE")
+		cfg.PrivateNetwork = httpapi.PrivateNetwork{ManagementHostname: os.Getenv("PLATFORM_PRIVATE_MANAGEMENT_HOSTNAME"), ApplicationDomain: os.Getenv("PLATFORM_PRIVATE_APPLICATION_DOMAIN"), HTTPSPort: port}
+		if profile != "" {
+			cfg.PrivateNetwork.Profile = profile
+			cfg.PrivateNetwork.Address = os.Getenv("PLATFORM_HOME_ADDRESS")
+			cfg.PrivateNetwork.Interface = os.Getenv("PLATFORM_HOME_INTERFACE")
+			cfg.PrivateNetwork.GatewaySourceAddress = os.Getenv("PLATFORM_HOME_GATEWAY_SOURCE")
+			cfg.PrivateNetwork.Subnet = os.Getenv("PLATFORM_HOME_SUBNET")
+			cfg.PrivateNetwork.Scheme = "https"
+			if profile == "home-http" {
+				cfg.PrivateNetwork.Scheme = "http"
+			}
+			cfg.PrivateNetwork.Port = port
+			cfg.PrivateNetwork.HTTPSPort = 0
+			cfg.HomeCAFile = os.Getenv("PLATFORM_HOME_CA_FILE")
+			if clusterClient != nil {
+				cfg.Network = clusterClient.WithNetworkIdentity(strings.TrimSuffix(strings.TrimPrefix(cfg.PrivateNetwork.ApplicationDomain, "kip-"), ".local"))
+			}
 		}
-		if !cfg.PrivateIngressEnabled || !cfg.SecureCookies {
-			return fmt.Errorf("private networking requires private ingress and Secure cookies")
+		if !cfg.PrivateIngressEnabled || (profile != "home-http" && !cfg.SecureCookies) || (profile == "home-http" && cfg.SecureCookies) {
+			return fmt.Errorf("private network transport and cookie configuration disagree")
 		}
 		if err := cfg.PrivateNetwork.Validate(); err != nil {
 			return err
@@ -238,6 +253,25 @@ func newAuthService(ctx context.Context, st platform.Store, logger *slog.Logger)
 	}
 
 	token := os.Getenv("PLATFORM_BOOTSTRAP_TOKEN")
+	ttl := bootstrapTTL
+	if path := os.Getenv("PLATFORM_BOOTSTRAP_FILE"); path != "" {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return nil, fmt.Errorf("read installed setup credential")
+		}
+		var credential struct {
+			Token     string    `json:"token"`
+			ExpiresAt time.Time `json:"expiresAt"`
+		}
+		if err := json.Unmarshal(raw, &credential); err != nil || len(credential.Token) < 32 || credential.ExpiresAt.IsZero() {
+			return nil, fmt.Errorf("invalid installed setup credential")
+		}
+		ttl = time.Until(credential.ExpiresAt)
+		token = credential.Token
+		if ttl <= 0 {
+			return auth.NewService(st, ids, clock, "", 0), nil
+		}
+	}
 	if token == "" {
 		b := make([]byte, 24)
 		if _, err := rand.Read(b); err != nil {
@@ -248,6 +282,6 @@ func newAuthService(ctx context.Context, st platform.Store, logger *slog.Logger)
 		// read from a console and is not mingled with JSON log shipping.
 		fmt.Fprintf(os.Stderr, "\nBootstrap token (valid %s, single use):\n  %s\n\n", bootstrapTTL, token)
 	}
-	logger.Info("bootstrap_setup_available", "ttl", bootstrapTTL.String())
-	return auth.NewService(st, ids, clock, token, bootstrapTTL), nil
+	logger.Info("bootstrap_setup_available", "ttl", ttl.String())
+	return auth.NewService(st, ids, clock, token, ttl), nil
 }

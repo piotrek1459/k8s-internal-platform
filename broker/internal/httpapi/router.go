@@ -39,6 +39,8 @@ type Config struct {
 	Secrets               platform.SecretManager  // optional; enables the secret endpoints
 	Credentials           platform.RegistryCredentials
 	Diagnostics           platform.ApplicationDiagnostics
+	HomeCAFile            string
+	Network               platform.NetworkControl
 	Version               string // reported by GET /api/v1/system
 }
 
@@ -66,6 +68,7 @@ func NewRouter(cfg Config) *Router {
 	r.registerApplicationMutations()
 	r.registerImages()
 	r.registerSystem()
+	r.registerNetwork()
 	r.registerDiagnostics()
 	if cfg.Store != nil {
 		r.registerSecrets()
@@ -77,7 +80,7 @@ func NewRouter(cfg Config) *Router {
 }
 
 // Handler returns the composed http.Handler with request-ID correlation applied.
-func (r *Router) Handler() http.Handler { return withRequestID(r.mux) }
+func (r *Router) Handler() http.Handler { return withRequestID(r.homeBoundary(r.mux)) }
 
 func (r *Router) registerHealth() {
 	// Liveness: the process is running. No sensitive information, no cluster call.

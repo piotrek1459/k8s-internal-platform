@@ -2,6 +2,7 @@
 
 export interface SetupStatus {
 	setupAvailable: boolean;
+ initialized?: boolean;
 }
 
 export interface Me {
@@ -14,7 +15,7 @@ export interface SystemInfo {
 	architecture: string;
 	clusterReachable: boolean;
 	capabilities: string[];
-	privateNetwork?: { managementHostname: string; applicationDomain: string; httpsPort: number };
+	privateNetwork?: PrivateNetwork;
 }
 
 export interface ApplicationSummary {
@@ -45,7 +46,7 @@ export interface Application {
 	desiredRevision: string;
 	lastSuccessfulRevision: string;
 	activeOperationId: string;
-	access?: { mode: string; hostname?: string; url?: string; revisionId: string };
+	access?: { mode: string; hostname?: string; url?: string; discoveryState?: string; revisionId: string };
 	status: ObservedStatus;
 }
 
@@ -145,4 +146,41 @@ export interface ApplicationDrift {
 	state: 'in_sync' | 'drifted';
 	differences: Array<{ resource: string; field: string; change: string }>;
 	observedAt: string;
+}
+
+export interface PrivateNetwork {
+ managementHostname: string;
+ applicationDomain: string;
+ httpsPort?: number;
+ port?: number;
+ profile?: 'home-http' | 'home-https';
+ scheme?: 'http' | 'https';
+ address?: string;
+ subnet?: string;
+ interface?: string;
+}
+export interface ConnectionInfo {
+ profile: string;
+ managementURL: string;
+ encrypted: boolean;
+ caURL?: string;
+ caFingerprint?: string;
+}
+export interface NetworkPolicy {
+ version: string;
+ managementCIDRs: string[];
+ applicationCIDRs: string[];
+}
+export interface NetworkState {
+ configuration: PrivateNetwork;
+ managementURL: string;
+ policy: NetworkPolicy;
+ status: {
+  state: string;
+  observedAt?: string;
+  appliedVersion?: string;
+  error?: string;
+  certificate?: { expiresAt: string; fingerprint: string };
+  names?: Record<string, { applicationId: string; ingressUID: string; state: string }>;
+ };
 }

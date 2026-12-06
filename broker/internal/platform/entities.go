@@ -57,6 +57,8 @@ type SecretRef struct {
 type Exposure struct {
 	Mode     ExposureMode
 	Hostname string
+	// Managed selects the installer-owned home gateway; never accepted from clients.
+	Managed bool `json:",omitempty"`
 }
 
 // Health captures the optional readiness configuration. An empty ReadinessPath
