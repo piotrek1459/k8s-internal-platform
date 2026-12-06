@@ -7,15 +7,19 @@
  let editVersion = $state('');
  let applications = $state('');
  let error = $state('');
+ let refreshError = $state('');
  let message = $state('');
  let saving = $state(false);
  let stale = $state(false);
  async function load(initial = false) {
   try {
    network = await getNetwork();
-   stale = !network.status.observedAt || Date.now() - Date.parse(network.status.observedAt) > 30000;
-   if (initial) { editVersion = network.policy.version; management = network.policy.managementCIDRs.join('\n'); applications = network.policy.applicationCIDRs.join('\n'); }
-  } catch (e) { error = e instanceof ApiError && e.status === 404 ? 'Installer-managed home networking is not configured on this installation.' : e instanceof Error ? e.message : 'Network status is unavailable.'; }
+   const observed = Date.parse(network.status.observedAt ?? '');
+   const age = Date.now() - observed;
+   stale = !Number.isFinite(observed) || age > 30000 || age < -5000;
+   refreshError = '';
+   if (initial) { error = ''; editVersion = network.policy.version; management = network.policy.managementCIDRs.join('\n'); applications = network.policy.applicationCIDRs.join('\n'); }
+  } catch (e) { stale = true; refreshError = e instanceof ApiError && e.status === 404 ? 'Installer-managed home networking is not configured on this installation.' : e instanceof Error ? e.message : 'Network status is unavailable.'; }
  }
  onMount(() => {
   load(true);
@@ -36,7 +40,7 @@
 </script>
 
 <h1 class="text-2xl font-semibold mb-5">Network</h1>
-{#if error}<p role="alert" class="p-3 mb-4 bg-red-50 text-red-800 rounded">{error}</p>{/if}
+{#if error || refreshError}<p role="alert" class="p-3 mb-4 bg-red-50 text-red-800 rounded">{error || refreshError}</p>{/if}
 {#if network}
  <div class="max-w-3xl space-y-6">
   <section class="bg-white border rounded p-5 space-y-2">

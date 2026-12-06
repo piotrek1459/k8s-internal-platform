@@ -123,6 +123,32 @@ with sync_playwright() as pw:
         click(page.get_by_role('button',name='Apply update',exact=True),'PATCH','/apps/'+app)
         check(get('/apps/'+app)['access']['url']==app_url,'App URL changed across lifecycle')
         page.goto(url+'/settings/network');expect(page.get_by_role('heading',name='Network',exact=True)).to_be_visible()
+        expect(page.get_by_text('Gateway policy: Confirmed by gateway.',exact=True)).to_be_visible(timeout=30000)
+        # A failed refresh must not retain a stale policy acknowledgement. This
+        # is browser transport interception, not a production failure switch.
+        def network_outage(route):
+            if route.request.method=='GET':route.abort()
+            else:route.continue_()
+        page.route('**/api/v1/network',network_outage)
+        page.get_by_role('button',name='Reload saved policy',exact=True).click()
+        expect(page.get_by_text('State: Status unavailable or stale.',exact=True)).to_be_visible()
+        expect(page.get_by_text('Gateway policy: Confirmed by gateway.',exact=True)).to_have_count(0)
+        page.unroute('**/api/v1/network',network_outage)
+        page.get_by_role('button',name='Reload saved policy',exact=True).click()
+        expect(page.get_by_text('Gateway policy: Confirmed by gateway.',exact=True)).to_be_visible(timeout=30000)
+        expect(page.get_by_role('alert')).to_have_count(0)
+        snapshot=get('/network')
+        for observed in ('invalid-timestamp','2099-01-01T00:00:00Z'):
+            payload=json.dumps({**snapshot,'status':{**snapshot['status'],'observedAt':observed}})
+            def invalid_observation(route,payload=payload):
+                route.fulfill(status=200,content_type='application/json',body=payload)
+            page.route('**/api/v1/network',invalid_observation)
+            page.get_by_role('button',name='Reload saved policy',exact=True).click()
+            expect(page.get_by_text('State: Status unavailable or stale.',exact=True)).to_be_visible()
+            expect(page.get_by_text('Gateway policy: Confirmed by gateway.',exact=True)).to_have_count(0)
+            page.unroute('**/api/v1/network',invalid_observation)
+        page.get_by_role('button',name='Reload saved policy',exact=True).click()
+        expect(page.get_by_text('Gateway policy: Confirmed by gateway.',exact=True)).to_be_visible(timeout=30000)
         # Browser save exercises actual source identity, CSRF, policy CAS and HTTP-safe request generation.
         with page.expect_response(lambda r:r.url.endswith('/api/v1/network') and r.request.method=='PUT') as response:
             page.get_by_role('button',name='Save access policies',exact=True).click()

@@ -58,7 +58,7 @@ CI bundle test installed the native AMD64 package on a second fresh cluster and
 deployed, updated and deleted the demo without a registry. These are source/test
 environments, not native Linux VPS or published Raspberry Pi acceptance.
 
-## Installer packaging follow-up
+## Final review follow-ups
 
 Final review found that an adjacent `home.py` could override the helper embedded
 in the checksummed release installer. A regression reproduced that selection;
@@ -67,7 +67,13 @@ Commit `bf971de` makes the embedded helper authoritative and refuses a missing
 source-checkout helper. Both regressions failed before the correction and passed
 after it. **123 Python regressions and shell syntax checks passed locally.**
 
-The full run recorded above predates this packaging correction. Final feature-head
+The Network page also retained an old gateway confirmation after a failed refresh.
+It now marks failed, invalid-time or implausibly future observations stale; a
+successful refresh clears the refresh error without hiding mutation errors.
+Both home browser fixtures require refusal of stale confirmation and recovery
+after restoring the real API. These assertions are part of the final PR gate.
+
+The full run recorded above predates these corrections. Final feature-head
 checks, including another complete suite, are recorded on PR #27. This report does
 not substitute an earlier source identity for that final gate.
 
