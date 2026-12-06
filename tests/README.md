@@ -196,6 +196,10 @@ broker crash recovery.
 
 ## Historical reports
 
+The [2026-12-06 home-onboarding source record](experiments/2026-12-06-home-onboarding-source.md)
+retains 29 passing cases, both fresh home profiles, the artifact digest and the
+separate final-PR/native gates. It does not record a published home-profile Pi pass.
+
 | Report | Scope |
 | --- | --- |
 | [2026-10-14 local baseline](experiments/2026-10-14-local-m0-m1.md) | Manual Helm lifecycle, timing and cross-build packaging. |

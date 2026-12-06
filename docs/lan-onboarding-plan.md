@@ -1,7 +1,9 @@
 # LAN-first installation and browser onboarding — implementation plan
 
-Date: 2026-12-03. Status: source implementation; final source/CI validation and
-published native acceptance are separate gates. [Implementation details](home-network.md)
+Updated: 2026-12-06. Status: source implementation and initial 29-case source
+acceptance complete; final PR checks and published native acceptance are separate
+gates. The [source record](../tests/experiments/2026-12-06-home-onboarding-source.md)
+identifies the tested revisions. [Implementation details](home-network.md)
 record the selected contracts. This plan records the requested replacement of routine SSH/Kubernetes
 network setup with installer-managed LAN access and browser application management.
 The reference is Raspberry Pi 5/ARM64 and a Mac on the same home LAN.
@@ -267,10 +269,10 @@ extended full E2E suite must pass on the final feature head before merge.
 
 The agreed sequence is:
 
-1. Implement and validate the feature locally/CI while Pi access is unavailable.
+1. Implement and validate the feature locally/CI before native installation.
 2. Prepare the feature PR with exact test evidence and remaining native gates.
    The administrator reviews and merges it.
-3. When Pi access is available, the administrator manually dispatches Release
+3. The Pi is available. The administrator manually dispatches Release
    from the intended branch HEAD. Neither PR nor merge publishes automatically.
 4. Verify the exact published assets/source/image digests and CI artifact results.
 5. Inventory the current Pi. Cross-version installation remains refused: use a

@@ -27,7 +27,8 @@ and user-experience work with separate source/release/native acceptance below.
 
 ## Implementation readiness and entry criteria
 
-Updated: 2026-12-03. The audit includes merged PR #24 and
+Updated: 2026-12-06. The audit includes the published v0.1.12 baseline and
+[home-onboarding source evidence](../tests/experiments/2026-12-06-home-onboarding-source.md), merged PR #24 and
 [published v0.1.11 native acceptance](../tests/experiments/2026-11-27-v0.1.11-native.md),
 published `v0.1.10`, its [recovery/native report](../tests/experiments/2026-11-25-v0.1.10-native.md),
 the [v0.1.8 LAN native report](../tests/experiments/2026-11-24-v0.1.8-native.md),
@@ -58,7 +59,8 @@ bundles is accepted; publishing platform images to a registry is optional.
 **Objective:** a verified reference environment and reproducible manual Helm
 baseline for the later platform comparison. The installer now performs pinned
 K3s provisioning; repeating its installation steps manually is unnecessary.
-Manual application deployment remains relevant to the operator-effort baseline.
+Manual application deployment remains the retained functional/system baseline;
+human operator effort is not measured.
 
 **Tasks:**
 
@@ -67,13 +69,13 @@ Manual application deployment remains relevant to the operator-effort baseline.
 - [x] Healthy v1/v2 and deliberately unhealthy v3 are distributed as native ARM64/AMD64 OCI images. **Evidence:** both published release bundles and `release.json`; a registry account is not required.
 - [x] Pinned K3s provisioning on the Pi reaches a Ready node and records version/configuration. **Evidence:** the published `v0.1.2` installer and reboot run. This replaces the earlier manual-K3s-install method, not the manual Helm comparison.
 - [x] A local manual Helm install/update/unhealthy-update/explicit-recovery procedure and results are recorded. **Evidence:** [local baseline](../tests/experiments/2026-10-14-local-m0-m1.md) and `tests/integration/helm-lifecycle.sh`. The dated raw local run was removed; its curated report is historical evidence.
-- [x] Repeat and retain the manual Helm functional baseline on the reference Pi with current pins/images and raw results. **Evidence:** [v0.1.3 Pi baseline](../tests/experiments/2026-11-23-core-acceptance.md#direct-helm-baseline-on-the-pi), exact commands, source/archive hashes, values, responses and history. Manual functional E2E acceptance remains M4 work; the current repeated backend comparison is retained in the [evaluation](../tests/experiments/2026-11-26-core-evaluation.md).
+- [x] Repeat and retain the manual Helm functional baseline on the reference Pi with current pins/images and raw results. **Evidence:** [v0.1.3 Pi baseline](../tests/experiments/2026-11-23-core-acceptance.md#direct-helm-baseline-on-the-pi), exact commands, source/archive hashes, values, responses and history. The repeated backend comparison is retained in the [evaluation](../tests/experiments/2026-11-26-core-evaluation.md). The revised browser walkthrough is additional UX acceptance below.
 - [x] Verify application access from another LAN device through the intended private route. **Evidence:** published v0.1.8, direct workstation hosts/CA trust, normal browser and actual app HTTPS, source/header/SNI/IPv6 isolation and reinstall/reboot retention. [Native report](../tests/experiments/2026-11-24-v0.1.8-native.md). Router wildcard DNS was not automated.
 - [x] Publish and verify the installer preflight exit-status correction. **Evidence:** unmodified v0.1.9 installer, all read-only preflight variants, fresh installation, normal trusted LAN browser/API flows, original session/identity/config retention across same-version rerun and actual reboot. [Native report](../tests/experiments/2026-11-24-v0.1.9-native.md). The v0.1.8 failure remains historical evidence.
 
 **Completion boundary:** host installation and reference-LAN runtime access are
 verified, including the corrected published v0.1.9 installer. Controlled
-system measurements are retained; manual functional E2E acceptance remains M4.
+system measurements are retained. The new browser onboarding has separate UX gates.
 
 ## M1 — Application chart (core)
 
@@ -198,8 +200,10 @@ remain open and do not reopen the completed baseline.
 - [x] Implement home HTTP/HTTPS profiles, explicit network/source policies,
   automatic discovery/owned app routes, protected setup and device enrollment.
   **Scope:** source implementation; release/native acceptance is separate.
-- [ ] Complete the final source/CI gate for both home profiles, fresh installer-code
-  browser setup, isolation, lifecycle, failure/recovery and distribution.
+- [x] Validate both home profiles, fresh installer-code browser setup, isolation,
+  lifecycle, failure/recovery and distribution in the source suite.
+  **Evidence:** [29/0/0 source record](../tests/experiments/2026-12-06-home-onboarding-source.md)
+  and matching artifact digest; final feature-head checks are recorded on PR #27.
 - [ ] Merge the feature PR, publish manually, and validate the unchanged assets
   on the Pi/Mac, including physical discovery/trust, same-version retention and reboot.
 - [ ] Complete the [manual E2E walkthrough](../tests/manual/README.md). **Acceptance:** actual installation/browser/LAN, UI/API lifecycle/recovery, reinstall/reboot and cleanup outcomes are recorded as Pass/Fail/Not run and reviewed. The 2026-12-03 scope revision replaces the timed human comparison; no operator-time or usability measurement is required or claimed.
@@ -306,9 +310,9 @@ compatibility passed in v0.1.3.
 
 1. The published recovery/security, measured-profile and routing cycles through
    v0.1.12 are accepted, with their source/native results retained separately.
-2. Complete source/CI validation of the implemented [LAN-first plan](lan-onboarding-plan.md),
-   review its feature PR, then obtain administrator merge/manual release when Pi access
-   is available. Perform published native/browser validation and the revised manual
+2. Verify final PR checks for the implemented [LAN-first plan](lan-onboarding-plan.md),
+   review its feature PR, then obtain administrator merge/manual release. The Pi is
+   available. Perform published native/browser validation and the revised manual
    walkthrough; retain actual outcomes, errors and release/host/image identities.
 3. Review the additional UX record and close its follow-up in issue #16 when its
    gates pass. The completed core can be demonstrated independently; M5–M8 remain separate.

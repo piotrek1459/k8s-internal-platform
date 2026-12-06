@@ -68,8 +68,9 @@ images such as unprivileged Nginx to create temporary files while the root
 filesystem stays read-only. Temporary files are discarded with their Pod.
 
 Public HTTPS, application data volumes, verified backup/restore and cross-version
-platform upgrades remain separate work. Administration uses SSH/loopback access;
-private LAN ingress requires explicit configuration. Release publication requires
+platform upgrades remain separate work. Home profiles provide installer-managed
+LAN administration and app addresses; SSH-only and supplied-certificate modes
+remain explicit options. Release publication requires
 fast regressions, real-cluster API/browser/private-pull/bundle checks and both
 architecture packages. Publication is manual from a selected branch HEAD.
 Nightly E2E is scheduled at 02:00 UTC and also supports manual dispatch.
@@ -93,6 +94,9 @@ host check. The unmodified published v0.1.9 installer passed fresh/installed/LAN
 reinstalled/rebooted preflight checks and the native lifecycle/persistence gate.
 The recovery/security and access-transition behavior passed published native
 v0.1.10 validation, including failed restoration/verification across replacements,
-controlled disclosure failures and retained sessions/identities after reinstall/reboot. Resource calibration and controlled core
-evaluation remain outstanding; the native report retains unresolved rollout-adjacent
-browser timeouts without claiming a confirmed cause or uninterrupted service.
+controlled disclosure failures and retained sessions/identities after reinstall/reboot.
+The retained resource-calibration dataset and published v0.1.12 acceptance complete
+the original M0–M4 baseline, including measured defaults, Service routing, rollout
+continuity, restoration and retention. Earlier failed traces and cause-unconfirmed
+browser timeouts remain historical observations. The new home profiles require
+their own exact published-asset Pi/Mac acceptance.

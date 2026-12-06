@@ -36,6 +36,9 @@ Home profiles provide automatic app names and installer-managed access; HTTPS
 requires one explicit CA trust step per client. See the [browser walkthrough](tests/manual/README.md)
 and [home-network architecture](docs/home-network.md). The [supplied-certificate
 operator mode](docs/private-lan.md) remains available.
+The [source acceptance record](tests/experiments/2026-12-06-home-onboarding-source.md)
+records 29 passing E2E cases, including both fresh home profiles. Published-asset
+Pi/Mac validation follows administrator merge and manual release.
 Public hosting, application volumes, verified backup restoration and cross-version
 upgrades retain separate acceptance boundaries.
 
@@ -122,15 +125,17 @@ prerequisites, reports and known acceptance gaps.
 
 The implementation provides a local HTTP application workflow, immutable image
 references, operation tracking, revision history, restart and verified restoration.
-Private registry passwords are stored in Kubernetes Secrets. The UI defaults to
-Internal exposure; the Linux installer provides SSH/loopback management access.
+Private registry passwords are stored in Kubernetes Secrets. The local development
+profile uses Internal exposure. Home installation profiles provide direct LAN
+browser access and default LAN application routes with automatically assigned names;
+SSH-only access remains an explicit option.
 [Implementation status](docs/status.md) records reference-host results and the
 remaining recovery boundaries. Public HTTPS, application data volumes, verified
 backup/restore and cross-version platform upgrades remain separate work.
 The [audited implementation plan](docs/milestones.md) marks verified work and
-separates remaining acceptance. Outstanding M0–M4 core work is tracked in
-[issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16); it is
-not replaced by later milestones.
+separates remaining acceptance. The original M0–M4 core baseline is complete.
+[Issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) tracks
+additional LAN onboarding and UX acceptance; M5–M8 remain separate extensions.
 
 ## Repository
 

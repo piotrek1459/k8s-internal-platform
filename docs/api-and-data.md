@@ -10,13 +10,14 @@ are in [operations.md](operations.md#deployment-execution-recovery-and-reconcili
 ## Current implementation boundary
 
 The HTTP application profile, durable operations, metadata persistence,
-configuration Secret APIs and healthy lifecycle are implemented. The supported
-local walkthrough uses Internal exposure and an anonymous local registry.
-[Implementation status](status.md) records response-shape defects, incomplete
-private credentials and recovery, and the remaining hardware acceptance.
+configuration Secrets, private registry credentials, lifecycle, verified recovery
+and bounded diagnostics are implemented. The local walkthrough uses Internal
+exposure and an anonymous local registry. Home profiles add generated LAN URLs,
+protected setup and network policy/status APIs. [Implementation status](status.md)
+distinguishes completed core validation from additional source/release/native gates.
 
 The requirements below include planned behavior. Application storage, production
-LAN/public routing, automation tokens and complete diagnostics are not available.
+public routing, automation tokens and a durable searchable log archive are not available.
 The endpoint table identifies the implemented subset; executable current commands
 are in the [API walkthrough](user/api-reference.md).
 

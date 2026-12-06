@@ -3,6 +3,8 @@
 The home profiles add installer-managed LAN administration and app addresses to
 the existing single-cluster platform. Source/CI results and native acceptance are
 tracked separately in [status](status.md) and the [implementation plan](lan-onboarding-plan.md).
+The [source acceptance record](../tests/experiments/2026-12-06-home-onboarding-source.md)
+retains the 29-case result and exact artifact identity.
 Installation and the [browser walkthrough](../tests/manual/README.md) are the
 normal entry points. The [supplied-certificate mode](private-lan.md) remains an
 operator option; it does not provision this host agent.
@@ -96,6 +98,10 @@ app writes, arbitrary signer endpoint or gateway Deployment mutation permission.
 It uses standard-library authenticated HTTPS to the API, not recurring kubectl
 processes. Its service has no capabilities, no privilege escalation and a
 read-only host filesystem with a private runtime directory.
+
+The published installer uses its embedded helper, which is covered by the installer
+checksum, even when a file named `home.py` is present beside the download. Source
+checkout execution requires the repository helper when no copy is embedded.
 
 The installer derives the node's reserved CNI bridge address from the single
 managed Pod network. Only that exact address and the selected host IP may supply

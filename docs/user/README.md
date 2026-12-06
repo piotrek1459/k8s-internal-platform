@@ -1,8 +1,11 @@
 # Administrator UI walkthrough
 
 The [manual E2E walkthrough](../../tests/manual/README.md) supplies a complete
-reference-Pi/Mac installation, LAN setup, pinned public image pair, browser/API
-lifecycle, recovery and cleanup procedure.
+reference-Pi/Mac installation and browser-click workflow using public image
+references. Home profiles allocate application URLs automatically and require no
+routine tunnel or per-app hosts entry. The separate native checklist covers
+controlled recovery, retention and cleanup. The commands below describe the
+local development profile.
 
 Commands are executed from the repository root. The default workflow runs in the
 `platform-local` cluster, with the management UI on port 8080 and an application
@@ -48,9 +51,10 @@ then sign in at **http://127.0.0.1:8080/login** using the chosen password.
 | Administrator password | Login after the account has been created. |
 | Session cookie | Browser authentication following login; expires after 12 hours or logout. |
 
-If only a Sign in form is visible before account creation, navigate explicitly
-to `/setup`. The current root route can lead to login before first-time setup.
-A consumed token is no longer needed.
+The root route selects setup on a fresh installation and login after account
+creation. A consumed token is no longer needed. Home profiles use an installer
+**Setup code** with an absolute expiry; broker replacement does not renew it.
+Use the [installation procedure](../installation.md) for home-profile renewal.
 
 If setup has not completed and the token has expired, restart only the broker:
 
@@ -252,16 +256,20 @@ or unavailable historical chart can still require host-side diagnosis.
 
 The update form remains limited. A non-empty environment text area replaces the
 complete ordinary environment map. Creation supports versioned Secret references.
-LAN selection requires an explicitly configured private ingress controller.
-Published v0.1.8 adds an optional [private HTTPS installation](../private-lan.md)
+Home profiles preselect LAN exposure, allocate a flat local name automatically,
+and show the application link after fresh discovery/gateway acknowledgement.
+The local development profile defaults to Internal. The supplied-certificate mode
+requires an explicitly configured private ingress controller and an application
+label beneath its configured domain. Published v0.1.8 added that optional
+[private HTTPS installation](../private-lan.md)
 with separate management/application names, local DNS/trust instructions and
 source restrictions. Native browser/API deployment and persistence passed; the
 [native report](../../tests/experiments/2026-11-24-v0.1.8-native.md) records the
 published installer's preflight exit-status defect. Its correction passed
 the [v0.1.9 native installer/LAN/reinstall/reboot gate](../../tests/experiments/2026-11-24-v0.1.9-native.md). The
-wizard accepts one application label beneath the configured domain, and details
-show the persisted HTTPS URL after reload. Internal access and initial SSH
-bootstrap remain available.
+details show its persisted HTTPS URL after reload. Internal access and the explicit
+SSH-only profile remain available. The [home-network guide](../home-network.md)
+documents the independent source policies, HTTP consequence and guided HTTPS trust.
 Public HTTPS, application volumes, a complete configuration editor and durable
 searchable log storage remain planned. Application diagnostics and drift inspection
 are included in published v0.1.5. The reference Pi verified masking, ownership
