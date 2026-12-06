@@ -140,10 +140,12 @@ with sync_playwright() as pw:
         snapshot=get('/network')
         for observed in ('invalid-timestamp','2099-01-01T00:00:00Z'):
             payload=json.dumps({**snapshot,'status':{**snapshot['status'],'observedAt':observed}})
-            def invalid_observation(route,payload=payload):
+            def invalid_observation(route,*,payload=payload):
                 route.fulfill(status=200,content_type='application/json',body=payload)
             page.route('**/api/v1/network',invalid_observation)
-            page.get_by_role('button',name='Reload saved policy',exact=True).click()
+            with page.expect_response(lambda r:r.url.endswith('/api/v1/network') and r.request.method=='GET') as observation:
+                page.get_by_role('button',name='Reload saved policy',exact=True).click()
+            check(observation.value.json()['status']['observedAt']==observed,'The intended status fixture was not observed')
             expect(page.get_by_text('State: Status unavailable or stale.',exact=True)).to_be_visible()
             expect(page.get_by_text('Gateway policy: Confirmed by gateway.',exact=True)).to_have_count(0)
             page.unroute('**/api/v1/network',invalid_observation)
