@@ -30,7 +30,7 @@ embedded first-party Helm chart.
 | Registry credentials | Immutable Kubernetes Docker configuration Secrets support inspection and kubelet pulls. SQLite contains metadata only. Credentials are registry-scoped and deletion is guarded by active/rollback references. | Password creation does not itself verify registry access. Credential rotation and external registry-provider variations require separate acceptance. |
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing, capacity and metrics remain open; controlled disclosure paths passed published native v0.1.10 acceptance. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
-| Home onboarding (source) | Installer profiles, terminal/protected expiring setup code, generated local app URLs, device enrollment and network policies. App chart 0.1.4 selects the owned home ingress class. | Source/CI evidence remains separate from administrator merge/manual release and Pi/Mac validation; cross-version and profile/address migration are refused. |
+| Home onboarding | Installer profiles, terminal/protected expiring setup code, generated local app URLs, device enrollment and network policies. App chart 0.1.4 selects the owned home ingress class. | PR #27 was merged and v0.1.13 published. Native HTTP/HTTPS browser workflows passed; the first HTTP install failed before retry. The Pod CIDR readiness correction requires a new release and native acceptance. Cross-version and profile/address migration remain refused. |
 | Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. | Application volumes, off-device backups and verified data restoration remain M5 scope. |
 
 ## Known correctness and integration gaps
@@ -40,8 +40,15 @@ protected installer setup, flat Avahi-discovered app names, automatic exact-SAN
 certificates, independent source policies and browser network settings. The
 [implementation plan](lan-onboarding-plan.md) retains the source/CI and published
 native gates. Source tests and PR checks do not establish native systemd, physical
-multicast, Mac trust UI or reboot acceptance. No home-profile release/Pi pass is
-claimed. The [manual guide](../tests/manual/README.md) now follows installation and
+multicast, Mac trust UI or reboot acceptance. The [v0.1.13 native record](../tests/experiments/2026-12-06-v0.1.13-home-native.md)
+records both browser workflows, ordinary Mac discovery/HTTPS trust and HTTP
+same-version/K3s-restart/reboot retention. The first fresh HTTP installation
+failed with a generic helper error; timing and regression reproduction identify
+an unguarded Pod CIDR read as the leading cause. The source now waits for
+allocation without broadening proxy trust. A corrective release/fresh install,
+HTTPS retention/renewal, managed-name conflict recovery, another LAN client and
+final reconciliation remain open. SSH became unreachable during validation;
+no subsequent hardware result is claimed. The [manual guide](../tests/manual/README.md) follows installation and
 UI clicks; [operator/native checks](../tests/manual/native-acceptance.md) and the
 [v0.1.12 procedure](../tests/manual/operator-v0.1.12.md) are separate references.
 
@@ -241,17 +248,16 @@ Published v0.1.12 completed its rollout correction and native acceptance cycle.
 The 2026-12-03 review adds installer-managed LAN onboarding and automatic app URLs;
 prior accepted criteria do not establish this new behavior.
 
-1. Complete source/CI validation of the implemented [LAN-first plan](lan-onboarding-plan.md)
-   using isolated environments for both profiles and explicit native-only boundaries.
-2. Prepare one feature PR with passing fast and complete E2E checks. Administrator
-   review and merge precede publication; a plan or merged source is not Pi acceptance.
-3. After merge, the administrator manually dispatches Release from
-   the intended branch HEAD. Verify the exact published assets and source.
-4. Inventory the Pi, obtain any necessary reset authorization, and validate the
-   published installer, normal Mac browser workflows, automatic URLs/isolation,
-   same-version retention and reboot. Record actual outcomes and deviations.
-5. Reconcile the additional UX/manual evidence and close its follow-up in issue
+1. Review the [v0.1.13 native results](../tests/experiments/2026-12-06-v0.1.13-home-native.md)
+   and validate the Pod CIDR readiness correction with fast and complete E2E checks.
+2. Merge its corrective PR and manually dispatch Release from the intended branch
+   HEAD. Verify the published assets/source; no local patch substitutes for release acceptance.
+3. When Pi access returns, inventory the installation and repeat fresh HTTP
+   installation with the unchanged corrective release. Complete HTTPS
+   renewal/failure recovery, managed-name conflict, reinstall/reboot retention
+   and an independent LAN-client check. Preserve failed observations.
+4. Reconcile the additional UX/manual evidence and close its follow-up in issue
    #16 when its gates pass. The original M0–M4 baseline remains complete; M5–M8
-   remain separate. The Pi is available for validation after the manual release.
+   remain separate. Remote hardware validation is currently unavailable.
 
 The [milestone checklists](milestones.md) retain the complete project plan.

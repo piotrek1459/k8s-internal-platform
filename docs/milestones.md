@@ -204,8 +204,13 @@ remain open and do not reopen the completed baseline.
   lifecycle, failure/recovery and distribution in the source suite.
   **Evidence:** [29/0/0 source record](../tests/experiments/2026-12-06-home-onboarding-source.md)
   and matching artifact digest; final feature-head checks are recorded on PR #27.
-- [ ] Merge the feature PR, publish manually, and validate the unchanged assets
-  on the Pi/Mac, including physical discovery/trust, same-version retention and reboot.
+- [x] Merge the feature PR and publish manually. **Evidence:** PR #27 and v0.1.13;
+  downloaded release E2E verifies 29/0/0.
+- [ ] Accept the unchanged published assets on the Pi/Mac. **Evidence so far:**
+  [v0.1.13 native report](../tests/experiments/2026-12-06-v0.1.13-home-native.md)
+  records both browser workflows and HTTP reinstall/reboot retention, but the
+  first HTTP installation failed. A corrective release/fresh install, HTTPS
+  retention/renewal, managed-name conflict recovery and another LAN client remain.
 - [ ] Complete the [manual E2E walkthrough](../tests/manual/README.md). **Acceptance:** actual installation/browser/LAN, UI/API lifecycle/recovery, reinstall/reboot and cleanup outcomes are recorded as Pass/Fail/Not run and reviewed. The 2026-12-03 scope revision replaces the timed human comparison; no operator-time or usability measurement is required or claimed.
 
 ## M5 — Application persistence and backup (extension)
@@ -310,10 +315,11 @@ compatibility passed in v0.1.3.
 
 1. The published recovery/security, measured-profile and routing cycles through
    v0.1.12 are accepted, with their source/native results retained separately.
-2. Verify final PR checks for the implemented [LAN-first plan](lan-onboarding-plan.md),
-   review its feature PR, then obtain administrator merge/manual release. The Pi is
-   available. Perform published native/browser validation and the revised manual
-   walkthrough; retain actual outcomes, errors and release/host/image identities.
+2. The [LAN-first plan](lan-onboarding-plan.md) was merged and released as v0.1.13.
+   Review its partial native results and the Pod CIDR readiness correction;
+   obtain passing PR/E2E checks, administrator merge and a manual corrective release.
+   Resume the remaining native/browser gates when Pi access returns, retaining
+   actual outcomes, errors and release/host/image identities.
 3. Review the additional UX record and close its follow-up in issue #16 when its
    gates pass. The completed core can be demonstrated independently; M5–M8 remain separate.
 

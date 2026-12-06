@@ -5,6 +5,8 @@ the existing single-cluster platform. Source/CI results and native acceptance ar
 tracked separately in [status](status.md) and the [implementation plan](lan-onboarding-plan.md).
 The [source acceptance record](../tests/experiments/2026-12-06-home-onboarding-source.md)
 retains the 29-case result and exact artifact identity.
+The [v0.1.13 native record](../tests/experiments/2026-12-06-v0.1.13-home-native.md)
+records partial acceptance and the first-install failure requiring a corrective release.
 Installation and the [browser walkthrough](../tests/manual/README.md) are the
 normal entry points. The [supplied-certificate mode](private-lan.md) remains an
 operator option; it does not provision this host agent.
@@ -108,6 +110,13 @@ managed Pod network. Only that exact address and the selected host IP may supply
 the gateway client header for self-lockout checks. Application Pod addresses and
 visitor-supplied forwarding headers are not trusted. The physical LAN must not
 overlap the K3s Pod/Service networks.
+
+Node `Ready` alone is not a Pod CIDR allocation barrier. The source helper polls
+for that field with a 30-second readiness deadline before deriving the bridge
+address. Each API read remains separately time-bounded. Missing allocation fails
+with `managed_pod_network_not_ready`; multiple nodes and assigned unexpected
+networks fail immediately. No guessed address or broader trusted prefix is used.
+Published v0.1.13 predates this correction.
 
 ## Reconciliation, readiness and failure
 

@@ -86,6 +86,11 @@ identify the owned `platform-e2e-*` resources for inspection.
 Local UI checks and E2E startup both run `npm ci` in `web/`. Run them serially in
 one checkout or use separate worktrees. GitHub jobs already use separate workspaces.
 
+CI summarizes strict acceptance before uploading artifacts. Uploads have a
+five-minute timeout so an upload stall cannot consume the remaining job budget
+before the summary runs. Upload failure still fails the workflow; missing or
+invalid test evidence is never accepted.
+
 Coverage includes:
 
 - Invalid/valid browser bootstrap, login, logout, CSRF and consumed-token rejection.
@@ -199,6 +204,9 @@ broker crash recovery.
 The [2026-12-06 home-onboarding source record](experiments/2026-12-06-home-onboarding-source.md)
 retains 29 passing cases, both fresh home profiles, the artifact digest and the
 separate final-PR/native gates. It does not record a published home-profile Pi pass.
+The [v0.1.13 native record](experiments/2026-12-06-v0.1.13-home-native.md)
+separately records both real Mac browser workflows, HTTP reinstall/reboot
+retention, the failed first HTTP installation and outstanding hardware gates.
 
 | Report | Scope |
 | --- | --- |

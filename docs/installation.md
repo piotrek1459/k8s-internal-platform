@@ -6,6 +6,12 @@ the downloaded guide renders its selected version. Published v0.1.12 uses the
 [earlier operator procedure](reference/installation-v0.1.12.md) and does not accept
 these home-profile flags.
 
+The [v0.1.13 native record](../tests/experiments/2026-12-06-v0.1.13-home-native.md)
+retains a failed first HTTP installation followed by a successful unchanged retry.
+Its source correction waits for Pod CIDR allocation and still requires a
+corrective release and fresh native acceptance. A retry is functional evidence,
+not a passed fresh-install gate. Cross-version upgrades remain unsupported.
+
 A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and
 64-bit Raspberry Pi OS, or a supported systemd Linux server. The platform and
 applications share one K3s cluster. Docker, Go and Node.js are not needed on the

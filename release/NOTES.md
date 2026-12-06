@@ -13,6 +13,13 @@ home codes. Management and application source policies are independent. The
 source/native acceptance boundary remains in `docs/status.md`; published
 v0.1.12 evidence predates this onboarding feature.
 
+Home provisioning now waits for the single managed node's Pod CIDR before
+deriving its reserved bridge address. Missing allocation has a bounded readiness
+deadline; multiple nodes and unexpected assigned networks remain immediate errors.
+This corrects an unguarded read investigated after the first native v0.1.13 HTTP
+installation failed. Both v0.1.13 browser workflows and HTTP retention passed;
+the corrected published installer and remaining native gates require validation.
+
 Download `install.sh`, `SHA256SUMS` and `INSTALL.md` to begin. Native OCI bundles
 are provided for dedicated ARM64/AMD64 Linux/systemd hosts. Docker, Go, Node.js
 and registry accounts are not required on the target. K3s/Helm are pinned and
