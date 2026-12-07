@@ -1,6 +1,8 @@
 """Home profile trust/ownership and fail-closed installer guards, without root."""
 import base64
 import copy
+import configparser
+import fnmatch
 import importlib.util
 import json
 from pathlib import Path
@@ -117,6 +119,101 @@ class HomeConfigurationTests(unittest.TestCase):
         result = subprocess.run(['bash', '-c', 'source "$1"; STATE_ROOT="$2"; preflight() { :; }; main --version v0.1.99 --check', 'bash', str(ROOT/'installer/install.sh'), '/path/that/does/not/exist'], capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Noninteractive installation requires', result.stderr)
+
+
+class NetworkManagerOwnershipTests(unittest.TestCase):
+    def active(self):
+        return patch.object(home.subprocess, 'run', return_value=SimpleNamespace(returncode=0))
+
+    def tools(self):
+        return patch.object(home.shutil, 'which', return_value='/usr/bin/nmcli')
+
+    def test_host_network_refusal_prevents_k3s_start_or_host_writes(self):
+        result = subprocess.run(['bash', '-c', '''
+source "$1"
+home_tool() { test "$1" = host-network-prepare || exit 98; return 77; }
+install() { exit 99; }
+systemctl() { exit 99; }
+install_k3s
+''', 'bash', str(ROOT/'installer/install.sh')], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 77, result.stderr)
+
+    def test_device_policy_matches_cni_and_preserves_physical_profiles(self):
+        data = configparser.ConfigParser()
+        data.read_string(home.NETWORKMANAGER_CNI_CONFIG.decode())
+        section = data['device-k8s-internal-platform-cni']
+        patterns = [value.removeprefix('interface-name:') for value in section['match-device'].split(';')]
+        for name in ('cni0', 'flannel.1', 'veth1234abcd'):
+            self.assertTrue(any(fnmatch.fnmatchcase(name, pattern) for pattern in patterns), name)
+        for name in ('eth0', 'wlan0', 'enp1s0', 'lo', 'docker0', 'wg0'):
+            self.assertFalse(any(fnmatch.fnmatchcase(name, pattern) for pattern in patterns), name)
+        self.assertEqual(section['managed'], '0')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            profile = root / 'eth0.nmconnection'
+            profile.write_text('physical profile sentinel')
+            with self.active(), self.tools(), patch.object(home, 'run') as run:
+                home.networkmanager(directory=root / 'conf.d')
+                run.assert_called_once_with(['nmcli', 'general', 'reload', 'conf'])
+            self.assertEqual(profile.read_text(), 'physical profile sentinel')
+            target = root / 'conf.d/90-k8s-internal-platform.conf'
+            self.assertEqual(target.read_bytes(), home.NETWORKMANAGER_CNI_CONFIG)
+            self.assertEqual(target.stat().st_mode & 0o777, 0o644)
+
+    def test_preflight_is_read_only_and_inactive_networkmanager_is_untouched(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / 'absent/conf.d'
+            with self.active(), self.tools(), patch.object(home, 'run') as run:
+                home.networkmanager(check_only=True, directory=target)
+                run.assert_not_called()
+            self.assertFalse(target.exists())
+            with patch.object(home.subprocess, 'run', return_value=SimpleNamespace(returncode=3)), patch.object(home, 'run') as run:
+                home.networkmanager(directory=target)
+                run.assert_not_called()
+            self.assertFalse(target.exists())
+
+    def test_foreign_symlink_directory_and_writable_config_are_refused(self):
+        for kind in ('foreign', 'symlink', 'directory', 'writable'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                profile = root / 'physical-profile'
+                profile.write_text('physical profile sentinel')
+                target = root / '90-k8s-internal-platform.conf'
+                if kind == 'symlink':
+                    target.symlink_to(profile)
+                elif kind == 'directory':
+                    target.mkdir()
+                else:
+                    target.write_bytes(home.NETWORKMANAGER_CNI_CONFIG if kind == 'writable' else b'foreign config')
+                    if kind == 'writable':
+                        target.chmod(0o666)
+                with self.active(), self.tools(), patch.object(home, 'run') as run, self.assertRaisesRegex(ValueError, 'networkmanager_config_conflict'):
+                    home.networkmanager(directory=root)
+                run.assert_not_called()
+                self.assertEqual(profile.read_text(), 'physical profile sentinel')
+
+    def test_retry_reloads_an_already_written_config_without_replacing_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.active(), self.tools(), patch.object(home, 'run', side_effect=RuntimeError('host_command_failed:nmcli')), self.assertRaisesRegex(RuntimeError, 'host_command_failed:nmcli'):
+                home.networkmanager(directory=root)
+            target = root / '90-k8s-internal-platform.conf'
+            original = target.stat().st_mtime_ns
+            with self.active(), self.tools(), patch.object(home, 'run') as run:
+                home.networkmanager(directory=root)
+                run.assert_called_once_with(['nmcli', 'general', 'reload', 'conf'])
+            self.assertEqual(target.stat().st_mtime_ns, original)
+
+    def test_unknown_daemon_state_and_missing_reload_tool_fail_before_writes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / 'absent'
+            with patch.object(home.subprocess, 'run', return_value=SimpleNamespace(returncode=1)), self.assertRaisesRegex(RuntimeError, 'networkmanager_status_failed'):
+                home.networkmanager(directory=target)
+            with patch.object(home.subprocess, 'run', side_effect=subprocess.TimeoutExpired('systemctl', 10)), self.assertRaisesRegex(RuntimeError, 'networkmanager_status_failed'):
+                home.networkmanager(directory=target)
+            with self.active(), patch.object(home.shutil, 'which', return_value=None), self.assertRaisesRegex(ValueError, 'networkmanager_requires_nmcli'):
+                home.networkmanager(directory=target)
+            self.assertFalse(target.exists())
 
 
 class HomePKITests(unittest.TestCase):

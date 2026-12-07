@@ -20,6 +20,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
 import socket
 import subprocess
 import tempfile
@@ -149,6 +150,40 @@ def atomic(path, raw, mode=0o600):
         os.replace(temp, path)
     finally:
         temp.unlink(missing_ok=True)
+
+
+NETWORKMANAGER_CNI_CONFIG = b'''# Managed by k8s-internal-platform: CNI interface ownership, schema 1.
+[device-k8s-internal-platform-cni]
+match-device=interface-name:cni0;interface-name:flannel.*;interface-name:veth*
+managed=0
+'''
+
+
+def networkmanager(check_only=False, directory=Path('/etc/NetworkManager/conf.d')):
+    try:
+        status = subprocess.run(['systemctl', 'is-active', '--quiet', 'NetworkManager.service'],
+                                capture_output=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        raise RuntimeError('networkmanager_status_failed') from None
+    if status.returncode in (3, 4):
+        return
+    if status.returncode != 0:
+        raise RuntimeError('networkmanager_status_failed')
+    if not shutil.which('nmcli'):
+        raise ValueError('networkmanager_requires_nmcli')
+    path = Path(directory) / '90-k8s-internal-platform.conf'
+    if path.is_symlink() or (path.exists() and (
+            not path.is_file() or path.stat().st_uid != os.geteuid()
+            or path.stat().st_mode & 0o022 or path.read_bytes() != NETWORKMANAGER_CNI_CONFIG)):
+        raise ValueError('networkmanager_config_conflict')
+    if check_only:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists():
+        atomic(path, NETWORKMANAGER_CNI_CONFIG, 0o644)
+    # Reload on retry too: a previous invocation may have written the file but
+    # failed before the running daemon loaded it. Physical profiles are unchanged.
+    run(['nmcli', 'general', 'reload', 'conf'])
 
 
 class Kube:
@@ -579,7 +614,8 @@ def credentials(config, state, kube):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('configure', 'prepare', 'values', 'credentials', 'agent'))
+    parser.add_argument('command', choices=('configure', 'prepare', 'values', 'credentials', 'agent',
+                                          'host-network-check', 'host-network-prepare'))
     parser.add_argument('--profile', choices=('home-http', 'home-https'))
     parser.add_argument('--interface');parser.add_argument('--address');parser.add_argument('--port', type=int)
     parser.add_argument('--management-cidrs');parser.add_argument('--application-cidrs')
@@ -589,6 +625,8 @@ def main():
     parser.add_argument('--runtime', default='/run/kip-network')
     parser.add_argument('--config');parser.add_argument('--renew-setup', action='store_true')
     args = parser.parse_args()
+    if args.command in ('host-network-check', 'host-network-prepare'):
+        networkmanager(check_only=args.command == 'host-network-check');return
     if args.command == 'configure':
         print(json.dumps(configuration(args), sort_keys=True));return
     path = Path(args.config) if args.config else Path(args.state) / 'home.json'
