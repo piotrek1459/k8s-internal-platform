@@ -1,8 +1,9 @@
 # Home-network native acceptance and operator recovery
 
 Run against the exact manually published assets after administrator merge/release
-and when the dedicated Pi is reachable. No native result is claimed by this
-source PR. Containerized E2E cannot establish physical multicast, Mac trust UI,
+and when the dedicated Pi is reachable. The [v0.1.14 record](../experiments/2026-12-07-v0.1.14-home-native.md)
+retains a failed first fresh install and conditional runtime checks after separate
+source NetworkManager preparation. Corrective published fresh acceptance remains open. Containerized E2E cannot establish physical multicast, Mac trust UI,
 systemd sandbox compatibility or reboot behavior. Preserve historical v0.1.12
 reports and raw measurements; new requirements add a new record.
 
@@ -14,6 +15,14 @@ Inventory any account/apps/data first. An existing version is not an upgrade pat
 A destructive reset, CA replacement or unrelated service removal requires explicit
 administrator authorization. Fresh HTTP and HTTPS acceptance require separate
 clean installations; changing an installed profile is deliberately refused.
+
+For the next corrective release, inventory and obtain authorization before an
+owned reset. After K3s is stopped/uninstalled, remove only the exact owned
+NetworkManager snippet if its bytes/owner match the reviewed installer. Fresh
+HTTP/HTTPS testing must demonstrate the **published installer** creates/reloads
+that prerequisite; leaving it pre-created would test only an already prepared host.
+Preserve physical network profiles and shared SSH/Avahi. Do not copy a source helper
+over the published helper and report that as release acceptance.
 
 ## Required observations
 

@@ -1,0 +1,976 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-07",
+  "overallAcceptance": "open",
+  "originalM0M4Baseline": "complete through published v0.1.12",
+  "release": {
+    "version": "0.1.14",
+    "sourceCommit": "2e06fcc6fc6d5ab7de24a6a0b952103bd4182193",
+    "url": "https://github.com/piotrek1459/k8s-internal-platform/releases/tag/v0.1.14",
+    "normalRelease": true,
+    "releaseRun": 47709032569,
+    "assetDigests": {
+      "INSTALL.md": "sha256:6bc17d3d745a00dc3cfc9aca31397ecc8ed19d619a50176db5cf5c3e3623f4c6",
+      "install.sh": "sha256:1994376d57c31aa9c9a1e78b6bfc6a7ed1e549b0be9b729bbe3adefcd4583401",
+      "platform-v0.1.14-linux-amd64.tar.gz": "sha256:b246a358defbe53086ffe6ac3cfab63633e5be9eef08aec64ee141750c608834",
+      "platform-v0.1.14-linux-arm64.tar.gz": "sha256:585b69a06e09ff42dc72dab97c7345b8da283d99bbcc9c179deb1a2c4de754ed",
+      "release.json": "sha256:9f9967a7f4bacdd695f6735b8bfc2d2af79f2a8b753bd315050c5a785199baea",
+      "SHA256SUMS": "sha256:b5433da25320850a647d1c7f1b893ac24f65070a66df23a6a307ff1e9eeb2a28"
+    },
+    "manifest": {
+      "version": "0.1.14",
+      "commit": "2e06fcc6fc6d5ab7de24a6a0b952103bd4182193",
+      "preview": false,
+      "targets": {
+        "amd64": {
+          "version": "0.1.14",
+          "architecture": "amd64",
+          "images": {
+            "platform": "platform.local/platform-broker@sha256:edc6a3cf9ba013fb2cbafa734f301abcf790d75a8d6cb984493390f1290bca30",
+            "v1": "platform.local/http-demo@sha256:b8fb61df22d40a04cb3425cac886782e2ac651e8284f780647737f434a3c317f",
+            "v2": "platform.local/http-demo@sha256:d78cfafc2c6115f845aef4cdcf3cac0f58297f29da7ae2e6a0c36be9a06b0b8d",
+            "v3": "platform.local/http-demo@sha256:c524b79272ef3c2c56f567f996ce97d441bf2ee60fd218091f4f5275de5e67a9"
+          },
+          "k3s": "v1.36.5+k3s1",
+          "helm": "v3.22.0"
+        },
+        "arm64": {
+          "version": "0.1.14",
+          "architecture": "arm64",
+          "images": {
+            "platform": "platform.local/platform-broker@sha256:faab7c91cc45be64c9303d65d8eff3c505e24e6f41cfa3222922a85fba72bdd5",
+            "v1": "platform.local/http-demo@sha256:834dd185555f5654f85ab766d965be90368ad07eb7c9dae7efdec5698ae2b42c",
+            "v2": "platform.local/http-demo@sha256:edd7d5aba67d4fba85d1a3e9c2cb4eaf1fc464d6e6cc49d860225b4cd3e874c7",
+            "v3": "platform.local/http-demo@sha256:02b6871bca400aead0afa181f2e0ead6a688af0b288db1b5849a86c20d4f2aa2"
+          },
+          "k3s": "v1.36.5+k3s1",
+          "helm": "v3.22.0"
+        }
+      }
+    },
+    "releaseE2E": {
+      "releaseRun": 47709032569,
+      "source": "2e06fcc6fc6d5ab7de24a6a0b952103bd4182193",
+      "artifactID": 16014481624,
+      "artifactDigest": "sha256:7b0b9ebbf33dffc7bde4de3af78e5778008fb36e6877901adcf0e0af8b14426a",
+      "tests": 29,
+      "failures": 0,
+      "skips": 0,
+      "legacyHTTPSRequests": 120,
+      "legacyHTTPSErrors": 0
+    }
+  },
+  "sourceCorrection": {
+    "PR": 29,
+    "runtimeCommit": "9d8efff6e9880d2bb6e0da1a24c94140e18ef8a3",
+    "localPythonRegressions": 132,
+    "shellSyntaxPassed": true,
+    "verifiedCI": {
+      "runID": 47782365654,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/47782365654",
+      "source": "9d8efff6e9880d2bb6e0da1a24c94140e18ef8a3",
+      "artifactID": 16046405081,
+      "artifactDigest": "sha256:21e9351d3cb3c31793b9d0c5f5b1ef0ed30838a1404795952f9baec982834ba1",
+      "tests": 29,
+      "failures": 0,
+      "skips": 0,
+      "fastChecks": [
+        "Format / Vet / Test",
+        "HTTP demo regression tests",
+        "Helm chart",
+        "OpenAPI spec",
+        "Type-check / Lint / Build"
+      ],
+      "caseNames": [
+        "workflows.Workflows.test_00_browser_bootstrap",
+        "workflows.Workflows.test_01_authentication_and_csrf",
+        "workflows.Workflows.test_02_invalid_requests_do_not_create_workloads",
+        "workflows.Workflows.test_03_workload_management_boundaries",
+        "workflows.Workflows.test_05_api_lifecycle_and_idempotency",
+        "workflows.Workflows.test_07_lost_response_and_moved_tag_retries",
+        "workflows.Workflows.test_10_browser_application_lifecycle",
+        "workflows.Workflows.test_12_browser_running_operation_resume",
+        "workflows.Workflows.test_15_private_registry_inspection_and_pull",
+        "workflows.Workflows.test_20_configuration_secrets_and_snapshot_rollback",
+        "workflows.Workflows.test_25_secret_deletion_failure_and_retry",
+        "workflows.Workflows.test_30_missing_registry_image_is_rejected",
+        "workflows.Workflows.test_32_crash_before_helm_mutation",
+        "workflows.Workflows.test_33_crash_during_pending_release",
+        "workflows.Workflows.test_34_crash_after_cluster_apply",
+        "workflows.Workflows.test_35_crash_before_terminal_sql",
+        "workflows.Workflows.test_36_failed_restoration_and_verification_retry",
+        "workflows.Workflows.test_37_secret_disclosure_failure_paths",
+        "workflows.Workflows.test_40_reapply_after_service_deletion",
+        "workflows.Workflows.test_45_application_diagnostics_and_drift",
+        "workflows.Workflows.test_50_broker_replacement_preserves_session_and_app",
+        "workflows.Workflows.test_70_unhealthy_update_restores_previous_snapshot",
+        "workflows.Workflows.test_75_private_lan_https",
+        "workflows.Workflows.test_76_home_http",
+        "workflows.Workflows.test_77_home_https",
+        "workflows.Workflows.test_80_release_bundle_deploys_on_a_fresh_cluster",
+        "workflows.Workflows.test_90_status_contract",
+        "workflows.Workflows.test_91_application_restart",
+        "workflows.Workflows.test_95_pending_first_install_and_queued_browser_resume"
+      ],
+      "homeChecks": [
+        {
+          "step": "Home profile: real Avahi/libc names, ordinary browser origin/trust and complete UI lifecycle passed",
+          "profile": "home-http",
+          "app": "app_92c2eeb10456401a",
+          "url": "http://app-home-6a8756-kip-af54c02d49f2.local:8080/",
+          "host": "app-home-6a8756-kip-af54c02d49f2.local",
+          "secureContext": false,
+          "checks": [
+            "normal DNS",
+            "insecure LAN context",
+            "UI deploy",
+            "update",
+            "rollback",
+            "restart",
+            "scale",
+            "stable URL",
+            "cookie isolation",
+            "app-origin refusal",
+            "UI policy save",
+            "gateway acknowledgement",
+            "delete/history",
+            "fresh installer-code browser setup and replay refusal",
+            "owned name conflict and recovery without reallocation",
+            "agent restart without app replacement"
+          ]
+        },
+        {
+          "step": "Home profile: real Avahi/libc names, ordinary browser origin/trust and complete UI lifecycle passed",
+          "profile": "home-https",
+          "app": "app_dc3c0f6905495b1a",
+          "url": "https://app-home-a1764e-kip-afdaca6de2f4.local:8443/",
+          "host": "app-home-a1764e-kip-afdaca6de2f4.local",
+          "secureContext": true,
+          "checks": [
+            "normal DNS",
+            "ordinary TLS trust",
+            "UI deploy",
+            "update",
+            "rollback",
+            "restart",
+            "scale",
+            "stable URL",
+            "cookie isolation",
+            "app-origin refusal",
+            "UI policy save",
+            "gateway acknowledgement",
+            "delete/history",
+            "fresh installer-code browser setup and replay refusal",
+            "owned name conflict and recovery without reallocation",
+            "agent restart without app replacement",
+            "automatic leaf renewal with unchanged CA and app Pods"
+          ]
+        }
+      ],
+      "legacyHTTPSRequests": 115,
+      "legacyHTTPSErrors": 0
+    },
+    "laterChangesDocumentationOnly": true,
+    "publishedCorrectionFreshAcceptance": "not run; requires administrator merge/manual release"
+  },
+  "host": {
+    "model": "Raspberry Pi 5 / 8 GB",
+    "storage": "32 GB microSD",
+    "NetworkManager": "1.52.1",
+    "nodeInfo": {
+      "architecture": "arm64",
+      "kernelVersion": "6.18.60+rpt-rpi-2712",
+      "osImage": "Debian GNU/Linux 13 (trixie)",
+      "kubeletVersion": "v1.36.5+k3s1",
+      "containerRuntimeVersion": "containerd://2.3.4-k3s1.36"
+    }
+  },
+  "priorOwnedState": {
+    "version": "0.1.13",
+    "counts": {
+      "administrators": 1,
+      "sessions": 2,
+      "applications": 2,
+      "secrets": 0,
+      "registry_credentials": 0,
+      "volumes": 0
+    },
+    "onlyOwnedTestApplications": true,
+    "archive": {
+      "archive": "/root/platform-validation-archive/20261207-before-v0.1.14/previous-v0.1.13.tar.gz",
+      "sha256": "1d4ea861cd07ecbbee42f93bccd42debe53a6d84caabae68e8a8dc28c76df420",
+      "bytes": 518433356,
+      "writersStopped": true,
+      "restorationTested": false
+    },
+    "HTTPArchiveAndReset": {
+      "archive": "/root/platform-validation-archive/20261207-home-http-v0.1.14/owned-installation.tar.gz",
+      "sha256": "25dc8e6cd88e3a2d606a94448fa02f055e0ca9618ce81d5675081b8823bae9c1",
+      "bytes": 526158168,
+      "archiveIntegrityChecked": true,
+      "archiveRestorationTested": false,
+      "onlyOwnedFixtureInstallationReset": true,
+      "sharedAvahiPreserved": true,
+      "separateSourceNetworkManagerPrerequisiteRetained": true
+    },
+    "restorationTested": false
+  },
+  "firstFreshHTTP": {
+    "result": {
+      "profile": "home-http",
+      "version": "0.1.14",
+      "firstAttempt": true,
+      "exitCode": 1,
+      "elapsedSeconds": 212.792,
+      "publishedAssetsUnmodified": true
+    },
+    "preflightPassed": true,
+    "failure": "Helm atomic timeout; broker PVC pending because local-path provisioner could not reach Kubernetes API",
+    "rootCause": "NetworkManager netplan-eth0 profile activated on first CNI veth and detached it from cni0",
+    "samePodNamespaceCausalRepair": {
+      "scopedRuntimeRepair": "veth7a8ccd64",
+      "networkManagerUnmanagedOnlyThisVeth": true,
+      "reattachedTo": "cni0",
+      "samePodNamespaceNowAPITLSStatus": "401",
+      "physicalWiFiAddressUnchanged": true,
+      "publishedInstallerUnmodified": true,
+      "freshAcceptancePassed": false
+    },
+    "freshAcceptancePassed": false
+  },
+  "separateHostPreparation": {
+    "sourceHostPreparationAppliedSeparately": true,
+    "publishedInstallerUnmodified": true,
+    "readOnlyCheckDidNotCreateFile": true,
+    "physicalProfileFileHashesUnchanged": true,
+    "physicalProfileAggregateSHA256": "0f55baab61b1f8e1ffe13a1f7f282d987b49642ae32f6987c15ba782d1870ecb",
+    "WiFiAddressUnchanged": true,
+    "configSHA256": "b238a33587e115e8782ac182bb73d4d77ddfb24806ccf8408e29c193c8f0186d",
+    "configMode": "0o644",
+    "nmDevices": "wlan0:connected\ncni0:connected (externally)\nlo:connected (externally)\nflannel.1:connected (externally)\nveth4495cfd7:connected (externally)\nvethe903255e:connected (externally)\np2p-dev-wlan0:disconnected\neth0:unavailable\nveth7a8ccd64:unmanaged\n"
+  },
+  "HTTPConditional": {
+    "condition": "Separate source NetworkManager host prerequisite; published installer/runtime unmodified",
+    "install": {
+      "profile": "home-http",
+      "version": "0.1.14",
+      "firstAttempt": false,
+      "exitCode": 0,
+      "elapsedSeconds": 84.473,
+      "publishedAssetsUnmodified": true,
+      "separateSourceHostPreparationApplied": true,
+      "freshAcceptancePassed": false
+    },
+    "browser": {
+      "profile": "home-http",
+      "app": "app_46ef07c6e28f1dd0",
+      "url": "http://app-native-http-v014-kip-7c362133e39a.local:8080/",
+      "host": "app-native-http-v014-kip-7c362133e39a.local",
+      "secureContext": false,
+      "checks": [
+        "normal DNS",
+        "insecure LAN context",
+        "UI deploy",
+        "update",
+        "rollback",
+        "restart",
+        "scale",
+        "stable URL",
+        "cookie isolation",
+        "app-origin refusal",
+        "UI policy save",
+        "gateway acknowledgement",
+        "delete/history"
+      ]
+    },
+    "singleCleanBrowserAttempt": true,
+    "browserEnvironment": {
+      "OS": "27.2.1",
+      "architecture": "arm64",
+      "browserVersion": "156.0.8078.4",
+      "playwrightVersion": "1.64.1",
+      "launchArgs": [
+        "--no-proxy-server"
+      ],
+      "certificateIgnoreFlags": false,
+      "resolverOverrides": false
+    },
+    "images": [
+      {
+        "phase": "v1",
+        "revisionId": "rev_d046ac8681646529",
+        "input": "docker.io/nginx/nginx-unprivileged:stable-alpine",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd"
+        ],
+        "HTTPStatus": 200
+      },
+      {
+        "phase": "v2",
+        "revisionId": "rev_f8b6baab1d8e8af6",
+        "input": "docker.io/nginx/nginx-unprivileged:stable",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:dbd5e3ebee456ec6a12ad61adff2aa401212f4d943b0b6f49a8025ccacf1ce71",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:dbd5e3ebee456ec6a12ad61adff2aa401212f4d943b0b6f49a8025ccacf1ce71"
+        ],
+        "HTTPStatus": 200
+      },
+      {
+        "phase": "v1",
+        "revisionId": "rev_6670d4563f08408f",
+        "input": "docker.io/nginx/nginx-unprivileged:stable-alpine",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd"
+        ],
+        "HTTPStatus": 200
+      },
+      {
+        "phase": "v1",
+        "revisionId": "rev_30df9a2572193519",
+        "input": "docker.io/nginx/nginx-unprivileged:stable-alpine",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd"
+        ],
+        "HTTPStatus": 200
+      },
+      {
+        "phase": "v1",
+        "revisionId": "rev_2e068fd382db2b0d",
+        "input": "docker.io/nginx/nginx-unprivileged:stable-alpine",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd"
+        ],
+        "HTTPStatus": 200
+      },
+      {
+        "phase": "v1",
+        "revisionId": "rev_2e068fd382db2b0d",
+        "input": "docker.io/nginx/nginx-unprivileged:stable-alpine",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd"
+        ],
+        "HTTPStatus": 200
+      }
+    ],
+    "sameVersionReinstall": {
+      "exitCode": 0,
+      "elapsedSeconds": 9.738,
+      "stableInstallationSetupPVCPolicy": true,
+      "separateHostPreparation": true
+    },
+    "K3sRestart": {
+      "before": "MainPID=151608\nActiveState=active\n",
+      "afterSystemctlReturn": "MainPID=151910\nActiveState=active\n",
+      "bootID": "6c6310d9-e602-4db0-82ec-3e1b44727871"
+    },
+    "reboot": {
+      "requested": true,
+      "requestExit": 0,
+      "bootBefore": "6c6310d9-e602-4db0-82ec-3e1b44727871",
+      "observedDown": true,
+      "automaticReadiness": {
+        "application": 62.831,
+        "management": 62.851
+      },
+      "failedProbes": {
+        "application": 7,
+        "management": 8
+      },
+      "probes": [
+        {
+          "target": "management",
+          "at": 2.491,
+          "error": "ValueError"
+        },
+        {
+          "target": "application",
+          "at": 9.499,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 11.502,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 18.511,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 20.514,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 27.521,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 27.631,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 34.638,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 34.649,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 41.657,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 41.673,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 48.689,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 48.697,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 55.776,
+          "error": "HTTPError"
+        },
+        {
+          "target": "management",
+          "at": 55.796,
+          "error": "HTTPError"
+        }
+      ],
+      "separateHostPreparation": true
+    },
+    "originalSavedSessionRetained": true,
+    "originalIdentitiesRetained": true,
+    "ownedCleanup": {
+      "application": "app_c841f8e35188a9fb",
+      "deletedThroughAPI": true,
+      "historyRetained": true
+    }
+  },
+  "HTTPSConditional": {
+    "condition": "Separate source NetworkManager host prerequisite retained; published installer/runtime unmodified",
+    "install": {
+      "profile": "home-https",
+      "version": "0.1.14",
+      "firstHTTPSProfileAttempt": true,
+      "exitCode": 0,
+      "elapsedSeconds": 136.187,
+      "publishedAssetsUnmodified": true,
+      "separateSourceHostPreparationApplied": true,
+      "outOfBoxAcceptancePassed": false
+    },
+    "browser": {
+      "profile": "home-https",
+      "app": "app_7e7d5f96787317c0",
+      "url": "https://app-native-https-v014-kip-7f142f7f89b6.local:8443/",
+      "host": "app-native-https-v014-kip-7f142f7f89b6.local",
+      "secureContext": true,
+      "checks": [
+        "normal DNS",
+        "ordinary TLS trust",
+        "UI deploy",
+        "update",
+        "rollback",
+        "restart",
+        "scale",
+        "stable URL",
+        "cookie isolation",
+        "app-origin refusal",
+        "UI policy save",
+        "gateway acknowledgement",
+        "delete/history"
+      ]
+    },
+    "singleCleanBrowserAttempt": true,
+    "browserEnvironment": {
+      "OS": "27.2.1",
+      "architecture": "arm64",
+      "browserVersion": "156.0.8078.4",
+      "playwrightVersion": "1.64.1",
+      "launchArgs": [
+        "--no-proxy-server"
+      ],
+      "certificateIgnoreFlags": false,
+      "resolverOverrides": false
+    },
+    "images": [
+      {
+        "phase": "v1",
+        "revisionId": "rev_01e1caf24d827572",
+        "input": "docker.io/nginx/nginx-unprivileged:stable-alpine",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd"
+        ],
+        "HTTPStatus": 200
+      },
+      {
+        "phase": "v2",
+        "revisionId": "rev_ca5c3ff303e2ac4f",
+        "input": "docker.io/nginx/nginx-unprivileged:stable",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:dbd5e3ebee456ec6a12ad61adff2aa401212f4d943b0b6f49a8025ccacf1ce71",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:dbd5e3ebee456ec6a12ad61adff2aa401212f4d943b0b6f49a8025ccacf1ce71"
+        ],
+        "HTTPStatus": 200
+      },
+      {
+        "phase": "v1",
+        "revisionId": "rev_50077ed4d03c9586",
+        "input": "docker.io/nginx/nginx-unprivileged:stable-alpine",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd"
+        ],
+        "HTTPStatus": 200
+      },
+      {
+        "phase": "v1",
+        "revisionId": "rev_16e691a2b41b9663",
+        "input": "docker.io/nginx/nginx-unprivileged:stable-alpine",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd"
+        ],
+        "HTTPStatus": 200
+      },
+      {
+        "phase": "v1",
+        "revisionId": "rev_7f143de0e956a8df",
+        "input": "docker.io/nginx/nginx-unprivileged:stable-alpine",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd"
+        ],
+        "HTTPStatus": 200
+      },
+      {
+        "phase": "v1",
+        "revisionId": "rev_7f143de0e956a8df",
+        "input": "docker.io/nginx/nginx-unprivileged:stable-alpine",
+        "frozenImage": "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd",
+        "actualDeploymentImages": [
+          "index.docker.io/nginx/nginx-unprivileged@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd"
+        ],
+        "HTTPStatus": 200
+      }
+    ],
+    "publicEnrollment": {
+      "publicCAFromEnrollmentMatchesSSH": true,
+      "fingerprint": "39dfddaca181bf343cb91c16ef326a91d15674d73ec338817f11a6013e8d9282",
+      "managementURL": "https://platform-kip-7f142f7f89b6.local:8443/"
+    },
+    "MacTrustConfirmedByAdministrator": true,
+    "permissions": {
+      "agentAccount": {
+        "uid": 999,
+        "gid": 984
+      },
+      "files": {
+        "pki/ca.key": {
+          "uid": 0,
+          "gid": 984,
+          "mode": "0o640"
+        },
+        "pki/ca.crt": {
+          "uid": 0,
+          "gid": 984,
+          "mode": "0o640"
+        },
+        "home.json": {
+          "uid": 0,
+          "gid": 984,
+          "mode": "0o640"
+        },
+        "network-agent.kubeconfig": {
+          "uid": 0,
+          "gid": 984,
+          "mode": "0o640"
+        }
+      },
+      "service": "CapabilityBoundingSet=\nUser=kip-network\nGroup=kip-network\nProtectSystem=strict\nNoNewPrivileges=yes\nRestrictAddressFamilies=AF_INET AF_UNIX\nActiveState=active\n",
+      "RBAC": [
+        {
+          "verb": "get",
+          "resource": "secrets",
+          "namespace": "platform-apps",
+          "allowed": "no"
+        },
+        {
+          "verb": "create",
+          "resource": "secrets",
+          "namespace": "platform-system",
+          "allowed": "no"
+        },
+        {
+          "verb": "update",
+          "resource": "deployments",
+          "namespace": "platform-system",
+          "allowed": "no"
+        },
+        {
+          "verb": "get",
+          "resource": "configmaps",
+          "namespace": "kube-system",
+          "allowed": "no"
+        }
+      ],
+      "NetworkManagerVersion": "nmcli tool, version 1.52.1"
+    },
+    "listeners": {
+      "management": "192.168.68.227:8443",
+      "publicEnrollment": "192.168.68.227:8080",
+      "managedIPv6Listeners": false
+    },
+    "physicalManagedConflict": {
+      "name": "app-native-conflict-v014-kip-7f142f7f89b6.local",
+      "physicalMacIPv4": "192.168.68.243",
+      "PiIPv4": "192.168.68.227",
+      "registeredOnMacInterface": "en0",
+      "PiResolverInitiallyObservedMacRecord": true,
+      "app": "app_57320f377f84a5b2",
+      "conflictReported": true,
+      "conflictingLinkNotOfferedAsPublished": true,
+      "originalHostnameRecovered": true,
+      "normalMacDNSAndVerifiedTLS": true,
+      "applicationPodsUnchanged": true,
+      "actualHTTPVersion": "v1",
+      "ownedApplicationDeleted": true
+    },
+    "renewal": {
+      "mode": "renew",
+      "beforeFingerprint": "bdd3cc7870c3a8c0e898c310aad6f18b05e69f85386880a6a47122d2e7e7d9ad",
+      "beforePods": [
+        "06f3aa10-b216-4bb0-abd6-9994cdf2d947"
+      ],
+      "publishedRuntimeUnmodified": true,
+      "CAKeyRemainedOnHost": true,
+      "forcedFingerprint": "4d91c9995627cc53255731542f6149b178f24748cbdb153ddb3ab8913bedbbd9",
+      "SAN": "DNS:platform-kip-7f142f7f89b6.local,DNS:app-native-https-v014-retention-kip-7f142f7f89b6.local,IP:192.168.68.227",
+      "afterFingerprint": "d0c0438e3c769b5a4b5429b38287a14a3069908ba202166ea27c6dc605606d25",
+      "CAUnchanged": true,
+      "workloadPodsUnchanged": true,
+      "actualGatewayLeafMatchesStatus": true,
+      "agentAutomaticallyReady": true,
+      "CAKeyModeRestored": "0o640",
+      "originalSavedSessionRetained": true,
+      "originalAppRevisionURLRetained": true,
+      "MacStrictTLSObservations": 9,
+      "MacExpiredLeafRejections": 0,
+      "lastMacResponseSucceeded": true,
+      "separateHostPreparation": true
+    },
+    "renewalFinalTraffic": {
+      "observations": 10,
+      "errors": 0
+    },
+    "issuerAndExpiredLeaf": {
+      "mode": "issuer-expired",
+      "beforeFingerprint": "d0c0438e3c769b5a4b5429b38287a14a3069908ba202166ea27c6dc605606d25",
+      "beforePods": [
+        "06f3aa10-b216-4bb0-abd6-9994cdf2d947"
+      ],
+      "publishedRuntimeUnmodified": true,
+      "CAKeyRemainedOnHost": true,
+      "forcedFingerprint": "c8ef59f4503d24c748f7bbbeca3a219d97a998545c0e2da3cd89a1d51211010c",
+      "SAN": "DNS:platform-kip-7f142f7f89b6.local,DNS:app-native-https-v014-retention-kip-7f142f7f89b6.local,IP:192.168.68.227",
+      "strictExpiredLeafRejected": {
+        "code": 10,
+        "message": "certificate has expired"
+      },
+      "issuerFailureStatus": {
+        "state": "degraded",
+        "error": "host_command_failed:openssl"
+      },
+      "afterFingerprint": "4e564acc4cdea72da9ac9f77bf3e0e3db479eceec3035a289e52f0c03a60b813",
+      "CAUnchanged": true,
+      "workloadPodsUnchanged": true,
+      "actualGatewayLeafMatchesStatus": true,
+      "agentAutomaticallyReady": true,
+      "CAKeyModeRestored": "0o640",
+      "originalSavedSessionRetained": true,
+      "originalAppRevisionURLRetained": true,
+      "MacStrictTLSObservations": 24,
+      "MacExpiredLeafRejections": 13,
+      "lastMacResponseSucceeded": true,
+      "noHTTPAdministrationDowngrade": true,
+      "plainEnrollmentProtectedRouteHTTP": 404,
+      "separateHostPreparation": true,
+      "harnessFollowup": "Original controller expected 403 for absent enrollment administration route; actual 404 correctly denied it. Fault/traffic evidence retained, read-only follow-up confirmed boundaries; fault was not repeated."
+    },
+    "discoveryInterruption": {
+      "onlyOwnedAgentStopped": true,
+      "sharedAvahiRetained": true,
+      "separateHostPreparation": true,
+      "realStoppedAgentClearedConfirmedUI": true,
+      "sameLoadedBrowserRecoveredConfirmation": true,
+      "normalMacDNSAndVerifiedTLS": true,
+      "CAUnchanged": true,
+      "applicationPodsUnchanged": true,
+      "originalSessionRetained": true,
+      "agentAutomaticallyReady": true
+    },
+    "sameVersionReinstall": {
+      "exitCode": 0,
+      "elapsedSeconds": 30.39,
+      "stableInstallationSetupCAPVCPolicy": true,
+      "separateHostPreparation": true
+    },
+    "reboot": {
+      "startedAtUTC": "2026-12-07T09:35:05.972784+00:00",
+      "bootBefore": "d1d92a10-656f-4df8-88ea-dac721efbde9",
+      "separateHostPreparation": true,
+      "probes": [
+        {
+          "target": "application",
+          "at": 0.055,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 0.056,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 11.069,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 11.07,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 22.078,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 22.079,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 29.203,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 29.205,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 36.326,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 36.328,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 43.449,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "management",
+          "at": 43.45,
+          "success": false,
+          "error": "URLError"
+        },
+        {
+          "target": "application",
+          "at": 50.575,
+          "success": true,
+          "HTTP": 200
+        },
+        {
+          "target": "management",
+          "at": 50.577,
+          "success": false,
+          "error": "HTTPError"
+        },
+        {
+          "target": "application",
+          "at": 57.697,
+          "success": true,
+          "HTTP": 200
+        },
+        {
+          "target": "management",
+          "at": 57.699,
+          "success": true,
+          "HTTP": 200
+        },
+        {
+          "target": "application",
+          "at": 64.848,
+          "success": true,
+          "HTTP": 200
+        },
+        {
+          "target": "management",
+          "at": 64.849,
+          "success": true,
+          "HTTP": 200
+        },
+        {
+          "target": "application",
+          "at": 71.983,
+          "success": true,
+          "HTTP": 200
+        },
+        {
+          "target": "management",
+          "at": 71.985,
+          "success": true,
+          "HTTP": 200
+        }
+      ],
+      "requestExit": 0,
+      "observedDown": {
+        "application": true,
+        "management": true
+      },
+      "automaticReadiness": {
+        "application": 50.575,
+        "management": 57.699
+      },
+      "confirmedBeforeSSHReconnect": true,
+      "monitorElapsedSeconds": 77.077,
+      "bootAfter": "20be4600-e135-4170-962b-f1e137356e67"
+    },
+    "originalSavedSessionRetained": true,
+    "installationSetupCAPVCPolicyRetained": true,
+    "ownedCleanup": {
+      "ownedRetentionAppDeleted": true,
+      "deletedHistoryRetained": true,
+      "noActiveApplications": true,
+      "ownBrowserAndAPITestSessionsRevoked": true,
+      "freshLoginAndLogoutPassed": true,
+      "finalNetworkReadyAndPolicyConfirmed": true,
+      "onlyManagementNamePublished": true,
+      "publishedRuntimeHelperUnmodified": true,
+      "sourceNetworkManagerPrerequisiteRetained": true,
+      "CAKeyMode640AndHostOnly": true,
+      "sharedAvahiAndSSHActive": true,
+      "managementURL": "https://platform-kip-7f142f7f89b6.local:8443"
+    },
+    "remoteFixtureCleanup": {
+      "ownedRemoteValidationDirectoryRemoved": true,
+      "preservedPublishedInstallationAndArchives": true
+    }
+  },
+  "harnessDeviations": [
+    "Early read-only inventory queries assumed PV hostPath and optional event.message; corrected using local/hostPath fallback and optional message. No host mutation.",
+    "Raw Git helper hash included trailing LF stripped by release assembly; exact embedded helper hash matched published host helper.",
+    "Initial HTTPS same-version controller passed a digest string to --checksum rather than a checksum FILE; installer correctly refused before bundle use. Corrected invocation then passed. This is not a product install failure.",
+    "Issuer controller expected 403 for a protected administration path absent from plaintext enrollment. Actual 404 correctly denied it; fault/traffic evidence retained and a read-only follow-up confirmed no downgrade. Fault was not repeated.",
+    "Cleanup controller expected a top-level deleted phase after successful deletion, then compared the expiry of a new login to the original session. Corrected active-list/history/resource and administrator-ID checks completed cleanup; original-cookie retention proofs preceded logout. No duplicate deletion or workload change.",
+    "Renewal controller copied observation count before stopping its sampler: result counted 9, final traffic contains 10 successes. Final traffic is authoritative for the sampled-request count."
+  ],
+  "remaining": [
+    "Corrective published installer fresh HTTP/HTTPS acceptance without pre-created owned NetworkManager configuration",
+    "Additional independent physical LAN client enrollment and independent source-policy checks",
+    "Administrator manual E2E outcomes/review and decision on issue 16 closure"
+  ],
+  "notClaimed": [
+    "Native AMD64",
+    "Cross-version upgrade",
+    "Archive restoration",
+    "Public internet exposure",
+    "Application data volumes",
+    "Full M7 completion",
+    "Human usability or timing results"
+  ],
+  "privateEvidenceSHA256": {
+    "http-first-install.json": "958d1b95b2603ba3fc6d496129d12aeb06323dbd38f4d59efaea0e5e9374bb3a",
+    "http-first-install.log": "0726aee799c4ccc85e248f521485ac2f3546d8ab05606331183e90afa23bf34e",
+    "http-first-pending-diagnostics.json": "97dba47edc2b2e8b6ed0cc0cf270799e736cf839e1e28b3d627c699925b7b77b",
+    "http-first-provisioner-diagnostics.json": "50b5ee1ad5e3c9f9d10d5c73eedf402771b930d59d26d6691feec89d559429ce",
+    "http-first-cni-comparison.json": "8359ccdc8daac346f24f303db2938c6dfe12fe9132c5355983eee7687fce4188",
+    "http-first-networkmanager-diagnostics.json": "caca38ab18cf72c4b22fae08b2d9871353d40d5313299a34770252b1b516ea46",
+    "http-first-profile-binding.txt": "4b8129cb75d9c485cd33db7ef9ccf8e1e3b53c73b72f8f78af09e7de55c7dd15",
+    "http-first-cni-causal-repair.json": "30d111db08fbfd33e6aae2dcbd8b595dc77eec7e984d21fffc0cd046065f08ca",
+    "source-host-preparation.json": "b47f9da1b61301d247861e74004518c141e346f3d8f1b2593bfe484016ec7e56",
+    "http-after-host-preparation-install.json": "e7837cd81f9c88f4981db74094c1e579233e3496f0236563685d21b7d201e3db",
+    "http-result.json": "638085ac382d48de03316baaaf1ba18f17ad5baaf35808a78199f28b1f0054d5",
+    "http-image-checks.json": "b4f74cb3a9280f1d9a68e76b56994190d53e9db1f262841f0c7d768a2342d1b8",
+    "http-same-version-reinstall.json": "fd20090b670bf8382d88686c8bc812acca2bd76f0334f42281ac37be582d1c1c",
+    "http-k3s-restart.json": "a5b8fca53166f156079786d6f462fb06afce2ad5960249ca9345eff84b33dbc6",
+    "http-reboot-monitor.json": "67ee46a5e739ac9754c6e61d06e07bc29405e9399ce24f1ceae81fead5b798b3",
+    "http-retention-after-reboot.json": "c558876636fdad1f6947f7bb6b34c911c17162a3ce411fa63f5bec0b18afbb28",
+    "http-archive-and-reset.json": "88c8a87c69b17786e4161953decee4723fa598e70d06269928a54ef2c7879c43",
+    "https-first-install.json": "02210c9c9125f39ae4ddc169afc3c068b67af51678b0997b3e7a25afd63f6577",
+    "https-result.json": "f04895fdb612ff2cfcce30a93f820ba9c38b1a569925124f1cc2de2c014c33ce",
+    "https-image-checks.json": "df6cc99b74b1ebbc8938e3572eab83dd255b91ab152a3363eb5e989ef61aa076",
+    "https-native-permissions.json": "078790efeca50d829012406c62f0e04e77bea124137586a1b5a3f390d467cba5",
+    "https-physical-conflict.json": "90607e91bab25e5d3399932f75ce3b6d180b5d04dfd93b3d6266c2ab769f0dd8",
+    "https-certificate-renew-remote.json": "3b13ddd50a58b9644e2293e29142744433d2f84922c9178e3516ada7fc1ece66",
+    "https-certificate-renew-traffic.json": "a90171c77b519425abbe9c5f0e4ad75e28b15e7b5d27d31e41b7f0f78338d2b3",
+    "https-certificate-issuer-expired-remote.json": "4c9265f0078f8c387adaef8122bdcdbbfc4d2d551770414878d0e6173ac6fccf",
+    "https-certificate-issuer-expired-traffic.json": "14431cb3190bb0ffc92419ea387c9894b68ce958ec2bb516f5470358cc66ab14",
+    "https-certificate-issuer-expired-result.json": "2e0d215c4ff42006208c6c619326b5913534604dde050d4dcb16f82f8d4bb78c",
+    "https-discovery-interruption.json": "4b0837b272d5a7b5e4e3d515eda8ca47cb5dcd11c578c9a384a461d4b69c88fd",
+    "https-same-version-reinstall-harness-argument-error.log": "847a7aa64b81bcc9720abb7c3f5c6e531d37611afca9b0ccb841b08ca81f47a8",
+    "https-same-version-reinstall.json": "e1c042216a4ed15bab84aa20752598ec1efedadb72d1ce06035a18301a22b8f2",
+    "https-k3s-restart.txt": "c1938a4329287101d0574712e06284e1995ad37202487d8352362620f7db507a",
+    "https-reboot-monitor.json": "72fa2aaa03b391cbea4f38802ab8ce10d937466543a159670b2537cb05e8922a",
+    "https-retention-after-reboot.json": "e7b8b1e2e8421a9df21e58926966276a10143e0787736c177fdff8ad9ecc66c2",
+    "https-snapshot-after-reboot.json": "6dfaf7a4df09199ab56513716d41f9ce11f6910d11d3eb9215e7dfecc66b2fc0",
+    "https-after-reboot-nm-devices.txt": "94cfe76fdcadc0e6bc8b79c30c0ed0835c18903780cdc2406989aee497521d46",
+    "https-owned-cleanup.json": "7d09bd00f64744fe32a1d0a379211b7bb4976f4718dd7e4d9c55d0c4dd9c29cf",
+    "https-final-snapshot.json": "28081508c95d367c4f53ed0faa3001f8e511ed5cf7e6302bfd3746152ed22df2",
+    "https-final-host.txt": "55b96319ae1dfb82eefb03e98be3c0476d830db07be88b0428c8acbc811f5d4f",
+    "remote-fixture-cleanup.json": "d168372f560d1f0b7ac3c7791f09d1953756d0aa3e780dc05e5198179c41946f",
+    "cleanup_https.py": "a900fe3f68f8e71c66ea7cef4b07df20d96be25a90369baff0bfe65aaa685eda",
+    "finish_cleanup.py": "ab658b59a27980548a20e67a9b85d46073b5ab31bf45474fa566b1f89cdb3267",
+    "source-e2e/verified.json": "199c233f176088e036992dbe1c91d10986e7d70821afc0b9f37918759b789ab0",
+    "source-e2e/results.zip": "21e9351d3cb3c31793b9d0c5f5b1ef0ed30838a1404795952f9baec982834ba1",
+    "release-e2e.zip": "7b0b9ebbf33dffc7bde4de3af78e5778008fb36e6877901adcf0e0af8b14426a",
+    "remote.py": "c5d4d3d393fb58afbdaa39f6d0662ba5eee448028f640255a88b97899939749b",
+    "mdns_conflict.py": "24e9c6bf559c6acf3447b3090a6d1c2becbc6827af341ccb84ca775f64055df5",
+    "mdns_fixture.py": "4b8c274ce2dc88a0cb3ac162471c2a18cb0b7c4b8229e17048cf996cf4fe47d2",
+    "certificate_probe.py": "ceb8a4b0351a95cf5039ec1aa10d1896f14dac77da2ab2d47a7f9118d3319027",
+    "certificate_probe_remote.py": "bec4d46d5e4fad6a556b40b7388b45a12eb943df28b258a555ab48b4ddef9ecd",
+    "discovery_probe.py": "928bbd8f1551ec7c592467bbef4eea3bc9290b9da3c5255f463afde8b4f3a5e4",
+    "https_retention_operations.py": "c503248406bc8cc7ea91277ca81208b9ecd89e1f36c56c668ff2378df2ec79b3",
+    "curate.py": "0848bf7d062411a0a4e9915860e2c75ee0db32e057660f041b1793375e3dc53f"
+  }
+}

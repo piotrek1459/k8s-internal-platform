@@ -13,12 +13,19 @@ home codes. Management and application source policies are independent. The
 source/native acceptance boundary remains in `docs/status.md`; published
 v0.1.12 evidence predates this onboarding feature.
 
-Home provisioning now waits for the single managed node's Pod CIDR before
-deriving its reserved bridge address. Missing allocation has a bounded readiness
-deadline; multiple nodes and unexpected assigned networks remain immediate errors.
-This corrects an unguarded read investigated after the first native v0.1.13 HTTP
-installation failed. Both v0.1.13 browser workflows and HTTP retention passed;
-the corrected published installer and remaining native gates require validation.
+Home provisioning waits for the single managed node's Pod CIDR before deriving
+its reserved bridge address. On active NetworkManager hosts, the source installer
+also reserves `cni0`, `flannel.*` and `veth*` for CNI through an owned device
+configuration before K3s starts. It reloads configuration without restarting
+NetworkManager or modifying physical Ethernet/Wi-Fi profiles. Read-only preflight
+refuses foreign, symlinked or writable configuration.
+
+Native v0.1.14 exposed NetworkManager detaching a provisioner veth from its bridge,
+causing its first fresh HTTP installation to fail. Conditional browser, renewal,
+discovery and retention checks used a separate source host prerequisite. The
+persistent-ownership correction still requires fresh acceptance through its own
+published installer; prepared-host results do not waive that gate. The updated
+manual walkthrough records installation/UI outcomes without a human timing claim.
 
 Download `install.sh`, `SHA256SUMS` and `INSTALL.md` to begin. Native OCI bundles
 are provided for dedicated ARM64/AMD64 Linux/systemd hosts. Docker, Go, Node.js
