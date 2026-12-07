@@ -1060,6 +1060,22 @@
     "https-snapshot-after-reboot.json": "5fb904844329099ad8ca96df2392bef1da1a484b9cea141702f33382d318e3c8",
     "https-after-reboot-nm-devices.txt": "ab806f36265452a0ad47efacd4af020f82b66a14ec2b71db4bb9d90747dd7ed8",
     "https-owned-cleanup.json": "4cc129e7fe572f8cc09708ee4b3becdc667863ff673dc8455244fa630206d8ec",
-    "https-final-snapshot.json": "9b31f97d981d4cea195c8cbc908bc4929f98820c7226682e8f9ec832d9c4bd63"
+    "https-final-snapshot.json": "9b31f97d981d4cea195c8cbc908bc4929f98820c7226682e8f9ec832d9c4bd63",
+    "mac-chrome-access-followup.json": "9d87039e2b93d4386b973d76a6a22c2d44da52fea399ad393f4501459029a855"
+  },
+  "manualClientFollowup": {
+    "recordedDate": "2026-12-07",
+    "reportedBrowserError": "ERR_ADDRESS_UNREACHABLE",
+    "MacOS": "27.2.1",
+    "ChromeVersion": "158.0.8127.108",
+    "normalMacDNSIPv4": "192.168.68.227",
+    "TCP8443Reachable": true,
+    "publicEnrollmentHTTP": 200,
+    "hostnameAndCAVerifiedHTTPS": 200,
+    "resolution": "Enable Google Chrome in macOS Privacy & Security / Local Network; fully quit and reopen Chrome",
+    "administratorConfirmedPlatformOpens": true,
+    "serverConfigurationChanged": false,
+    "completeManualWorkflowStillPending": true,
+    "additionalIndependentPhysicalClientStillPending": true
   }
 }

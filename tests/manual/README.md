@@ -13,6 +13,12 @@ its result table or independent-device observations.
 
 ## 1. Select the starting point
 
+On macOS, allow the browser to access the local network when prompted. If Chrome
+reports `ERR_ADDRESS_UNREACHABLE`, open **System Settings → Privacy & Security →
+Local Network**, enable **Google Chrome**, then quit Chrome with **⌘Q** and reopen
+it. This permission affects both platform and app URLs. HTTPS certificate trust
+is a separate step in section 3. See [Apple's Local Network settings](https://support.apple.com/en-gb/guide/mac-help/mchla4f49138/mac).
+
 - **Installed and initialized:** open the printed management URL, sign in with
   the existing administrator password and continue at section 4. Reinstalling
   does not reset that password; no setup code is needed again.

@@ -90,6 +90,11 @@ preflight and installation. Existing enabled parameters are retained.
 
 ## Open the printed address — on the Mac/client
 
+On macOS, allow the browser's **Local Network** access. For Chrome, this is in
+**System Settings → Privacy & Security → Local Network → Google Chrome**. After
+enabling it, fully quit and reopen Chrome if a previous attempt returned
+`ERR_ADDRESS_UNREACHABLE`. This is separate from trusting the HTTPS certificate.
+
 For HTTP, open the printed IP URL directly. For HTTPS, open the printed
 `http://PI_IP:8080/connect` page. Compare its public CA fingerprint with the
 trusted installer terminal output. Download the CA and follow **Connect this
