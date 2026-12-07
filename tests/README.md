@@ -201,21 +201,21 @@ broker crash recovery.
 
 ## Current native follow-up
 
-The [v0.1.14 report](experiments/2026-12-07-v0.1.14-home-native.md) retains the
-failed first fresh installation, direct NetworkManager/CNI causal evidence and
-conditional HTTP/HTTPS browser/operator outcomes after separate source host
-preparation. PR #29 adds pre-K3s persistent interface ownership; its runtime source
-`9d8efff6e9880d2bb6e0da1a24c94140e18ef8a3` passed all five fast checks and the
-29-case full E2E suite. Artifact `16046405081` matched SHA-256
-`21e9351d3cb3c31793b9d0c5f5b1ef0ed30838a1404795952f9baec982834ba1`;
-strict acceptance found zero failures/skips, both home profiles and 115/115 legacy
-HTTPS responses. Later documentation-only revisions retain this explicit tested
-runtime identity rather than claiming the full run tested prose commits.
+The [v0.1.15 report](experiments/2026-12-07-v0.1.15-home-native.md) accepts both
+first-attempt published profiles with no pre-created CNI snippet, normal Mac browser
+workflows and same-version/K3s restart/reboot retention. Release E2E artifact
+`16051364314` matched SHA-256
+`3d9f449aa2a9ca5c090aeae7c2747728202bc4bc5d20c6b2919fd2578e5c24bc`:
+strict 29/0/0, both home profiles, 116/116 legacy HTTPS responses. Five fast checks
+passed on source `15f21a3453bddc01d3b11269e6711cc7f935e42a`. Later documentation-only
+changes retain this explicit tested runtime identity.
 
-The [manual walkthrough](manual/README.md) contains one complete installation/UI
-scenario, image references, expected outcomes and a result table. Corrective
-published fresh installation and independent-client/administrator acceptance remain
-open; source CI and prepared-host native checks do not close them.
+The [v0.1.14 report](experiments/2026-12-07-v0.1.14-home-native.md) preserves the
+failed first fresh installation, direct NetworkManager/CNI cause and conditional
+operator fault-injection results. Those were not repeated or relabelled as v0.1.15
+executions. The [manual walkthrough](manual/README.md) contains complete installation
+commands, image references, UI actions and an unfilled result table. Another
+independent physical client and administrator review remain open in issue #16.
 
 ## Historical reports
 

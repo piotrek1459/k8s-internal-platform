@@ -217,8 +217,11 @@ remain open and do not reopen the completed baseline.
 - [x] Implement the scoped NetworkManager/CNI source correction and verify source
   behavior. **Evidence:** PR #29, 132 Python regressions, five fast CI checks,
   downloaded full E2E artifact 29/0/0 at runtime source `9d8efff`.
-- [ ] Accept the corrective published installer fresh without pre-created CNI
-  ownership configuration, preserving first-attempt HTTP/HTTPS outcomes.
+- [x] Accept the corrective published installer fresh without pre-created CNI
+  ownership configuration. **Evidence:** the [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
+  records both first attempts, read-only preflight, exact published helper/image
+  identities, normal Mac browser lifecycle and original-session/CA/PVC/URL
+  retention through reinstall/K3s restart/reboot. The earlier failure remains retained.
 - [ ] Verify another supported independent LAN device and independent access-policy
   effects from both physical source addresses.
 - [ ] Complete the [manual E2E walkthrough](../tests/manual/README.md) and administrator
@@ -328,14 +331,13 @@ compatibility passed in v0.1.3.
 
 1. The published recovery/security, measured-profile and routing cycles through
    v0.1.12 are accepted, with their source/native results retained separately.
-2. Review PR #29 and the [v0.1.14 native results](../tests/experiments/2026-12-07-v0.1.14-home-native.md).
-   Native runtime checks passed conditionally after separate source host preparation;
-   the first fresh installer result remains failed. Merge and manually release the
-   persistent NetworkManager/CNI ownership correction, then validate its exact
-   published assets fresh without a pre-created prerequisite.
-3. Complete independent-client/manual acceptance and let the administrator review
-   issue #16 for closure. M0–M4 remain complete; full M7 and M5–M8 extensions remain
-   separate and require further explicit direction.
+2. Published v0.1.15 accepted the NetworkManager/CNI correction on both fresh
+   profiles and through normal Mac browser and reinstall/reboot checks. Review the
+   [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md); previous failures remain historical evidence.
+3. Complete independent-client/manual acceptance and let the administrator decide
+   issue #16 closure. No further milestone starts without explicit direction.
+   Full M7 and M5–M8 extensions remain separate. This evidence/documentation update
+   changes no runtime behavior and requires no new platform release.
 
 The demo, charts, API, queue, UI and release tooling already exist. This order
 does not require recreating that foundation. M5–M8 remain separate extensions;

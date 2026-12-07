@@ -30,32 +30,31 @@ embedded first-party Helm chart.
 | Registry credentials | Immutable Kubernetes Docker configuration Secrets support inspection and kubelet pulls. SQLite contains metadata only. Credentials are registry-scoped and deletion is guarded by active/rollback references. | Password creation does not itself verify registry access. Credential rotation and external registry-provider variations require separate acceptance. |
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing, capacity and metrics remain open; controlled disclosure paths passed published native v0.1.10 acceptance. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
-| Home onboarding | Installer profiles, terminal/protected expiring setup code, generated local app URLs, device enrollment and network policies. App chart 0.1.4 selects the owned home ingress class. | Published v0.1.14 contains the Pod CIDR guard but its fresh HTTP install failed because NetworkManager detached a CNI veth. Both browser workflows and operator recovery passed after separate source host preparation. PR #29 protects CNI interfaces before K3s startup. Corrective published fresh acceptance, a second LAN client and administrator manual review remain open; migration/upgrades remain refused. |
+| Home onboarding | Installer profiles, protected expiring setup, generated local app URLs, device enrollment and independent network policies. Published v0.1.15 reserves CNI interfaces before K3s startup. | First-attempt published HTTP/HTTPS installation, normal Mac browser workflows, same-version/K3s restart and actual reboot retention passed. Another independent physical client and administrator manual review remain open; migration/upgrades remain refused. |
 | Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. | Application volumes, off-device backups and verified data restoration remain M5 scope. |
 
 ## Known correctness and integration gaps
 
 The [LAN-first implementation](home-network.md) adds home profiles, protected
 setup, automatic names/certificates, independent source policies and browser
-settings. The [v0.1.14 native record](../tests/experiments/2026-12-07-v0.1.14-home-native.md)
-retains its first fresh HTTP failure: NetworkManager activated a broad wired
-profile on the provisioner's veth and detached it from `cni0`. A same-namespace
-transport check after a narrowly scoped repair proved the cause. The Pod CIDR
-guard completed; this was a different failure from the v0.1.13 timing race.
+settings. The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
+accepts first-attempt fresh published installation for both profiles. Each started
+without CNI configuration, preflight left it absent and the installer created the
+owned NetworkManager exclusion itself. Normal Mac browser lifecycle/isolation,
+gateway policy confirmation, original-session retention through same-version
+reinstall/K3s restart and actual reboot passed. CNI ownership persisted after boot.
 
-PR #29 adds persistent CNI ownership before K3s startup. Its source passed 132
-Python regressions, shell syntax, all five fast CI checks and verified full E2E
-29/0/0. Published v0.1.14 browser/operator checks subsequently used a separately
-applied source host prerequisite. Both real Mac browser workflows, physical
-managed-name conflict/recovery, leaf renewal, issuer/expired-leaf rejection,
-discovery interruption and retention checks are recorded conditionally. They do
-not accept fresh installation of the published installer.
+The failed first v0.1.14 installation and later conditional operator fault
+injections remain in their historical report. Its direct NetworkManager/CNI cause
+is corrected in published v0.1.15. Those previous fault injections were not
+repeated or counted as new release executions; broker/UI/API/chart/demo source is
+unchanged between these releases.
 
-Remaining gates are a corrective published fresh installation without the owned
-snippet pre-created, an additional independent LAN client and the administrator's
-[manual walkthrough](../tests/manual/README.md). Issue #16 stays open for that
-review. The [operator runbook](../tests/manual/native-acceptance.md) and historical
-[v0.1.12 procedure](../tests/manual/operator-v0.1.12.md) remain separate references.
+Remaining issue #16 gates are an additional independent physical LAN client and
+the administrator's [manual walkthrough](../tests/manual/README.md)/review. The
+issue stays open for that decision. The [operator runbook](../tests/manual/native-acceptance.md)
+and historical [v0.1.12 procedure](../tests/manual/operator-v0.1.12.md) remain
+separate references. The original M0–M4 baseline is complete; full M7 is separate.
 
 The previous status/restart acceptance skips have been removed. E2E acceptance
 requires a non-empty suite with zero failures, zero skips and no expected-failure
@@ -120,6 +119,14 @@ These remain in
 verified backup/restore and upgrades retain separate boundaries.
 
 ## Verification available
+
+- The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
+  records exact first-attempt published assets, both Pi/Mac browser workflows,
+  reinstall/reboot retention and owned cleanup. Release source `15f21a3` passed
+  five fast checks; downloaded release artifact `16051364314` matched SHA-256
+  `3d9f449aa2a9ca5c090aeae7c2747728202bc4bc5d20c6b2919fd2578e5c24bc`,
+  strict 29/0/0, both home profiles and 116/116 legacy HTTPS observations. Human
+  manual/independent-client acceptance and full M7 remain outside those results.
 
 - The [home-onboarding source record](../tests/experiments/2026-12-06-home-onboarding-source.md)
   verifies the downloaded [29-case CI run](https://github.com/piotrek1459/k8s-internal-platform/actions/runs/47216429357)
@@ -249,21 +256,18 @@ reliability. Measurements must record release/source, host, pins and conditions.
 
 ## Next implementation order
 
-The original M0–M4 baseline through v0.1.12 remains complete. The additional
-LAN onboarding cycle has its own acceptance gates:
+The original M0–M4 baseline through v0.1.12 remains complete. Published v0.1.15
+passed the additional home profiles' fresh installation and native runtime gates.
 
-1. Review PR #29, the [v0.1.14 native record](../tests/experiments/2026-12-07-v0.1.14-home-native.md)
-   and its verified source CI. The administrator merges and manually publishes
-   the correction from the intended branch HEAD.
-2. Inventory the Pi and obtain authorization for any owned reset. Validate the
-   exact corrective published installer fresh, with no pre-created NetworkManager
-   snippet. Source preparation and retries cannot substitute for this gate.
-3. Complete the [manual UI scenario](../tests/manual/README.md), including another
-   supported physical LAN client and independent management/app policy results.
-   Keep failed/unperformed outcomes visible and reconcile issue #16.
-4. The administrator reviews/closes the additional UX follow-up when those gates
-   pass. Further M5–M8 implementation starts only after explicit direction. Full
-   M7 is not complete: native AMD64, supported upgrades/recovery and machine-token
-   work remain separate.
+1. Complete the [manual UI scenario](../tests/manual/README.md), starting with the
+   existing initialized HTTPS installation or following its fresh-install entry.
+2. Enroll another compatible physical LAN client and verify permitted/excluded
+   management and app policies from both actual device addresses. Record
+   Pass/Fail/Not run and preserve failures before retrying.
+3. Reconcile issue #16 and let the administrator decide closure after review.
+4. Begin further milestones only after explicit direction. Full M7 still includes
+   native AMD64, supported upgrades/recovery and machine-token work. M5–M8 remain
+   separate extensions; this documentation-only acceptance update needs no new
+   platform release.
 
 The [milestone checklists](milestones.md) retain the complete project plan.

@@ -4,12 +4,12 @@ Record functional outcomes as **Pass**, **Fail** or **Not run**. This is a brows
 walkthrough, not a timed usability study. Routine application management requires
 neither Docker on the Pi nor Kubernetes/SSH commands.
 
-**Release boundary:** [v0.1.14 native validation](../experiments/2026-12-07-v0.1.14-home-native.md)
-found a fresh-install NetworkManager/CNI failure. Later runtime checks used a
-separately applied host prerequisite. Fresh acceptance requires a corrective
-published installer containing PR #29, tested without that prerequisite already
-present. An existing working installation can exercise the browser sections;
-that does not turn the failed fresh-install result into a pass.
+**Validated release:** [v0.1.15](../experiments/2026-12-07-v0.1.15-home-native.md)
+passed first-attempt published HTTP/HTTPS Pi installation and normal Mac browser,
+lifecycle and retention checks. The installer provisions CNI ownership itself.
+The earlier failed v0.1.14 result remains in its historical report. This procedure
+is the administrator's separate manual review; an automated pass does not fill
+its result table or independent-device observations.
 
 ## 1. Select the starting point
 
@@ -17,7 +17,7 @@ that does not turn the failed fresh-install result into a pass.
   the existing administrator password and continue at section 4. Reinstalling
   does not reset that password; no setup code is needed again.
 - **Installed, administrator not created:** continue at section 3.
-- **Clean dedicated Pi/server:** complete section 2 using the corrective release.
+- **Clean dedicated Pi/server:** complete section 2 using the validated release.
   An existing different version is not an upgrade path. Do not remove an existing
   cluster, CA, applications or data to follow this walkthrough.
 
@@ -37,14 +37,12 @@ user/address, for example:
 ssh piotrek@192.168.68.227
 ```
 
-Run the following **on the Pi**. Replace the version placeholder with the normal
-GitHub release containing the installer correction. The commands refuse to
-continue with the placeholder unchanged.
+Run the following **on the Pi**. The version is pinned to the native-validated
+release; use the same value throughout the procedure.
 
 ```bash
 set -e
-PLATFORM_VERSION=vMAJOR.MINOR.PATCH
-test "$PLATFORM_VERSION" != vMAJOR.MINOR.PATCH
+PLATFORM_VERSION=v0.1.15
 sudo apt-get update
 sudo apt-get install -y curl ca-certificates python3 openssl iproute2 less
 mkdir -p ~/platform-install
@@ -77,8 +75,8 @@ after one hour. If an unused code expires, rerun the same installation command w
 `--renew-setup`; this is refused after account creation.
 
 **Expected:** installation succeeds on the first attempt and prints a reachable
-private address. For the corrective-release fresh gate, the owned NetworkManager
-snippet must not have been pre-created by a previous test.
+private address. Published v0.1.15 passed with the owned NetworkManager snippet
+absent before installation; a manual retry must still be recorded separately.
 
 ## 3. Connect the browser and create the administrator
 
@@ -160,7 +158,7 @@ routes. A platform login does not authenticate visitors to the deployed app.
 
 ## 6. Update, roll back, scale and restart
 
-1. From details select **Update**. Replace **Image** with
+1. From details select **Update**. Replace **Image reference** with
    `docker.io/nginx/nginx-unprivileged:stable`, retaining replicas/environment.
    Select **Apply update** once and wait for **succeeded**.
 2. In **History**, record the new revision/frozen digest. It should differ from
@@ -282,7 +280,7 @@ saved details URL. Full API examples are in the [API reference](../../docs/user/
 
 | Check | Pass / Fail / Not run | Evidence / error |
 | --- | --- | --- |
-| First fresh corrective-release installation, if applicable | | |
+| First fresh installation, if applicable | | |
 | Trust, setup or existing-account sign-in | | |
 | Network ready and gateway confirmation | | |
 | Public image inspection and UI deployment | | |
@@ -297,9 +295,10 @@ saved details URL. Full API examples are in the [API reference](../../docs/user/
 Attach release/source, profile, client versions, image digests, original URL and
 sanitized errors. Retain the failed first observation even if a retry succeeds.
 [Issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) remains
-open until the corrective published fresh gate and administrator's manual review
-are complete. The original M0–M4 baseline is complete; full M7, public exposure,
-app volumes and verified restoration retain separate scope.
+open for the independent physical-client checks and administrator's manual review;
+the corrective published fresh gate passed in v0.1.15. The original M0–M4 baseline
+is complete; full M7, public exposure, app volumes and verified restoration retain
+separate scope.
 
 Fault injection and native recovery commands remain in the separate
 [operator runbook](native-acceptance.md).

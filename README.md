@@ -37,14 +37,14 @@ requires one explicit CA trust step per client. See the [browser walkthrough](te
 and [home-network architecture](docs/home-network.md). The [supplied-certificate
 operator mode](docs/private-lan.md) remains available.
 The [source acceptance record](tests/experiments/2026-12-06-home-onboarding-source.md)
-records 29 passing E2E cases, including both fresh home profiles. Published-asset
-The [v0.1.14 native report](tests/experiments/2026-12-07-v0.1.14-home-native.md)
-retains a failed fresh install caused by NetworkManager taking a CNI interface.
-Both browser workflows and operator recovery checks passed after a separate source
-host prerequisite. PR #29 adds persistent interface ownership before K3s starts;
-its full source E2E passed 29/0/0. Fresh acceptance still requires the corrective
-published installer. The administrator's manual walkthrough and independent-client
-review remain open; prepared-host checks do not waive those gates.
+records 29 passing E2E cases, including both fresh home profiles.
+The [v0.1.15 native report](tests/experiments/2026-12-07-v0.1.15-home-native.md)
+accepts first-attempt published HTTP/HTTPS installation on the Pi, both normal Mac
+browser workflows, same-version/K3s restart and reboot retention. The installer
+created CNI ownership configuration itself; no source host preparation or retry
+was used. The earlier failed v0.1.14 attempt remains historical evidence.
+The administrator's manual walkthrough and independent physical-client review
+remain open. The original M0–M4 baseline is complete; full M7 is separate.
 Public hosting, application volumes, verified backup restoration and cross-version
 upgrades retain separate acceptance boundaries.
 

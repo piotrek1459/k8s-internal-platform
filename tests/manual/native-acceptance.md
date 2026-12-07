@@ -1,11 +1,12 @@
 # Home-network native acceptance and operator recovery
 
-Run against the exact manually published assets after administrator merge/release
-and when the dedicated Pi is reachable. The [v0.1.14 record](../experiments/2026-12-07-v0.1.14-home-native.md)
-retains a failed first fresh install and conditional runtime checks after separate
-source NetworkManager preparation. Corrective published fresh acceptance remains open. Containerized E2E cannot establish physical multicast, Mac trust UI,
-systemd sandbox compatibility or reboot behavior. Preserve historical v0.1.12
-reports and raw measurements; new requirements add a new record.
+Run against the exact published assets on the dedicated Pi. The
+[v0.1.15 native record](../experiments/2026-12-07-v0.1.15-home-native.md)
+accepts first-attempt fresh HTTP/HTTPS installation and normal Mac browser,
+reinstall/reboot retention with no separate source host preparation. The v0.1.14
+failed first attempt and conditional fault-injection results remain historical.
+An independent physical client and administrator manual review remain open.
+Containerized E2E cannot establish physical multicast, Mac trust UI, systemd or boot.
 
 ## Before mutation
 
@@ -16,7 +17,7 @@ A destructive reset, CA replacement or unrelated service removal requires explic
 administrator authorization. Fresh HTTP and HTTPS acceptance require separate
 clean installations; changing an installed profile is deliberately refused.
 
-For the next corrective release, inventory and obtain authorization before an
+For any later fresh retest, inventory and obtain authorization before an
 owned reset. After K3s is stopped/uninstalled, remove only the exact owned
 NetworkManager snippet if its bytes/owner match the reviewed installer. Fresh
 HTTP/HTTPS testing must demonstrate the **published installer** creates/reloads
@@ -25,6 +26,10 @@ Preserve physical network profiles and shared SSH/Avahi. Do not copy a source he
 over the published helper and report that as release acceptance.
 
 ## Required observations
+
+The checklist is a reusable template for a new run. Completed v0.1.15 outcomes
+are in the linked dated record; the current open gates are independent-client
+and administrator manual review.
 
 - [ ] Fresh HTTP installation prints a working private IP URL and protected
   setup instructions; normal Mac browsing needs no SSH tunnel or hosts-file edit.
