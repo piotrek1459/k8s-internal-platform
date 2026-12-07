@@ -6,11 +6,13 @@ the downloaded guide renders its selected version. Published v0.1.12 uses the
 [earlier operator procedure](reference/installation-v0.1.12.md) and does not accept
 these home-profile flags.
 
-The [v0.1.13 native record](../tests/experiments/2026-12-06-v0.1.13-home-native.md)
-retains a failed first HTTP installation followed by a successful unchanged retry.
-Its source correction waits for Pod CIDR allocation and still requires a
-corrective release and fresh native acceptance. A retry is functional evidence,
-not a passed fresh-install gate. Cross-version upgrades remain unsupported.
+The [v0.1.14 native record](../tests/experiments/2026-12-07-v0.1.14-home-native.md)
+retains a failed fresh installation caused by NetworkManager detaching a CNI veth
+from its bridge. Later HTTP/HTTPS runtime checks passed with a separately applied
+source host prerequisite. PR #29 adds persistent CNI interface ownership before
+K3s starts. A corrective published installer must pass fresh acceptance without
+that prerequisite pre-created. A retry or prepared-host result does not pass this
+gate. Cross-version upgrades remain unsupported.
 
 A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and
 64-bit Raspberry Pi OS, or a supported systemd Linux server. The platform and
@@ -26,7 +28,7 @@ private IPv4 LAN, compatible mDNS clients and multicast on that local link.
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y curl ca-certificates python3 openssl iproute2
+sudo apt-get install -y curl ca-certificates python3 openssl iproute2 less
 mkdir -p ~/platform-install
 cd ~/platform-install
 curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/vMAJOR.MINOR.PATCH/install.sh
@@ -76,6 +78,15 @@ networks is refused. No public/wildcard/IPv6 HTTP listener, router forwarding or
 service configuration is created. Guest isolation and routed VLANs may prevent
 mDNS access even when devices share an SSID.
 
+On an active NetworkManager host, the corrected source installer creates the owned
+`/etc/NetworkManager/conf.d/90-k8s-internal-platform.conf` with `managed=0` only
+for `cni0`, `flannel.*` and `veth*`, then reloads configuration before K3s starts.
+Physical Ethernet/Wi-Fi profiles are unchanged. Preflight checks ownership/conflicts
+without writing; foreign, symlinked or writable configuration is refused. No
+NetworkManager restart or blanket firewall reset is used. See the
+[implementation boundary](home-network.md#host-network-ownership). Published
+v0.1.14 does not contain this correction.
+
 On a Pi missing memory cgroups, the installer refuses before installation and
 identifies the boot configuration. Rerun the same command with `--prepare-host`
 to authorize its narrowly scoped cgroup edit, reboot as instructed, then rerun
@@ -120,6 +131,7 @@ client reachability are separate observations.
 | `/etc/k8s-internal-platform/pki/` | Host CA, readable only by root/the dedicated agent; never broker-readable. |
 | `/etc/k8s-internal-platform/network-agent.kubeconfig` | Dedicated agent credential with bounded Kubernetes permissions. |
 | `/usr/local/lib/k8s-internal-platform/` | Reviewed host helper and pinned owned tools. |
+| `/etc/NetworkManager/conf.d/90-k8s-internal-platform.conf` | Source installer-owned CNI interface exclusion on active NetworkManager hosts. |
 | `platform-network.service` | Unprivileged discovery/certificate reconciliation. |
 | Platform PVC | SQLite metadata, accounts, sessions, revisions and history. |
 

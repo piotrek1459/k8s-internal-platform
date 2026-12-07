@@ -1,7 +1,10 @@
 # LAN-first installation and browser onboarding — implementation plan
 
-Updated: 2026-12-06. Status: PR #27 merged and v0.1.13 published; native acceptance
-is partial and requires an installer correction. The [native record](../tests/experiments/2026-12-06-v0.1.13-home-native.md)
+Updated: 2026-12-07. Status: v0.1.14 published; first fresh installation failed
+because NetworkManager detached a CNI interface. PR #29 adds persistent ownership
+before K3s startup. Conditional runtime checks passed after separate source host
+preparation; corrective published fresh acceptance remains open. The
+[native record](../tests/experiments/2026-12-07-v0.1.14-home-native.md)
 retains results and pending gates. The [source record](../tests/experiments/2026-12-06-home-onboarding-source.md)
 identifies the tested revisions. [Implementation details](home-network.md)
 record the selected contracts. This plan records the requested replacement of routine SSH/Kubernetes
@@ -89,7 +92,8 @@ The existing `home.arpa` mode remains available for explicitly configured DNS.
 A small discovery spike is required before committing to the publisher mechanism:
 verify Avahi integration, exact record publication/removal, name collision handling,
 Mac browser resolution, container/host interface boundaries and restart behavior.
-A real Mac/Pi multicast test remains a native gate; container resolver mocks do
+A real Mac/Pi managed-name conflict/recovery test passed conditionally in the
+v0.1.14 native record after separate host preparation; container resolver mocks do
 not establish that result. Avoid a dependency on a third-party wildcard-DNS service.
 
 mDNS requires compatible clients and working multicast on the local link. Guest
@@ -283,32 +287,42 @@ The agreed sequence is:
 7. Address a real failure with a scoped PR, administrator merge/manual release
    and renewed validation of that published correction.
 
-PR #27 and manual v0.1.13 publication completed this sequence through initial
-native validation. Both browser workflows and HTTP retention passed, but the
-first fresh HTTP installation failed before retry. The source Pod CIDR guard
-requires its own corrective release/native cycle. SSH subsequently became
-unreachable; remaining physical checks resume when access returns.
+PR #27 introduced the home profiles; v0.1.14 includes the Pod CIDR readiness
+guard. Its first fresh HTTP install failed at Helm provisioning after
+NetworkManager detached the provisioner's CNI veth. PR #29 adds persistent virtual
+interface ownership before K3s starts. Both home-profile browser workflows and
+operator checks passed after a **separate source host prerequisite**. That bounded
+runtime evidence does not establish out-of-box acceptance of the released installer.
 
-Native acceptance shall include:
+Native acceptance status:
 
-- [ ] Fresh HTTP-profile installation prints a working IP address and protected
-  setup instructions; the Mac completes normal browser setup without a tunnel.
-- [x] Fresh HTTPS profile provisions the gateway/PKI; guided device trust yields
-  warning-free login and app access without manual certificate generation.
-  **Evidence:** v0.1.13 first-attempt installation and ordinary trusted Mac Chromium workflow.
-- [ ] A new public reference image deploys through the UI with a generated LAN URL;
-  the Mac opens it without hosts-file edits. Verify a second supported LAN device.
-- [ ] Verify real multicast/name collision behavior and report guest/VLAN limitations.
-- [ ] Confirm allowed/excluded management and app sources independently, app-origin
-  refusals, no app access to management cookies, and no unintended IPv6/public listeners.
-- [ ] Verify actual app responses after update/rollback/scale/restart, tracked deletion,
-  renewal/failure recovery and discovery-agent restart.
-- [ ] Same-version rerun and real reboot retain the account, app/revision/history,
-  original sessions where applicable, installation/CA/name identity and URLs.
-- [ ] Record all failures/deviations and clean only owned temporary fixtures/access.
+- [ ] Fresh HTTP/HTTPS acceptance of the corrective published installer with no
+  owned NetworkManager configuration pre-created; preserve each first attempt.
+- [x] Real Mac protected setup, normal browser sign-in, public reference-image
+  deployment and generated URLs without a tunnel or hosts-file edit.
+  **Scope:** v0.1.14 conditional on separate host preparation.
+- [x] Real Mac explicit CA trust, normal hostname-verifying HTTPS, actual app
+  responses after update/rollback/scale/restart, tracked deletion and retained history.
+  **Scope:** same conditional runtime boundary.
+- [x] Independent policy/application-origin/forwarded-header checks and bounded
+  IPv4 listeners. **Scope:** separate addresses for Mac requests and host probes;
+  another visitor device is still required below.
+- [x] Physical Mac/Pi managed-name conflict and original-name recovery, exact-SAN
+  leaf renewal, issuer/expired-leaf rejection and discovery interruption/recovery
+  without replacing app Pods. **Scope:** controlled owned fixtures on the prepared host.
+- [x] Same-version reinstall, K3s restart and actual reboot retain original session,
+  account, app/revision/history, installation/CA/name/URL/PVC identity and real app
+  responses. **Scope:** separate host prerequisite retained across both profiles.
+- [x] Record failures/deviations and clean only owned temporary fixtures/access.
+  **Evidence:** the v0.1.14 native report; archive integrity is not restoration proof.
+- [ ] Another supported independent physical LAN client completes enrollment and
+  permitted/excluded access checks; record guest/VLAN limitations.
+- [ ] Administrator completes the [manual scenario](../tests/manual/README.md),
+  reviews all remaining gates and decides issue #16 closure. No later feature work
+  starts until explicitly requested.
 
-This feature and its manual record have additional acceptance gates. The
-original M0–M4 core baseline remains complete. M6 public exposure is separate.
+The original M0–M4 core baseline remains complete. Full M7 and M6 public exposure
+are separate scope; green source tests do not waive native/manual gates.
 
 ## 10. Future public apps: preserve the boundary
 

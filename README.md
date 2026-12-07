@@ -38,11 +38,13 @@ and [home-network architecture](docs/home-network.md). The [supplied-certificate
 operator mode](docs/private-lan.md) remains available.
 The [source acceptance record](tests/experiments/2026-12-06-home-onboarding-source.md)
 records 29 passing E2E cases, including both fresh home profiles. Published-asset
-Pi/Mac validation of v0.1.13 is recorded in the [native report](tests/experiments/2026-12-06-v0.1.13-home-native.md).
-Both browser workflows passed; the first fresh HTTP installation failed before
-a successful retry. The source correction waits for Pod CIDR allocation and
-requires a corrective release and fresh native validation. Overall home-profile
-acceptance remains open.
+The [v0.1.14 native report](tests/experiments/2026-12-07-v0.1.14-home-native.md)
+retains a failed fresh install caused by NetworkManager taking a CNI interface.
+Both browser workflows and operator recovery checks passed after a separate source
+host prerequisite. PR #29 adds persistent interface ownership before K3s starts;
+its full source E2E passed 29/0/0. Fresh acceptance still requires the corrective
+published installer. The administrator's manual walkthrough and independent-client
+review remain open; prepared-host checks do not waive those gates.
 Public hosting, application volumes, verified backup restoration and cross-version
 upgrades retain separate acceptance boundaries.
 

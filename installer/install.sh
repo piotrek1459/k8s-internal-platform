@@ -332,7 +332,7 @@ prepare_memory_cgroup() {
 preflight() {
     [[ "$(uname -s)" == Linux ]] || fail 'The host installer requires Linux.'
     [[ "$(id -u)" == 0 ]] || fail 'Run the installer with sudo.'
-    for command in curl tar sha256sum awk grep systemctl install df sort uniq ln; do
+    for command in curl tar sha256sum awk grep systemctl install df sort uniq ln python3; do
         command -v "$command" >/dev/null || fail "Missing required host tool: $command"
     done
     [[ "$(cat /proc/1/comm)" == systemd ]] || fail 'A systemd-based host is required.'
@@ -357,6 +357,7 @@ preflight() {
     else
         awk '$1=="memory" && $4==1 {found=1} END {exit !found}' /proc/cgroups || prepare_memory_cgroup
     fi
+    home_tool host-network-check
     printf 'Host checks passed: linux/%s.\n' "$ARCH"
 }
 download() {
@@ -404,6 +405,7 @@ install_helm() {
     install -m 0755 "$WORK/linux-$ARCH/helm" "$TOOL_ROOT/helm"
 }
 install_k3s() {
+    home_tool host-network-prepare
     if [[ -x /usr/local/bin/k3s ]]; then
         [[ "$(/usr/local/bin/k3s --version | awk 'NR==1 {print $3}')" == "$K3S_VERSION" ]] || fail 'Existing managed K3s version differs from the release pin.'
         systemctl start k3s

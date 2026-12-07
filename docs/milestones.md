@@ -27,7 +27,7 @@ and user-experience work with separate source/release/native acceptance below.
 
 ## Implementation readiness and entry criteria
 
-Updated: 2026-12-06. The audit includes the published v0.1.12 baseline and
+Updated: 2026-12-07. The audit includes the published v0.1.12 baseline and
 [home-onboarding source evidence](../tests/experiments/2026-12-06-home-onboarding-source.md), merged PR #24 and
 [published v0.1.11 native acceptance](../tests/experiments/2026-11-27-v0.1.11-native.md),
 published `v0.1.10`, its [recovery/native report](../tests/experiments/2026-11-25-v0.1.10-native.md),
@@ -206,12 +206,25 @@ remain open and do not reopen the completed baseline.
   and matching artifact digest; final feature-head checks are recorded on PR #27.
 - [x] Merge the feature PR and publish manually. **Evidence:** PR #27 and v0.1.13;
   downloaded release E2E verifies 29/0/0.
-- [ ] Accept the unchanged published assets on the Pi/Mac. **Evidence so far:**
-  [v0.1.13 native report](../tests/experiments/2026-12-06-v0.1.13-home-native.md)
-  records both browser workflows and HTTP reinstall/reboot retention, but the
-  first HTTP installation failed. A corrective release/fresh install, HTTPS
-  retention/renewal, managed-name conflict recovery and another LAN client remain.
-- [ ] Complete the [manual E2E walkthrough](../tests/manual/README.md). **Acceptance:** actual installation/browser/LAN, UI/API lifecycle/recovery, reinstall/reboot and cleanup outcomes are recorded as Pass/Fail/Not run and reviewed. The 2026-12-03 scope revision replaces the timed human comparison; no operator-time or usability measurement is required or claimed.
+- [x] Publish the Pod CIDR readiness guard through v0.1.14. **Evidence:** release
+  source `2e06fcc6fc6d5ab7de24a6a0b952103bd4182193`; the native helper completed
+  that guard. Fresh installation still failed for a different host-network cause.
+- [x] Record conditional Pi/Mac runtime and operator acceptance after separate
+  source NetworkManager preparation. **Evidence:** [v0.1.14 native record](../tests/experiments/2026-12-07-v0.1.14-home-native.md)
+  covers both browser workflows, real managed-name conflict/recovery, renewal,
+  expired-leaf/issuer/discovery recovery and retention. This is not a published
+  fresh-install pass.
+- [x] Implement the scoped NetworkManager/CNI source correction and verify source
+  behavior. **Evidence:** PR #29, 132 Python regressions, five fast CI checks,
+  downloaded full E2E artifact 29/0/0 at runtime source `9d8efff`.
+- [ ] Accept the corrective published installer fresh without pre-created CNI
+  ownership configuration, preserving first-attempt HTTP/HTTPS outcomes.
+- [ ] Verify another supported independent LAN device and independent access-policy
+  effects from both physical source addresses.
+- [ ] Complete the [manual E2E walkthrough](../tests/manual/README.md) and administrator
+  review of issue #16. Record actual outcomes as Pass/Fail/Not run. The 2026-12-03
+  scope revision replaced the timed human comparison; no human timing/usability
+  result is required or claimed.
 
 ## M5 — Application persistence and backup (extension)
 
@@ -315,13 +328,14 @@ compatibility passed in v0.1.3.
 
 1. The published recovery/security, measured-profile and routing cycles through
    v0.1.12 are accepted, with their source/native results retained separately.
-2. The [LAN-first plan](lan-onboarding-plan.md) was merged and released as v0.1.13.
-   Review its partial native results and the Pod CIDR readiness correction;
-   obtain passing PR/E2E checks, administrator merge and a manual corrective release.
-   Resume the remaining native/browser gates when Pi access returns, retaining
-   actual outcomes, errors and release/host/image identities.
-3. Review the additional UX record and close its follow-up in issue #16 when its
-   gates pass. The completed core can be demonstrated independently; M5–M8 remain separate.
+2. Review PR #29 and the [v0.1.14 native results](../tests/experiments/2026-12-07-v0.1.14-home-native.md).
+   Native runtime checks passed conditionally after separate source host preparation;
+   the first fresh installer result remains failed. Merge and manually release the
+   persistent NetworkManager/CNI ownership correction, then validate its exact
+   published assets fresh without a pre-created prerequisite.
+3. Complete independent-client/manual acceptance and let the administrator review
+   issue #16 for closure. M0–M4 remain complete; full M7 and M5–M8 extensions remain
+   separate and require further explicit direction.
 
 The demo, charts, API, queue, UI and release tooling already exist. This order
 does not require recreating that foundation. M5–M8 remain separate extensions;

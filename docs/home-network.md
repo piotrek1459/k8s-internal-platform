@@ -5,8 +5,10 @@ the existing single-cluster platform. Source/CI results and native acceptance ar
 tracked separately in [status](status.md) and the [implementation plan](lan-onboarding-plan.md).
 The [source acceptance record](../tests/experiments/2026-12-06-home-onboarding-source.md)
 retains the 29-case result and exact artifact identity.
-The [v0.1.13 native record](../tests/experiments/2026-12-06-v0.1.13-home-native.md)
-records partial acceptance and the first-install failure requiring a corrective release.
+The [v0.1.14 native record](../tests/experiments/2026-12-07-v0.1.14-home-native.md)
+records the fresh-install NetworkManager failure and conditional runtime acceptance
+after separate host preparation. A corrective published fresh install is still required.
+
 Installation and the [browser walkthrough](../tests/manual/README.md) are the
 normal entry points. The [supplied-certificate mode](private-lan.md) remains an
 operator option; it does not provision this host agent.
@@ -117,6 +119,40 @@ address. Each API read remains separately time-bounded. Missing allocation fails
 with `managed_pod_network_not_ready`; multiple nodes and assigned unexpected
 networks fail immediately. No guessed address or broader trusted prefix is used.
 Published v0.1.13 predates this correction.
+
+## Host-network ownership
+
+A broad NetworkManager wired profile can match a newly created CNI veth. Native
+v0.1.14 evidence captured `netplan-eth0` activating on the provisioner's veth and
+detaching it from `cni0`, while other Pod interfaces remained bridged. Restoring
+only that owned interface restored CA-verified API transport in the same Pod
+namespace. Increasing Helm timeouts or resetting the firewall would not address
+this observed cause.
+
+The corrected source installer checks active NetworkManager before any K3s startup.
+It atomically creates the exact root-owned `0644` file
+`/etc/NetworkManager/conf.d/90-k8s-internal-platform.conf`:
+
+```ini
+# Managed by k8s-internal-platform: CNI interface ownership, schema 1.
+[device-k8s-internal-platform-cni]
+match-device=interface-name:cni0;interface-name:flannel.*;interface-name:veth*
+managed=0
+```
+
+The exclusion reserves those virtual interfaces for Kubernetes CNI on the
+**dedicated host**. Physical Ethernet/Wi-Fi profiles and the global unmanaged list
+are not replaced. `nmcli general reload conf` applies the configuration without
+restarting NetworkManager. An unchanged owned file is reloaded on retry to recover
+from a prior partial failure. Inactive NetworkManager requires no mutation;
+missing tools, unexpected service state and foreign/symlinked/writable files fail
+before K3s startup. `--check` remains read-only. This follows NetworkManager's
+[per-device ownership configuration](https://networkmanager.dev/docs/admins/).
+
+Published v0.1.14 lacks this preparation. Its later native HTTP/HTTPS observations
+are conditional on a separate source invocation. Fresh corrective-release testing
+must start without the owned snippet pre-created, after an authorized owned-cluster
+reset; current runtime results do not prove the released installer performs it.
 
 ## Reconciliation, readiness and failure
 
