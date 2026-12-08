@@ -286,9 +286,12 @@ workloads are absent, with retained data still recorded. Deployment/update requi
 the selected profile's readiness and managed exposure conditions; an independent
 external reachability result remains a separate status.
 
-Release/resource metadata must contain operation and revision identity and a
-configuration hash so recovery can associate cluster changes with persisted
-intent. That complete correlation is not yet implemented.
+SQLite links each operation to its target revision. Helm records that revision
+ID in the release description; the frozen revision records the embedded-chart
+digest and canonical values hash. Recovery compares those identities with the
+stored Helm release, then verifies owned live resources against its manifest.
+Application/release labels establish resource ownership. An arbitrary deployed
+Helm release does not establish completion of the interrupted operation.
 
 ### Failed update and rollback
 
@@ -355,12 +358,12 @@ and Helm 4 expose different upgrade options.
 An explicit administrator rollback creates a new platform revision containing
 the selected successful configuration and applies it as a tracked change.
 Platform revision IDs remain distinct from Helm revision numbers. Validation
-covers image/secret availability and incompatible storage changes. Data and
-external services are not rolled back. Each supported rollback revision retains
-its exact chart artifact and digest in addition to the chart version. If an
-upgrade removes support for an earlier chart or schema, affected revisions are
-marked ineligible and the required restore procedure is documented before the
-platform upgrade is accepted.
+covers image/secret availability; application volumes remain M5 scope. Data and
+external services are not rolled back. Current rollback uses the recorded image,
+Secret references and execution identity with the same embedded chart artifact.
+A different chart digest is refused; historical chart retrieval and rollback
+across chart changes are not implemented. Supported cross-version platform
+upgrades and their recovery procedure remain M7 work.
 
 ### Broker restart and ambiguous operations
 

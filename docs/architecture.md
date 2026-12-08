@@ -25,7 +25,9 @@ The [home-network architecture](home-network.md) details installer-selected HTTP
 exact local names, the unprivileged host agent, versioned source policies and
 CA ownership. The platform and applications remain in the same cluster; the
 host agent supplies discovery/PKI integration without granting the broker host
-or cluster-administrator access. Native acceptance remains a separate gate.
+or cluster-administrator access. Both published v0.1.15 profiles passed reference-Pi
+native acceptance; the remaining manual checklist was accepted in the
+[2026-12-08 administrator record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
 
 ## Deployment targets: host-agnostic by design
 
@@ -91,8 +93,8 @@ The following features are excluded from the initial implementation scope:
 
 Tests are required from the first working lifecycle operation. Fast PR checks,
 nightly/manual E2E and manual branch-HEAD release automation are implemented.
-Native host acceptance, reliable upgrades and extended evaluation remain part of
-the later milestone criteria.
+Additional native targets, reliable upgrades and extended evaluation remain part
+of the later milestone criteria; reference-Pi acceptance is recorded separately.
 
 ## One cluster hosting the platform and its applications
 
@@ -257,11 +259,16 @@ sequenceDiagram
     Platform-->>Admin: Ready URL or actionable failure
 ```
 
-The example specifies the successful target path. The current worker waits for
-Helm and records a best-effort observation; exact interrupted-target verification,
-complete chart identity and controlled failed-rollout restoration remain open. Failure, interrupted work, rollback, and
-storage rules are defined in the [application contract](api-and-data.md#application-contract)
-and [execution and recovery](operations.md#deployment-execution-recovery-and-reconciliation).
+The example specifies the successful path. The worker freezes the image,
+embedded-chart digest and canonical values hash before Helm mutation. Interrupted
+completion requires the target revision's release identity, matching chart/values
+and verified live resources. Failed-rollout restoration retains the operation
+lock until the previous successful snapshot is restored and verified; ambiguous
+state remains blocked. The [published v0.1.10 native record](../tests/experiments/2026-11-25-v0.1.10-native.md)
+retains the controlled restoration/retry results. Failure, interrupted work,
+rollback and storage rules are defined in the
+[application contract](api-and-data.md#application-contract) and
+[execution and recovery](operations.md#deployment-execution-recovery-and-reconciliation).
 Cluster controllers maintain the platform Deployment itself in the same way they
 maintain other workloads, so starting the platform does not depend on the
 platform API already being available. The implemented platform chart provides the Deployment, Service, metadata PVC,
