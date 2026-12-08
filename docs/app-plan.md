@@ -1,9 +1,9 @@
 # Application platform plan (index)
 
-Updated: 2026-12-03. Status: the published core functional/recovery/security
-workflows have reference-Pi acceptance and repeated system/resource data is retained;
-published v0.1.12 accepted the rollout correction. The new LAN-first onboarding
-feature is additional user-experience work with separate source/release/native gates.
+Updated: 2026-12-08. Status: M0–M4 is complete, including retained functional,
+recovery/security and system/resource evidence through v0.1.12. Published v0.1.15
+passed additional LAN onboarding native acceptance; the remaining manual checklist
+was accepted by administrator report on 2026-12-08. Full M7 remains partial.
 The original M0–M4 core baseline is complete. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
 scope and supplied university requirements. The plan records target requirements and does not contain thesis chapters.
@@ -12,9 +12,9 @@ verification evidence and known gaps.
 
 The rollout correction from PR #25 passed [published v0.1.12 Pi acceptance](../tests/experiments/2026-11-27-v0.1.12-native.md).
 The [LAN-first implementation plan](lan-onboarding-plan.md) records the new HTTP/HTTPS
-profiles, automatic app URLs, browser onboarding and deferred Pi acceptance. The
-feature and its revised manual E2E record remain tracked as additional UX follow-up;
-the completed baseline is unchanged.
+profiles, automatic app URLs and browser onboarding. Published native evidence
+and the [administrator acceptance](../tests/experiments/2026-12-08-home-onboarding-acceptance.md) complete that additional UX follow-up;
+the original core baseline remains unchanged.
 
 The broker, Svelte UI, application/platform charts and unified local workflow are
 implemented. Native installation, trusted LAN UI/API workflows, guarded recovery,
@@ -30,7 +30,7 @@ This file is the **index**. The detailed plan is split across focused documents:
 
 | Document | Covers |
 | --- | --- |
-| [lan-onboarding-plan.md](lan-onboarding-plan.md) | Installer-managed home HTTP/HTTPS implementation and remaining source/CI/native gates. |
+| [lan-onboarding-plan.md](lan-onboarding-plan.md) | Installer-managed home HTTP/HTTPS contracts, accepted evidence and future public boundary. |
 | [home-network.md](home-network.md) | Implemented profile/agent/PKI ownership, addressing, policies, failure behavior and API boundaries. |
 | [status.md](status.md) | Current implementation, known limitations, verification boundaries and immediate next work. |
 | [architecture.md](architecture.md) | System architecture: deployment targets, scope and delivery sequence, cluster layout, components, traffic paths, databases, permissions, and UI structure. |
@@ -74,7 +74,7 @@ target-specific validation remains required. See the
 | Application source | Public and private container images. |
 | Operations | Application deployment, inspection, updates, scaling, and supporting recovery and lifecycle operations. |
 | Traceability | Persistent configuration, deployment history, operations, and an audit trail. |
-| Initial networking | Default development uses loopback forwarding. Published v0.1.8 passed private LAN HTTPS on the reference Pi with explicit client hosts/CA trust; public-domain acquisition remains deferred. |
+| Initial networking | Local development uses loopback forwarding. Published v0.1.15 provides installer-managed LAN HTTP/HTTPS and automatic app names; HTTPS requires client CA trust and browser LAN access. Public hosting remains M6. |
 | Final networking | Public application access on the host through a connection method selected after network validation: direct ingress or an outbound tunnel. |
 | Distribution | Installable GitHub releases for both ARM64 and AMD64. |
 | Release initiation | Manual dispatch with a source branch (default `main`) and version. The selected branch HEAD is pinned for validation/builds; successful gates create the tag and release. PR, branch and tag pushes do not publish. |
@@ -83,12 +83,14 @@ target-specific validation remains required. See the
 The implemented choices are K3s/k3d, a Go modular monolith, SQLite metadata,
 first-party Helm charts, and a Svelte 5/SvelteKit/TypeScript/Tailwind static UI.
 The [UI decision](decisions/m3-ui-stack.md) supersedes the original React proposal.
-The source resource profile has measured reference-Pi evidence. Its published
-default/draining validation, public hosting and complete production operation
-procedures retain separate gates.
+The measured reference-Pi defaults/draining and routing checks were accepted
+through published v0.1.12. Public hosting and complete production operation
+procedures remain separate work.
 
-The future application's own database, uploads, background jobs, and traffic
-requirements are still unknown. They are separate from the platform's database.
+The next app requires a database and/or uploaded files; M5 was selected as the
+next extension on 2026-12-08, after the baseline demo/summary. The database engine,
+mount contract, background jobs and traffic requirements remain to be specified.
+Application data is separate from the platform's metadata database.
 
 ## Scope at a glance
 
@@ -112,8 +114,9 @@ UI/API contracts, restart, verified failed-update restoration and private image
 pulls are implemented. Bounded logs/events and owned-field drift reports are implemented in source.
 Published v0.1.10 passed native private LAN administration and the controlled
 failure/browser/security gate. The published defaults/routing and reference-host system evaluation passed through
-v0.1.12. The remaining administrator acceptance uses the complete manual E2E
-walkthrough. Manual releases and nightly/API/browser acceptance are implemented.
+v0.1.12. Published v0.1.15 and the 2026-12-08 administrator report complete the
+additional LAN/native/manual follow-up. Manual releases and nightly/API/browser
+acceptance are implemented.
 The [status report](status.md#next-implementation-order) defines that order.
 [Milestone acceptance](milestones.md#implementation-readiness-and-entry-criteria)
 continues to require evidence for hardware, networking, failure recovery and
@@ -123,7 +126,9 @@ evaluation; existing code alone does not satisfy those requirements.
 
 The [M0–M4 audit](milestones.md#implementation-readiness-and-entry-criteria)
 records the completed core baseline separately from additional UX acceptance.
-The onboarding follow-up is tracked in [issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16).
+The onboarding follow-up is complete in
+[issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16), with the
+[administrator acceptance](../tests/experiments/2026-12-08-home-onboarding-acceptance.md) distinguishing reported manual results from native observations.
 Functional evidence is recorded in the [native report](../tests/experiments/2026-11-25-v0.1.10-native.md).
 The [evaluation protocol](evaluation.md) retains completed resource/system
 measurements. The additional [manual E2E walkthrough](../tests/manual/README.md)

@@ -1,14 +1,14 @@
 # LAN-first installation and browser onboarding — implementation plan
 
-Updated: 2026-12-07. Status: v0.1.14 published; first fresh installation failed
-because NetworkManager detached a CNI interface. PR #29 adds persistent ownership
-before K3s startup. Conditional runtime checks passed after separate source host
-preparation; corrective published fresh acceptance remains open. The
-[native record](../tests/experiments/2026-12-07-v0.1.14-home-native.md)
-retains results and pending gates. The [source record](../tests/experiments/2026-12-06-home-onboarding-source.md)
-identifies the tested revisions. [Implementation details](home-network.md)
-record the selected contracts. This plan records the requested replacement of routine SSH/Kubernetes
-network setup with installer-managed LAN access and browser application management.
+Updated: 2026-12-08. Status: published v0.1.15 passed first-attempt fresh
+HTTP/HTTPS Pi installation, normal Mac browser workflows and reinstall/reboot
+retention. The installer now creates the CNI ownership prerequisite itself.
+The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md) retains exact evidence and previous failed
+observations. The remaining manual checklist was accepted in the
+[administrator acceptance](../tests/experiments/2026-12-08-home-onboarding-acceptance.md) on 2026-12-08, completing issue #16 for the
+recorded scope. The confirmation is administrator-reported, not a new agent run.
+[Implementation details](home-network.md) record the contracts replacing routine
+SSH/Kubernetes setup with installer-managed LAN access and browser app management.
 The reference is Raspberry Pi 5/ARM64 and a Mac on the same home LAN.
 
 ## 1. Product contract and boundaries
@@ -292,34 +292,42 @@ guard. Its first fresh HTTP install failed at Helm provisioning after
 NetworkManager detached the provisioner's CNI veth. PR #29 adds persistent virtual
 interface ownership before K3s starts. Both home-profile browser workflows and
 operator checks passed after a **separate source host prerequisite**. That bounded
-runtime evidence does not establish out-of-box acceptance of the released installer.
+runtime evidence did not establish out-of-box acceptance of v0.1.14. Published
+v0.1.15 subsequently passed both fresh profiles with the prerequisite absent;
+this closes the corrective published fresh gate, retaining the earlier failure.
 
 Native acceptance status:
 
-- [ ] Fresh HTTP/HTTPS acceptance of the corrective published installer with no
-  owned NetworkManager configuration pre-created; preserve each first attempt.
+- [x] Fresh HTTP/HTTPS acceptance of the corrective published installer with no
+  owned NetworkManager configuration pre-created. **Evidence:** [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md),
+  both first attempts, normal Mac browser workflows and reinstall/reboot retention.
 - [x] Real Mac protected setup, normal browser sign-in, public reference-image
   deployment and generated URLs without a tunnel or hosts-file edit.
-  **Scope:** v0.1.14 conditional on separate host preparation.
+  **Evidence:** v0.1.15 normal browser workflows on both fresh profiles.
 - [x] Real Mac explicit CA trust, normal hostname-verifying HTTPS, actual app
   responses after update/rollback/scale/restart, tracked deletion and retained history.
-  **Scope:** same conditional runtime boundary.
+  **Evidence:** v0.1.15 native UI and actual-response checks.
 - [x] Independent policy/application-origin/forwarded-header checks and bounded
-  IPv4 listeners. **Scope:** separate addresses for Mac requests and host probes;
-  another visitor device is still required below.
+  IPv4 listeners. **Scope:** v0.1.15 Mac requests and host probes use separate addresses;
+  the separate remaining-checklist gate was accepted by administrator report below.
 - [x] Physical Mac/Pi managed-name conflict and original-name recovery, exact-SAN
   leaf renewal, issuer/expired-leaf rejection and discovery interruption/recovery
-  without replacing app Pods. **Scope:** controlled owned fixtures on the prepared host.
+  without replacing app Pods. **Scope:** historical v0.1.14 controlled fixtures on
+  the separately prepared host; not repeated as v0.1.15 executions.
 - [x] Same-version reinstall, K3s restart and actual reboot retain original session,
   account, app/revision/history, installation/CA/name/URL/PVC identity and real app
-  responses. **Scope:** separate host prerequisite retained across both profiles.
+  responses. **Evidence:** v0.1.15 original-cookie and identity checks on both profiles,
+  with the host prerequisite supplied by the published installer.
 - [x] Record failures/deviations and clean only owned temporary fixtures/access.
-  **Evidence:** the v0.1.14 native report; archive integrity is not restoration proof.
-- [ ] Another supported independent physical LAN client completes enrollment and
-  permitted/excluded access checks; record guest/VLAN limitations.
-- [ ] Administrator completes the [manual scenario](../tests/manual/README.md),
-  reviews all remaining gates and decides issue #16 closure. No later feature work
-  starts until explicitly requested.
+  **Evidence:** the v0.1.14 and v0.1.15 native records; archive integrity is not
+  restoration proof.
+- [x] Accept independent-client enrollment/access-policy checks within the remaining
+  checklist. **Evidence:** the 2026-12-08 administrator overall completion report;
+  additional device identities and raw traces were not supplied.
+- [x] Administrator accepts the [manual scenario](../tests/manual/README.md) and
+  final review on 2026-12-08. **Evidence:** the
+  [acceptance record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md),
+  completing issue #16. Future feature scope is selected separately.
 
 The original M0–M4 core baseline remains complete. Full M7 and M6 public exposure
 are separate scope; green source tests do not waive native/manual gates.

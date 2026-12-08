@@ -27,7 +27,7 @@ and user-experience work with separate source/release/native acceptance below.
 
 ## Implementation readiness and entry criteria
 
-Updated: 2026-12-07. The audit includes the published v0.1.12 baseline and
+Updated: 2026-12-08. The audit includes the published v0.1.12 baseline and
 [home-onboarding source evidence](../tests/experiments/2026-12-06-home-onboarding-source.md), merged PR #24 and
 [published v0.1.11 native acceptance](../tests/experiments/2026-11-27-v0.1.11-native.md),
 published `v0.1.10`, its [recovery/native report](../tests/experiments/2026-11-25-v0.1.10-native.md),
@@ -35,7 +35,9 @@ the [v0.1.8 LAN native report](../tests/experiments/2026-11-24-v0.1.8-native.md)
 the preceding [v0.1.7 native report](../tests/experiments/2026-11-23-v0.1.7-native.md),
 the [source resilience report](../tests/experiments/2026-11-23-core-resilience.md),
 the [private LAN source acceptance](../tests/experiments/2026-11-24-private-lan.md)
-and the current regression/E2E suites. Remaining work is tracked in
+and the current regression/E2E suites. The
+[2026-12-08 administrator acceptance](../tests/experiments/2026-12-08-home-onboarding-acceptance.md)
+completes the remaining manual follow-up in
 [issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16).
 Older dated reports remain evidence only for their recorded source and scope.
 
@@ -44,9 +46,13 @@ Older dated reports remain evidence only for their recorded source and scope.
 | M0 | Reference hardware/OS/storage records, pinned native K3s, published ARM64/AMD64 demo bundles, reference-Pi manual Helm functional baseline and v0.1.8 separate-workstation LAN access. | Complete for the original core scope; the repeated baseline and published v0.1.12 installer checks passed. |
 | M1 | Workload/Service/ownership/probe/private-entrypoint chart, healthy/unhealthy workflows, v0.1.3 temporary-files compatibility and v0.1.8 reference-LAN routing. | Complete for the original core scope. Published v0.1.12 accepted defaults and routing continuity; the failed v0.1.11 trace is retained. Additional LAN UX has separate gates below. |
 | M2 | Validated API, atomic migrations/acceptance, serial worker, frozen snapshots, configuration Secrets and native persistence; source crash/restoration/disclosure matrix. | No open listed M2 acceptance item; published recovery/disclosure and request-continuity gates passed. |
-| M3 | Released setup/auth/forms/history/Secret and credential management/logs/events; source queued/running refresh, native v0.1.7 Secret cleanup/retry and v0.1.8 LAN HTTPS/browser/URL acceptance. | Complete for the original core scope. New browser onboarding and automatic URLs are additional UX work below. |
-| M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | Complete for the original core reliability/evaluation scope through published v0.1.12. Additional onboarding/native/manual checks remain below. |
-| M5–M8 | Native installer/release distribution portions of M7 are implemented and the Pi core install/reinstall/reboot run passed. | Application data/backup, public hosting, supported upgrades/automation and extended monitoring retain their separate requirements. |
+| M3 | Released setup/auth/forms/history/Secret and credential management/logs/events; source queued/running refresh, native v0.1.7 Secret cleanup/retry and v0.1.8 LAN HTTPS/browser/URL acceptance. | Complete for the original core scope. Additional browser onboarding/automatic URLs are accepted through v0.1.15 and the 2026-12-08 administrator report. |
+| M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | Complete for the original core scope through v0.1.12; additional onboarding/native acceptance and administrator-reported manual review are complete below. |
+| Additional LAN UX | Published v0.1.15 first fresh profiles, native browser/retention evidence and 2026-12-08 administrator-reported manual acceptance. | Complete for the recorded reference scope; issue #16 accepted. |
+| M5 | Platform metadata persistence already belongs to the completed core. | Selected next extension, not started: application volumes, retained-volume lifecycle and verified backup/restore. |
+| M6 | Private LAN routes and source policies are implemented. | Planned: a selected public access mode, public TLS and external isolation checks. |
+| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance. | Partial: native AMD64, supported upgrade/recovery, machine tokens and private-path CI example remain. |
+| M8 | The core M4 resource/system evaluation is complete. | Planned: the full observability profile and evaluation of the extensions. |
 
 The two former status/restart E2E skips are removed: both are required assertions.
 Current E2E acceptance requires a non-empty run with zero failures and zero skips.
@@ -194,8 +200,9 @@ human productivity or comparative usability result is claimed.
 ## Additional features and user experience
 
 The M0–M4 baseline remains complete. The [LAN-first implementation](home-network.md)
-improves installation and routine browser access; its own release/native gates
-remain open and do not reopen the completed baseline.
+improves installation and routine browser access. Its source, published native and
+administrator-reported manual gates are complete for the recorded reference scope;
+they supplement the original completed baseline.
 
 - [x] Implement home HTTP/HTTPS profiles, explicit network/source policies,
   automatic discovery/owned app routes, protected setup and device enrollment.
@@ -217,14 +224,19 @@ remain open and do not reopen the completed baseline.
 - [x] Implement the scoped NetworkManager/CNI source correction and verify source
   behavior. **Evidence:** PR #29, 132 Python regressions, five fast CI checks,
   downloaded full E2E artifact 29/0/0 at runtime source `9d8efff`.
-- [ ] Accept the corrective published installer fresh without pre-created CNI
-  ownership configuration, preserving first-attempt HTTP/HTTPS outcomes.
-- [ ] Verify another supported independent LAN device and independent access-policy
-  effects from both physical source addresses.
-- [ ] Complete the [manual E2E walkthrough](../tests/manual/README.md) and administrator
-  review of issue #16. Record actual outcomes as Pass/Fail/Not run. The 2026-12-03
-  scope revision replaced the timed human comparison; no human timing/usability
-  result is required or claimed.
+- [x] Accept the corrective published installer fresh without pre-created CNI
+  ownership configuration. **Evidence:** the [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
+  records both first attempts, read-only preflight, exact published helper/image
+  identities, normal Mac browser lifecycle and original-session/CA/PVC/URL
+  retention through reinstall/K3s restart/reboot. The earlier failure remains retained.
+- [x] Accept the independent-client/access-policy gate within the remaining manual
+  checklist. **Evidence:** the administrator's overall completion confirmation on
+  2026-12-08; device-specific evidence was not supplied. See the
+  [acceptance record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
+- [x] Complete the [manual E2E walkthrough](../tests/manual/README.md) review and
+  administrator acceptance of issue #16. **Evidence:** the 2026-12-08 overall
+  completion report, recorded separately from automated observations. No per-step
+  timings or comparative usability result is claimed.
 
 ## M5 — Application persistence and backup (extension)
 
@@ -289,7 +301,7 @@ host and networking mode differ from M6.
 
 **Tasks:**
 
-- [x] The installer implements preflight checks, K3s setup, namespaces, RBAC, and platform chart installation. **Acceptance:** a fresh reference Pi reaches the setup wizard using the published installer. Native `v0.1.2` installation, same-version rerun and reboot evidence is recorded in the [Pi report](../tests/experiments/2026-11-22-raspberry-pi.md).
+- [x] The installer implements preflight checks, K3s setup, namespaces, RBAC, and platform chart installation. **Acceptance:** published v0.1.15 passed both first fresh profiles, browser setup, same-version rerun and reboot on the reference Pi; see the [native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md). Earlier release results remain historical evidence.
 - [ ] A clean installation is performed on a rented AMD64 server. **Acceptance:** the platform operates using only the documented installation procedure.
 - [ ] Platform upgrade includes backup, compatibility validation, chart upgrade, and failure recovery. **Acceptance:** both a successful upgrade and recovery through rollback with state restoration are exercised.
 - [x] Manually dispatched releases publish ARM64 and AMD64 images and installation assets. **Acceptance:** both native OCI image bundles, installer assets, recorded digests and published checksums are available on GitHub Releases. Distribution uses direct containerd import; registry publishing is optional.
@@ -328,14 +340,17 @@ compatibility passed in v0.1.3.
 
 1. The published recovery/security, measured-profile and routing cycles through
    v0.1.12 are accepted, with their source/native results retained separately.
-2. Review PR #29 and the [v0.1.14 native results](../tests/experiments/2026-12-07-v0.1.14-home-native.md).
-   Native runtime checks passed conditionally after separate source host preparation;
-   the first fresh installer result remains failed. Merge and manually release the
-   persistent NetworkManager/CNI ownership correction, then validate its exact
-   published assets fresh without a pre-created prerequisite.
-3. Complete independent-client/manual acceptance and let the administrator review
-   issue #16 for closure. M0–M4 remain complete; full M7 and M5–M8 extensions remain
-   separate and require further explicit direction.
+2. Published v0.1.15 accepted the NetworkManager/CNI correction on both fresh
+   profiles and through normal Mac browser and reinstall/reboot checks. Review the
+   [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md); previous failures remain historical evidence.
+3. The [administrator acceptance](../tests/experiments/2026-12-08-home-onboarding-acceptance.md) on 2026-12-08 completes the additional UX
+   follow-up. Merge the documentation-only PR #30 after final checks; no new
+   platform release is required.
+4. Prepare the agreed baseline demo/summary, then design the selected M5 extension.
+   The first real app needs a database and/or uploaded files. Storage lifecycle
+   and verified backup/restore precede M7 upgrades; M6 depends on app/network
+   requirements. No extension implementation starts from this acceptance update.
+   Full M7 remains partial.
 
 The demo, charts, API, queue, UI and release tooling already exist. This order
 does not require recreating that foundation. M5–M8 remain separate extensions;

@@ -1,18 +1,15 @@
 # Linux installation
 
-The examples below use `vMAJOR.MINOR.PATCH`. Use a release built from the
-home-network onboarding source. Source checkout examples contain a placeholder;
-the downloaded guide renders its selected version. Published v0.1.12 uses the
-[earlier operator procedure](reference/installation-v0.1.12.md) and does not accept
-these home-profile flags.
+The examples below use `v0.1.15`. The downloaded guide renders its selected
+release version; native evidence remains pinned to the version actually tested.
 
-The [v0.1.14 native record](../tests/experiments/2026-12-07-v0.1.14-home-native.md)
-retains a failed fresh installation caused by NetworkManager detaching a CNI veth
-from its bridge. Later HTTP/HTTPS runtime checks passed with a separately applied
-source host prerequisite. PR #29 adds persistent CNI interface ownership before
-K3s starts. A corrective published installer must pass fresh acceptance without
-that prerequisite pre-created. A retry or prepared-host result does not pass this
-gate. Cross-version upgrades remain unsupported.
+The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
+accepts first-attempt fresh HTTP/HTTPS installation, browser lifecycle and
+same-version/reboot retention on the reference Pi/Mac. The published installer
+creates CNI ownership configuration before K3s starts. No pre-created snippet,
+source helper or retry was used. The remaining manual checklist was accepted in
+[the 2026-12-08 administrator record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
+Cross-version upgrades remain unsupported.
 
 A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and
 64-bit Raspberry Pi OS, or a supported systemd Linux server. The platform and
@@ -31,8 +28,8 @@ sudo apt-get update
 sudo apt-get install -y curl ca-certificates python3 openssl iproute2 less
 mkdir -p ~/platform-install
 cd ~/platform-install
-curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/vMAJOR.MINOR.PATCH/install.sh
-curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/vMAJOR.MINOR.PATCH/SHA256SUMS
+curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.1.15/install.sh
+curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.1.15/SHA256SUMS
 awk '$2 == "install.sh"' SHA256SUMS | sha256sum -c -
 less install.sh
 ```
@@ -54,8 +51,8 @@ is required for these dependencies; a predownloaded bundle is not an air-gap mod
 For immediate access on a trusted home LAN:
 
 ```bash
-sudo bash install.sh --version vMAJOR.MINOR.PATCH --profile home-http --check
-sudo bash install.sh --version vMAJOR.MINOR.PATCH --profile home-http
+sudo bash install.sh --version v0.1.15 --profile home-http --check
+sudo bash install.sh --version v0.1.15 --profile home-http
 ```
 
 For encrypted administration and apps, substitute `home-https` in both commands.
@@ -67,7 +64,7 @@ If multiple private interfaces/addresses exist, select them explicitly. The real
 interface prefix is used; `/24` is not assumed. Ports already in use are refused.
 
 ```bash
-sudo bash install.sh --version vMAJOR.MINOR.PATCH --profile home-http \
+sudo bash install.sh --version v0.1.15 --profile home-http \
   --interface eth0 --bind-address 192.168.68.227 --port 8080 \
   --management-cidrs 192.168.68.0/24 --application-cidrs 192.168.68.0/24
 ```
@@ -78,14 +75,14 @@ networks is refused. No public/wildcard/IPv6 HTTP listener, router forwarding or
 service configuration is created. Guest isolation and routed VLANs may prevent
 mDNS access even when devices share an SSID.
 
-On an active NetworkManager host, the corrected source installer creates the owned
+On an active NetworkManager host, the installer creates the owned
 `/etc/NetworkManager/conf.d/90-k8s-internal-platform.conf` with `managed=0` only
 for `cni0`, `flannel.*` and `veth*`, then reloads configuration before K3s starts.
 Physical Ethernet/Wi-Fi profiles are unchanged. Preflight checks ownership/conflicts
 without writing; foreign, symlinked or writable configuration is refused. No
 NetworkManager restart or blanket firewall reset is used. See the
 [implementation boundary](home-network.md#host-network-ownership). Published
-v0.1.14 does not contain this correction.
+v0.1.15 passed first-attempt native installation and reboot ownership checks.
 
 On a Pi missing memory cgroups, the installer refuses before installation and
 identifies the boot configuration. Rerun the same command with `--prepare-host`
@@ -93,6 +90,11 @@ to authorize its narrowly scoped cgroup edit, reboot as instructed, then rerun
 preflight and installation. Existing enabled parameters are retained.
 
 ## Open the printed address — on the Mac/client
+
+On macOS, allow the browser's **Local Network** access. For Chrome, this is in
+**System Settings → Privacy & Security → Local Network → Google Chrome**. After
+enabling it, fully quit and reopen Chrome if a previous attempt returned
+`ERR_ADDRESS_UNREACHABLE`. This is separate from trusting the HTTPS certificate.
 
 For HTTP, open the printed IP URL directly. For HTTPS, open the printed
 `http://PI_IP:8080/connect` page. Compare its public CA fingerprint with the
@@ -131,7 +133,7 @@ client reachability are separate observations.
 | `/etc/k8s-internal-platform/pki/` | Host CA, readable only by root/the dedicated agent; never broker-readable. |
 | `/etc/k8s-internal-platform/network-agent.kubeconfig` | Dedicated agent credential with bounded Kubernetes permissions. |
 | `/usr/local/lib/k8s-internal-platform/` | Reviewed host helper and pinned owned tools. |
-| `/etc/NetworkManager/conf.d/90-k8s-internal-platform.conf` | Source installer-owned CNI interface exclusion on active NetworkManager hosts. |
+| `/etc/NetworkManager/conf.d/90-k8s-internal-platform.conf` | Installer-owned CNI interface exclusion on active NetworkManager hosts. |
 | `platform-network.service` | Unprivileged discovery/certificate reconciliation. |
 | Platform PVC | SQLite metadata, accounts, sessions, revisions and history. |
 

@@ -5,9 +5,12 @@ the existing single-cluster platform. Source/CI results and native acceptance ar
 tracked separately in [status](status.md) and the [implementation plan](lan-onboarding-plan.md).
 The [source acceptance record](../tests/experiments/2026-12-06-home-onboarding-source.md)
 retains the 29-case result and exact artifact identity.
-The [v0.1.14 native record](../tests/experiments/2026-12-07-v0.1.14-home-native.md)
-records the fresh-install NetworkManager failure and conditional runtime acceptance
-after separate host preparation. A corrective published fresh install is still required.
+The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
+accepts both first-attempt published installations, normal Mac browser workflows
+and reinstall/reboot retention. The prior v0.1.14 fresh failure is preserved in
+its historical report. The remaining manual checklist was accepted by the
+administrator on 2026-12-08; the [administrator acceptance](../tests/experiments/2026-12-08-home-onboarding-acceptance.md) states its reported
+scope and evidence limitations.
 
 Installation and the [browser walkthrough](../tests/manual/README.md) are the
 normal entry points. The [supplied-certificate mode](private-lan.md) remains an
@@ -129,7 +132,7 @@ only that owned interface restored CA-verified API transport in the same Pod
 namespace. Increasing Helm timeouts or resetting the firewall would not address
 this observed cause.
 
-The corrected source installer checks active NetworkManager before any K3s startup.
+The installer checks active NetworkManager before any K3s startup.
 It atomically creates the exact root-owned `0644` file
 `/etc/NetworkManager/conf.d/90-k8s-internal-platform.conf`:
 
@@ -149,10 +152,13 @@ missing tools, unexpected service state and foreign/symlinked/writable files fai
 before K3s startup. `--check` remains read-only. This follows NetworkManager's
 [per-device ownership configuration](https://networkmanager.dev/docs/admins/).
 
-Published v0.1.14 lacks this preparation. Its later native HTTP/HTTPS observations
-are conditional on a separate source invocation. Fresh corrective-release testing
-must start without the owned snippet pre-created, after an authorized owned-cluster
-reset; current runtime results do not prove the released installer performs it.
+Published v0.1.15 includes this preparation. The
+[native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
+verified that each fresh profile began without the snippet, read-only preflight
+left it absent and the published installer created it itself. Physical profile
+files were retained; native CNI links and post-reboot ownership checks passed.
+The earlier v0.1.14 prepared-host runtime results remain conditional historical
+evidence and are not relabelled as fresh acceptance.
 
 ## Reconciliation, readiness and failure
 

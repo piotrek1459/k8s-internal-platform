@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-08",
+  "release": {
+    "version": "0.1.15",
+    "sourceCommit": "15f21a3453bddc01d3b11269e6711cc7f935e42a",
+    "nativeRecord": "2026-12-07-v0.1.15-home-native.md"
+  },
+  "acceptance": {
+    "status": "complete",
+    "evidenceType": "administrator_report",
+    "statement": "i have validated everything everything works.",
+    "scope": "Overall acceptance of the remaining manual walkthrough and independent-client/access-policy gate for issue 16",
+    "perStepResultsProvided": false,
+    "additionalDeviceIdentitiesProvided": false,
+    "newRawRequestTracesProvided": false,
+    "independentlyObservedByAgent": false,
+    "manualWorkflowReview": "accepted_by_administrator_report",
+    "independentClientAndAccessPolicyGate": "accepted_within_overall_administrator_report"
+  },
+  "retainedAutomatedEvidence": {
+    "releaseE2ETests": 29,
+    "failures": 0,
+    "skips": 0,
+    "nativeHTTPAndHTTPSFirstAttemptsPassed": true,
+    "historicalFailuresPreserved": true
+  },
+  "milestoneStatus": {
+    "M0": "complete",
+    "M1": "complete",
+    "M2": "complete",
+    "M3": "complete",
+    "M4": "complete",
+    "additionalLANOnboardingAndUX": "complete_for_recorded_scope",
+    "M5": "planned",
+    "M6": "planned",
+    "M7": "partially_implemented",
+    "M8": "planned"
+  },
+  "statusUpdate": {
+    "issue": 16,
+    "pullRequest": 30,
+    "runtimeChanged": false,
+    "platformReleaseRequired": false,
+    "nativeRerunPerformed": false,
+    "hostResetOrApplicationCleanupPerformed": false,
+    "nextFeatureImplementationStarted": false
+  },
+  "nextWork": {
+    "baselineDemoAndSummary": "next",
+    "selectedExtension": "M5",
+    "applicationDataNeeds": "database and/or uploaded files",
+    "implementationStarted": false
+  }
+}

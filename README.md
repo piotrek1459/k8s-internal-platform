@@ -18,7 +18,7 @@ are listed on the [GitHub Releases page](https://github.com/piotrek1459/k8s-inte
 
 The [installation guide](docs/installation.md) describes ARM64/AMD64 bundles,
 the dedicated Linux installer and home HTTP/HTTPS browser access. Source examples
-use a release-version placeholder; the downloaded guide matches its release.
+pin v0.1.15; the downloaded guide renders its selected release version.
 Home-profile source/native boundaries are recorded in [status](docs/status.md).
 
 Published v0.1.12 passed reference-Pi installation, trusted LAN UI/API, defaults,
@@ -37,14 +37,16 @@ requires one explicit CA trust step per client. See the [browser walkthrough](te
 and [home-network architecture](docs/home-network.md). The [supplied-certificate
 operator mode](docs/private-lan.md) remains available.
 The [source acceptance record](tests/experiments/2026-12-06-home-onboarding-source.md)
-records 29 passing E2E cases, including both fresh home profiles. Published-asset
-The [v0.1.14 native report](tests/experiments/2026-12-07-v0.1.14-home-native.md)
-retains a failed fresh install caused by NetworkManager taking a CNI interface.
-Both browser workflows and operator recovery checks passed after a separate source
-host prerequisite. PR #29 adds persistent interface ownership before K3s starts;
-its full source E2E passed 29/0/0. Fresh acceptance still requires the corrective
-published installer. The administrator's manual walkthrough and independent-client
-review remain open; prepared-host checks do not waive those gates.
+records 29 passing E2E cases, including both fresh home profiles.
+The [v0.1.15 native report](tests/experiments/2026-12-07-v0.1.15-home-native.md)
+accepts first-attempt published HTTP/HTTPS installation on the Pi, both normal Mac
+browser workflows, same-version/K3s restart and reboot retention. The installer
+created CNI ownership configuration itself; no source host preparation or retry
+was used. The earlier failed v0.1.14 attempt remains historical evidence.
+The administrator accepted the remaining manual checklist on 2026-12-08;
+[the acceptance record](tests/experiments/2026-12-08-home-onboarding-acceptance.md)
+distinguishes that report from automated observations. M0–M4 and the additional
+LAN follow-up are complete for the recorded scope; full M7 remains partial.
 Public hosting, application volumes, verified backup restoration and cross-version
 upgrades retain separate acceptance boundaries.
 
@@ -140,8 +142,9 @@ remaining recovery boundaries. Public HTTPS, application data volumes, verified
 backup/restore and cross-version platform upgrades remain separate work.
 The [audited implementation plan](docs/milestones.md) marks verified work and
 separates remaining acceptance. The original M0–M4 core baseline is complete.
-[Issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) tracks
-additional LAN onboarding and UX acceptance; M5–M8 remain separate extensions.
+[Issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) records
+completed LAN onboarding and UX acceptance. M5–M8 remain separate extensions;
+the distribution portion of M7 is already partially implemented.
 
 ## Repository
 
