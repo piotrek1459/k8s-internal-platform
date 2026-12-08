@@ -31,7 +31,7 @@ embedded first-party Helm chart.
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing, capacity and metrics remain open; controlled disclosure paths passed published native v0.1.10 acceptance. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
 | Home onboarding | Installer profiles, protected expiring setup, generated local app URLs, device enrollment and independent network policies. Published v0.1.15 reserves CNI interfaces before K3s startup. | First-attempt published HTTP/HTTPS installation, normal Mac browser workflows, same-version/K3s restart and actual reboot retention passed. The administrator accepted the remaining manual checklist on 2026-12-08. The acceptance record identifies this as reported evidence; migration/upgrades remain refused. |
-| Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. | Application volumes, off-device backups and verified data restoration remain M5 scope. |
+| Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. | M5 planning is prepared in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31); application-volume and backup/restore runtime implementation has not started. |
 
 ## Known correctness and integration gaps
 
@@ -263,16 +263,22 @@ reliability. Measurements must record release/source, host, pins and conditions.
 
 The original M0–M4 baseline is complete. Published v0.1.15 passed the additional
 home-profile native gates; administrator-reported manual acceptance completed
-issue #16 on 2026-12-08. This documentation update requires no platform release.
+issue #16 on 2026-12-08. PR #30 is merged. The M5 planning update requires no
+platform release; accepted applications/data and historical evidence are preserved.
 
-1. Merge PR #30 after its final checks pass. Preserve the accepted release and
-   evidence; existing administrator applications/data require no reset.
-2. Prepare a short demonstration and project summary of the accepted baseline,
-   as previously planned. Reuse the published release and walkthrough rather than
-   creating another implementation milestone for the demo.
-3. Design M5, the next extension selected on 2026-12-08. The first real app needs
-   a database and/or uploaded files. Define the storage/backup contract and a small
-   first increment before implementation. M5 remains planned, not started.
+1. Review the [M5 implementation plan](m5-implementation-plan.md), with live
+   acceptance/delivery status in
+   [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
+   SQLite plus uploaded files is the confirmed reference fixture. Runtime
+   implementation has not started; M5 is not complete.
+2. Proceed one increment at a time: A, persistent deployment; B, retained-volume
+   reuse/deletion; C, coordinated off-device backup and replacement-storage
+   restore. Each implementation PR is followed by administrator merge/manual
+   release and published-asset Pi validation before the next increment.
+3. Keep the baseline demo/project summary as a separate planned deliverable.
+   Preparing M5 does not claim that demo is complete. An isolated native test
+   target and later off-device backup/replacement storage are validation inputs;
+   unsupported cross-version installation remains refused.
 4. Supported platform upgrade/recovery in M7 can build on that backup foundation;
    M6 public exposure follows when app/network requirements are selected. Full M7
    also retains native AMD64, machine tokens and the private-path CI example.

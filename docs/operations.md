@@ -22,9 +22,12 @@ have published v0.1.10 evidence, including native failure/retry/disclosure check
 Published v0.1.11 also passed [native default/system/retention checks](../tests/experiments/2026-11-27-v0.1.11-native.md),
 but application-rollout continuity failed (373/375). The [source routing correction](../tests/experiments/2026-11-27-rollout-routing.md)
 passed [published v0.1.12 Pi acceptance](../tests/experiments/2026-11-27-v0.1.12-native.md).
-Manual E2E acceptance, backup/restore,
-upgrades and metrics retain separate acceptance requirements;
-local startup or a healthy update does not establish those results.
+The additional LAN/manual acceptance completed through v0.1.15 and the
+[administrator record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
+Backup/restore, upgrades and metrics retain separate acceptance requirements.
+The [M5 plan](m5-implementation-plan.md) defines coordinated maintenance/recovery
+without widening broker permissions or bypassing the cross-version install guard.
+Local startup or a healthy update does not establish backup/restore acceptance.
 
 ## Reference hardware and operating limits
 

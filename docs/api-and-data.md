@@ -130,8 +130,8 @@ check. [Kubernetes probe behavior](https://kubernetes.io/docs/tasks/configure-po
 
 Stateless applications support manual replica changes, including zero. Zero means
 **Stopped**; automatic scale-to-zero and wake-on-request are outside this scope.
-The backend observes requested and ready counts. Correct detail rendering and
-actionable UI error parsing remain pending contract alignment.
+The backend observes requested and ready counts. Detail rendering and actionable
+UI errors have core contract/browser acceptance recorded in [status.md](status.md).
 Additional replicas on a single host do not increase hardware capacity or
 provide protection against host failure.
 
@@ -139,8 +139,11 @@ Applications sharing local files, in-memory sessions, or background task ownersh
 need an application-level scaling design. The UI must not imply that any image
 can safely run with several copies.
 
-Application persistence is not implemented. The planned first persistent
-profile has the following requirements:
+Application persistence is not implemented. The
+[M5 implementation plan](m5-implementation-plan.md) and
+[issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) define
+the SQLite/upload reference, sequential delivery and acceptance. The planned
+first persistent profile has the following requirements:
 
 - Replica counts are restricted to zero or one, with `Recreate` updates and a
   visible indication of expected downtime.
