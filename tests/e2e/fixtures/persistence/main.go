@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -184,26 +185,54 @@ func (a *app) state(w http.ResponseWriter, r *http.Request) {
 	reply(w, 200, map[string]any{"version": buildVersion, "integrity": integrity, "records": records, "files": files})
 }
 
+// Serve returns only after active handlers drain, so the caller can then close
+// SQLite. Listen/Serve returns as soon as shutdown closes the listener, which
+// alone would permit main to exit before its shutdown goroutine finishes.
+func serve(ctx context.Context, s *http.Server, listener net.Listener) error {
+	result := make(chan error, 1)
+	go func() { result <- s.Serve(listener) }()
+	select {
+	case err := <-result:
+		if !errors.Is(err, http.ErrServerClosed) {
+			return err
+		}
+		return nil
+	case <-ctx.Done():
+		shutdown, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cancel()
+		if err := s.Shutdown(shutdown); err != nil {
+			_ = s.Close()
+			return err
+		}
+		if err := <-result; !errors.Is(err, http.ErrServerClosed) {
+			return err
+		}
+		return nil
+	}
+}
+
+func run(ctx context.Context, dir string) error {
+	a, err := openApp(dir)
+	if err != nil {
+		return err
+	}
+	defer a.db.Close()
+	listener, err := net.Listen("tcp", ":8080")
+	if err != nil {
+		return err
+	}
+	s := &http.Server{Handler: a.handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second}
+	return serve(ctx, s, listener)
+}
+
 func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	dir := os.Getenv("DATA_DIR")
 	if dir == "" {
 		dir = "/data"
 	}
-	a, err := openApp(dir)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer a.db.Close()
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	s := &http.Server{Addr: ":8080", Handler: a.handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second}
-	go func() {
-		<-ctx.Done()
-		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		_ = s.Shutdown(shutdown)
-	}()
-	if err := s.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	if err := run(ctx, dir); err != nil {
 		log.Fatal(err)
 	}
 }

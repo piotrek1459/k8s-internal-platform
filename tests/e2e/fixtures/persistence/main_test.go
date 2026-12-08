@@ -2,10 +2,15 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"fmt"
+	"net"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func request(t *testing.T, a *app, method, path string, body []byte) *httptest.ResponseRecorder {
@@ -13,6 +18,48 @@ func request(t *testing.T, a *app, method, path string, body []byte) *httptest.R
 	w := httptest.NewRecorder()
 	a.handler().ServeHTTP(w, httptest.NewRequest(method, path, bytes.NewReader(body)))
 	return w
+}
+
+func TestShutdownWaitsForActiveRequestBeforeReturning(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	entered, release, shutdown := make(chan struct{}), make(chan struct{}), make(chan struct{})
+	s := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { close(entered); <-release; w.WriteHeader(201) })}
+	s.RegisterOnShutdown(func() { close(shutdown) })
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- serve(ctx, s, listener) }()
+	response := make(chan error, 1)
+	go func() {
+		client := &http.Client{Timeout: 2 * time.Second}
+		r, err := client.Get("http://" + listener.Addr().String())
+		if r != nil {
+			r.Body.Close()
+			if r.StatusCode != 201 {
+				err = fmt.Errorf("status %d", r.StatusCode)
+			}
+		}
+		response <- err
+	}()
+	<-entered
+	cancel()
+	<-shutdown
+	select {
+	case err := <-done:
+		close(release)
+		t.Fatalf("server returned before active handler drained: %v", err)
+	case <-time.After(25 * time.Millisecond):
+	}
+	close(release)
+	if err := <-response; err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestDataSurvivesProcessReplacement(t *testing.T) {
