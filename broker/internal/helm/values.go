@@ -41,6 +41,13 @@ func BuildValues(appID string, rev platform.Revision) (map[string]any, error) {
 		"ingress":          ingressValues(spec.Exposure),
 		"restartToken":     rev.Frozen.RestartToken,
 	}
+	if rev.Spec.Storage != nil {
+		storage := rev.Frozen.Storage
+		if storage == nil || storage.VolumeID != rev.Spec.Storage.VolumeID || storage.Claim != platform.VolumeClaimName(storage.VolumeID) || storage.UID == "" || storage.MountPath != rev.Spec.Storage.MountPath || storage.Size != rev.Spec.Storage.Size || storage.Class != platform.ApplicationStorageClass || spec.Replicas > 1 || spec.Replicas < 0 {
+			return nil, platform.Errorf(platform.CodeConflict, "persistent execution snapshot is invalid")
+		}
+		values["storage"] = map[string]any{"claimName": storage.Claim, "mountPath": storage.MountPath}
+	}
 	return values, nil
 }
 

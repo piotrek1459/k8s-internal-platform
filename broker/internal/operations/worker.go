@@ -1,6 +1,6 @@
 // Package operations runs the broker's durable work: a single worker claims
 // persisted operations one at a time, freezes each operation's execution digest
-// before any cluster mutation, applies the change through Helm, and records the
+// before Helm/workload mutation, applies the change through Helm, and records the
 // outcome. It depends only on the platform ports, so the whole execution and
 // recovery state machine is unit-testable without a cluster. Startup recovery of
 // interrupted operations is in recovery.go.
@@ -39,6 +39,7 @@ type Worker struct {
 	clock          platform.Clock
 	logger         *slog.Logger
 	inspectTimeout time.Duration
+	storage        platform.ApplicationStorage
 
 	wake chan struct{}
 }
@@ -59,6 +60,8 @@ func NewWorker(store platform.Store, helm platform.HelmInstaller, observer platf
 // SetInspectTimeout overrides the per-operation registry inspection budget. Used
 // by tests to force a fast, deterministic timeout.
 func (w *Worker) SetInspectTimeout(d time.Duration) { w.inspectTimeout = d }
+
+func (w *Worker) WithStorage(s platform.ApplicationStorage) *Worker { w.storage = s; return w }
 
 // Wake signals the worker that new work may be available. It never blocks: a
 // pending wake already covers the next drain.
@@ -150,10 +153,24 @@ func (w *Worker) executeApply(ctx context.Context, op platform.Operation) {
 
 	frozen, err := w.freeze(ctx, op, rev)
 	if err != nil {
-		w.fail(ctx, op, "freeze", err)
+		if rev.Spec.Storage != nil {
+			w.needsAttention(ctx, op, "storage-freeze", err)
+		} else {
+			w.fail(ctx, op, "freeze", err)
+		}
 		return
 	}
 	rev.Frozen = &frozen
+	if rev.Spec.Storage != nil {
+		if w.storage == nil {
+			w.needsAttention(ctx, op, "storage", platform.Errorf(platform.CodeDependencyUnavailable, "application storage is unavailable"))
+			return
+		}
+		if err := w.storage.BeforeApply(ctx, op.AppID, rev); err != nil {
+			w.needsAttention(ctx, op, "storage-quiesce", err)
+			return
+		}
+	}
 
 	w.event(ctx, op.ID, "applying", "applying workload through Helm")
 	if op.Type == platform.OperationReapply {
@@ -182,6 +199,23 @@ func (w *Worker) executeApply(ctx context.Context, op platform.Operation) {
 		return
 	}
 	w.event(ctx, op.ID, "applied", "helm release "+status.Status)
+	if rev.Spec.Storage != nil {
+		err = w.storage.VerifyTarget(ctx, op.AppID, rev)
+		verifier, ok := w.helm.(platform.ReleaseVerifier)
+		if err == nil && !ok {
+			err = platform.Errorf(platform.CodeDependencyUnavailable, "persistent workload verification is unavailable")
+		}
+		if err == nil {
+			err = verifier.VerifyTarget(ctx, op.AppID, rev)
+		}
+		if err != nil {
+			_ = w.store.MarkRevisionResult(ctx, rev.ID, platform.RevisionFailed)
+			if ctx.Err() == nil && !w.restore(ctx, op) {
+				w.needsAttention(ctx, op, "storage-verify", err)
+			}
+			return
+		}
+	}
 
 	w.observeBestEffort(ctx, op.AppID)
 
@@ -198,11 +232,23 @@ func (w *Worker) executeApply(ctx context.Context, op platform.Operation) {
 
 func (w *Worker) executeDelete(ctx context.Context, op platform.Operation) {
 	w.event(ctx, op.ID, "deleting", "removing workload and routes")
+	if w.storage != nil {
+		if err := w.storage.BeforeDelete(ctx, op.AppID); err != nil {
+			w.needsAttention(ctx, op, "storage-delete", err)
+			return
+		}
+	}
 	if err := w.helm.Uninstall(ctx, op.AppID); err != nil {
 		// A partial uninstall leaves the cluster in an unresolved state; retain the
 		// lock for recovery rather than terminating.
 		w.needsAttention(ctx, op, "delete", err)
 		return
+	}
+	if w.storage != nil {
+		if err := w.storage.VerifyDetached(ctx, op.AppID); err != nil {
+			w.needsAttention(ctx, op, "storage-detach", err)
+			return
+		}
 	}
 	// TransitionDeleteOperation atomically marks the operation succeeded and sets
 	// deleted=1 on the application in one transaction, eliminating the crash window
@@ -258,6 +304,16 @@ func (w *Worker) freeze(ctx context.Context, op platform.Operation, rev platform
 	}
 	if len(rev.Spec.SecretRefs) > 0 {
 		frozen.SecretVersions = rev.Spec.SecretRefs
+	}
+	if rev.Spec.Storage != nil {
+		if w.storage == nil {
+			return frozen, platform.Errorf(platform.CodeDependencyUnavailable, "application storage is unavailable")
+		}
+		identity, err := w.storage.Prepare(ctx, op.AppID, *rev.Spec.Storage)
+		if err != nil {
+			return frozen, err
+		}
+		frozen.Storage = &identity
 	}
 	if planner, ok := w.helm.(platform.ExecutionPlanner); ok {
 		rev.Frozen = &frozen

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
 	import { getOperation } from '$lib/api.js';
 	import type { Operation } from '$lib/types.js';
 
@@ -8,25 +7,28 @@
 
 	let op = $state<Operation | null>(null);
 	let error = $state('');
-	let interval: ReturnType<typeof setInterval>;
 
 	const TERMINAL = new Set(['succeeded', 'failed', 'needs_attention']);
 
-	async function poll() {
-		try {
-			op = await getOperation(operationId);
-			if (TERMINAL.has(op.state)) clearInterval(interval);
-		} catch (e) {
-			error = e instanceof Error ? e.message : 'Failed to load operation';
-			clearInterval(interval);
+	$effect(() => {
+		const id = operationId;
+		let active = true;
+		let timer: ReturnType<typeof setTimeout>;
+		op = null;
+		error = '';
+		async function poll() {
+			try {
+				const latest = await getOperation(id);
+				if (!active) return;
+				op = latest;
+				if (!TERMINAL.has(latest.state)) timer = setTimeout(poll, 2000);
+			} catch (e) {
+				if (active) error = e instanceof Error ? e.message : 'Failed to load operation';
+			}
 		}
-	}
-
-	onMount(() => {
-		poll();
-		interval = setInterval(poll, 2000);
+		void poll();
+		return () => { active = false; clearTimeout(timer); };
 	});
-	onDestroy(() => clearInterval(interval));
 </script>
 
 <div class="space-y-2">

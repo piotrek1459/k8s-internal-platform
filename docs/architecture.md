@@ -18,7 +18,9 @@ Internal Services and loopback development forwarding remain supported. The
 
 The diagrams and responsibility tables below describe the target architecture.
 The restricted private listener and stateless recovery have native acceptance.
-Public hosting, application volumes, verified backup restoration, cross-version
+New application volumes have source implementation in M5 increment A; their
+published native acceptance remains pending. Public hosting, retained-volume
+management, verified backup restoration, cross-version
 upgrades, high availability and extended monitoring remain separate requirements.
 
 The [home-network architecture](home-network.md) details installer-selected HTTP/HTTPS,

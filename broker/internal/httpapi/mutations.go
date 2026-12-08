@@ -363,6 +363,9 @@ func (r *Router) handleListRevisions(w http.ResponseWriter, req *http.Request) {
 				"replicas": rev.Spec.Replicas,
 			},
 		}
+		if rev.Spec.Storage != nil {
+			item["spec"].(map[string]any)["storage"] = map[string]any{"volumeId": rev.Spec.Storage.VolumeID, "size": rev.Spec.Storage.Size, "mountPath": rev.Spec.Storage.MountPath}
+		}
 		if rev.Frozen != nil {
 			item["frozenAt"] = rev.Frozen.FrozenAt
 			item["frozenImage"] = rev.Frozen.ImageDigest

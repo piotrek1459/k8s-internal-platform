@@ -1,6 +1,6 @@
 apiVersion: v2
 name: application
-description: Stateless HTTP application profile for the Kubernetes deployment platform.
+description: HTTP application profile with optional separately managed persistent storage.
 type: application
-version: 0.1.4
+version: 0.1.5
 kubeVersion: ">=1.34.0-0"

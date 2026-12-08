@@ -11,10 +11,13 @@ import (
 // once at startup, before the worker begins serving, so an interrupted mutation
 // is either safely resumed or durably blocked before any new work is accepted.
 type Recovery struct {
-	store  platform.Store
-	helm   platform.HelmInstaller
-	logger *slog.Logger
+	store   platform.Store
+	helm    platform.HelmInstaller
+	logger  *slog.Logger
+	storage platform.ApplicationStorage
 }
+
+func (r *Recovery) WithStorage(s platform.ApplicationStorage) *Recovery { r.storage = s; return r }
 
 // NewRecovery builds a recovery engine.
 func NewRecovery(store platform.Store, helm platform.HelmInstaller, logger *slog.Logger) *Recovery {
@@ -84,7 +87,11 @@ func (r *Recovery) recoverInterrupted(ctx context.Context, op platform.Operation
 	case exists && status.Status == "deployed" && rev.Frozen != nil:
 		// A deployed status alone may belong to the old release.
 		verifier, ok := r.helm.(platform.ReleaseVerifier)
-		if ok && verifier.VerifyTarget(ctx, op.AppID, rev) == nil {
+		storageOK := true
+		if rev.Spec.Storage != nil {
+			storageOK = r.storage != nil && r.storage.VerifyTarget(ctx, op.AppID, rev) == nil
+		}
+		if ok && storageOK && verifier.VerifyTarget(ctx, op.AppID, rev) == nil {
 			r.finish(ctx, op, rev)
 		} else if !r.restore(ctx, op) {
 			r.block(ctx, op, "deployed release does not establish target identity; manual recovery required")
@@ -152,6 +159,6 @@ func (r *Recovery) event(ctx context.Context, opID, stage, message string) {
 }
 
 func (r *Recovery) restore(ctx context.Context, op platform.Operation) bool {
-	w := NewWorker(r.store, r.helm, nil, nil, platform.SystemClock{}, r.logger)
+	w := NewWorker(r.store, r.helm, nil, nil, platform.SystemClock{}, r.logger).WithStorage(r.storage)
 	return w.restore(ctx, op)
 }

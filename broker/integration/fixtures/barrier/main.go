@@ -61,7 +61,7 @@ func (f *fixture) configure(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch cfg.Mode {
-	case "allow", "hold-create", "hold-deployed", "deny-secret", "deny-helm", "deny-deployment":
+	case "allow", "hold-create", "hold-deployed", "hold-pvc", "deny-secret", "deny-helm", "deny-deployment":
 	default:
 		w.WriteHeader(400)
 		return
@@ -83,6 +83,36 @@ func (f *fixture) admission(w http.ResponseWriter, r *http.Request) {
 	}
 	req := review.Request
 	response := &admissionv1.AdmissionResponse{UID: req.UID, Allowed: true}
+	if req.Namespace == "platform-apps" && req.Resource.Group == "" && req.Resource.Resource == "persistentvolumeclaims" && req.Operation == admissionv1.Create {
+		var claim corev1.PersistentVolumeClaim
+		if json.Unmarshal(req.Object.Raw, &claim) != nil {
+			w.WriteHeader(400)
+			return
+		}
+		f.mu.Lock()
+		hold := f.config.Mode == "hold-pvc"
+		gate := f.gate
+		if hold {
+			f.hits++
+			f.waiting++
+			f.lastName = claim.Name
+		}
+		f.mu.Unlock()
+		if hold {
+			timer := time.NewTimer(25 * time.Second)
+			defer timer.Stop()
+			select {
+			case <-gate:
+			case <-r.Context().Done():
+				response.Allowed = false
+			case <-timer.C:
+				response.Allowed = false
+			}
+			f.mu.Lock()
+			f.waiting--
+			f.mu.Unlock()
+		}
+	}
 	var secret corev1.Secret
 	if req.Namespace == "platform-apps" && req.Resource.Group == "" && req.Resource.Resource == "secrets" && json.Unmarshal(req.Object.Raw, &secret) == nil {
 		f.mu.Lock()
@@ -180,7 +210,9 @@ func (f *fixture) state(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 		return
 	}
-	write(w, map[string]any{"state": state, "stage": stage, "targetRevision": revision, "result": result, "lastSuccessfulRevision": successful, "activeOperation": active, "frozen": map[string]string{"image": image, "chartVersion": chartVersion, "chart": chart, "values": values, "secretRefs": refs, "frozenAt": frozenAt, "restart": restart}})
+	var volumeID, claimUID string
+	_ = f.conn.QueryRowContext(r.Context(), `SELECT v.id,v.pvc_uid FROM volumes v JOIN operations o ON o.app_id=v.app_id WHERE o.id=?`, input.Operation).Scan(&volumeID, &claimUID)
+	write(w, map[string]any{"state": state, "stage": stage, "targetRevision": revision, "result": result, "lastSuccessfulRevision": successful, "activeOperation": active, "volumeReservation": map[string]string{"id": volumeID, "claimUID": claimUID}, "frozen": map[string]string{"image": image, "chartVersion": chartVersion, "chart": chart, "values": values, "secretRefs": refs, "frozenAt": frozenAt, "restart": restart}})
 }
 func (f *fixture) scan(w http.ResponseWriter, r *http.Request) {
 	var input struct {

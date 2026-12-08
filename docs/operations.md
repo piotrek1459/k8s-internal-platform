@@ -361,7 +361,9 @@ and Helm 4 expose different upgrade options.
 An explicit administrator rollback creates a new platform revision containing
 the selected successful configuration and applies it as a tracked change.
 Platform revision IDs remain distinct from Helm revision numbers. Validation
-covers image/secret availability; application volumes remain M5 scope. Data and
+covers image/secret availability and recorded storage identity. Persistent
+applications retain the same claim through rollback; volume replacement is
+refused. Data and
 external services are not rolled back. Current rollback uses the recorded image,
 Secret references and execution identity with the same embedded chart artifact.
 A different chart digest is refused; historical chart retrieval and rollback

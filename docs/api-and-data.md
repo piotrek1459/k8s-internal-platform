@@ -55,7 +55,7 @@ is running or published. [Dockerfile reference](https://docs.docker.com/referenc
 | Readiness | Optional HTTP path; otherwise a documented TCP readiness fallback. |
 | Startup check | Independent optional `health.startupPath`; omitted paths use TCP startup. The current UI supplies only readiness, so startup remains TCP there. |
 | Liveness | Configurable in direct chart values; disabled in broker-generated values and not exposed through the current application API. |
-| Storage | Planned M5 profile; non-null storage is rejected by the current create API. |
+| Storage | Optional new local-path volume and mount in source increment A; replicas 0/1, Recreate updates and data retention. Reuse/erasure and backup/restore remain B/C. |
 
 A compatible application must listen on `0.0.0.0` inside the container, support
 the host's Linux CPU architecture, and obtain runtime settings from the configured
@@ -139,22 +139,25 @@ Applications sharing local files, in-memory sessions, or background task ownersh
 need an application-level scaling design. The UI must not imply that any image
 can safely run with several copies.
 
-Application persistence is not implemented. The
+New-volume application persistence is implemented in source increment A; published
+native acceptance remains pending. Retained-volume reuse/erasure and coordinated
+backup/restore are still planned. The
 [M5 implementation plan](m5-implementation-plan.md) and
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) define
-the SQLite/upload reference, sequential delivery and acceptance. The planned
-first persistent profile has the following requirements:
+the SQLite/upload reference, sequential delivery and acceptance. Source A and
+planned B have the following boundaries:
 
 - Replica counts are restricted to zero or one, with `Recreate` updates and a
   visible indication of expected downtime.
 - One PVC, one mount path, and the tested local storage class are supported.
 - The PVC remains outside the workload Helm release and is retained on application deletion.
-- Explicit reuse is available through `storage.existingVolumeId` during application
+- Planned B: explicit reuse through `storage.existingVolumeId` during application
   creation. Validation covers ownership, storage class, mount path, and absence of
   an existing application association; concurrent attachment to two application
   records is prohibited.
-- Retained volumes and their association with deleted applications remain visible.
-- Volume deletion is a separate operation requiring an in-use check and explicit confirmation.
+- Source A retains volume metadata on the deleted application. Planned B adds
+  a separate retained-volume screen with association history.
+- Planned B: volume deletion is a separate operation requiring an in-use check and explicit confirmation.
 - Resizing, storage-class migration, and distributed storage are deferred.
 - Rollback documentation states that code rollback does not reverse file changes
   or database migrations.
@@ -370,11 +373,12 @@ resolved `image@sha256:...` reference. The actual execution digest is displayed
 after the worker freezes it. Only initial creation, a changed image selection, or an explicit
 request to resolve that image again can select a new digest.
 
-For the planned M5 persistent profile, `storage` shall take either a new-volume
-specification such
-as `{"size":"1Gi","mountPath":"/data"}` or a reuse specification such as
+For source increment A, `storage` accepts a new-volume specification such
+as `{"size":"1Gi","mountPath":"/data"}`. A future reuse specification is
 `{"existingVolumeId":"vol_01","mountPath":"/data"}`. The server rejects both
-forms being supplied together. Current code rejects either form as unsupported.
+forms being supplied together. Increment A accepts the new-volume form;
+`existingVolumeId` remains unsupported (422) until increment B. In-place storage
+replacement/removal is rejected; lifecycle actions preserve the same claim UID.
 The target existing-volume attachment requires the
 single-instance persistent profile and an unused compatible retained volume.
 

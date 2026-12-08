@@ -76,12 +76,13 @@ func scanRevision(sc interface{ Scan(...any) error }) (platform.Revision, error)
 		valuesHash   sql.NullString
 		frozenAt     sql.NullString
 		restartToken string
+		storageJSON  sql.NullString
 		result       string
 		createdAt    string
 	)
 	if err := sc.Scan(&rev.ID, &rev.AppID, &rev.Number, &specJSON, &frozen,
 		&imageDigest, &chartVersion, &chartDigest, &secretVers, &valuesHash, &frozenAt,
-		&restartToken, &result, &rev.Actor, &createdAt); err != nil {
+		&restartToken, &storageJSON, &result, &rev.Actor, &createdAt); err != nil {
 		return platform.Revision{}, err
 	}
 	if err := json.Unmarshal([]byte(specJSON), &rev.Spec); err != nil {
@@ -103,13 +104,18 @@ func scanRevision(sc interface{ Scan(...any) error }) (platform.Revision, error)
 				return platform.Revision{}, err
 			}
 		}
+		if storageJSON.Valid && storageJSON.String != "" {
+			if err := json.Unmarshal([]byte(storageJSON.String), &fs.Storage); err != nil {
+				return platform.Revision{}, err
+			}
+		}
 		rev.Frozen = &fs
 	}
 	return rev, nil
 }
 
 const revisionColumns = `id, app_id, number, spec_json, frozen, image_digest, chart_version,
-	chart_artifact_digest, secret_versions_json, values_hash, frozen_at, restart_token, result, actor, created_at`
+	chart_artifact_digest, secret_versions_json, values_hash, frozen_at, restart_token, storage_identity_json, result, actor, created_at`
 
 func (s *Store) GetRevision(ctx context.Context, id string) (platform.Revision, error) {
 	row := s.db.sql.QueryRowContext(ctx,

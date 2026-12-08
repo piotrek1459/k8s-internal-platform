@@ -215,3 +215,18 @@ handle their own in-flight requests. This reduces a measured rollout race and
 is not a universal zero-downtime guarantee. The native action is stable from
 [Kubernetes 1.34](https://github.com/kubernetes/enhancements/blob/master/keps/sig-node/3960-pod-lifecycle-sleep-action/kep.yaml);
 the platform's pinned K3s version remains the supported reference.
+
+## Persistent storage (source chart 0.1.5)
+
+Optional `storage.claimName` and `storage.mountPath` mount an existing PVC. The
+broker provisions and tracks that claim separately; this chart does not create
+or own it. Persistent replicas are restricted to 0/1 and use `Recreate`. The
+broker additionally verifies controller/consumer quiescence and frozen claim
+identity. The non-root container, read-only root and separate `/tmp` remain.
+
+Requested PVC capacity is not an enforced local-path quota. Application deletion
+retains its PVC; code rollback retains the same storage and does not undo data
+writes or database migrations. New-volume creation is increment A; retained-volume
+reuse/erasure and coordinated backup/restore remain B/C. See the
+[persistent-application guide](../../../docs/user/persistent-applications.md) and
+[M5 tracker](https://github.com/piotrek1459/k8s-internal-platform/issues/31).

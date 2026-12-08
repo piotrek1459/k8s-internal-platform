@@ -24,6 +24,15 @@ func (w *Worker) restore(ctx context.Context, op platform.Operation) bool {
 		return false
 	}
 	w.event(ctx, op.ID, "restoring", "restoring the previous successful revision")
+	if previous.Spec.Storage != nil {
+		if w.storage == nil {
+			return false
+		}
+		if err := w.storage.BeforeApply(ctx, op.AppID, previous); err != nil {
+			w.restorationFailure(ctx, op, "storage-quiesce", err)
+			return false
+		}
+	}
 	if preparer, ok := w.helm.(platform.RestorationPreparer); ok {
 		if err := preparer.PrepareRestoration(ctx, op.AppID, previous); err != nil {
 			w.restorationFailure(ctx, op, "prepare", err)
@@ -37,6 +46,12 @@ func (w *Worker) restore(ctx context.Context, op platform.Operation) bool {
 	if err := verifier.VerifyTarget(ctx, op.AppID, previous); err != nil {
 		w.restorationFailure(ctx, op, "verify", err)
 		return false
+	}
+	if previous.Spec.Storage != nil {
+		if err := w.storage.VerifyTarget(ctx, op.AppID, previous); err != nil {
+			w.restorationFailure(ctx, op, "storage-verify", err)
+			return false
+		}
 	}
 	if err := w.store.RestoreApplication(ctx, op.ID, previous.ID); err != nil {
 		w.restorationFailure(ctx, op, "record", err)

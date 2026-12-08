@@ -88,6 +88,12 @@ print_token
             "k3d-platform-local-registry:5002/platform-demo@sha256:expected",
         )
 
+    def test_persistent_reference_versions_use_the_same_unified_command(self):
+        for version in ("persistence-v1", "persistence-v2"):
+            result = self.run_cli("image", version, docker_result=["localhost:5002/platform-demo@sha256:persistent"])
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), "k3d-platform-local-registry:5002/platform-demo@sha256:persistent")
+
 
 if __name__ == "__main__":
     unittest.main()

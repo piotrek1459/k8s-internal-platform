@@ -71,6 +71,9 @@ func (s *Store) AcceptOperation(ctx context.Context, req platform.AcceptRequest)
 		}
 	}
 
+	if err := reserveApplicationVolume(ctx, tx, req, now); err != nil {
+		return platform.AcceptResult{}, err
+	}
 	if id := req.Revision.Spec.RegistryCredentialID; id != "" {
 		var exists int
 		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM registry_credentials WHERE id = ? AND k8s_secret_name <> '' AND verification_status <> 'deleting'`, id).Scan(&exists); err != nil {
@@ -288,11 +291,11 @@ func insertRevision(ctx context.Context, tx *sql.Tx, rev platform.Revision, now 
 		`INSERT INTO revisions
 		 (id, app_id, number, spec_json, frozen, image_digest, chart_version,
 		  chart_artifact_digest, secret_versions_json, values_hash, frozen_at,
-		  restart_token, result, actor, created_at)
-		 VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+		  restart_token, storage_identity_json, result, actor, created_at)
+		 VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
 		rev.ID, rev.AppID, rev.Number, mustJSON(rev.Spec),
 		rev.Frozen.ImageDigest, rev.Frozen.ChartVersion, rev.Frozen.ChartArtifactDigest,
-		secretsJSON, rev.Frozen.ValuesHash, frozenAt, rev.Frozen.RestartToken,
+		secretsJSON, rev.Frozen.ValuesHash, frozenAt, rev.Frozen.RestartToken, mustJSON(rev.Frozen.Storage),
 		rev.Actor, now)
 	if err != nil {
 		return fmt.Errorf("insert frozen revision: %w", err)

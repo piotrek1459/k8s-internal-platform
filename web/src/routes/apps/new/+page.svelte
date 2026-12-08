@@ -37,6 +37,9 @@
 	let envEntries = $state<[string, string][]>([['', '']]);
 	let secrets = $state<Secret[]>([]);
 	let secretRef = $state({ envVar: '', secretId: '', version: 1 });
+	let persistentStorage = $state(false);
+	let storageSize = $state('1Gi');
+	let mountPath = $state('/data');
 
 	// Step 6 – Deploy
 	let operationId = $state('');
@@ -103,6 +106,7 @@
 				registryCredentialId: credentialId || undefined,
 				containerPort,
 				profile: 'http',
+				storage: persistentStorage ? { size: storageSize.trim(), mountPath: mountPath.trim() } : undefined,
 				environment: Object.keys(env).length > 0 ? env : undefined,
 				health: readinessPath ? { readinessPath } : undefined,
 				secretRefs: secretRef.secretId ? [{ environmentVariable: secretRef.envVar, secretId: secretRef.secretId, version: secretRef.version }] : undefined,
@@ -257,6 +261,20 @@
 {:else if step === 4}
 	<h2 class="text-lg font-semibold text-gray-900 mb-4">Configuration</h2>
 	<div class="space-y-4">
+		<fieldset class="border rounded p-3 space-y-2">
+			<legend class="text-sm font-medium">Application storage</legend>
+			<label class="block text-sm"><input type="checkbox" bind:checked={persistentStorage} /> Persistent storage</label>
+			{#if persistentStorage}
+				<label class="block text-sm" for="storage-size">Requested size</label>
+				<input id="storage-size" bind:value={storageSize} placeholder="1Gi" class="border rounded px-2 py-1" />
+				<label class="block text-sm" for="storage-path">Mount path</label>
+				<input id="storage-path" bind:value={mountPath} placeholder="/data" class="border rounded px-2 py-1" />
+				<p class="text-xs text-gray-600">Configure the application to write its database and uploads at this path. One running instance is supported; updates have downtime. Data is retained after application deletion.</p>
+				<p class="text-xs text-gray-600">Requested size is not an enforced disk quota. Persistent storage requires a separate backup for recovery after storage failure.</p>
+			{:else}
+				<p class="text-xs text-gray-600">Temporary container files are discarded when the Pod is replaced.</p>
+			{/if}
+		</fieldset>
 		<div>
 			<p class="text-sm font-medium text-gray-700 mb-2">Environment variables</p>
 			{#each envEntries as _, i}
@@ -314,6 +332,7 @@
 			</div>
 		{/each}
 	</dl>
+	{#if persistentStorage}<p class="text-sm mt-3">Persistent storage: {storageSize} at <code>{mountPath}</code>. Updates stop the previous instance before starting another.</p>{/if}
 	{#if submitError}
 		<div class="mt-4 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{submitError}</div>
 	{/if}

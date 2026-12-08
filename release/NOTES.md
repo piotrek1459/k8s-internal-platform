@@ -85,7 +85,17 @@ size limit and a filesystem group for non-root image users. This permits common
 images such as unprivileged Nginx to create temporary files while the root
 filesystem stays read-only. Temporary files are discarded with their Pod.
 
-Public HTTPS, application data volumes, verified backup/restore and cross-version
+M5 increment A adds an optional separately managed application PVC, requested
+size/mount fields in the wizard, frozen claim identity, zero/one replicas and
+Recreate updates. Application deletion retains its volume. Ownership/UID guards,
+consumer/controller draining and durable recovery prevent silent storage
+replacement. SQLite/upload reference images are included in both native bundles.
+Source behavior requires its own published native acceptance; M5 is not complete.
+Retained-volume reuse/erasure and coordinated off-device backup/restore remain
+increments B/C. Requested size is not a hard local-path quota, and image rollback
+does not reverse database/file changes.
+
+Public HTTPS, verified backup/restore and cross-version
 platform upgrades remain separate work. Home profiles provide installer-managed
 LAN administration and app addresses; SSH-only and supplied-certificate modes
 remain explicit options. Release publication requires

@@ -8,11 +8,11 @@ usage() {
     cat <<'HELP'
 Usage: ./scripts/platform.sh COMMAND
 
-  build              Build the UI, broker, and v1/v2/v3 demo images locally.
+  build              Build the UI, broker, HTTP and SQLite/upload demo images.
   up [--no-ui]       Start the cluster, build, push, install, and open a UI forward.
   ui                 Forward the platform to http://127.0.0.1:8080 (foreground).
-  demo v1|v2|v3      Build and push one demo version to the local registry.
-  image v1|v2|v3     Print a published demo's cluster-visible digest reference.
+  demo VERSION       Build and push one demo version to the local registry.
+  image VERSION      Print a published demo's cluster-visible digest reference.
   forward APP_ID     Forward one application to http://127.0.0.1:8081.
   token              Print the first-run bootstrap token, if setup is available.
   status             Show the selected cluster's platform and application state.
@@ -27,6 +27,7 @@ Optional environment settings:
   PLATFORM_UI_PORT, PLATFORM_APP_PORT
 
 Advanced build targets: build-ui; build-demo [native|multi].
+Versions: v1, v2, v3, persistence-v1, persistence-v2.
 CI checks and the historical M0/M1 experiment remain separate scripts.
 HELP
 }
@@ -119,28 +120,37 @@ build_ui() {
 
 build_demo_version() {
     local version="$1" unhealthy=false
-    case "$version" in v1|v2) ;; v3) unhealthy=true ;; *) fail 'Demo version must be v1, v2 or v3.' ;; esac
+    case "$version" in
+        persistence-v1|persistence-v2)
+            docker build --provenance=false --build-arg "VERSION=$version" \
+                --tag "platform-demo:$version" "$PLATFORM_ROOT/tests/e2e/fixtures/persistence"
+            return ;;
+        v1|v2) ;; v3) unhealthy=true ;;
+        *) fail 'Demo version must be v1, v2 or v3, persistence-v1 or persistence-v2.' ;;
+    esac
     docker build --provenance=false --build-arg "VERSION=$version" --build-arg "UNHEALTHY=$unhealthy" \
         --tag "platform-demo:$version" "$PLATFORM_ROOT/examples/http-demo"
 }
 
 build_demos() {
-    local mode="${1:-native}" version unhealthy
+    local mode="${1:-native}" version unhealthy context
     case "$mode" in
-        native) for version in v1 v2 v3; do build_demo_version "$version"; done ;;
+        native) for version in v1 v2 v3 persistence-v1 persistence-v2; do build_demo_version "$version"; done ;;
         multi)
             mkdir -p "$PLATFORM_LOCAL/images"
             if ! docker buildx inspect platform-demo-builder >/dev/null 2>&1; then
                 docker buildx create --name platform-demo-builder --driver docker-container >/dev/null
             fi
-            for version in v1 v2 v3; do
+            for version in v1 v2 v3 persistence-v1 persistence-v2; do
+                context="$PLATFORM_ROOT/examples/http-demo"
+                case "$version" in persistence-*) context="$PLATFORM_ROOT/tests/e2e/fixtures/persistence" ;; esac
                 unhealthy=false
                 [[ "$version" != v3 ]] || unhealthy=true
                 docker buildx build --builder platform-demo-builder --platform linux/arm64,linux/amd64 \
                     --provenance=false --build-arg "VERSION=$version" --build-arg "UNHEALTHY=$unhealthy" \
                     --tag "platform-demo:$version" --output "type=oci,dest=$PLATFORM_LOCAL/images/$version.oci.tar" \
                     --metadata-file "$PLATFORM_LOCAL/images/$version-multi.json" \
-                    "$PLATFORM_ROOT/examples/http-demo"
+                    "$context"
             done ;;
         *) fail 'Build mode must be native or multi.' ;;
     esac
@@ -152,7 +162,7 @@ build_all() {
     printf '\n==> Building the broker image\n'
     docker build --provenance=false --build-arg "VERSION=${PLATFORM_BUILD_VERSION:-dev}" --tag platform-broker:dev "$PLATFORM_ROOT/broker"
     build_demos native
-    printf '\nBuilt platform-broker:dev and platform-demo:v1/v2/v3. v3 deliberately fails readiness.\n'
+    printf '\nBuilt platform-broker:dev, HTTP demos and persistence-v1/persistence-v2. v3 deliberately fails readiness.\n'
 }
 
 ensure_registry() {
@@ -215,7 +225,7 @@ published_digest() {
 }
 
 demo_reference() {
-    case "$1" in v1|v2|v3) ;; *) fail 'Demo version must be v1, v2 or v3.' ;; esac
+    case "$1" in v1|v2|v3|persistence-v1|persistence-v2) ;; *) fail 'Demo version must be v1, v2 or v3, persistence-v1 or persistence-v2.' ;; esac
     local digest
     digest="$(published_digest platform-demo "$1")"
     printf '%s/platform-demo@%s\n' "$LOCAL_REGISTRY_CLUSTER" "$digest"
@@ -240,7 +250,7 @@ wait_for_api() {
 
 install_platform() {
     local version digest
-    for version in v1 v2 v3; do push_image platform-demo "$version"; done
+    for version in v1 v2 v3 persistence-v1 persistence-v2; do push_image platform-demo "$version"; done
     push_image platform-broker dev
     digest="$(published_digest platform-broker dev)"
     cat > "$LOCAL_STATE/values.yaml" <<YAML
@@ -312,12 +322,12 @@ main() {
         ui) [[ $# == 0 ]] || fail 'ui takes no arguments.'; require_command python3; forward_ui ;;
         token) [[ $# == 0 ]] || fail 'token takes no arguments.'; require_command python3; print_token ;;
         demo)
-            [[ $# == 1 ]] || fail 'Usage: platform.sh demo v1|v2|v3'
-            case "$1" in v1|v2|v3) ;; *) fail 'Demo version must be v1, v2 or v3.' ;; esac
+            [[ $# == 1 ]] || fail 'Usage: platform.sh demo VERSION'
+            case "$1" in v1|v2|v3|persistence-v1|persistence-v2) ;; *) fail 'Demo version must be v1, v2 or v3, persistence-v1 or persistence-v2.' ;; esac
             require_command python3; require_docker
             docker inspect "$LOCAL_REGISTRY_CONTAINER" >/dev/null 2>&1 || fail 'Run platform.sh up to create the local registry first.'
             build_demo_version "$1"; push_image platform-demo "$1"; demo_reference "$1" ;;
-        image) [[ $# == 1 ]] || fail 'Usage: platform.sh image v1|v2|v3'; require_command docker; require_command python3; demo_reference "$1" ;;
+        image) [[ $# == 1 ]] || fail 'Usage: platform.sh image VERSION'; require_command docker; require_command python3; demo_reference "$1" ;;
         forward) [[ $# == 1 ]] || fail 'Usage: platform.sh forward APP_ID'; require_command python3; forward_app "$1" ;;
         status) [[ $# == 0 ]] || fail 'status takes no arguments.'; require_target; local_kubectl get nodes; local_kubectl -n platform-system get deployment,pod,service; local_kubectl -n platform-apps get deployment,pod,service ;;
         logs) [[ $# == 0 ]] || fail 'logs takes no arguments.'; require_target; local_kubectl -n platform-system logs deployment/platform --tail=100 --follow ;;

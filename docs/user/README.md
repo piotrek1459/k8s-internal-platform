@@ -288,3 +288,7 @@ Stop active forwards with Ctrl+C, then stop the selected local environment:
 Cluster and registry data remain available. `./scripts/platform.sh up` starts,
 rebuilds and upgrades the installation on the next run. Stopping is not a backup;
 important state requires a separately verified backup procedure.
+
+The [persistent-application walkthrough](persistent-applications.md) covers M5
+increment A, its SQLite/upload images and the storage fields. Published native
+acceptance and later reuse/erasure/backup scope remain in issue #31.

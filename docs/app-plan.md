@@ -95,7 +95,9 @@ background jobs and traffic requirements remain separate decisions. The
 [M5 implementation plan](m5-implementation-plan.md) defines storage/backup and
 three sequential implementation/release/validation increments; live status is in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
-Runtime implementation has not started. The baseline demo/summary remains a
+Increment A implements persistent deployment in source; published native acceptance
+is pending. Retained-volume reuse/erasure and backup/restore remain subsequent
+increments. The baseline demo/summary remains a
 separate planned deliverable. Application data is separate from platform metadata.
 
 ## Scope at a glance

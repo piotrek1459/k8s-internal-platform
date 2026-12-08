@@ -915,8 +915,38 @@ components:
         health: { $ref: "#/components/schemas/Health" }
         exposure: { $ref: "#/components/schemas/Exposure" }
         storage:
-          description: Reserved for M5; must be null in the core prototype.
-          type: ["null"]
+          $ref: "#/components/schemas/NewApplicationStorage"
+      allOf:
+        - if:
+            required: [storage]
+            properties:
+              storage: { type: object }
+          then:
+            properties:
+              replicas: { maximum: 1 }
+
+    NewApplicationStorage:
+      description: One separately managed local-path PVC; replicas must be zero or one. Null retains stateless behavior. Reuse and in-place storage changes are unavailable.
+      type: [object, "null"]
+      additionalProperties: false
+      required: [size, mountPath]
+      properties:
+        size: { type: string, minLength: 1, maxLength: 32, examples: ["64Mi", "1Gi"], description: "Positive Kubernetes quantity; requested capacity is not an enforced filesystem quota." }
+        mountPath: { type: string, minLength: 2, maxLength: 255, description: "Clean absolute non-system path such as /data; configure the application to write there." }
+
+    ApplicationStorage:
+      description: Recorded volume metadata; observedAt identifies the last verified claim observation, not an independent current filesystem or backup check. Application deletion retains the PVC.
+      type: object
+      required: [volumeId, size, mountPath, storageClass, claimName, claimUID, state, observedAt]
+      properties:
+        volumeId: { type: string }
+        size: { type: string }
+        mountPath: { type: string }
+        storageClass: { type: string, enum: [local-path] }
+        claimName: { type: string }
+        claimUID: { type: string, description: "Empty until claim creation/discovery is recorded." }
+        state: { type: string, enum: [reserved, pending, bound, retained] }
+        observedAt: { type: string, format: date-time }
 
     AcceptResult:
       type: object
@@ -1006,6 +1036,7 @@ components:
         lastSuccessfulRevision: { type: string }
         activeOperationId: { type: string }
         status: { $ref: "#/components/schemas/ObservedStatus" }
+        storage: { $ref: "#/components/schemas/ApplicationStorage" }
         access:
           type: object
           description: Access configuration from the last successful revision, or the initial desired revision when none has succeeded. A URL does not establish external reachability.
@@ -1200,6 +1231,13 @@ components:
           properties:
             image: { type: string }
             replicas: { type: integer }
+            storage:
+              type: object
+              required: [volumeId, size, mountPath]
+              properties:
+                volumeId: { type: string }
+                size: { type: string }
+                mountPath: { type: string }
 
     RevisionList:
       type: object

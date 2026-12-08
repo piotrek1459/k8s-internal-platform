@@ -42,6 +42,7 @@ type AcceptRequest struct {
 	RequestHash    string
 	Actor          string
 	RequestID      string
+	Volume         *Volume // new storage reservation, committed with app/revision
 }
 
 // Operation returns the operation to be enqueued. It is a method so store code
@@ -80,7 +81,8 @@ type Store interface {
 	ListNonterminalOperations(ctx context.Context) ([]Operation, error)
 
 	// FreezeExecutionSpec records the immutable execution spec on a revision. It
-	// must be called, and committed, before any external cluster mutation.
+	// must be committed before Helm/workload mutation. Claim creation has its
+	// separate durable volume reservation before the first Kubernetes request.
 	FreezeExecutionSpec(ctx context.Context, revisionID string, spec FrozenSpec) error
 
 	// AppendOperationEvent records a sanitized progress entry.

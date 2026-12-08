@@ -23,8 +23,9 @@ changing production interfaces solely for test placement.
 
 The [M5 implementation plan](../docs/m5-implementation-plan.md) specifies planned
 SQLite/upload persistence, retained-volume, crash/ownership and coordinated
-backup/restore coverage using this layout. No M5 runtime test or native pass is
-claimed yet. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
+backup/restore coverage using this layout. Increment A adds package/fixture regressions and API/browser/runtime-crash
+workflows in `tests/e2e/persistence.py`. Native reboot and published acceptance
+remain pending; source tests do not establish replacement-storage recovery. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 tracks the criteria and source/release/native/manual evidence separately.
 
 ## Fast regression checks on every pull request

@@ -130,17 +130,22 @@ class ReleaseIntegrityTests(unittest.TestCase):
     def test_bundle_contains_pins_images_and_chart(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory); images = {}
-            for key in ("platform", "v1", "v2", "v3"):
+            for key in packaging.REPOSITORIES:
                 path = folder / (key + ".tar"); image(path, version="0.0.1" if key == "platform" else key); images[key] = path
             helm = folder / "helm"
             helm.write_text('#!/usr/bin/env python3\nimport pathlib,sys\na=sys.argv\np=pathlib.Path(a[a.index("--destination")+1])/ ("platform-"+a[a.index("--version")+1]+".tgz")\np.write_bytes(b"chart-fixture")\n')
             helm.chmod(0o755)
             bundle = packaging.package("0.0.1", "arm64", images, folder / "out", helm)
             with tarfile.open(bundle) as archive:
-                self.assertEqual(set(archive.getnames()), {"release.env", "release.json", "namespace.yaml", "platform-chart.tgz", "platform-image.oci.tar", "demo-v1.oci.tar", "demo-v2.oci.tar", "demo-v3.oci.tar"})
+                self.assertEqual(set(archive.getnames()), {"release.env", "release.json", "namespace.yaml", "platform-chart.tgz", "platform-image.oci.tar", "demo-v1.oci.tar", "demo-v2.oci.tar", "demo-v3.oci.tar", "persistence-v1.oci.tar", "persistence-v2.oci.tar"})
                 metadata = archive.extractfile("release.env").read().decode()
                 self.assertIn("PLATFORM_VERSION=0.0.1", metadata)
                 self.assertIn("PLATFORM_IMAGE=platform.local/platform-broker@sha256:", metadata)
+                self.assertIn("PERSISTENCE_V1_IMAGE=platform.local/persistence-demo@sha256:", metadata)
+                self.assertIn("PERSISTENCE_V2_IMAGE=platform.local/persistence-demo@sha256:", metadata)
+            del images["persistence-v2"]
+            with self.assertRaisesRegex(ValueError, "both persistence images"):
+                packaging.package("0.0.1", "arm64", images, folder / "missing", helm)
 
 
 class DiagnosticRedactionTests(unittest.TestCase):

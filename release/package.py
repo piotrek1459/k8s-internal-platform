@@ -11,7 +11,7 @@ import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORIES = {"platform": "platform.local/platform-broker", "v1": "platform.local/http-demo", "v2": "platform.local/http-demo", "v3": "platform.local/http-demo"}
+REPOSITORIES = {"platform": "platform.local/platform-broker", "v1": "platform.local/http-demo", "v2": "platform.local/http-demo", "v3": "platform.local/http-demo", "persistence-v1": "platform.local/persistence-demo", "persistence-v2": "platform.local/persistence-demo"}
 
 
 def image_digest(path, architecture, version):
@@ -114,11 +114,11 @@ def package(version, architecture, images, output, helm):
         raise ValueError("Native K3s and local image pins differ")
     references = {key: REPOSITORIES[key] + "@" + image_digest(path, architecture, version if key == "platform" else key) for key, path in images.items()}
     if set(references) != set(REPOSITORIES):
-        raise ValueError("The platform and all three demo images are required")
+        raise ValueError("The platform, HTTP demos and both persistence images are required")
     output.mkdir(parents=True, exist_ok=True)
     destination = output / f"platform-v{version}-linux-{architecture}.tar.gz"
     manifest = {"version": version, "architecture": architecture, "images": references, "k3s": pins["K3S_VERSION"], "helm": pins["HELM_VERSION"]}
-    environment = {"PLATFORM_VERSION": version, "PLATFORM_ARCH": architecture, "K3S_VERSION": pins["K3S_VERSION"], "HELM_VERSION": pins["HELM_VERSION"], "PLATFORM_IMAGE": references["platform"], **{f"DEMO_{key.upper()}_IMAGE": references[key] for key in ("v1", "v2", "v3")}}
+    environment = {"PLATFORM_VERSION": version, "PLATFORM_ARCH": architecture, "K3S_VERSION": pins["K3S_VERSION"], "HELM_VERSION": pins["HELM_VERSION"], "PLATFORM_IMAGE": references["platform"], **{f"DEMO_{key.upper()}_IMAGE": references[key] for key in ("v1", "v2", "v3")}, **{key.upper().replace("-", "_")+"_IMAGE": references[key] for key in ("persistence-v1", "persistence-v2")}}
     with tempfile.TemporaryDirectory(prefix="platform-package-") as directory:
         staging = Path(directory)
         normalized = {}
@@ -139,6 +139,8 @@ def package(version, architecture, images, output, helm):
             archive.add(normalized["platform"], arcname="platform-image.oci.tar")
             for key in ("v1", "v2", "v3"):
                 archive.add(normalized[key], arcname=f"demo-{key}.oci.tar")
+            for key in ("persistence-v1", "persistence-v2"):
+                archive.add(normalized[key], arcname=key+".oci.tar")
     return destination
 
 
@@ -147,12 +149,12 @@ def main():
     parser.add_argument("--version", required=True)
     parser.add_argument("--arch", required=True, choices=("amd64", "arm64"))
     parser.add_argument("--platform", type=Path, required=True)
-    for key in ("v1", "v2", "v3"):
+    for key in ("v1", "v2", "v3", "persistence-v1", "persistence-v2"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--helm", type=Path, default=ROOT / ".local/bin/helm")
     args = parser.parse_args()
-    images = {key: getattr(args, key) for key in REPOSITORIES}
+    images = {key: getattr(args, key.replace("-", "_")) for key in REPOSITORIES}
     print(package(args.version, args.arch, images, args.output, args.helm))
 
 

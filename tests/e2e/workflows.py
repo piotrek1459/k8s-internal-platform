@@ -75,7 +75,12 @@ class Workflows(unittest.TestCase):
         # History badges also contain "succeeded". Only the new operation's
         # state indicator can establish that the submitted mutation completed.
         state = page.get_by_text("State:", exact=True).locator("..")
-        expect(state.get_by_text("succeeded", exact=True)).to_be_visible(timeout=180000)
+        try:
+            expect(state.get_by_text("succeeded", exact=True)).to_be_visible(timeout=180000)
+        except AssertionError:
+            with contextlib.suppress(Exception):
+                self.e.record("Browser wait failed; actual persisted operation", operation=self.e.client.get("/operations/"+accepted["operationId"]))
+            raise
         self.assertEqual(self.e.client.get("/operations/" + accepted["operationId"])["state"], "succeeded")
 
     def test_00_browser_bootstrap(self):
@@ -690,6 +695,22 @@ class Workflows(unittest.TestCase):
             self.assertEqual(self.e.client.get("/apps/" + app)["lastSuccessfulRevision"], before["lastSuccessfulRevision"])
         finally: self.e.delete(app)
         self.e.record("Broker Pod replacement preserved sessions/history and application traffic")
+
+    def test_60_persistent_application_data_and_recovery(self):
+        from persistence import api_lifecycle
+        api_lifecycle(self.e)
+
+    def test_61_persistent_application_browser(self):
+        from persistence import browser_lifecycle
+        browser_lifecycle(self)
+
+    def test_63_persistent_crash_before_claim_creation(self):
+        from persistence import crash_provisioning
+        crash_provisioning(self, after_create=False)
+
+    def test_64_persistent_crash_after_claim_before_recording(self):
+        from persistence import crash_provisioning
+        crash_provisioning(self, after_create=True)
 
     def test_70_unhealthy_update_restores_previous_snapshot(self):
         self.e.record("Testing unhealthy rollout: the intentional Helm timeout can take five minutes")

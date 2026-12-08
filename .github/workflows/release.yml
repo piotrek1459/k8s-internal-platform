@@ -118,6 +118,16 @@ jobs:
               --tag "platform.local/http-demo:$version" \
               --output "type=oci,dest=dist/images/$version.oci.tar" examples/http-demo
           done
+      - name: Build persistent reference OCI archives
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          for version in persistence-v1 persistence-v2; do
+            docker buildx build --platform "linux/$ARCH" --provenance=false \
+              --build-arg "VERSION=$version" --tag "platform.local/persistence-demo:$version" \
+              --output "type=oci,dest=dist/images/$version.oci.tar" tests/e2e/fixtures/persistence
+          done
       - name: Package checked native bundle
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
@@ -126,6 +136,7 @@ jobs:
           python3 release/package.py --version "$VERSION" --arch "$ARCH" \
             --platform dist/images/platform.oci.tar \
             --v1 dist/images/v1.oci.tar --v2 dist/images/v2.oci.tar --v3 dist/images/v3.oci.tar \
+            --persistence-v1 dist/images/persistence-v1.oci.tar --persistence-v2 dist/images/persistence-v2.oci.tar \
             --output dist/bundles
       - uses: actions/upload-artifact@v4
         with:

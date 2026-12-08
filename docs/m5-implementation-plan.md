@@ -1,7 +1,7 @@
 # M5 — Application persistence and verified recovery
 
-Updated: 2026-12-08. Status: planning prepared; runtime implementation has not
-started. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
+Updated: 2026-12-08. Status: increment A is implemented in source; published
+release/native acceptance is pending. Increments B/C have not started. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.
 

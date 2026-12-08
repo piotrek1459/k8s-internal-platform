@@ -115,7 +115,7 @@
 
 	async function handleDelete() {
 		if (!app || actionPending) return;
-		if (!confirm(`Delete application "${app.name}"? This cannot be undone.`)) return;
+		if (!confirm(`Delete application "${app.name}"? ${app.storage ? 'Its persistent volume and deployment history will be retained.' : 'Deployment history will be retained.'}`)) return;
 		actionPending = true;
 		actionError = '';
 		try {
@@ -177,6 +177,14 @@
 
 	{#if actionError}
 		<div class="mb-4 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{actionError}</div>
+	{/if}
+	{#if app.storage}
+		<section class="mb-6 p-4 border rounded bg-blue-50 text-sm" aria-label="Persistent storage">
+			<h2 class="font-semibold mb-2">Persistent storage</h2>
+			<p>Volume <code>{app.storage.volumeId}</code>: {app.storage.size} at <code>{app.storage.mountPath}</code> ({app.storage.state}).</p>
+			<p>One running instance; updates have downtime. Application deletion retains this volume. Code rollback does not reverse database or file changes.</p>
+			<p class="text-xs mt-1">Requested size is not an enforced disk quota. Retained-volume reuse, erasure and backup/restore are scheduled in the next increments.</p>
+		</section>
 	{/if}
 
 	<!-- Tabs -->

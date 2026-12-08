@@ -65,7 +65,12 @@ in [implementation status](../docs/status.md).
 
 Each `platform-vVERSION-linux-ARCH.tar.gz` contains a platform chart, namespace
 manifest, platform/demo OCI archives, and `release.env`/`release.json`. Packaging
-validates architecture, checksums and version labels. Normalized OCI archives and
+validates architecture, checksums and version labels. Each bundle also includes
+`persistence-v1.oci.tar` and `persistence-v2.oci.tar`, the non-root SQLite/upload
+reference images. Their digest references are available as
+`targets.<architecture>.images["persistence-v1"]` and `persistence-v2` in the
+published release manifest, and as `PERSISTENCE_V1_IMAGE`/`PERSISTENCE_V2_IMAGE`
+in the installed release metadata. Normalized OCI archives and
 containerd's `--local` import retain the exact recorded native digest references.
 
 The six published assets are both native bundles, `install.sh`, `INSTALL.md`,
