@@ -75,7 +75,12 @@ class Workflows(unittest.TestCase):
         # History badges also contain "succeeded". Only the new operation's
         # state indicator can establish that the submitted mutation completed.
         state = page.get_by_text("State:", exact=True).locator("..")
-        expect(state.get_by_text("succeeded", exact=True)).to_be_visible(timeout=180000)
+        try:
+            expect(state.get_by_text("succeeded", exact=True)).to_be_visible(timeout=180000)
+        except AssertionError:
+            with contextlib.suppress(Exception):
+                self.e.record("Browser wait failed; actual persisted operation", operation=self.e.client.get("/operations/"+accepted["operationId"]))
+            raise
         self.assertEqual(self.e.client.get("/operations/" + accepted["operationId"])["state"], "succeeded")
 
     def test_00_browser_bootstrap(self):
@@ -115,12 +120,19 @@ class Workflows(unittest.TestCase):
     def test_02_invalid_requests_do_not_create_workloads(self):
         body = {"name": "bad-name-" + secrets.token_hex(3), "image": self.e.image("v1"), "containerPort": 8080, "profile": "http", "exposure": {"mode": "internal"}}
         before = len(self.e.client.get("/apps")["items"])
+        before_claims=json.loads(self.e.kubectl("-n","platform-apps","get","pvc","-o","json").stdout)["items"]
         self.assertEqual(self.e.client.request("POST", "/apps", body)[0], 400)
-        for override, expected in (({"name": "INVALID"}, 400), ({"containerPort": 0}, 400), ({"storage": {"size": "1Gi"}}, 422), ({"exposure": {"mode": "public"}}, 422)):
+        for override, expected in (({"name": "INVALID"}, 400), ({"containerPort": 0}, 400),
+                ({"storage": {"size": "1Gi"}}, 400),
+                ({"storage": {"size": "1Gi", "mountPath": "/proc"}}, 400),
+                ({"storage": {"size": "1Gi", "mountPath": "/data"}, "replicas": 2}, 400),
+                ({"storage": {"existingVolumeId": "vol_missing", "mountPath": "/data"}}, 422),
+                ({"exposure": {"mode": "public"}}, 422)):
             code, response = self.e.client.request("POST", "/apps", {**body, **override}, {"Idempotency-Key": secrets.token_hex(16)})
             self.assertEqual(code, expected); self.assertIn("code", response["error"])
         self.assertEqual(len(self.e.client.get("/apps")["items"]), before)
-        self.e.record("Unsupported and malformed API requests leave application count unchanged")
+        self.assertEqual(json.loads(self.e.kubectl("-n","platform-apps","get","pvc","-o","json").stdout)["items"],before_claims)
+        self.e.record("Unsupported and malformed API/storage requests leave application and claim counts unchanged")
 
     def test_03_workload_management_boundaries(self):
         import urllib.request
@@ -690,6 +702,22 @@ class Workflows(unittest.TestCase):
             self.assertEqual(self.e.client.get("/apps/" + app)["lastSuccessfulRevision"], before["lastSuccessfulRevision"])
         finally: self.e.delete(app)
         self.e.record("Broker Pod replacement preserved sessions/history and application traffic")
+
+    def test_60_persistent_application_data_and_recovery(self):
+        from persistence import api_lifecycle
+        api_lifecycle(self.e)
+
+    def test_61_persistent_application_browser(self):
+        from persistence import browser_lifecycle
+        browser_lifecycle(self)
+
+    def test_63_persistent_crash_before_claim_creation(self):
+        from persistence import crash_provisioning
+        crash_provisioning(self, after_create=False)
+
+    def test_64_persistent_crash_after_claim_before_recording(self):
+        from persistence import crash_provisioning
+        crash_provisioning(self, after_create=True)
 
     def test_70_unhealthy_update_restores_previous_snapshot(self):
         self.e.record("Testing unhealthy rollout: the intentional Helm timeout can take five minutes")

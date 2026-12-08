@@ -89,6 +89,7 @@
 		<a href="/apps/{id}" class="text-sm text-gray-500 hover:text-gray-700">← Cancel</a>
 	</div>
 
+	{#if app.storage}<p class="mb-4 text-sm">Persistent applications support zero or one replica. Updates have downtime; code rollback does not reverse database or file changes.</p>{/if}
 	<form onsubmit={handleSubmit} class="max-w-lg space-y-5">
 		<div>
 			<label class="block text-sm font-medium text-gray-700 mb-1" for="image">
@@ -113,7 +114,7 @@
 				type="number"
 				bind:value={replicas}
 				min="0"
-				max="10"
+				max={app.storage ? 1 : 10}
 				class="w-32 px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
 			/>
 		</div>

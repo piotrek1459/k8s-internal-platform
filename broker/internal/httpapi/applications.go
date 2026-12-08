@@ -67,18 +67,18 @@ func parseIntParam(req *http.Request, name string, defaultVal, min, max int) int
 }
 
 type createAppBody struct {
-	Name                 string            `json:"name"`
-	Image                string            `json:"image"`
-	RegistryCredentialID string            `json:"registryCredentialId"`
-	ContainerPort        int               `json:"containerPort"`
-	Profile              string            `json:"profile"`
-	Replicas             *int              `json:"replicas"`
-	Environment          map[string]string `json:"environment"`
-	SecretRefs           []secretRefBody   `json:"secretRefs"`
-	Resources            *resourceBody     `json:"resources"`
-	Health               *healthBody       `json:"health"`
-	Exposure             exposureBody      `json:"exposure"`
-	Storage              json.RawMessage   `json:"storage"`
+	Name                 string                     `json:"name"`
+	Image                string                     `json:"image"`
+	RegistryCredentialID string                     `json:"registryCredentialId"`
+	ContainerPort        int                        `json:"containerPort"`
+	Profile              string                     `json:"profile"`
+	Replicas             *int                       `json:"replicas"`
+	Environment          map[string]string          `json:"environment"`
+	SecretRefs           []secretRefBody            `json:"secretRefs"`
+	Resources            *resourceBody              `json:"resources"`
+	Health               *healthBody                `json:"health"`
+	Exposure             exposureBody               `json:"exposure"`
+	Storage              *applications.StorageInput `json:"storage"`
 }
 
 type secretRefBody struct {
@@ -127,13 +127,6 @@ func (r *Router) handleCreateApp(w http.ResponseWriter, req *http.Request) {
 		writeError(w, r.cfg.Logger, reqID, platform.Errorf(platform.CodeInvalidInput, "invalid JSON: %v", err))
 		return
 	}
-	// Storage is reserved for M5; reject any non-null value early.
-	if len(body.Storage) > 0 && string(body.Storage) != "null" {
-		writeError(w, r.cfg.Logger, reqID, platform.FieldErrorf(platform.CodeUnsupportedSpec,
-			"storage", "persistent storage is not available in the core prototype"))
-		return
-	}
-
 	in := toCreateInput(body)
 	in.Exposure = r.prepareExposure(body.Name, in.Exposure, true)
 	spec, err := applications.ValidateCreate(in)
@@ -193,6 +186,16 @@ func (r *Router) handleGetApp(w http.ResponseWriter, req *http.Request) {
 		"activeOperationId":      app.ActiveOperationID,
 		"status":                 status,
 	}
+	if volumes, ok := r.cfg.Store.(platform.VolumeStore); ok {
+		v, found, err := volumes.GetApplicationVolume(req.Context(), app.ID)
+		if err != nil {
+			writeError(w, r.cfg.Logger, reqID, platform.Errorf(platform.CodeDependencyUnavailable, "application storage metadata could not be read"))
+			return
+		}
+		if found {
+			response["storage"] = map[string]any{"volumeId": v.ID, "size": v.RequestedSize, "mountPath": v.MountPath, "storageClass": v.StorageClass, "claimName": v.PVCName, "claimUID": v.PVCUID, "state": v.State, "observedAt": v.ObservedAt}
+		}
+	}
 	if r.cfg.PrivateNetwork.ApplicationDomain != "" {
 		access, err := r.applicationAccess(req.Context(), app)
 		if err != nil {
@@ -243,6 +246,7 @@ func toCreateInput(b createAppBody) applications.CreateInput {
 		Replicas:             b.Replicas,
 		Environment:          b.Environment,
 		Exposure:             platform.Exposure{Mode: platform.ExposureMode(b.Exposure.Mode), Hostname: b.Exposure.Hostname},
+		Storage:              b.Storage,
 	}
 	for _, s := range b.SecretRefs {
 		in.SecretRefs = append(in.SecretRefs, platform.SecretRef{

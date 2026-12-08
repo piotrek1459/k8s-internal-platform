@@ -34,6 +34,7 @@ type CreateInput struct {
 	ReadinessPath        string
 	StartupPath          string
 	Exposure             platform.Exposure
+	Storage              *StorageInput
 }
 
 // Factory builds AcceptRequests. It owns the ID generator and clock so the rest of
@@ -88,6 +89,10 @@ func ValidateCreate(in CreateInput) (platform.RevisionSpec, error) {
 	if in.StartupPath != "" && !strings.HasPrefix(in.StartupPath, "/") {
 		return platform.RevisionSpec{}, platform.FieldErrorf(platform.CodeInvalidInput, "health.startupPath", "startup path must start with /")
 	}
+	storage, err := validateStorage(in.Storage, replicas)
+	if err != nil {
+		return platform.RevisionSpec{}, err
+	}
 	return platform.RevisionSpec{
 		Image:                in.Image,
 		Profile:              platform.ProfileHTTP,
@@ -99,6 +104,7 @@ func ValidateCreate(in CreateInput) (platform.RevisionSpec, error) {
 		Health:               platform.Health{ReadinessPath: in.ReadinessPath, StartupPath: in.StartupPath},
 		Exposure:             in.Exposure,
 		RegistryCredentialID: in.RegistryCredentialID,
+		Storage:              storage,
 	}, nil
 }
 
@@ -167,6 +173,15 @@ func (f Factory) NewCreateRequest(name string, spec platform.RevisionSpec, idemp
 	revID := f.IDs.NewID("rev")
 	opID := f.IDs.NewID("op")
 	now := f.Clock.Now()
+	var volume *platform.Volume
+	if spec.Storage != nil {
+		storage := *spec.Storage
+		storage.VolumeID = f.IDs.NewID("vol")
+		spec.Storage = &storage
+		volume = &platform.Volume{ID: storage.VolumeID, PVCName: platform.VolumeClaimName(storage.VolumeID),
+			StorageClass: platform.ApplicationStorageClass, RequestedSize: storage.Size, MountPath: storage.MountPath,
+			AppID: appID, CreationNonce: f.IDs.NewID("intent"), State: "reserved", CreatedAt: now}
+	}
 
 	rev := platform.Revision{
 		ID:      revID,
@@ -196,6 +211,7 @@ func (f Factory) NewCreateRequest(name string, spec platform.RevisionSpec, idemp
 		RequestHash:    requestHash,
 		Actor:          actor,
 		RequestID:      requestID,
+		Volume:         volume,
 	}
 }
 

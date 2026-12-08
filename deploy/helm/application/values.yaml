@@ -69,3 +69,6 @@ ingress:
 
 # Set by the broker for restart operations to force a pod template change.
 restartToken: ""
+
+# The broker owns the PVC separately; this chart only mounts an existing claim.
+storage: null

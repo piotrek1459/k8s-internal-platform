@@ -105,11 +105,30 @@
       "if": {"properties": {"enabled": {"const": true}}},
       "then": {"properties": {"hostname": {"$ref": "#/definitions/dnsName"}}}
     },
+    "storage": {
+      "type": ["null", "object"],
+      "additionalProperties": false,
+      "required": ["claimName", "mountPath"],
+      "properties": {
+        "claimName": {"$ref": "#/definitions/dnsName"},
+        "mountPath": {
+          "type": "string", "maxLength": 255, "pattern": "^/[a-zA-Z0-9._/-]+$",
+          "allOf": [
+            {"not": {"pattern": "^/(proc|sys|dev|tmp|run|var/run|etc|bin|sbin|usr|lib|lib64)(/|$)"}},
+            {"not": {"pattern": "(^|/)\\.{1,2}(/|$)|//|/$"}}
+          ]
+        }
+      }
+    },
     "restartToken": {
       "type": "string",
       "description": "Unique token set by the broker for restart operations; changes the pod template annotation to trigger a rolling restart."
     }
   },
+  "allOf": [{
+    "if": {"required": ["storage"], "properties": {"storage": {"type": "object"}}},
+    "then": {"properties": {"replicas": {"maximum": 1}}}
+  }],
   "definitions": {
     "environmentName": {"type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"},
     "dnsName": {

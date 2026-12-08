@@ -11,10 +11,14 @@ spec:
   revisionHistoryLimit: 3
   progressDeadlineSeconds: 180
   strategy:
+    {{- if .Values.storage }}
+    type: Recreate
+    {{- else }}
     type: RollingUpdate
     rollingUpdate:
       maxSurge: 1
       maxUnavailable: 0
+    {{- end }}
   selector:
     matchLabels:
       {{- include "application.selectorLabels" . | nindent 6 }}
@@ -41,6 +45,11 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       volumes:
+        {{- if .Values.storage }}
+        - name: application-data
+          persistentVolumeClaim:
+            claimName: {{ .Values.storage.claimName | quote }}
+        {{- end }}
         - name: temporary-files
           emptyDir:
             sizeLimit: 64Mi
@@ -59,6 +68,10 @@ spec:
               containerPort: {{ .Values.containerPort }}
               protocol: TCP
           volumeMounts:
+            {{- if .Values.storage }}
+            - name: application-data
+              mountPath: {{ .Values.storage.mountPath | quote }}
+            {{- end }}
             - name: temporary-files
               mountPath: /tmp
           securityContext:

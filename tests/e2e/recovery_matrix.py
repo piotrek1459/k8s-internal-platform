@@ -106,7 +106,7 @@ class Barrier:
                     'sideEffects':'None','failurePolicy':'Fail','timeoutSeconds':30,
                     'namespaceSelector':{'matchLabels':{'kubernetes.io/metadata.name':'platform-apps'}},
                     'clientConfig':{'caBundle':certificate,'service':{'name':self.name,'namespace':'platform-system','path':'/admit','port':443}},
-                    'rules':[{'operations':['CREATE','UPDATE'],'apiGroups':[''],'apiVersions':['v1'],'resources':['secrets'],'scope':'Namespaced'},
+                    'rules':[{'operations':['CREATE','UPDATE'],'apiGroups':[''],'apiVersions':['v1'],'resources':['secrets','persistentvolumeclaims'],'scope':'Namespaced'},
                         {'operations':['CREATE','UPDATE'],'apiGroups':['apps'],'apiVersions':['v1'],'resources':['deployments'],'scope':'Namespaced'}]}]})
             # Admission registration is asynchronous. Prove a request reaches the
             # fixture before treating its next hit as a deterministic barrier.

@@ -81,6 +81,7 @@ type RevisionSpec struct {
 	Health               Health
 	Exposure             Exposure
 	RegistryCredentialID string
+	Storage              *StorageSpec `json:",omitempty"`
 }
 
 // FrozenSpec is the immutable execution specification committed before any Helm
@@ -93,7 +94,8 @@ type FrozenSpec struct {
 	SecretVersions      []SecretRef
 	ValuesHash          string
 	FrozenAt            time.Time
-	RestartToken        string // non-empty only for OperationRestart; forces a pod template change
+	RestartToken        string           // non-empty only for OperationRestart; forces a pod template change
+	Storage             *StorageIdentity `json:",omitempty"`
 }
 
 // RevisionResult records the terminal outcome of a revision.

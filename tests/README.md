@@ -21,6 +21,13 @@ changing production interfaces solely for test placement.
 | `tests/manual/` | Primary install/browser click walkthrough, separate native operator checklist and historical v0.1.12 reference. | Administrator-run functional acceptance. |
 | `tests/experiments/` | Dated curated evidence and historical reports. | Documentation. |
 
+The [M5 implementation plan](../docs/m5-implementation-plan.md) specifies planned
+SQLite/upload persistence, retained-volume, crash/ownership and coordinated
+backup/restore coverage using this layout. Increment A adds package/fixture regressions and API/browser/runtime-crash
+workflows in `tests/e2e/persistence.py`. Native reboot and published acceptance
+remain pending; source tests do not establish replacement-storage recovery. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
+tracks the criteria and source/release/native/manual evidence separately.
+
 ## Fast regression checks on every pull request
 
 Prerequisites: Go matching the module files, Node.js 22/npm, Python 3.10+, Bash,

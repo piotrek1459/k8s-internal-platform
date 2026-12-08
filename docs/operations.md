@@ -22,9 +22,12 @@ have published v0.1.10 evidence, including native failure/retry/disclosure check
 Published v0.1.11 also passed [native default/system/retention checks](../tests/experiments/2026-11-27-v0.1.11-native.md),
 but application-rollout continuity failed (373/375). The [source routing correction](../tests/experiments/2026-11-27-rollout-routing.md)
 passed [published v0.1.12 Pi acceptance](../tests/experiments/2026-11-27-v0.1.12-native.md).
-Manual E2E acceptance, backup/restore,
-upgrades and metrics retain separate acceptance requirements;
-local startup or a healthy update does not establish those results.
+The additional LAN/manual acceptance completed through v0.1.15 and the
+[administrator record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
+Backup/restore, upgrades and metrics retain separate acceptance requirements.
+The [M5 plan](m5-implementation-plan.md) defines coordinated maintenance/recovery
+without widening broker permissions or bypassing the cross-version install guard.
+Local startup or a healthy update does not establish backup/restore acceptance.
 
 ## Reference hardware and operating limits
 
@@ -358,7 +361,9 @@ and Helm 4 expose different upgrade options.
 An explicit administrator rollback creates a new platform revision containing
 the selected successful configuration and applies it as a tracked change.
 Platform revision IDs remain distinct from Helm revision numbers. Validation
-covers image/secret availability; application volumes remain M5 scope. Data and
+covers image/secret availability and recorded storage identity. Persistent
+applications retain the same claim through rollback; volume replacement is
+refused. Data and
 external services are not rolled back. Current rollback uses the recorded image,
 Secret references and execution identity with the same embedded chart artifact.
 A different chart digest is refused; historical chart retrieval and rollback

@@ -32,6 +32,9 @@ func (s *Store) TransitionDeleteOperation(ctx context.Context, operationID strin
 	}
 
 	// Release the active-operation lock and set deleted in the same row update.
+	if _, err := tx.ExecContext(ctx, `UPDATE volumes SET former_app_id = app_id, app_id = NULL, state = 'retained' WHERE app_id = ? AND deleted = 0`, appID); err != nil {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx,
 		`UPDATE applications SET active_operation_id = NULL, deleted = 1, updated_at = ? WHERE id = ?`,
 		now, appID); err != nil {

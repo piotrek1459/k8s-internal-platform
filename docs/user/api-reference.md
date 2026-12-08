@@ -376,7 +376,9 @@ list only after uninstall succeeds. A failed uninstall remains blocked and can
 use recovery retry. This exception does not permit deletion to bypass running
 work or an unresolved update of a previously successful application.
 
-Public exposure and application data volumes remain outside this walkthrough.
+Public exposure remains outside this walkthrough. The
+[persistent-application guide](persistent-applications.md) covers increment A
+new-volume deployment, UI/API operations, retention and remaining validation.
 Demo v3 deliberately fails readiness and should be used only for failure testing.
 
 Logout after the walkthrough:

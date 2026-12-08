@@ -82,6 +82,9 @@ func ValidateUpdate(current platform.RevisionSpec, in UpdateInput) (platform.Rev
 	}
 
 	// Re-validate the combined environment after merge.
+	if next.Storage != nil && next.Replicas > 1 {
+		return platform.RevisionSpec{}, platform.FieldErrorf(platform.CodeInvalidInput, "replicas", "persistent applications support only zero or one replica")
+	}
 	if err := validateEnvironment(next.Environment, next.SecretRefs); err != nil {
 		return platform.RevisionSpec{}, err
 	}

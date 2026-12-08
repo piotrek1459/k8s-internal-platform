@@ -30,6 +30,7 @@ This file is the **index**. The detailed plan is split across focused documents:
 
 | Document | Covers |
 | --- | --- |
+| [m5-implementation-plan.md](m5-implementation-plan.md) | Planned application volumes, retained-data lifecycle, coordinated backup/restore and sequential acceptance tracked in issue #31. |
 | [lan-onboarding-plan.md](lan-onboarding-plan.md) | Installer-managed home HTTP/HTTPS contracts, accepted evidence and future public boundary. |
 | [home-network.md](home-network.md) | Implemented profile/agent/PKI ownership, addressing, policies, failure behavior and API boundaries. |
 | [status.md](status.md) | Current implementation, known limitations, verification boundaries and immediate next work. |
@@ -88,9 +89,16 @@ through published v0.1.12. Public hosting and complete production operation
 procedures remain separate work.
 
 The next app requires a database and/or uploaded files; M5 was selected as the
-next extension on 2026-12-08, after the baseline demo/summary. The database engine,
-mount contract, background jobs and traffic requirements remain to be specified.
-Application data is separate from the platform's metadata database.
+next extension on 2026-12-08. The confirmed validation fixture uses SQLite and
+uploaded files in one HTTP container. The final application's database engine,
+background jobs and traffic requirements remain separate decisions. The
+[M5 implementation plan](m5-implementation-plan.md) defines storage/backup and
+three sequential implementation/release/validation increments; live status is in
+[issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
+Increment A implements persistent deployment in source; published native acceptance
+is pending. Retained-volume reuse/erasure and backup/restore remain subsequent
+increments. The baseline demo/summary remains a
+separate planned deliverable. Application data is separate from platform metadata.
 
 ## Scope at a glance
 

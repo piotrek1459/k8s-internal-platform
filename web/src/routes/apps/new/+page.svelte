@@ -13,6 +13,7 @@
 	let imageError = $state('');
 	let inspecting = $state(false);
 	let inspected = $state<ImageInspectResult | null>(null);
+	const pinnedImage = $derived(/^[^\s@]+@sha256:[a-f0-9]{64}$/.test(image.trim()));
 	let credentials = $state<RegistryCredential[]>([]);
 
 	// Step 2 – Application
@@ -37,6 +38,9 @@
 	let envEntries = $state<[string, string][]>([['', '']]);
 	let secrets = $state<Secret[]>([]);
 	let secretRef = $state({ envVar: '', secretId: '', version: 1 });
+	let persistentStorage = $state(false);
+	let storageSize = $state('1Gi');
+	let mountPath = $state('/data');
 
 	// Step 6 – Deploy
 	let operationId = $state('');
@@ -103,6 +107,7 @@
 				registryCredentialId: credentialId || undefined,
 				containerPort,
 				profile: 'http',
+				storage: persistentStorage ? { size: storageSize.trim(), mountPath: mountPath.trim() } : undefined,
 				environment: Object.keys(env).length > 0 ? env : undefined,
 				health: readinessPath ? { readinessPath } : undefined,
 				secretRefs: secretRef.secretId ? [{ environmentVariable: secretRef.envVar, secretId: secretRef.secretId, version: secretRef.version }] : undefined,
@@ -157,13 +162,13 @@
 	<div class="space-y-3">
 		<div>
 			<label for="image" class="block text-sm font-medium text-gray-700 mb-1">Image reference</label>
-			<input id="image" type="text" bind:value={image} placeholder="ghcr.io/example/app:v1.0.0"
+			<input id="image" type="text" bind:value={image} oninput={() => { inspected = null; imageError = ''; }} placeholder="ghcr.io/example/app:v1.0.0"
 				class="w-full border border-gray-300 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
 		</div>
 		{#if credentials.length > 0}
 			<div>
 				<label for="cred" class="block text-sm font-medium text-gray-700 mb-1">Registry credential (optional)</label>
-				<select id="cred" bind:value={credentialId}
+				<select id="cred" bind:value={credentialId} onchange={() => inspected = null}
 					class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
 					<option value="">None (public image)</option>
 					{#each credentials as c}
@@ -177,13 +182,14 @@
 				class="px-4 py-2 bg-gray-100 hover:bg-gray-200 disabled:opacity-50 text-sm rounded transition-colors">
 				{inspecting ? 'Inspecting…' : 'Inspect image'}
 			</button>
-			{#if inspected}
+			{#if inspected || pinnedImage}
 				<button onclick={() => goToStep(2)}
 					class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded transition-colors">
 					Next →
 				</button>
 			{/if}
 		</div>
+		{#if pinnedImage && !inspected}<p class="text-xs text-gray-600">A digest-pinned image can be deployed without a registry preview. Deployment reports image availability and startup problems.</p>{/if}
 		{#if inspected}
 			<div class="mt-2 p-3 bg-green-50 border border-green-200 rounded text-xs text-green-800 space-y-1">
 				<p><strong>Digest:</strong> {inspected.digest.slice(0, 24)}…</p>
@@ -257,6 +263,20 @@
 {:else if step === 4}
 	<h2 class="text-lg font-semibold text-gray-900 mb-4">Configuration</h2>
 	<div class="space-y-4">
+		<fieldset class="border rounded p-3 space-y-2">
+			<legend class="text-sm font-medium">Application storage</legend>
+			<label class="block text-sm"><input type="checkbox" bind:checked={persistentStorage} /> Persistent storage</label>
+			{#if persistentStorage}
+				<label class="block text-sm" for="storage-size">Requested size</label>
+				<input id="storage-size" bind:value={storageSize} placeholder="1Gi" class="border rounded px-2 py-1" />
+				<label class="block text-sm" for="storage-path">Mount path</label>
+				<input id="storage-path" bind:value={mountPath} placeholder="/data" class="border rounded px-2 py-1" />
+				<p class="text-xs text-gray-600">Configure the application to write its database and uploads at this path. One running instance is supported; updates have downtime. Data is retained after application deletion.</p>
+				<p class="text-xs text-gray-600">Requested size is not an enforced disk quota. Persistent storage requires a separate backup for recovery after storage failure.</p>
+			{:else}
+				<p class="text-xs text-gray-600">Temporary container files are discarded when the Pod is replaced.</p>
+			{/if}
+		</fieldset>
 		<div>
 			<p class="text-sm font-medium text-gray-700 mb-2">Environment variables</p>
 			{#each envEntries as _, i}
@@ -314,6 +334,7 @@
 			</div>
 		{/each}
 	</dl>
+	{#if persistentStorage}<p class="text-sm mt-3">Persistent storage: {storageSize} at <code>{mountPath}</code>. Updates stop the previous instance before starting another.</p>{/if}
 	{#if submitError}
 		<div class="mt-4 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{submitError}</div>
 	{/if}

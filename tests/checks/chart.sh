@@ -46,6 +46,11 @@ for probe in readiness startup liveness; do
     expect_invalid "$probe HTTP probe with an empty path" \
         --set "probes.$probe.enabled=true" --set-string "probes.$probe.path="
 done
+"$PLATFORM_HELM" template demo "$PLATFORM_CHART" --values "$PLATFORM_VALUES" \
+    --set storage.claimName=data-owned,storage.mountPath=/data,replicas=1 >/dev/null
+expect_invalid 'multiple persistent writers' --set storage.claimName=data-owned,storage.mountPath=/data,replicas=2
+expect_invalid 'persistent system mount' --set storage.claimName=data-owned,storage.mountPath=/var/run/secrets
+expect_invalid 'persistent path traversal' --set storage.claimName=data-owned,storage.mountPath=/data/../etc
 printf 'Chart rendering and input validation passed.\n'
 
 # The broker embeds a copy of this chart (broker/internal/helm/chart) so it ships

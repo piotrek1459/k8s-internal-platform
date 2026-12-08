@@ -182,11 +182,11 @@ func TestCreateAppRejectsUnknownFieldsAndBadSpec(t *testing.T) {
 	}
 }
 
-func TestCreateAppRejectsStorage(t *testing.T) {
+func TestCreateAppRejectsMissingStorageMount(t *testing.T) {
 	h := newTestRouter(newFakeStore(), nil)
 	rec := postApp(t, h, `{"name":"notes","image":"x","containerPort":80,"profile":"http","exposure":{"mode":"internal"},"storage":{"size":"1Gi"}}`, "k1")
-	if rec.Code != http.StatusUnprocessableEntity {
-		t.Fatalf("storage status = %d, want 422; body=%s", rec.Code, rec.Body.String())
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("storage status = %d, want 400; body=%s", rec.Code, rec.Body.String())
 	}
 }
 

@@ -48,6 +48,7 @@ export interface Application {
 	activeOperationId: string;
 	access?: { mode: string; hostname?: string; url?: string; discoveryState?: string; revisionId: string };
 	status: ObservedStatus;
+	storage?: { volumeId: string; size: string; mountPath: string; storageClass: string; claimName: string; claimUID: string; state: string; observedAt: string };
 }
 
 export interface OperationEvent {
@@ -94,6 +95,7 @@ export interface ImageInspectResult {
 }
 
 export interface CreateApplicationRequest {
+	storage?: { size: string; mountPath: string };
 	name: string;
 	image: string;
 	registryCredentialId?: string;
@@ -120,6 +122,7 @@ export interface Revision {
 	frozenImage?: string;
 	createdAt: string;
 	spec: {
+		storage?: { volumeId: string; size: string; mountPath: string };
 		image: string;
 		replicas: number;
 	};

@@ -31,6 +31,7 @@ import (
 	"k8s-internal-platform/broker/internal/platform"
 	"k8s-internal-platform/broker/internal/registry"
 	"k8s-internal-platform/broker/internal/store"
+	"k8s-internal-platform/broker/internal/volumes"
 )
 
 // buildVersion is set at build time via -ldflags. It defaults to "dev" for local
@@ -162,10 +163,11 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		helmAdapter.WithRestorationPreparer(clusterClient.PrepareRestoration)
 		helmAdapter.WithMutationGuard(clusterClient.GuardMutation)
 		cfg.Diagnostics = diagnostics.New(st, clusterClient, helmAdapter)
-		worker = operations.NewWorker(st, helmAdapter, clusterClient, inspector, platform.SystemClock{}, logger)
+		storageService := &volumes.Service{Store: st, Cluster: clusterClient}
+		worker = operations.NewWorker(st, helmAdapter, clusterClient, inspector, platform.SystemClock{}, logger).WithStorage(storageService)
 		observer = operations.NewObserver(st, clusterClient, platform.SystemClock{}, logger)
 
-		recovery := operations.NewRecovery(st, helmAdapter, logger)
+		recovery := operations.NewRecovery(st, helmAdapter, logger).WithStorage(storageService)
 		if rerr := recovery.Scan(ctx); rerr != nil {
 			return fmt.Errorf("startup recovery: %w", rerr)
 		}

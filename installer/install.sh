@@ -372,25 +372,25 @@ verify_bundle() {
     tar -tzf "$bundle" > "$WORK/members"
     [[ -z "$(sort "$WORK/members" | uniq -d)" ]] || fail 'Duplicate bundle members are not allowed.'
     while IFS= read -r name; do
-        case "$name" in release.env|release.json|platform-chart.tgz|namespace.yaml|platform-image.oci.tar|demo-v1.oci.tar|demo-v2.oci.tar|demo-v3.oci.tar) ;; *) fail "Unexpected bundle member: $name" ;; esac
+        case "$name" in release.env|release.json|platform-chart.tgz|namespace.yaml|platform-image.oci.tar|demo-v1.oci.tar|demo-v2.oci.tar|demo-v3.oci.tar|persistence-v1.oci.tar|persistence-v2.oci.tar) ;; *) fail "Unexpected bundle member: $name" ;; esac
     done < "$WORK/members"
     mkdir "$WORK/bundle"
     tar --no-same-owner --no-same-permissions -xzf "$bundle" -C "$WORK/bundle"
-    for name in release.env release.json platform-chart.tgz namespace.yaml platform-image.oci.tar demo-v1.oci.tar demo-v2.oci.tar demo-v3.oci.tar; do
+    for name in release.env release.json platform-chart.tgz namespace.yaml platform-image.oci.tar demo-v1.oci.tar demo-v2.oci.tar demo-v3.oci.tar persistence-v1.oci.tar persistence-v2.oci.tar; do
         [[ -f "$WORK/bundle/$name" && ! -L "$WORK/bundle/$name" ]] || fail "Missing/non-regular bundle file: $name"
     done
 }
 load_metadata() {
     local key value
     while IFS='=' read -r key value; do
-        case "$key" in PLATFORM_VERSION|PLATFORM_ARCH|K3S_VERSION|HELM_VERSION|PLATFORM_IMAGE|DEMO_V1_IMAGE|DEMO_V2_IMAGE|DEMO_V3_IMAGE) ;; *) fail 'Unexpected release metadata key.' ;; esac
+        case "$key" in PLATFORM_VERSION|PLATFORM_ARCH|K3S_VERSION|HELM_VERSION|PLATFORM_IMAGE|DEMO_V1_IMAGE|DEMO_V2_IMAGE|DEMO_V3_IMAGE|PERSISTENCE_V1_IMAGE|PERSISTENCE_V2_IMAGE) ;; *) fail 'Unexpected release metadata key.' ;; esac
         [[ "$value" =~ ^[A-Za-z0-9._@:+/-]+$ ]] || fail 'Invalid release metadata value.'
         printf -v "$key" '%s' "$value"
     done < "$WORK/bundle/release.env"
     [[ "${PLATFORM_VERSION:-}" == "$REQUESTED_VERSION" && "${PLATFORM_ARCH:-}" == "$ARCH" ]] || fail 'Release version or architecture does not match this installation.'
     [[ "${K3S_VERSION:-}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+\+k3s[0-9]+$ ]] || fail 'Invalid K3s version pin.'
     [[ "${HELM_VERSION:-}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'Invalid Helm version pin.'
-    for key in PLATFORM_IMAGE DEMO_V1_IMAGE DEMO_V2_IMAGE DEMO_V3_IMAGE; do
+    for key in PLATFORM_IMAGE DEMO_V1_IMAGE DEMO_V2_IMAGE DEMO_V3_IMAGE PERSISTENCE_V1_IMAGE PERSISTENCE_V2_IMAGE; do
         value="${!key:-}"
         [[ "$value" =~ ^platform\.local/[a-z0-9-]+@sha256:[0-9a-f]{64}$ ]] || fail 'Invalid bundled image digest reference.'
     done
@@ -449,9 +449,9 @@ install_platform() {
         home_prepare
         lan_options=(--values "$WORK/home-values.json" --atomic --cleanup-on-fail)
     fi
-    for key in PLATFORM_IMAGE DEMO_V1_IMAGE DEMO_V2_IMAGE DEMO_V3_IMAGE; do
+    for key in PLATFORM_IMAGE DEMO_V1_IMAGE DEMO_V2_IMAGE DEMO_V3_IMAGE PERSISTENCE_V1_IMAGE PERSISTENCE_V2_IMAGE; do
         image="${!key}"
-        case "$key" in PLATFORM_IMAGE) archive=platform-image.oci.tar ;; DEMO_V1_IMAGE) archive=demo-v1.oci.tar ;; DEMO_V2_IMAGE) archive=demo-v2.oci.tar ;; DEMO_V3_IMAGE) archive=demo-v3.oci.tar ;; esac
+        case "$key" in PLATFORM_IMAGE) archive=platform-image.oci.tar ;; DEMO_V1_IMAGE) archive=demo-v1.oci.tar ;; DEMO_V2_IMAGE) archive=demo-v2.oci.tar ;; DEMO_V3_IMAGE) archive=demo-v3.oci.tar ;; PERSISTENCE_V1_IMAGE) archive=persistence-v1.oci.tar ;; PERSISTENCE_V2_IMAGE) archive=persistence-v2.oci.tar ;; esac
         "$TOOL_ROOT/ctr" --namespace k8s.io images import --local --digests --base-name "${image%@*}" "$WORK/bundle/$archive"
     done
     "$TOOL_ROOT/kubectl" --kubeconfig "$KUBECONFIG_PATH" apply -f "$WORK/bundle/namespace.yaml"
