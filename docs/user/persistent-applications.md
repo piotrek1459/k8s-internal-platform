@@ -32,8 +32,9 @@ The two `image` commands print the references to paste into the wizard.
 1. Open the installed platform URL and sign in. For home HTTPS, complete the
    normal per-device CA trust and browser Local Network prerequisites described
    in the [installation guide](../installation.md).
-2. Select **New application**. Paste the `persistence-v1` image, select **Inspect
-   image**, then **Next**.
+2. Select **New application**. Paste the `persistence-v1` digest reference and
+   select **Next**. Registry preview is optional for pinned references; bundled
+   images are already imported into the node and require no registry lookup.
 3. Use a unique name, port `8080`, and readiness path `/healthz`. Select the
    permitted **Local network** access option. Home profiles allocate its address.
 4. On **Configuration**, enable **Persistent storage**, set requested size `1Gi`

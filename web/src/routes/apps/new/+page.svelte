@@ -13,6 +13,7 @@
 	let imageError = $state('');
 	let inspecting = $state(false);
 	let inspected = $state<ImageInspectResult | null>(null);
+	const pinnedImage = $derived(/^[^\s@]+@sha256:[a-f0-9]{64}$/.test(image.trim()));
 	let credentials = $state<RegistryCredential[]>([]);
 
 	// Step 2 – Application
@@ -161,13 +162,13 @@
 	<div class="space-y-3">
 		<div>
 			<label for="image" class="block text-sm font-medium text-gray-700 mb-1">Image reference</label>
-			<input id="image" type="text" bind:value={image} placeholder="ghcr.io/example/app:v1.0.0"
+			<input id="image" type="text" bind:value={image} oninput={() => { inspected = null; imageError = ''; }} placeholder="ghcr.io/example/app:v1.0.0"
 				class="w-full border border-gray-300 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
 		</div>
 		{#if credentials.length > 0}
 			<div>
 				<label for="cred" class="block text-sm font-medium text-gray-700 mb-1">Registry credential (optional)</label>
-				<select id="cred" bind:value={credentialId}
+				<select id="cred" bind:value={credentialId} onchange={() => inspected = null}
 					class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
 					<option value="">None (public image)</option>
 					{#each credentials as c}
@@ -181,13 +182,14 @@
 				class="px-4 py-2 bg-gray-100 hover:bg-gray-200 disabled:opacity-50 text-sm rounded transition-colors">
 				{inspecting ? 'Inspecting…' : 'Inspect image'}
 			</button>
-			{#if inspected}
+			{#if inspected || pinnedImage}
 				<button onclick={() => goToStep(2)}
 					class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded transition-colors">
 					Next →
 				</button>
 			{/if}
 		</div>
+		{#if pinnedImage && !inspected}<p class="text-xs text-gray-600">A digest-pinned image can be deployed without a registry preview. Deployment reports image availability and startup problems.</p>{/if}
 		{#if inspected}
 			<div class="mt-2 p-3 bg-green-50 border border-green-200 rounded text-xs text-green-800 space-y-1">
 				<p><strong>Digest:</strong> {inspected.digest.slice(0, 24)}…</p>

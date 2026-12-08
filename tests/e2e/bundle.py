@@ -36,9 +36,37 @@ def persistent_origin(e, config, app, log):
 
 
 def persistent_bundle(e, config, client, metadata, log):
-    data={"name":"bundled-persistent","image":metadata["PERSISTENCE_V1_IMAGE"],"containerPort":8080,"profile":"http",
-          "health":{"readinessPath":"/healthz"},"exposure":{"mode":"internal"},"storage":{"size":"64Mi","mountPath":"/data"}}
-    accepted,_=client.mutate("POST","/apps",data);app=accepted["applicationId"]
+    # This node has imported archives and no platform.local registry. Exercise
+    # the real browser wizard without pretending remote inspection can succeed.
+    from playwright.sync_api import sync_playwright, expect
+    with sync_playwright() as playwright:
+        browser=playwright.chromium.launch()
+        try:
+            page=browser.new_page();page.set_default_timeout(20000)
+            page.goto(client.environment.url+"/login")
+            page.get_by_label("Password",exact=True).fill(e.password)
+            page.get_by_role("button",name="Sign in",exact=True).click();page.wait_for_url("**/apps")
+            previews=[]
+            page.on("request",lambda r:previews.append(r.url) if r.url.endswith("/api/v1/images/inspect") else None)
+            page.goto(client.environment.url+"/apps/new")
+            page.get_by_label("Image reference").fill(metadata["PERSISTENCE_V1_IMAGE"])
+            page.get_by_role("button",name="Next").click()
+            page.get_by_label("Name",exact=True).fill("bundled-persistent")
+            page.get_by_label("Container port").fill("8080")
+            page.get_by_label("Readiness path").fill("/healthz")
+            for _ in range(2):page.get_by_role("button",name="Next").click()
+            page.get_by_label("Persistent storage",exact=True).check()
+            page.get_by_label("Requested size",exact=True).fill("64Mi")
+            page.get_by_label("Mount path",exact=True).fill("/data")
+            page.get_by_role("button",name="Next").click()
+            with page.expect_response(lambda r:r.url.endswith("/api/v1/apps") and r.request.method=="POST") as response:
+                page.get_by_role("button",name="Deploy",exact=True).click()
+            assert response.value.status==202;accepted=response.value.json()
+            expect(page.get_by_text("State:",exact=True).locator("..").get_by_text("succeeded",exact=True)).to_be_visible(timeout=180000)
+            assert not previews,"Native bundled deployment unexpectedly contacted a registry preview"
+        finally:browser.close()
+    client.poll(accepted["operationId"])
+    app=accepted["applicationId"]
     original=client.get("/apps/"+app)["storage"]
     try:
         payload=b"bundled persistent upload"
