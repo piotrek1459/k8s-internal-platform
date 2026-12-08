@@ -8,7 +8,9 @@ retains the 29-case result and exact artifact identity.
 The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
 accepts both first-attempt published installations, normal Mac browser workflows
 and reinstall/reboot retention. The prior v0.1.14 fresh failure is preserved in
-its historical report. Independent-client/manual review remains open.
+its historical report. The remaining manual checklist was accepted by the
+administrator on 2026-12-08; the [administrator acceptance](../tests/experiments/2026-12-08-home-onboarding-acceptance.md) states its reported
+scope and evidence limitations.
 
 Installation and the [browser walkthrough](../tests/manual/README.md) are the
 normal entry points. The [supplied-certificate mode](private-lan.md) remains an

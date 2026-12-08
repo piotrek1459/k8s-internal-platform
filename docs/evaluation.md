@@ -85,8 +85,10 @@ and scripted execution time are never combined.
 On 2026-12-03 the timed human Helm/UI comparison was replaced by the
 [manual E2E walkthrough](../tests/manual/README.md). It supplies complete Mac/Pi
 commands, image sources, LAN trust, browser/API lifecycle and recovery, persistence
-and cleanup checks. Actual outcomes and deviations must be recorded and reviewed
-before closing the manual M4 gate. There is no operator-step or timing CSV.
+and cleanup checks. The remaining checklist was accepted in the
+[2026-12-08 administrator report](../tests/experiments/2026-12-08-home-onboarding-acceptance.md),
+which distinguishes the overall confirmation from independently observed results.
+Future runs retain their own outcomes/deviations. There is no operator-step or timing CSV.
 
 The original system benchmark plans/results remain unchanged, including their
 explicitly absent human measurements. The scripted API/manual-Helm comparison

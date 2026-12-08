@@ -749,7 +749,10 @@ An existing installation may record installation/setup as previously completed,
 with the actual date/release/evidence; it must not claim a fresh install during
 this run. This checklist supplies administrator functional acceptance. It does
 not measure usability, human operator effort or comparative productivity.
-The revised M4 manual gate remains open until the completed record is reviewed.
+The later v0.1.15 manual follow-up was accepted in the
+[2026-12-08 administrator record](../experiments/2026-12-08-home-onboarding-acceptance.md).
+This historical checklist remains a template for its earlier release, rather
+than an outstanding task for the accepted current baseline.
 
 ## 14. Troubleshooting checkpoints
 

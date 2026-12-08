@@ -26,9 +26,10 @@ discovery and retention checks used a separate source host prerequisite. Publish
 v0.1.15 subsequently passed both fresh profiles with that configuration absent
 before preflight/installation. Normal Mac browser workflows and same-version/reboot
 retention passed; the installer created the prerequisite itself. The initial
-v0.1.14 failure remains historical evidence. Independent-client and administrator
-manual review remain open. The manual walkthrough records installation/UI outcomes
-without a human timing claim.
+v0.1.14 failure remains historical evidence. The administrator accepted the
+remaining manual checklist on 2026-12-08, completing the recorded LAN/UX follow-up.
+That overall confirmation is distinguished from automated/native evidence; no
+human timing or comparative usability result is claimed. Full M7 remains partial.
 
 Download `install.sh`, `SHA256SUMS` and `INSTALL.md` to begin. Native OCI bundles
 are provided for dedicated ARM64/AMD64 Linux/systemd hosts. Docker, Go, Node.js

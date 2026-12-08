@@ -18,7 +18,7 @@ are listed on the [GitHub Releases page](https://github.com/piotrek1459/k8s-inte
 
 The [installation guide](docs/installation.md) describes ARM64/AMD64 bundles,
 the dedicated Linux installer and home HTTP/HTTPS browser access. Source examples
-use a release-version placeholder; the downloaded guide matches its release.
+pin v0.1.15; the downloaded guide renders its selected release version.
 Home-profile source/native boundaries are recorded in [status](docs/status.md).
 
 Published v0.1.12 passed reference-Pi installation, trusted LAN UI/API, defaults,
@@ -43,8 +43,10 @@ accepts first-attempt published HTTP/HTTPS installation on the Pi, both normal M
 browser workflows, same-version/K3s restart and reboot retention. The installer
 created CNI ownership configuration itself; no source host preparation or retry
 was used. The earlier failed v0.1.14 attempt remains historical evidence.
-The administrator's manual walkthrough and independent physical-client review
-remain open. The original M0–M4 baseline is complete; full M7 is separate.
+The administrator accepted the remaining manual checklist on 2026-12-08;
+[the acceptance record](tests/experiments/2026-12-08-home-onboarding-acceptance.md)
+distinguishes that report from automated observations. M0–M4 and the additional
+LAN follow-up are complete for the recorded scope; full M7 remains partial.
 Public hosting, application volumes, verified backup restoration and cross-version
 upgrades retain separate acceptance boundaries.
 
@@ -140,8 +142,9 @@ remaining recovery boundaries. Public HTTPS, application data volumes, verified
 backup/restore and cross-version platform upgrades remain separate work.
 The [audited implementation plan](docs/milestones.md) marks verified work and
 separates remaining acceptance. The original M0–M4 core baseline is complete.
-[Issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) tracks
-additional LAN onboarding and UX acceptance; M5–M8 remain separate extensions.
+[Issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) records
+completed LAN onboarding and UX acceptance. M5–M8 remain separate extensions;
+the distribution portion of M7 is already partially implemented.
 
 ## Repository
 

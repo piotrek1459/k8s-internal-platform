@@ -214,8 +214,10 @@ The [v0.1.14 report](experiments/2026-12-07-v0.1.14-home-native.md) preserves th
 failed first fresh installation, direct NetworkManager/CNI cause and conditional
 operator fault-injection results. Those were not repeated or relabelled as v0.1.15
 executions. The [manual walkthrough](manual/README.md) contains complete installation
-commands, image references, UI actions and an unfilled result table. Another
-independent physical client and administrator review remain open in issue #16.
+commands, image references, UI actions and a reusable result table. The
+[2026-12-08 administrator acceptance](experiments/2026-12-08-home-onboarding-acceptance.md)
+completes the remaining manual checklist in issue #16. It records an overall
+operator report; per-step device details and new traces were not supplied.
 
 ## Historical reports
 
@@ -304,7 +306,8 @@ retains repeated resource/system data, explicit native preset checks and old/sou
 chart request traces. The [v0.1.11 report](experiments/2026-11-27-v0.1.11-native.md)
 records published defaults, repeated lifecycle/load, trusted browser and retention
 checks, and the failed application-rollout continuity target (373/375). The [v0.1.12 report](experiments/2026-11-27-v0.1.12-native.md) accepts the published
-routing correction; the manual E2E walkthrough remains open. Artifact integrity, raw
+routing correction; the manual follow-up was subsequently accepted in the
+2026-12-08 administrator record. Artifact integrity, raw
 resource/lifecycle recomputation and preservation of the failed continuity outcome
 run on every PR. Helper failures and unconfirmed request timeouts remain
 separate observations rather than passing attempts or claimed fixes.
@@ -374,8 +377,9 @@ Pod deletion are asynchronous. A remaining Pod after that deadline fails the che
 ## Core milestone audit
 
 The [M0–M4 checklists](../docs/milestones.md) distinguish completed implementation
-from remaining acceptance and missing functionality. Outstanding core work is
-tracked in [issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16).
+from extension work. The core baseline is complete; the additional manual
+LAN/UX checklist was accepted on 2026-12-08 in
+[issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16).
 The old standalone nightly run on commit `076d1fc` predates PR #14 and its two
 conditional skips. Historical reports retain their original results; current
 status/restart tests are mandatory and the updated policy rejects any skipped

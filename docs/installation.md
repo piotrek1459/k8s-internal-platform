@@ -7,8 +7,9 @@ The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.
 accepts first-attempt fresh HTTP/HTTPS installation, browser lifecycle and
 same-version/reboot retention on the reference Pi/Mac. The published installer
 creates CNI ownership configuration before K3s starts. No pre-created snippet,
-source helper or retry was used. Another physical client and administrator manual
-review remain separate; cross-version upgrades remain unsupported.
+source helper or retry was used. The remaining manual checklist was accepted in
+[the 2026-12-08 administrator record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
+Cross-version upgrades remain unsupported.
 
 A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and
 64-bit Raspberry Pi OS, or a supported systemd Linux server. The platform and

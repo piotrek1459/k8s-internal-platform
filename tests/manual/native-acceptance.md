@@ -5,7 +5,8 @@ Run against the exact published assets on the dedicated Pi. The
 accepts first-attempt fresh HTTP/HTTPS installation and normal Mac browser,
 reinstall/reboot retention with no separate source host preparation. The v0.1.14
 failed first attempt and conditional fault-injection results remain historical.
-An independent physical client and administrator manual review remain open.
+The remaining manual checklist was accepted in the
+[2026-12-08 administrator record](../experiments/2026-12-08-home-onboarding-acceptance.md).
 Containerized E2E cannot establish physical multicast, Mac trust UI, systemd or boot.
 
 ## Before mutation
@@ -27,9 +28,9 @@ over the published helper and report that as release acceptance.
 
 ## Required observations
 
-The checklist is a reusable template for a new run. Completed v0.1.15 outcomes
-are in the linked dated record; the current open gates are independent-client
-and administrator manual review.
+The checklist is a reusable template for a new run. Completed v0.1.15 native
+outcomes and the later administrator acceptance are in the linked dated records.
+Unchecked template items here do not reopen completed acceptance.
 
 - [ ] Fresh HTTP installation prints a working private IP URL and protected
   setup instructions; normal Mac browsing needs no SSH tunnel or hosts-file edit.

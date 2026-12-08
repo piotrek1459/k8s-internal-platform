@@ -1,10 +1,12 @@
 # LAN-first installation and browser onboarding — implementation plan
 
-Updated: 2026-12-07. Status: published v0.1.15 passed first-attempt fresh
+Updated: 2026-12-08. Status: published v0.1.15 passed first-attempt fresh
 HTTP/HTTPS Pi installation, normal Mac browser workflows and reinstall/reboot
 retention. The installer now creates the CNI ownership prerequisite itself.
 The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md) retains exact evidence and previous failed
-observations. Independent physical-client/manual review remains open in issue #16.
+observations. The remaining manual checklist was accepted in the
+[administrator acceptance](../tests/experiments/2026-12-08-home-onboarding-acceptance.md) on 2026-12-08, completing issue #16 for the
+recorded scope. The confirmation is administrator-reported, not a new agent run.
 [Implementation details](home-network.md) record the contracts replacing routine
 SSH/Kubernetes setup with installer-managed LAN access and browser app management.
 The reference is Raspberry Pi 5/ARM64 and a Mac on the same home LAN.
@@ -307,7 +309,7 @@ Native acceptance status:
   **Evidence:** v0.1.15 native UI and actual-response checks.
 - [x] Independent policy/application-origin/forwarded-header checks and bounded
   IPv4 listeners. **Scope:** v0.1.15 Mac requests and host probes use separate addresses;
-  another visitor device is still required below.
+  the separate remaining-checklist gate was accepted by administrator report below.
 - [x] Physical Mac/Pi managed-name conflict and original-name recovery, exact-SAN
   leaf renewal, issuer/expired-leaf rejection and discovery interruption/recovery
   without replacing app Pods. **Scope:** historical v0.1.14 controlled fixtures on
@@ -319,11 +321,13 @@ Native acceptance status:
 - [x] Record failures/deviations and clean only owned temporary fixtures/access.
   **Evidence:** the v0.1.14 and v0.1.15 native records; archive integrity is not
   restoration proof.
-- [ ] Another supported independent physical LAN client completes enrollment and
-  permitted/excluded access checks; record guest/VLAN limitations.
-- [ ] Administrator completes the [manual scenario](../tests/manual/README.md),
-  reviews all remaining gates and decides issue #16 closure. No later feature work
-  starts until explicitly requested.
+- [x] Accept independent-client enrollment/access-policy checks within the remaining
+  checklist. **Evidence:** the 2026-12-08 administrator overall completion report;
+  additional device identities and raw traces were not supplied.
+- [x] Administrator accepts the [manual scenario](../tests/manual/README.md) and
+  final review on 2026-12-08. **Evidence:** the
+  [acceptance record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md),
+  completing issue #16. Future feature scope is selected separately.
 
 The original M0–M4 core baseline remains complete. Full M7 and M6 public exposure
 are separate scope; green source tests do not waive native/manual gates.

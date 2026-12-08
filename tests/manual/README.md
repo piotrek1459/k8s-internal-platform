@@ -8,8 +8,10 @@ neither Docker on the Pi nor Kubernetes/SSH commands.
 passed first-attempt published HTTP/HTTPS Pi installation and normal Mac browser,
 lifecycle and retention checks. The installer provisions CNI ownership itself.
 The earlier failed v0.1.14 result remains in its historical report. This procedure
-is the administrator's separate manual review; an automated pass does not fill
-its result table or independent-device observations.
+is reusable for later manual runs. The remaining v0.1.15 checklist was accepted
+in [the 2026-12-08 administrator record](../experiments/2026-12-08-home-onboarding-acceptance.md).
+Its overall confirmation is reported evidence; an automated pass alone does not
+fill the result table or establish independent-device observations.
 
 ## 1. Select the starting point
 
@@ -284,6 +286,10 @@ saved details URL. Full API examples are in the [API reference](../../docs/user/
 
 ## 12. Record and review
 
+The table is a template for a new run. The completed v0.1.15 acceptance is in the
+[dated administrator record](../experiments/2026-12-08-home-onboarding-acceptance.md);
+blank cells here are not outstanding project tasks.
+
 | Check | Pass / Fail / Not run | Evidence / error |
 | --- | --- | --- |
 | First fresh installation, if applicable | | |
@@ -300,11 +306,11 @@ saved details URL. Full API examples are in the [API reference](../../docs/user/
 
 Attach release/source, profile, client versions, image digests, original URL and
 sanitized errors. Retain the failed first observation even if a retry succeeds.
-[Issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) remains
-open for the independent physical-client checks and administrator's manual review;
-the corrective published fresh gate passed in v0.1.15. The original M0–M4 baseline
-is complete; full M7, public exposure, app volumes and verified restoration retain
-separate scope.
+[Issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) records
+completed native acceptance and the administrator's overall manual confirmation
+on 2026-12-08. The original M0–M4 baseline and additional LAN follow-up are complete
+for that scope; full M7, public exposure, app volumes and verified restoration
+remain separate work.
 
 Fault injection and native recovery commands remain in the separate
 [operator runbook](native-acceptance.md).
