@@ -18,8 +18,9 @@ Internal Services and loopback development forwarding remain supported. The
 
 The diagrams and responsibility tables below describe the target architecture.
 The restricted private listener and stateless recovery have native acceptance.
-New application volumes have source implementation in M5 increment A; their
-published native acceptance remains pending. Public hosting, retained-volume
+New application volumes are published in v0.1.16 (M5 increment A); automated
+Pi validation passed and administrator manual acceptance remains pending.
+Public hosting, retained-volume
 management, verified backup restoration, cross-version
 upgrades, high availability and extended monitoring remain separate requirements.
 

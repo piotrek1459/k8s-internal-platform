@@ -33,7 +33,9 @@ uses exact SAN certificates and per-device CA trust; HTTP explicitly exposes the
 plaintext consequence. [Home networking](home-network.md) defines current ownership,
 Host/Origin/cookie isolation and gateway acknowledgement. Kubernetes NetworkPolicy
 is a separate capability from these gateway source policies; its earlier roadmap
-status is unchanged. Published native acceptance of the home profiles is pending.
+status is unchanged. Both published v0.1.15 home profiles passed native acceptance;
+the remaining manual checklist was accepted in the
+[2026-12-08 administrator record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
 
 ## Networking: LAN first, public access later
 

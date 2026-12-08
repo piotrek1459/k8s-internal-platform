@@ -1,0 +1,24 @@
+{
+  "allPodsReady": true,
+  "podCount": 6,
+  "activeApplications": [
+    "m5-native-demo"
+  ],
+  "counts": {
+    "administrators": 1,
+    "applications": 3,
+    "revisions": 21,
+    "operations": 21,
+    "secrets": 0,
+    "registry_credentials": 0,
+    "volumes": 2
+  },
+  "nonterminalOperations": 0,
+  "liveTestSessions": 0,
+  "applicationClaims": 2,
+  "deletedVolumeAssociationReleased": true,
+  "formerAssociationRetained": true,
+  "runningPlatformImage": [
+    "platform.local/platform-broker@sha256:544948250dba59ac825cc5178b9fd586c7cc42b65c45058263a97475eccc3935"
+  ]
+}

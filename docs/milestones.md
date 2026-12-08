@@ -49,7 +49,7 @@ Older dated reports remain evidence only for their recorded source and scope.
 | M3 | Released setup/auth/forms/history/Secret and credential management/logs/events; source queued/running refresh, native v0.1.7 Secret cleanup/retry and v0.1.8 LAN HTTPS/browser/URL acceptance. | Complete for the original core scope. Additional browser onboarding/automatic URLs are accepted through v0.1.15 and the 2026-12-08 administrator report. |
 | M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | Complete for the original core scope through v0.1.12; additional onboarding/native acceptance and administrator-reported manual review are complete below. |
 | Additional LAN UX | Published v0.1.15 first fresh profiles, native browser/retention evidence and 2026-12-08 administrator-reported manual acceptance. | Complete for the recorded reference scope; issue #16 accepted. |
-| M5 | Platform metadata persistence already belongs to the completed core; SQLite/upload reference and implementation plan are specified. | Increment A is implemented in source; published native acceptance remains pending. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) tracks 12 acceptance criteria across persistent deployment, retained volumes and verified backup/restore. |
+| M5 | Platform metadata persistence already belongs to the completed core; SQLite/upload reference and implementation plan are specified. | Increment A passed published v0.1.16 automated Pi validation; administrator manual acceptance remains pending. B/C have not started. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) tracks 12 acceptance criteria across persistent deployment, retained volumes and verified backup/restore. |
 | M6 | Private LAN routes and source policies are implemented. | Planned: a selected public access mode, public TLS and external isolation checks. |
 | M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance. | Partial: native AMD64, supported upgrade/recovery, machine tokens and private-path CI example remain. |
 | M8 | The core M4 resource/system evaluation is complete. | Planned: the full observability profile and evaluation of the extensions. |
@@ -248,9 +248,9 @@ The [implementation plan](m5-implementation-plan.md) specifies the confirmed
 SQLite/upload fixture, storage/recovery contract and increments A/B/C. Live
 per-criterion status and PR/release/native evidence are maintained in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
-Increment A implements persistent deployment in source; published native acceptance
-is pending. The high-level
-checklist below remains open until its corresponding acceptance is recorded.
+Increment A passed [v0.1.16 automated native validation](../tests/experiments/2026-12-08-v0.1.16-native.md).
+Administrator manual acceptance remains pending. The high-level checklist below
+records verified A behavior and leaves remaining B/C criteria open.
 
 **Risk and completion boundary:** moderate to high risk due to potential data
 loss. Completion requires data preservation through replacement and reboot,
@@ -261,8 +261,8 @@ cross-version platform upgrades remain M7 and are not enabled implicitly.
 
 **Tasks:**
 
-- [ ] The persistent profile supports one PVC and mount path, with the PVC managed outside the workload release. **Acceptance:** data survives application replacement and host reboot.
-- [ ] Persistent applications use the specified single-instance update policy. **Acceptance:** replicas zero and one are supported, values above one are rejected, and expected update downtime is documented.
+- [x] The persistent profile supports one PVC and mount path, with the PVC managed outside the workload release. **Acceptance:** data survives application replacement and host reboot.
+- [x] Persistent applications use the specified single-instance update policy. **Acceptance:** replicas zero and one are supported, values above one are rejected, and expected update downtime is documented.
 - [ ] Application deletion preserves associated volumes and history. **Acceptance:** the workload and routes are removed while the retained volume remains visible with its previous association.
 - [ ] `storage.existingVolumeId` supports explicit reuse with ownership, class, and mount validation. **Acceptance:** an in-use volume cannot be attached to another application.
 - [ ] Volume deletion is separate, confirmed, and subject to an in-use check. **Acceptance:** deletion of an attached volume is refused.

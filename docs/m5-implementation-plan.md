@@ -1,7 +1,9 @@
 # M5 — Application persistence and verified recovery
 
-Updated: 2026-12-08. Status: increment A is implemented in source; published
-release/native acceptance is pending. Increments B/C have not started. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
+Updated: 2026-12-08. Increment A is published in v0.1.16. Release CI, asset
+verification and automated Pi validation passed; administrator manual acceptance
+is pending. B/C have not started.
+[Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.
 
@@ -49,7 +51,8 @@ One application may reference one platform-managed PVC in `platform-apps`, at on
 clean absolute container path, using the tested K3s `local-path` class. Initial
 examples are `{"size":"1Gi","mountPath":"/data"}` for new storage and
 `{"existingVolumeId":"vol_01","mountPath":"/data"}` for explicit reuse.
-These are planned inputs, not currently accepted requests.
+The new-volume form is available in v0.1.16. Explicit reuse remains planned for
+increment B and currently returns 422.
 
 - New and existing-volume forms are mutually exclusive. Quantities must be
   positive and valid; unknown fields, host paths and system mount targets such
