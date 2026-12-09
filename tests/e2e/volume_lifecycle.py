@@ -101,7 +101,7 @@ def api_lifecycle(e):
         refused, _ = e.client.mutate('POST', '/apps', reuse_body(refs['persistence-v1'], volume), terminal='needs_attention')
         refused_app = refused['applicationId']; active.add(refused_app)
         assert not e.resource('deployments', refused_app)
-        e.kubectl('-n', 'platform-apps', 'delete', 'deployment', standby)
+        e.kubectl('-n', 'platform-apps', 'delete', 'deployment', standby, '--cascade=foreground')
         e.delete(refused_app); active.remove(refused_app)
         volume = wait_state(e, volume['id'], 'retained')
 
