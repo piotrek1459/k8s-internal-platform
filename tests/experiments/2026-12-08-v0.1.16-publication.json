@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-08",
+  "release": "v0.1.16",
+  "source": "c1b4a858f46be21f7cecb4c45351bbd0b50de830",
+  "releaseCI": {
+    "source": "c1b4a858f46be21f7cecb4c45351bbd0b50de830",
+    "run": 48111192570,
+    "tests": 33,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "artifactID": 16196012646,
+    "artifactSHA256": "a96c29823ab57d88f22498058987ad6f8bef06c5782d78ab14a2692fe9879f29"
+  },
+  "publishedAssetSHA256": {
+    "INSTALL.md": "4d0d4ac396ff6d28f0cb8ab0d9180388f513a71e984e504ea821908730ee1b12",
+    "install.sh": "5168b5fa151bb6453cfeeef1c519c0504053c2e90ac308d9d3702128ca142398",
+    "platform-v0.1.16-linux-amd64.tar.gz": "11c2891551c5ada2dec828820f34567d53a2d9a255b267bb7ca1d3a79e06fb78",
+    "platform-v0.1.16-linux-arm64.tar.gz": "a83cb8644fed67fd769345cd0254a09f340d86b6bc6cfc4a5f58f097fd02db79",
+    "release.json": "27452e5871da3a34c56faa266ad7afdf284b7603dc36eb4a2e265e3be9e46b01",
+    "SHA256SUMS": "c125ffb176d8d6330c310facad946e84872fef03488a5e753f46944c6a2c87e5"
+  },
+  "bundleValidation": {
+    "architectures": [
+      "arm64",
+      "amd64"
+    ],
+    "regularMembersPerBundle": 10,
+    "imagesPerBundle": 6,
+    "nativeImageArchitectureVersionAndBlobHashes": "passed"
+  },
+  "piInventory": {
+    "installedVersion": "0.1.15",
+    "profile": "home-https",
+    "activeApplications": [
+      "lan-demo"
+    ],
+    "counts": {
+      "administrators": 1,
+      "applications": 3,
+      "revisions": 17,
+      "operations": 17,
+      "secrets": 0,
+      "registry_credentials": 0,
+      "volumes": 0
+    },
+    "applicationDataClaims": 0,
+    "nonterminalOperations": 0
+  },
+  "crossVersionPreflight": {
+    "exit": 1,
+    "expected": "Existing-version guard refuses replacement; no platform mutations."
+  },
+  "nativeAcceptance": {
+    "status": "pending",
+    "reason": "Fresh test installation requires reset approval or separate SD/host.",
+    "resetPerformed": false,
+    "rebootPerformed": false
+  },
+  "increments": {
+    "A": "published; native/manual acceptance pending",
+    "B": "not started",
+    "C": "not started"
+  },
+  "inspectionPhase": "Before the approved archive/reset",
+  "subsequentNativeReport": "2026-12-08-v0.1.16-native.json"
+}

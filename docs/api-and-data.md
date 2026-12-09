@@ -16,8 +16,11 @@ exposure and an anonymous local registry. Home profiles add generated LAN URLs,
 protected setup and network policy/status APIs. [Implementation status](status.md)
 distinguishes completed core validation from additional source/release/native gates.
 
-The requirements below include planned behavior. Application storage, production
-public routing, automation tokens and a durable searchable log archive are not available.
+The requirements below include planned behavior. New application storage is
+published in v0.1.16 with automated Pi acceptance; administrator manual acceptance
+remains pending. Retained-volume management,
+backup/restore, production public routing, automation tokens and a durable
+searchable log archive remain unavailable.
 The endpoint table identifies the implemented subset; executable current commands
 are in the [API walkthrough](user/api-reference.md).
 
@@ -139,8 +142,9 @@ Applications sharing local files, in-memory sessions, or background task ownersh
 need an application-level scaling design. The UI must not imply that any image
 can safely run with several copies.
 
-New-volume application persistence is implemented in source increment A; published
-native acceptance remains pending. Retained-volume reuse/erasure and coordinated
+New-volume application persistence is published in v0.1.16 (increment A);
+automated Pi acceptance passed and manual acceptance remains pending.
+Retained-volume reuse/erasure and coordinated
 backup/restore are still planned. The
 [M5 implementation plan](m5-implementation-plan.md) and
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) define
@@ -197,7 +201,7 @@ and storage design.
 | Audit event | Actor, action, target, time, outcome, request/operation ID, safe configuration diff. |
 | Registry credential metadata | ID, registry, label, username and Kubernetes Secret reference. Passwords remain in Kubernetes; inspection and guarded usage are implemented. Creation does not claim credential verification. |
 | Secret metadata | Owner, name/key metadata, immutable Kubernetes Secret reference/version and durable deletion reservation; no plaintext value. |
-| Volume (planned) | The schema has a placeholder table; application PVC/mount/retention APIs are not implemented. |
+| Volume | Persisted creation intent, app association, requested size/mount, PVC/PV identity and retained state. v0.1.16 supports new volumes through app APIs; list/reuse/erasure APIs remain increment B. |
 | Settings (planned API) | A placeholder schema table exists; no settings endpoints are registered. |
 
 Audit data answers **who requested what and when**. Operation history records
@@ -373,7 +377,7 @@ resolved `image@sha256:...` reference. The actual execution digest is displayed
 after the worker freezes it. Only initial creation, a changed image selection, or an explicit
 request to resolve that image again can select a new digest.
 
-For source increment A, `storage` accepts a new-volume specification such
+In v0.1.16 (increment A), `storage` accepts a new-volume specification such
 as `{"size":"1Gi","mountPath":"/data"}`. A future reuse specification is
 `{"existingVolumeId":"vol_01","mountPath":"/data"}`. The server rejects both
 forms being supplied together. Increment A accepts the new-volume form;

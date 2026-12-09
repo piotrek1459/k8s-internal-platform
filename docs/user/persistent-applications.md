@@ -1,11 +1,19 @@
 # Persistent applications — M5 increment A
 
-Status: implemented in source; published release/Pi acceptance is pending.
-This procedure requires a release containing M5 increment A. Published v0.1.15
-predates it. The installer still refuses cross-version updates; validation uses
-an isolated fresh installation or an explicitly approved test-only reset.
+Status: published v0.1.16 passed automated Pi validation; administrator manual
+acceptance remains pending. The
+[publication record](../../tests/experiments/2026-12-08-v0.1.16-publication.md)
+verifies release CI/assets. The
+[native record](../../tests/experiments/2026-12-08-v0.1.16-native.md)
+records actual data retention, guarded recovery, same-version rerun and reboot.
+v0.1.15 predates application storage. Cross-version updates remain unsupported;
+validation uses an isolated fresh installation or an explicitly approved test reset.
 The [M5 tracker](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
-records actual release and native results.
+records the verified A criteria and remaining manual/B/C results.
+
+The [release-specific manual walkthrough](../../tests/manual/m5-persistence.md)
+provides the reference Pi URL, exact bundled image references and click-by-click
+acceptance steps. Record actual results separately.
 
 ## Obtain the reference images
 

@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-08",
+  "release": "v0.1.16",
+  "runtimeCommit": "c1b4a858f46be21f7cecb4c45351bbd0b50de830",
+  "acceptanceScope": "M5 A automated published-asset ARM64 native validation; administrator manual acceptance pending",
+  "releaseCI": {
+    "source": "c1b4a858f46be21f7cecb4c45351bbd0b50de830",
+    "run": 48111192570,
+    "tests": 33,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "artifactID": 16196012646,
+    "artifactSHA256": "a96c29823ab57d88f22498058987ad6f8bef06c5782d78ab14a2692fe9879f29"
+  },
+  "publishedAssetSHA256": {
+    "INSTALL.md": "4d0d4ac396ff6d28f0cb8ab0d9180388f513a71e984e504ea821908730ee1b12",
+    "install.sh": "5168b5fa151bb6453cfeeef1c519c0504053c2e90ac308d9d3702128ca142398",
+    "platform-v0.1.16-linux-amd64.tar.gz": "11c2891551c5ada2dec828820f34567d53a2d9a255b267bb7ca1d3a79e06fb78",
+    "platform-v0.1.16-linux-arm64.tar.gz": "a83cb8644fed67fd769345cd0254a09f340d86b6bc6cfc4a5f58f097fd02db79",
+    "release.json": "27452e5871da3a34c56faa266ad7afdf284b7603dc36eb4a2e265e3be9e46b01",
+    "SHA256SUMS": "c125ffb176d8d6330c310facad946e84872fef03488a5e753f46944c6a2c87e5"
+  },
+  "environment": {
+    "hardware": {
+      "model": "Raspberry Pi 5 Model B Rev 1.1",
+      "memoryKiB": "8255680"
+    },
+    "node": {
+      "architecture": "arm64",
+      "operatingSystem": "linux",
+      "osImage": "Debian GNU/Linux 13 (trixie)",
+      "kernelVersion": "6.18.60+rpt-rpi-2712",
+      "kubeletVersion": "v1.36.5+k3s1",
+      "containerRuntimeVersion": "containerd://2.3.4-k3s1.36"
+    },
+    "freeDiskKiBAtCollection": 16825220,
+    "browser": "156.0.8078.4",
+    "normalMDNS": true,
+    "certificateIgnoreFlags": false,
+    "resolverOverrides": false
+  },
+  "installation": {
+    "version": "0.1.16",
+    "profile": "home-https",
+    "firstAttempt": true,
+    "exit": 0,
+    "elapsedSeconds": 132.661,
+    "freshPreflightExit": 0,
+    "preflightCreatedHostPrerequisites": false,
+    "publishedAssetsUnmodified": true
+  },
+  "approvedOldStateArchive": {
+    "bytes": 525628431,
+    "SHA256": "4ebe77e8e424b96534afdb93dffd9f844554dd7c154c96fb023ff6ae2769bd87",
+    "writersStoppedAndFileOwnersAbsent": true,
+    "gzipIntegrityVerified": true,
+    "rootPrivate": true,
+    "restorationTested": false
+  },
+  "publishedImageAndHelperVerified": true,
+  "CAFingerprint": "56f0dc2ed8a7f2d45f18ede1f1166b7812da7decfa4d841b7e8a8ad5500669e1",
+  "browser": {
+    "passed": true,
+    "browserVersion": "156.0.8078.4",
+    "normalMDNS": true,
+    "normalTLS": true,
+    "launchArgs": [
+      "--no-proxy-server"
+    ],
+    "certificateIgnoreFlags": false,
+    "resolverOverrides": false,
+    "cookieIsolation": true,
+    "invalidSetupRejected": true,
+    "imagePreviewRequests": 0,
+    "applicationId": "app_abdfbf951ec67cb1"
+  },
+  "apiLifecycle": {
+    "passed": true,
+    "negativeCases": 8,
+    "independentDatabases": 2,
+    "initialZeroReplicasPendingToBound": true,
+    "exactIdempotentReplay": true,
+    "persistentReplicaPolicy": [
+      0,
+      1
+    ],
+    "rejectedAboveOne": true,
+    "restartReapplyUpdateRollbackDataRetained": true,
+    "codeRollbackReversesData": false
+  },
+  "unhealthyUpdate": {
+    "operationId": "op_adce3b3302f0ad01",
+    "state": "failed",
+    "stage": "restored",
+    "elapsedSeconds": 361.819,
+    "lastSuccessfulRevision": "rev_311b581e841ec45b",
+    "dataVerified": true,
+    "identityVerified": true,
+    "timingMeaning": "Full submitted workflow plus client/content/identity verification; not isolated restoration latency or an M4 benchmark comparison."
+  },
+  "ownershipRecovery": {
+    "passed": true,
+    "blockedOperation": "op_c614801a1161e0c7",
+    "sameOperationRecovered": true,
+    "identityRetained": true,
+    "dataVerified": true
+  },
+  "brokerReplacement": {
+    "oldPodUIDs": [
+      "49971175-4996-4a14-b1cb-0bb6c19b2360"
+    ],
+    "newPodUIDs": [
+      "9a3a9d46-b9c1-4399-a3da-b6d2be25817a"
+    ],
+    "savedSessionRetained": true,
+    "blockedOperationRetained": true,
+    "appObservations": 1,
+    "appSuccesses": 1
+  },
+  "brokerSamplingLimit": "One successful app-state sample during the controlled replacement window plus full dataset verification afterward; this does not establish uninterrupted availability or a sampled management outage.",
+  "sameVersionRerun": {
+    "passed": true,
+    "rerunAndVerificationSeconds": 53.295,
+    "CAInstallationSessionRevisionAndDataRetained": true,
+    "timingIncludesPostVerification": true
+  },
+  "reboot": {
+    "actualBootChanged": true,
+    "applicationFirstSuccessfulProbeStartedSeconds": 64.337,
+    "applicationResponseCompletionUpperBoundSeconds": 74.594,
+    "managementVerifiedResponseSeconds": 74.594,
+    "recoveredBeforeSSHReconnectOrManualStartup": true,
+    "collectorLimitation": "Application completion was not timestamped separately; its successful probe start and the later management response bound that completion. These are finite observations, not availability guarantees."
+  },
+  "retainedAfterDelete": {
+    "passed": true,
+    "applicationId": "app_430893763b7fa00c",
+    "operationId": "op_a39fb893a5853116",
+    "claimUID": "edcc50b9-cda3-498f-bc22-17f3ef9da4a1",
+    "state": "retained",
+    "noConsumers": true,
+    "noWorkloadOrRoute": true,
+    "readonlyOwnedDataInspection": {
+      "integrity": "ok",
+      "rows": [
+        "independent second database"
+      ],
+      "fileSHA256": "d2572f1d872e769b325659fd65847c395360bdd16187262418beb071449a993b",
+      "bytes": 51
+    }
+  },
+  "statelessCompatibility": {
+    "passed": true,
+    "applicationId": "app_470ee9d2b5de65f0",
+    "nullStorage": true,
+    "replicas": [
+      2,
+      0,
+      2
+    ],
+    "actualHTTP": true,
+    "noNewPVCs": true
+  },
+  "finalState": {
+    "activeReferenceApplication": "app_abdfbf951ec67cb1",
+    "referenceURL": "https://app-m5-native-demo-kip-542b5d2999d4.local:8443/",
+    "databaseIntegrity": "ok",
+    "recordCount": 2,
+    "files": [
+      {
+        "name": "after-update.txt",
+        "sha256": "f39a18265255696a13dcae8884061b15b9b5f0f062d875a5185d3abeb842f81a"
+      },
+      {
+        "name": "native-fixture.bin",
+        "sha256": "56b1d5c48b529238704aedbb057cf2cbb44446ed84faf7b919cc70cb6cadebdc"
+      }
+    ],
+    "applicationPVCs": 2,
+    "testBrowserAndAPISessionsRevoked": true,
+    "separateRetainedClaimRemainsForB": true
+  },
+  "privateHarnessFailedObservations": [
+    {
+      "file": "browser.log",
+      "SHA256": "6377869ceac393d1da43c5a86e3adef3751abf5e9927b412aae5e5eafa33d655",
+      "observation": "Enrollment assertion expired at the private harness default 5-second budget; original failure retained.",
+      "publishedRuntimeChanged": false
+    },
+    {
+      "file": "browser-attempt2.log",
+      "SHA256": "ea7e474ce0e8114d977235054d19fe8da16379e7eefc991fec0a2ebf0eebef70",
+      "observation": "Private locator required exact Next while the published button is Next arrow; setup had already succeeded.",
+      "publishedRuntimeChanged": false
+    },
+    {
+      "file": "finish-launch-failure.log",
+      "SHA256": "0fe874ee5a103685268738ac3a311f5ee0aa309b8ada918c54890434c96abc7f",
+      "observation": "First post-reboot harness launch used an interpreter without Playwright; no remote action occurred.",
+      "publishedRuntimeChanged": false
+    },
+    {
+      "file": "finish-response-selector-failure.log",
+      "SHA256": "ca8c0a4280c1f392e735d3ba33e13d15278c158810da7aeeeef2e8000085a6a4",
+      "observation": "Private listener expected the app path instead of its restart subpath. The later run used the correct listener and verified data after the actual operation.",
+      "publishedRuntimeChanged": false
+    },
+    {
+      "file": "orphan-session-maintenance-first-attempt.log",
+      "SHA256": "e774521a8ac03d8d197132fd5a77a1b269faf95d48ff820108ba9e489a6bdf8d",
+      "observation": "Private orphan-session cleanup stopped the broker, then opening SQLite after dropping file identity failed. Subsequent scoped operator maintenance revoked the one test session, preserved file ownership, verified integrity and restored readiness.",
+      "publishedRuntimeChanged": false
+    }
+  ],
+  "manualAcceptance": "pending; use tests/manual/m5-persistence.md",
+  "remainingScope": {
+    "B": "not started",
+    "C": "not started",
+    "nativeAMD64": "not accepted",
+    "crossVersionUpgrade": "unsupported",
+    "archiveRestore": "not tested"
+  },
+  "artifacts": {
+    "native-steps.json.gz": {
+      "SHA256": "368036b00d2c62c89650446d71c60d80bca16d64359e5a330a2664f2dae668c7",
+      "expandedSHA256": "24e1b3cb9f21357c2ac1bdeea792d954f8ebdb8528c9d99384582f25103e3864",
+      "bytes": 836
+    },
+    "negative-inputs.json.gz": {
+      "SHA256": "5a3aeab4d1b63d12ae53f65fc480516950fb2caa358d1ffc37f2392f54fb024a",
+      "expandedSHA256": "10d3e66bcc3b46d8e88e2bc022de860e0d5510ed9951e24001795bade4e6bb2a",
+      "bytes": 200
+    },
+    "broker-app-observations.json.gz": {
+      "SHA256": "2097450c347a9493cf2eebe4f0a87be73d0ed8c00fe106a81f788ebd2914929a",
+      "expandedSHA256": "7931ae4914c03db6e3793841e68bc42fae11d5b3da30368f13ed13e70e85c84d",
+      "bytes": 86
+    },
+    "reboot-observations.json.gz": {
+      "SHA256": "316441371b5a085f4300f7d4a17a3de66b3d23c2fb75a599cbdbcf49bd190a33",
+      "expandedSHA256": "a928c068764dd1d8d27e6f0deb249a10a4e989486fa0206fa71c368c8abc4839",
+      "bytes": 198
+    },
+    "broker-rbac-checks.json.gz": {
+      "SHA256": "86a887582204cc06eadbae8328a6b95011544c23e9296821a6082a0d981c3ea1",
+      "expandedSHA256": "9b18d6b85b3b17964dd226c8643be6d04481866cf74fa8ca5663f228c76fefdb",
+      "bytes": 179
+    },
+    "retained-after-delete.json.gz": {
+      "SHA256": "14cb7326a411246be428bfb3e6e5b5a101f5f66ddfe01816ef8332ba51387960",
+      "expandedSHA256": "8772bcc583ee9d218260c1773649d959ac2a3215648e1908129fbae0f2293b86",
+      "bytes": 317
+    },
+    "stateless-compatibility.json.gz": {
+      "SHA256": "7d5c6de0532cce17a9722d4f6dd42aa1bbdb9ee95a61480493ae7cab6865e3be",
+      "expandedSHA256": "e072d027c4ac4b64a2ca95fb83b011bb4cad00b2dc3ba186ef55fbebe30578da",
+      "bytes": 137
+    },
+    "unhealthy-restoration.json.gz": {
+      "SHA256": "86013f4251678b876f2f07eda6483a714c5bbeed617c1f1659b3e6ffd905c842",
+      "expandedSHA256": "b50520a27c6893c66518b3b5793848b26bffa9948deac0ae92f5b630831af4e2",
+      "bytes": 171
+    },
+    "final-platform-browser.png": {
+      "SHA256": "8a0111db4a052faf9f7dfd55bbf618e7a839e6462fcab9f4a1e3b0a9ccfec568",
+      "bytes": 90106
+    },
+    "final-app-browser.png": {
+      "SHA256": "d32e53debe309aefce03b46b3c2406a6e0c4b9171e6f855ebeac2f9abfb44992",
+      "bytes": 57994
+    },
+    "release-e2e-junit.xml": {
+      "SHA256": "b54003e3e0859efd47eeb57c8cc2c35297985fae174c9b61c76088b652406883",
+      "bytes": 3151
+    },
+    "orphan-session-maintenance.json": {
+      "SHA256": "145cdf9ec446be9f72ae8f8d8ddd04d494f1210d707b37507cca1cd05dbfd7d1",
+      "bytes": 223
+    },
+    "final-audit.json": {
+      "SHA256": "4f896f22c75d3e8a73504851aaa24fb6d571be60d2af484d0171e42fbf14b370",
+      "bytes": 575
+    },
+    "final-data-audit.json": {
+      "SHA256": "f2669f08946a674faad51cf053769ff3714c398d0f944760ffc50f09b8e70081",
+      "bytes": 154
+    }
+  },
+  "testStateCleanup": {
+    "revokedOwnedOrphanSessions": 1,
+    "administratorIdentityVerified": true,
+    "writerStoppedBeforeMaintenance": true,
+    "transactionUsedRootWithFileOwnershipRestored": true,
+    "metadataIntegrity": "ok",
+    "brokerReadyRestored": true,
+    "scope": "One orphaned private test session; operator maintenance only, not a published runtime feature or user prerequisite."
+  },
+  "finalAudit": {
+    "allPodsReady": true,
+    "podCount": 6,
+    "activeApplications": [
+      "m5-native-demo"
+    ],
+    "counts": {
+      "administrators": 1,
+      "applications": 3,
+      "revisions": 21,
+      "operations": 21,
+      "secrets": 0,
+      "registry_credentials": 0,
+      "volumes": 2
+    },
+    "nonterminalOperations": 0,
+    "liveTestSessions": 0,
+    "applicationClaims": 2,
+    "deletedVolumeAssociationReleased": true,
+    "formerAssociationRetained": true,
+    "runningPlatformImage": [
+      "platform.local/platform-broker@sha256:544948250dba59ac825cc5178b9fd586c7cc42b65c45058263a97475eccc3935"
+    ]
+  },
+  "postCleanupDataAudit": {
+    "normalTLS": true,
+    "exactReferenceStateRetainedAfterSessionCleanup": true,
+    "actualFileDownloadsVerified": 2,
+    "records": 2,
+    "integrity": "ok"
+  }
+}

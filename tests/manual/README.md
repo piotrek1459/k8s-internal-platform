@@ -1,5 +1,9 @@
 # Manual E2E: installation to a working LAN application
 
+Application-data extension: the [M5 A SQLite/upload walkthrough](m5-persistence.md)
+provides the release image references and browser steps. Its manual outcome is
+recorded separately from this completed M0–M4/LAN baseline.
+
 Record functional outcomes as **Pass**, **Fail** or **Not run**. This is a browser
 walkthrough, not a timed usability study. Routine application management requires
 neither Docker on the Pi nor Kubernetes/SSH commands.

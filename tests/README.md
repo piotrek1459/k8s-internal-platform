@@ -226,6 +226,13 @@ commands, image references, UI actions and a reusable result table. The
 completes the remaining manual checklist in issue #16. It records an overall
 operator report; per-step device details and new traces were not supplied.
 
+The [v0.1.16 M5 A native record](experiments/2026-12-08-v0.1.16-native.md)
+records published-image SQLite/file retention across lifecycle changes, guarded
+recovery, same-version reinstall and actual reboot, plus retained deletion and
+stateless compatibility. Release E2E passed 33 cases without failures or skips.
+The [M5 browser walkthrough](manual/m5-persistence.md) is the pending administrator
+acceptance gate; retained-volume management and backup/restore remain separate.
+
 ## Historical reports
 
 The [2026-12-06 home-onboarding source record](experiments/2026-12-06-home-onboarding-source.md)
