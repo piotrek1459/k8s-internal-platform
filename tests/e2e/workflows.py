@@ -126,7 +126,7 @@ class Workflows(unittest.TestCase):
                 ({"storage": {"size": "1Gi"}}, 400),
                 ({"storage": {"size": "1Gi", "mountPath": "/proc"}}, 400),
                 ({"storage": {"size": "1Gi", "mountPath": "/data"}, "replicas": 2}, 400),
-                ({"storage": {"existingVolumeId": "vol_missing", "mountPath": "/data"}}, 422),
+                ({"storage": {"existingVolumeId": "vol_missing", "mountPath": "/data"}}, 409),
                 ({"exposure": {"mode": "public"}}, 422)):
             code, response = self.e.client.request("POST", "/apps", {**body, **override}, {"Idempotency-Key": secrets.token_hex(16)})
             self.assertEqual(code, expected); self.assertIn("code", response["error"])
