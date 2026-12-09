@@ -146,6 +146,7 @@ func run(ctx context.Context, logger *slog.Logger) error {
 	// worker and wire its wake into the API.
 	var worker *operations.Worker
 	var observer *operations.Observer
+	var storageService *volumes.Service
 	if clusterClient != nil {
 		cfg.Cluster = clusterClient
 		cfg.Secrets = clusterClient
@@ -163,7 +164,8 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		helmAdapter.WithRestorationPreparer(clusterClient.PrepareRestoration)
 		helmAdapter.WithMutationGuard(clusterClient.GuardMutation)
 		cfg.Diagnostics = diagnostics.New(st, clusterClient, helmAdapter)
-		storageService := &volumes.Service{Store: st, Cluster: clusterClient}
+		storageService = &volumes.Service{Store: st, Cluster: clusterClient}
+		cfg.Volumes = st
 		worker = operations.NewWorker(st, helmAdapter, clusterClient, inspector, platform.SystemClock{}, logger).WithStorage(storageService)
 		observer = operations.NewObserver(st, clusterClient, platform.SystemClock{}, logger)
 
@@ -201,6 +203,9 @@ func run(ctx context.Context, logger *slog.Logger) error {
 	if observer != nil {
 		go observer.Run(ctx)
 		logger.Info("observer_started")
+	}
+	if storageService != nil {
+		go storageService.RunDeletions(ctx, logger)
 	}
 
 	result := make(chan error, 1)

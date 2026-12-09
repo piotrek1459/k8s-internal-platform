@@ -41,6 +41,7 @@ type Config struct {
 	Diagnostics           platform.ApplicationDiagnostics
 	HomeCAFile            string
 	Network               platform.NetworkControl
+	Volumes               platform.VolumeLifecycleStore
 	Version               string // reported by GET /api/v1/system
 }
 
@@ -70,6 +71,7 @@ func NewRouter(cfg Config) *Router {
 	r.registerSystem()
 	r.registerNetwork()
 	r.registerDiagnostics()
+	r.registerVolumes()
 	if cfg.Store != nil {
 		r.registerSecrets()
 		r.registerCredentials()

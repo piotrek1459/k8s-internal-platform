@@ -719,6 +719,14 @@ class Workflows(unittest.TestCase):
         from persistence import crash_provisioning
         crash_provisioning(self, after_create=True)
 
+    def test_65_retained_volume_api_and_reclamation(self):
+        from volume_lifecycle import api_lifecycle
+        api_lifecycle(self.e)
+
+    def test_66_retained_volume_browser(self):
+        from volume_lifecycle import browser_lifecycle
+        browser_lifecycle(self)
+
     def test_70_unhealthy_update_restores_previous_snapshot(self):
         self.e.record("Testing unhealthy rollout: the intentional Helm timeout can take five minutes")
         app = self.e.create("failed", "v2")

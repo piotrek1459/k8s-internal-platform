@@ -57,6 +57,10 @@ func (c *Client) EnsureClaim(ctx context.Context, v platform.Volume) (platform.C
 }
 
 func (c *Client) InspectClaim(ctx context.Context, v platform.Volume) (platform.ClaimObservation, error) {
+	return c.inspectClaim(ctx, v, false)
+}
+
+func (c *Client) inspectClaim(ctx context.Context, v platform.Volume, deleting bool) (platform.ClaimObservation, error) {
 	var o platform.ClaimObservation
 	if v.StorageClass != platform.ApplicationStorageClass {
 		return o, storageConflict("volume storage class is unsupported")
@@ -69,7 +73,7 @@ func (c *Client) InspectClaim(ctx context.Context, v platform.Volume) (platform.
 		return o, storageConflict("volume provisioner differs from the supported local-path profile")
 	}
 	pvc, err := c.cs.CoreV1().PersistentVolumeClaims(c.namespace).Get(ctx, v.PVCName, metav1.GetOptions{})
-	if apierrors.IsNotFound(err) && v.PVCUID == "" {
+	if apierrors.IsNotFound(err) && (v.PVCUID == "" || (deleting && v.DeletionSubmitted)) {
 		return o, nil
 	}
 	if apierrors.IsNotFound(err) {
@@ -80,7 +84,7 @@ func (c *Client) InspectClaim(ctx context.Context, v platform.Volume) (platform.
 	}
 	size, parseErr := resource.ParseQuantity(v.RequestedSize)
 	request := pvc.Spec.Resources.Requests[corev1.ResourceStorage]
-	if parseErr != nil || pvc.UID == "" || pvc.DeletionTimestamp != nil ||
+	if parseErr != nil || pvc.UID == "" || (!deleting && pvc.DeletionTimestamp != nil) ||
 		(v.PVCUID != "" && string(pvc.UID) != v.PVCUID) || pvc.Labels[volumeIDLabel] != v.ID ||
 		pvc.Labels["app.kubernetes.io/part-of"] != "k8s-internal-platform" ||
 		pvc.Labels["app.kubernetes.io/managed-by"] != "k8s-internal-platform" ||
@@ -101,9 +105,12 @@ func (c *Client) InspectClaim(ctx context.Context, v platform.Volume) (platform.
 			return o, storageUnavailable()
 		}
 		ref := pv.Spec.ClaimRef
-		if pv.UID == "" || pv.DeletionTimestamp != nil || ref == nil || ref.Namespace != c.namespace || ref.Name != v.PVCName || ref.UID != pvc.UID ||
+		if pv.UID == "" || (!deleting && pv.DeletionTimestamp != nil) || ref == nil || ref.Namespace != c.namespace || ref.Name != v.PVCName || ref.UID != pvc.UID ||
 			pv.Spec.StorageClassName != v.StorageClass || (v.PVUID != "" && (v.PVUID != string(pv.UID) || v.PVName != pv.Name)) {
 			return o, storageConflict("application volume binding identity differs")
+		}
+		if deleting && (pv.Spec.PersistentVolumeReclaimPolicy != corev1.PersistentVolumeReclaimDelete || pv.Annotations["pv.kubernetes.io/provisioned-by"] != "rancher.io/local-path") {
+			return o, storageConflict("volume reclamation requires the supported local-path Delete policy")
 		}
 		o.PVName = pv.Name
 		o.PVUID = string(pv.UID)
@@ -243,5 +250,5 @@ func (c *Client) VerifyVolumeUnused(ctx context.Context, v platform.Volume) erro
 	if busy {
 		return storageConflict("volume still has consumers")
 	}
-	return nil
+	return c.verifyNoVolumeControllers(ctx, v)
 }

@@ -71,7 +71,7 @@ func (s *Store) AcceptOperation(ctx context.Context, req platform.AcceptRequest)
 		}
 	}
 
-	if err := reserveApplicationVolume(ctx, tx, req, now); err != nil {
+	if err := reserveApplicationVolume(ctx, tx, &req, now); err != nil {
 		return platform.AcceptResult{}, err
 	}
 	if id := req.Revision.Spec.RegistryCredentialID; id != "" {

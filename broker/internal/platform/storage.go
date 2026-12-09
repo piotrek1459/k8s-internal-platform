@@ -32,6 +32,25 @@ type Volume struct {
 	StorageClass, RequestedSize, MountPath   string
 	AppID, FormerAppID, CreationNonce, State string
 	CreatedAt, ObservedAt                    time.Time
+	Version                                  int64
+	ApplicationHistory                       []string
+	DeletionSubmitted                        bool
+	DeletionMessage                          string
+}
+
+// VolumeLifecycleStore shares the acceptance database: attachment and deletion
+// reservations cannot both win. Deletion never invents an application operation.
+type VolumeLifecycleStore interface {
+	VolumeStore
+	ListVolumes(context.Context) ([]Volume, error)
+	BeginVolumeDeletion(context.Context, string, int64, string, string, string) (Volume, error)
+	MarkVolumeDeletionSubmitted(context.Context, string) error
+	RecordVolumeDeletion(context.Context, string, string, string) error
+}
+
+type VolumeReclaimer interface {
+	ObserveVolumeDeletion(context.Context, Volume) (ClaimObservation, error)
+	ReclaimVolume(context.Context, Volume) (bool, error)
 }
 
 type ClaimObservation struct {

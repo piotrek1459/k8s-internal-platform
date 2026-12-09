@@ -1,8 +1,8 @@
 # Management API contract for the Kubernetes application-deployment platform.
 #
 # This schema documents the implemented core/lifecycle API and credential
-# metadata, private network settings and bounded application diagnostics. Automation tokens, application
-# volumes and observability endpoints remain planned. Current implementation
+# metadata, private network settings, application volumes and bounded diagnostics.
+# Automation tokens, backup/restore and observability endpoints remain planned. Current implementation
 # remaining boundaries are recorded in docs/status.md; fixed contracts
 # are distinguished from planned features and host-specific acceptance.
 #
@@ -38,8 +38,91 @@ tags:
   - name: registry-credentials
   - name: diagnostics
   - name: network
+  - name: volumes
 
 paths:
+  /api/v1/volumes:
+    get:
+      tags: [volumes]
+      summary: List application volumes, retained data and deletion tombstones
+      responses:
+        "200":
+          description: Recorded volume metadata; no host paths, private intent tokens or file contents.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Volume" }
+        "401": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+
+  /api/v1/volumes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [volumes]
+      summary: Read volume identity, association history and durable deletion status
+      responses:
+        "200":
+          description: Last recorded observation, not a live filesystem or backup check.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Volume" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [volumes]
+      summary: Reserve confirmed volume deletion and asynchronously verify reclamation
+      description: >-
+        Requires X-Requested-With, the current volume version and confirmation
+        equal to the exact volume ID. Attached volumes, including stopped apps,
+        cannot be deleted. A durable reservation excludes reuse across process
+        replacement. Poll this resource until deleted or deletion_blocked.
+        A blocked result retains its reservation; resolve the conflict and retry
+        DELETE. A lost response can be replayed with the originally accepted
+        version and confirmation. No Idempotency-Key is required. Completion
+        means verified PVC/PV removal through the supported local-path Delete
+        policy, not forensic secure erasure. Tombstone/history remain readable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version, confirmation]
+              properties:
+                version: { type: integer, minimum: 1 }
+                confirmation: { type: string, minLength: 1 }
+      responses:
+        "202":
+          description: Deletion reserved; finalizers/reclamation may still be pending.
+          headers:
+            Location: { schema: { type: string }, description: Volume status URL. }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Volume" }
+        "200":
+          description: Replay of an already verified deletion.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Volume" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+
   /healthz:
     get:
       tags: [health]
@@ -926,12 +1009,21 @@ components:
               replicas: { maximum: 1 }
 
     NewApplicationStorage:
-      description: One separately managed local-path PVC; replicas must be zero or one. Null retains stateless behavior. Reuse and in-place storage changes are unavailable.
+      description: One separately managed local-path PVC; replicas must be zero or one. Null retains stateless behavior. Choose a new size or an exclusively detached existing volume. Reuse preserves size/class/mount and existing data. In-place changes remain unavailable.
       type: [object, "null"]
       additionalProperties: false
-      required: [size, mountPath]
+      required: [mountPath]
+      oneOf:
+        - type: "null"
+        - type: object
+          required: [size]
+          not: { required: [existingVolumeId] }
+        - type: object
+          required: [existingVolumeId]
+          not: { required: [size] }
       properties:
         size: { type: string, minLength: 1, maxLength: 32, examples: ["64Mi", "1Gi"], description: "Positive Kubernetes quantity; requested capacity is not an enforced filesystem quota." }
+        existingVolumeId: { type: string, maxLength: 128, pattern: "^vol_[a-zA-Z0-9_-]+$" }
         mountPath: { type: string, minLength: 2, maxLength: 255, description: "Clean absolute non-system path such as /data; configure the application to write there." }
 
     ApplicationStorage:
@@ -945,8 +1037,32 @@ components:
         storageClass: { type: string, enum: [local-path] }
         claimName: { type: string }
         claimUID: { type: string, description: "Empty until claim creation/discovery is recorded." }
-        state: { type: string, enum: [reserved, pending, bound, retained] }
+        state: { type: string, enum: [reserved, pending, bound, retained, deleting, deletion_blocked, deleted] }
         observedAt: { type: string, format: date-time }
+
+    Volume:
+      type: object
+      additionalProperties: false
+      required: [id, version, state, size, mountPath, storageClass, applicationId, formerApplicationId, applicationHistory, claimName, claimUID, pvName, pvUID, createdAt, observedAt, deletionMessage]
+      properties:
+        id: { type: string }
+        version: { type: integer, minimum: 1 }
+        state: { type: string, enum: [reserved, pending, bound, retained, deleting, deletion_blocked, deleted] }
+        size: { type: string, description: "Requested capacity, not an enforced quota." }
+        mountPath: { type: string }
+        storageClass: { type: string, enum: [local-path] }
+        applicationId: { type: string, description: "Empty only after verified detachment." }
+        formerApplicationId: { type: string }
+        applicationHistory:
+          type: array
+          items: { type: string }
+        claimName: { type: string }
+        claimUID: { type: string }
+        pvName: { type: string }
+        pvUID: { type: string }
+        createdAt: { type: string, format: date-time }
+        observedAt: { type: string, format: date-time }
+        deletionMessage: { type: string }
 
     AcceptResult:
       type: object

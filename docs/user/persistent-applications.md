@@ -1,7 +1,9 @@
 # Persistent applications — M5 increment A
 
-Status: published v0.1.16 passed automated Pi validation; administrator manual
-acceptance remains pending. The
+Status: published v0.1.16 passed automated Pi validation. The administrator
+reported successful manual acceptance on 2026-12-09; the A scenario is preserved.
+Retained-volume management is added in source increment B, whose release/native
+gates remain pending; see the [volume guide](volumes.md). The
 [publication record](../../tests/experiments/2026-12-08-v0.1.16-publication.md)
 verifies release CI/assets. The
 [native record](../../tests/experiments/2026-12-08-v0.1.16-native.md)
@@ -81,7 +83,7 @@ operation polling as the [API walkthrough](api-reference.md), with this extra fi
 ```
 
 Omitting storage or submitting null preserves stateless behavior. Claim names,
-UIDs and host paths cannot be supplied by clients. `existingVolumeId` returns 422
+UIDs and host paths cannot be supplied by clients. Published v0.1.16 returns 422 for `existingVolumeId`
 until B. Changing/removing storage through PATCH is refused; all supported
 revisions reuse the server-assigned volume. `GET /apps/{id}` includes `storage`
 with volume/claim identity, mount, requested size, last recorded state and

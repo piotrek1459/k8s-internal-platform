@@ -1,8 +1,9 @@
 # M5 — Application persistence and verified recovery
 
-Updated: 2026-12-08. Increment A is published in v0.1.16. Release CI, asset
-verification and automated Pi validation passed; administrator manual acceptance
-is pending. B/C have not started.
+Updated: 2026-12-09. Increment A is published in v0.1.16; source, publication,
+native checks and administrator-reported manual acceptance are complete for A.
+Increment B is implemented in source and undergoing verification; release/native
+and administrator acceptance remain pending. C has not started.
 [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.
@@ -51,8 +52,8 @@ One application may reference one platform-managed PVC in `platform-apps`, at on
 clean absolute container path, using the tested K3s `local-path` class. Initial
 examples are `{"size":"1Gi","mountPath":"/data"}` for new storage and
 `{"existingVolumeId":"vol_01","mountPath":"/data"}` for explicit reuse.
-The new-volume form is available in v0.1.16. Explicit reuse remains planned for
-increment B and currently returns 422.
+The new-volume form is published in v0.1.16. Increment B adds explicit reuse
+in source; published v0.1.16 still refuses that form.
 
 - New and existing-volume forms are mutually exclusive. Quantities must be
   positive and valid; unknown fields, host paths and system mount targets such
@@ -146,11 +147,14 @@ The target API additions are authenticated management operations under `/api/v1`
 | `GET /volumes` and `GET /volumes/{id}` | Owned volume metadata, requested size, observation time, current/former app association and retained/deleting/blocked state. |
 | `DELETE /volumes/{id}` | Explicit confirmation, optimistic version and mutation protection; durable deletion result and safe retry. |
 
-The exact deletion payload/result and durable work record shall be specified in
-OpenAPI in increment B. The current app-operation table requires app/revision
-references; a detached-volume deletion must not be forced through a fabricated
-application. A small volume-deletion reservation/work record shall supply durable
-retry and status, following the existing guarded Secret-deletion pattern.
+Increment B specifies deletion in OpenAPI: `DELETE /volumes/{id}` requires
+`{"version":3,"confirmation":"vol_..."}` and returns 202 with a volume status
+Location. GET reports `deleting`, `deletion_blocked` or the retained `deleted`
+tombstone. The background reconciler resumes durable `volume_deletions` work
+after broker replacement. A blocked deletion retains its reservation and requires
+an explicit retry; the originally accepted version can replay a lost response.
+No fabricated application or privileged file deletion is involved. Association
+history survives repeated reuse. See the [volume guide](user/volumes.md).
 
 The app wizard shall offer **Temporary storage** or **Persistent storage**, size
 and mount fields, and a visible single-instance/downtime explanation. App details

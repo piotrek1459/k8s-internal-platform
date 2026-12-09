@@ -230,8 +230,16 @@ The [v0.1.16 M5 A native record](experiments/2026-12-08-v0.1.16-native.md)
 records published-image SQLite/file retention across lifecycle changes, guarded
 recovery, same-version reinstall and actual reboot, plus retained deletion and
 stateless compatibility. Release E2E passed 33 cases without failures or skips.
-The [M5 browser walkthrough](manual/m5-persistence.md) is the pending administrator
-acceptance gate; retained-volume management and backup/restore remain separate.
+The [M5 A browser walkthrough](manual/m5-persistence.md) was accepted in the
+[2026-12-09 administrator report](experiments/2026-12-09-m5-a-manual-acceptance.md).
+The scenario remains unchanged. Increment B adds two source workflows in
+`tests/e2e/volume_lifecycle.py`: real SQLite/file reuse after a failed first
+deployment and actual guarded reclamation across a finalizer hold/SIGKILL, plus
+browser list/details/reuse/typed confirmation and verified completion. Store,
+cluster, worker and HTTP regressions cover migration, concurrent reservations,
+identity/consumer/policy refusal, durable retry and metadata disclosure. B still
+requires its own published native and [manual](manual/m5-volumes.md) acceptance;
+backup/restore remains C.
 
 ## Historical reports
 

@@ -174,7 +174,7 @@ func (f Factory) NewCreateRequest(name string, spec platform.RevisionSpec, idemp
 	opID := f.IDs.NewID("op")
 	now := f.Clock.Now()
 	var volume *platform.Volume
-	if spec.Storage != nil {
+	if spec.Storage != nil && spec.Storage.VolumeID == "" {
 		storage := *spec.Storage
 		storage.VolumeID = f.IDs.NewID("vol")
 		spec.Storage = &storage
