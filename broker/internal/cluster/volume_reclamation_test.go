@@ -104,3 +104,25 @@ func TestReclamationRefusesForeignIdentityConsumersAndPolicies(t *testing.T) {
 		})
 	}
 }
+
+func TestReuseAndUpdateRefuseIdleForeignControllerBeforeMutation(t *testing.T) {
+	for _, existing := range []bool{false, true} {
+		t.Run(map[bool]string{false: "new-reused-app", true: "existing-app"}[existing], func(t *testing.T) {
+			v, _, _, _ := volumeFixture()
+			foreign := &appsv1.Deployment{ObjectMeta: metav1.ObjectMeta{Name: "foreign", Namespace: "platform-apps", UID: "foreign-uid"}, Spec: appsv1.DeploymentSpec{Replicas: new(int32), Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{Volumes: []corev1.Volume{{Name: "data", VolumeSource: corev1.VolumeSource{PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: v.PVCName}}}}}}}}
+			objects := []runtime.Object{foreign}
+			if existing {
+				objects = append(objects, volumeDeployment())
+			}
+			cs := fake.NewClientset(objects...)
+			if err := NewWithClientset(cs, "platform-apps").QuiesceVolume(context.Background(), v.AppID, v); err == nil {
+				t.Fatal("idle foreign writer controller was accepted")
+			}
+			for _, a := range cs.Actions() {
+				if a.GetVerb() == "patch" || a.GetVerb() == "delete" {
+					t.Fatal("workload mutated before foreign controller refusal")
+				}
+			}
+		})
+	}
+}

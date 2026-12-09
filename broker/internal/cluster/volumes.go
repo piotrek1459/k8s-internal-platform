@@ -176,6 +176,11 @@ func (c *Client) QuiesceVolume(ctx context.Context, appID string, v platform.Vol
 	if _, err := c.volumeConsumers(ctx, v, appID, dep); err != nil {
 		return err
 	}
+	// An idle foreign controller can create a writer after a Pod-only scan.
+	// Permit only this verified Deployment and its actual ReplicaSet children.
+	if err := c.verifyVolumeControllers(ctx, v, dep); err != nil {
+		return err
+	}
 	if dep != nil {
 		patch, _ := json.Marshal([]map[string]any{
 			{"op": "test", "path": "/metadata/uid", "value": string(dep.UID)},

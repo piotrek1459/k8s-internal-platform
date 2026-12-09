@@ -5,6 +5,7 @@ import (
 
 	"k8s-internal-platform/broker/internal/platform"
 
+	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -16,12 +17,19 @@ var _ platform.VolumeReclaimer = (*Client)(nil)
 // Detached means no Pod or controller template can recreate a consumer, even
 // when replicas are zero. Only reads in the managed namespace are required.
 func (c *Client) verifyNoVolumeControllers(ctx context.Context, v platform.Volume) error {
+	return c.verifyVolumeControllers(ctx, v, nil)
+}
+
+func (c *Client) verifyVolumeControllers(ctx context.Context, v platform.Volume, allowed *appsv1.Deployment) error {
 	uses := func(s corev1.PodSpec) bool { return usesClaim(corev1.Pod{Spec: s}, v.PVCName) }
 	deployments, err := c.cs.AppsV1().Deployments(c.namespace).List(ctx, metav1.ListOptions{})
 	if err != nil {
 		return storageUnavailable()
 	}
 	for _, x := range deployments.Items {
+		if allowed != nil && x.UID == allowed.UID && x.Name == allowed.Name {
+			continue
+		}
 		if uses(x.Spec.Template.Spec) {
 			return storageConflict("volume still has a deployment reference")
 		}
@@ -31,6 +39,10 @@ func (c *Client) verifyNoVolumeControllers(ctx context.Context, v platform.Volum
 		return storageUnavailable()
 	}
 	for _, x := range sets.Items {
+		owner := metav1.GetControllerOf(&x)
+		if allowed != nil && owner != nil && owner.Kind == "Deployment" && owner.UID == allowed.UID && owner.Name == allowed.Name {
+			continue
+		}
 		if uses(x.Spec.Template.Spec) {
 			return storageConflict("volume still has a ReplicaSet reference")
 		}

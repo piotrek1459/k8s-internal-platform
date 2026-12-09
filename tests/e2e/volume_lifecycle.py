@@ -56,6 +56,7 @@ def api_lifecycle(e):
     refs = images(e)
     active = set()
     quota = 'volume-reuse-' + secrets.token_hex(4)
+    standby = 'foreign-volume-' + secrets.token_hex(4)
     volume = None
     held = False
     nonce = None
@@ -85,6 +86,24 @@ def api_lifecycle(e):
                                     {'version': version, 'confirmation': confirmation})[0] == expected
         wrong = reuse_body(refs['persistence-v1'], volume); wrong['storage']['mountPath'] = '/different'
         assert e.client.request('POST', '/apps', wrong, {'Idempotency-Key': secrets.token_hex(16)})[0] == 409
+
+        # A foreign zero-replica controller has no Pods yet, but could recreate
+        # a writer. Reuse must stop before applying its own Deployment.
+        standby_doc = {'apiVersion': 'apps/v1', 'kind': 'Deployment',
+                       'metadata': {'name': standby, 'namespace': 'platform-apps'},
+                       'spec': {'replicas': 0, 'selector': {'matchLabels': {'test-volume': standby}},
+                                'template': {'metadata': {'labels': {'test-volume': standby}},
+                                             'spec': {'containers': [{'name': 'writer', 'image': refs['persistence-v1'],
+                                                                      'volumeMounts': [{'name': 'data', 'mountPath': '/data'}]}],
+                                                      'volumes': [{'name': 'data', 'persistentVolumeClaim': {'claimName': volume['claimName']}}]}}}}
+        standby_file = e.artifacts / (standby + '.json'); standby_file.write_text(json.dumps(standby_doc))
+        e.kubectl('apply', '-f', standby_file)
+        refused, _ = e.client.mutate('POST', '/apps', reuse_body(refs['persistence-v1'], volume), terminal='needs_attention')
+        refused_app = refused['applicationId']; active.add(refused_app)
+        assert not e.resource('deployments', refused_app)
+        e.kubectl('-n', 'platform-apps', 'delete', 'deployment', standby)
+        e.delete(refused_app); active.remove(refused_app)
+        volume = wait_state(e, volume['id'], 'retained')
 
         # A failed first deployment must also preserve the reused, already seeded
         # dataset. The owned quota rejects Deployment creation immediately.
@@ -116,7 +135,7 @@ def api_lifecycle(e):
                                 {'Idempotency-Key': secrets.token_hex(16)})[0] in (404, 409)
         e.delete(app); active.remove(app)
         volume = wait_state(e, volume['id'], 'retained')
-        assert len(volume['applicationHistory']) == 3
+        assert len(volume['applicationHistory']) == 4
 
         # An ownership conflict must retain a durable reservation without sending
         # a Kubernetes DELETE. Repair only the nonce on this owned test claim.
@@ -146,7 +165,7 @@ def api_lifecycle(e):
         finalizer(e, volume, False); held = False
         completed = wait_state(e, volume['id'], 'deleted')
         assert_absent(e, completed)
-        assert completed['claimUID'] == original['claimUID'] and len(completed['applicationHistory']) == 3
+        assert completed['claimUID'] == original['claimUID'] and len(completed['applicationHistory']) == 4
         assert e.client.get('/apps/' + failed_app)['storage']['state'] == 'deleted'
         deletion(e, volume, 200)  # Original accepted version survives a lost response.
         read_data(e, independent_app, 'persistence-v1')
@@ -156,6 +175,7 @@ def api_lifecycle(e):
         e.record('Retained volume API: data/hash reuse after failed first deployment, idempotent exclusive attach, nonce refusal, finalizer/SIGKILL recovery and verified PVC/PV reclamation', volume=volume['id'], claimUID=volume['claimUID'])
     finally:
         e.kubectl('-n', 'platform-apps', 'delete', 'resourcequota', quota, '--ignore-not-found=true', check=False)
+        e.kubectl('-n', 'platform-apps', 'delete', 'deployment', standby, '--ignore-not-found=true', check=False)
         if volume and nonce:
             with contextlib.suppress(Exception): patch_nonce(e, volume['claimName'], volume['claimUID'], nonce)
         if volume and held:
