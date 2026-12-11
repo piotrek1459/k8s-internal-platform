@@ -75,6 +75,12 @@ spec:
               containerPort: 8080
               protocol: TCP
           env:
+            - name: PLATFORM_MEMORY_LIMIT_BYTES
+              valueFrom:
+                resourceFieldRef:
+                  containerName: broker
+                  resource: limits.memory
+                  divisor: "1"
             - name: PLATFORM_LISTEN
               value: "0.0.0.0:8080"
             - name: PLATFORM_DB

@@ -727,6 +727,20 @@ class Workflows(unittest.TestCase):
         from volume_lifecycle import browser_lifecycle
         browser_lifecycle(self)
 
+    def test_67_login_stability_after_volume_lifecycle(self):
+        def broker_identity():
+            pods=json.loads(self.e.kubectl('-n','platform-system','get','pods','-l','app.kubernetes.io/name=platform','-o','json').stdout)['items']
+            self.assertEqual(len(pods),1)
+            pod=pods[0];container=pod['status']['containerStatuses'][0]
+            self.assertTrue(container['ready'])
+            return pod['metadata']['uid'],container['containerID'],container['restartCount']
+        before=broker_identity()
+        for _ in range(8):
+            self.e.client.login()
+            self.assertIn('administratorId',self.e.client.get('/auth/me'))
+        self.assertEqual(broker_identity(),before)
+        self.e.record('Repeated real logins after volume workflows preserved broker container identity and restart count within the configured resource limit')
+
     def test_70_unhealthy_update_restores_previous_snapshot(self):
         self.e.record("Testing unhealthy rollout: the intentional Helm timeout can take five minutes")
         app = self.e.create("failed", "v2")

@@ -241,6 +241,11 @@ identity/consumer/policy refusal, durable retry and metadata disclosure. B still
 requires its own published native and [manual](manual/m5-volumes.md) acceptance;
 backup/restore remains C.
 
+An additional source case checks repeated real logins after the volume workflows
+without an unexpected broker container replacement/restart. Failure artifacts
+include status-only broker termination evidence and redacted previous-container
+logs, so process failure can be distinguished from a broken management forward.
+
 ## Historical reports
 
 The [2026-12-06 home-onboarding source record](experiments/2026-12-06-home-onboarding-source.md)

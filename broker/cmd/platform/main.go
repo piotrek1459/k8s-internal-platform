@@ -49,6 +49,9 @@ func main() {
 }
 
 func run(ctx context.Context, logger *slog.Logger) error {
+	if err := configureMemoryLimit(logger); err != nil {
+		return err
+	}
 	addr := envOr("PLATFORM_LISTEN", "0.0.0.0:8080")
 	dbPath := envOr("PLATFORM_DB", "/var/lib/platform/platform.db")
 
