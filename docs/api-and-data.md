@@ -17,8 +17,9 @@ protected setup and network policy/status APIs. [Implementation status](status.m
 distinguishes completed core validation from additional source/release/native gates.
 
 The requirements below include planned behavior. New application storage is
-published in v0.1.16 with automated Pi acceptance; administrator manual acceptance
-remains pending. Retained-volume management,
+published in v0.1.16 with automated Pi and administrator-reported manual acceptance.
+Retained-volume management is added in source increment B; its published native
+gate remains pending. Coordinated
 backup/restore, production public routing, automation tokens and a durable
 searchable log archive remain unavailable.
 The endpoint table identifies the implemented subset; executable current commands
@@ -58,7 +59,7 @@ is running or published. [Dockerfile reference](https://docs.docker.com/referenc
 | Readiness | Optional HTTP path; otherwise a documented TCP readiness fallback. |
 | Startup check | Independent optional `health.startupPath`; omitted paths use TCP startup. The current UI supplies only readiness, so startup remains TCP there. |
 | Liveness | Configurable in direct chart values; disabled in broker-generated values and not exposed through the current application API. |
-| Storage | Optional new local-path volume and mount in source increment A; replicas 0/1, Recreate updates and data retention. Reuse/erasure and backup/restore remain B/C. |
+| Storage | Published A supports a new local-path volume, replicas 0/1, Recreate and retention. Source B adds retained-volume list/reuse/erasure; backup/restore remains C. |
 
 A compatible application must listen on `0.0.0.0` inside the container, support
 the host's Linux CPU architecture, and obtain runtime settings from the configured
@@ -143,25 +144,24 @@ need an application-level scaling design. The UI must not imply that any image
 can safely run with several copies.
 
 New-volume application persistence is published in v0.1.16 (increment A);
-automated Pi acceptance passed and manual acceptance remains pending.
-Retained-volume reuse/erasure and coordinated
-backup/restore are still planned. The
+automated Pi and administrator-reported manual acceptance passed.
+Retained-volume reuse/erasure is added in source increment B, with release/native
+acceptance pending. Coordinated backup/restore is still planned. The
 [M5 implementation plan](m5-implementation-plan.md) and
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) define
-the SQLite/upload reference, sequential delivery and acceptance. Source A and
-planned B have the following boundaries:
+the SQLite/upload reference, sequential delivery and acceptance. Published A and source B have the following boundaries:
 
 - Replica counts are restricted to zero or one, with `Recreate` updates and a
   visible indication of expected downtime.
 - One PVC, one mount path, and the tested local storage class are supported.
 - The PVC remains outside the workload Helm release and is retained on application deletion.
-- Planned B: explicit reuse through `storage.existingVolumeId` during application
+- Source B: explicit reuse through `storage.existingVolumeId` during application
   creation. Validation covers ownership, storage class, mount path, and absence of
   an existing application association; concurrent attachment to two application
   records is prohibited.
-- Source A retains volume metadata on the deleted application. Planned B adds
+- Published A retains volume metadata on the deleted application. Source B adds
   a separate retained-volume screen with association history.
-- Planned B: volume deletion is a separate operation requiring an in-use check and explicit confirmation.
+- Source B: volume deletion is a separate operation requiring an in-use check and explicit confirmation.
 - Resizing, storage-class migration, and distributed storage are deferred.
 - Rollback documentation states that code rollback does not reverse file changes
   or database migrations.
@@ -201,7 +201,7 @@ and storage design.
 | Audit event | Actor, action, target, time, outcome, request/operation ID, safe configuration diff. |
 | Registry credential metadata | ID, registry, label, username and Kubernetes Secret reference. Passwords remain in Kubernetes; inspection and guarded usage are implemented. Creation does not claim credential verification. |
 | Secret metadata | Owner, name/key metadata, immutable Kubernetes Secret reference/version and durable deletion reservation; no plaintext value. |
-| Volume | Persisted creation intent, app association, requested size/mount, PVC/PV identity and retained state. v0.1.16 supports new volumes through app APIs; list/reuse/erasure APIs remain increment B. |
+| Volume | Persisted creation intent, app association, requested size/mount, PVC/PV identity and retained state. v0.1.16 supports new volumes through app APIs; source increment B adds list/reuse/erasure APIs and persistent association/deletion records; published native acceptance remains pending. |
 | Settings (planned API) | A placeholder schema table exists; no settings endpoints are registered. |
 
 Audit data answers **who requested what and when**. Operation history records
@@ -279,8 +279,9 @@ explicit; planned rows are not callable interfaces.
 | `POST /api/v1/secrets` | Versioned secret creation before use in an application. | Implemented; single value key |
 | `POST /api/v1/secrets/{id}/versions` | Creation of an immutable replacement secret version. | Implemented |
 | `DELETE /api/v1/secrets/{id}` | Remove recorded Kubernetes versions and metadata after verifying live references. | Released from v0.1.6; published v0.1.7 native cleanup/retry passed with UID/ownership guards and retained metadata/session/PVC evidence |
-| `GET /api/v1/volumes` | Attached and retained data volumes. | Planned |
-| `DELETE /api/v1/volumes/{id}` | Explicit, tracked deletion of an unused retained volume. | Planned |
+| `GET /api/v1/volumes` | Attached/retained volumes and deletion tombstones, with recorded identity and association history. | Source increment B; release/native pending |
+| `GET /api/v1/volumes/{id}` | Volume details and durable deletion status. | Source increment B; release/native pending |
+| `DELETE /api/v1/volumes/{id}` | Versioned, named confirmation; durable reservation and asynchronous verified reclamation. | Source increment B; release/native pending |
 | `GET /metrics` | Private platform metrics for the monitoring profile. | Planned |
 
 Secrets created during an abandoned form submission require visible unused status
@@ -381,7 +382,9 @@ In v0.1.16 (increment A), `storage` accepts a new-volume specification such
 as `{"size":"1Gi","mountPath":"/data"}`. A future reuse specification is
 `{"existingVolumeId":"vol_01","mountPath":"/data"}`. The server rejects both
 forms being supplied together. Increment A accepts the new-volume form;
-`existingVolumeId` remains unsupported (422) until increment B. In-place storage
+`existingVolumeId` remains unsupported (422) in published v0.1.16. Source increment
+B resolves and exclusively reserves compatible retained storage in the same
+transaction as app/operation acceptance. In-place storage
 replacement/removal is rejected; lifecycle actions preserve the same claim UID.
 The target existing-volume attachment requires the
 single-instance persistent profile and an unused compatible retained volume.

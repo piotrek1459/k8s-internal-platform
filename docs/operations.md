@@ -47,6 +47,16 @@ these values do not size arbitrary workloads or establish a generic minimum host
 Disk admission and storage-endurance evaluation remain separate requirements.
 [K3s requirements](https://docs.k3s.io/installation/requirements)
 
+Source increment B derives a soft Go memory budget from the broker container's
+declared limit through the Kubernetes downward API. The default 256 MiB container
+limit yields a 128 MiB Go budget, leaving room for mapped pages and transient
+allocations. An explicit `GOMEMLIMIT` takes precedence. The hard Kubernetes limit
+still applies to total container usage; this runtime budget does not guarantee
+that arbitrary live workloads fit. See
+[Go memory-limit semantics](https://pkg.go.dev/runtime/debug#SetMemoryLimit) and
+[container resource fields](https://kubernetes.io/docs/tasks/inject-data-application/environment-variable-expose-pod-information/#use-container-fields-as-values-for-environment-variables).
+Native acceptance and extension resource measurements remain separate gates.
+
 The Pi's nominal 32 GB storage capacity is shared by the operating system,
 platform, and applications. Disk admission, retention and capacity reporting are
 not implemented. The following controls are requirements for the target product:

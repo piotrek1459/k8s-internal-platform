@@ -82,6 +82,18 @@ export function getSystem(): Promise<SystemInfo> {
 	return request('GET', '/api/v1/system');
 }
 
+export function listVolumes(): Promise<{ items: import('./types.js').Volume[] }> {
+	return request('GET', '/api/v1/volumes');
+}
+
+export function getVolume(id: string): Promise<import('./types.js').Volume> {
+	return request('GET', `/api/v1/volumes/${encodeURIComponent(id)}`);
+}
+
+export function deleteVolume(id: string, version: number, confirmation: string): Promise<import('./types.js').Volume> {
+	return request('DELETE', `/api/v1/volumes/${encodeURIComponent(id)}`, { version, confirmation });
+}
+
 // --- Applications ---
 
 export function listApps(limit = 50, offset = 0): Promise<ApplicationList> {

@@ -64,8 +64,56 @@ func TestMigrateIsIdempotent(t *testing.T) {
 	if err := db2.sql.QueryRow(`SELECT COUNT(1) FROM schema_migrations`).Scan(&applied); err != nil {
 		t.Fatalf("count migrations: %v", err)
 	}
-	if applied != 5 {
-		t.Fatalf("applied migrations = %d, want 5", applied)
+	if applied != 6 {
+		t.Fatalf("applied migrations = %d, want 6", applied)
+	}
+}
+
+func TestVolumeLifecycleMigrationPreservesIdentityAndAssociations(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "v5.db")
+	connection, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prior := &DB{sql: connection}
+	source := fstest.MapFS{}
+	entries, err := migrationFiles.ReadDir("migrations")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if entry.Name() >= "0006" {
+			continue
+		}
+		name := "migrations/" + entry.Name()
+		body, err := migrationFiles.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source[name] = &fstest.MapFile{Data: body}
+	}
+	if err := prior.migrateFrom(ctx, source); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"current", "former"} {
+		if _, err := connection.Exec(`INSERT INTO applications(id,name,version,deleted,created_at,updated_at) VALUES(?,?,1,0,'2026-01-01','2026-01-01')`, id, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := connection.Exec(`INSERT INTO volumes(id,pvc_name,requested_size,app_id,former_app_id,created_at,pvc_uid,pv_name,pv_uid,mount_path,creation_nonce,state)
+ VALUES('vol_prior','data-vol-prior','1Gi','current','former','2026-01-01','claim-original','pv-original','pv-uid','/data','original-intent','bound')`); err != nil {
+		t.Fatal(err)
+	}
+	prior.Close()
+	db, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	v, err := New(db).GetVolume(ctx, "vol_prior")
+	if err != nil || v.Version != 1 || v.PVCUID != "claim-original" || v.PVUID != "pv-uid" || v.CreationNonce != "original-intent" || len(v.ApplicationHistory) != 2 || v.AppID != "current" || v.FormerAppID != "former" {
+		t.Fatalf("migration changed identity/history: %+v %v", v, err)
 	}
 }
 

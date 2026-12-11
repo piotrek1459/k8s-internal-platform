@@ -1,8 +1,9 @@
 <script lang="ts">
  import { newRequestKey } from '$lib/idempotency.js';
-	import { getSystem, inspectImage, listSecrets, listCredentials, createApp, ApiError } from '$lib/api.js';
+	import { getSystem, inspectImage, listSecrets, listCredentials, listVolumes, createApp, ApiError } from '$lib/api.js';
+	import { page } from '$app/state';
 	import OperationProgress from '$components/OperationProgress.svelte';
-	import type { Secret, RegistryCredential, ImageInspectResult } from '$lib/types.js';
+	import type { Secret, RegistryCredential, ImageInspectResult, Volume } from '$lib/types.js';
 
 	// ── Step state ──────────────────────────────────────────────────────────────
 	let step = $state(1);
@@ -41,6 +42,28 @@
 	let persistentStorage = $state(false);
 	let storageSize = $state('1Gi');
 	let mountPath = $state('/data');
+	let storageSource = $state('new');
+	let existingVolumeId = $state('');
+	let volumes = $state<Volume[]>([]);
+	let storageError = $state('');
+	const reusableVolumes = $derived(volumes.filter(v => v.state === 'retained' && !v.applicationId && !!v.claimUID));
+	async function loadStorage() {
+		try {
+			volumes = (await listVolumes()).items;
+			storageError = '';
+			const requested = page.url.searchParams.get('volume');
+			if (requested && !existingVolumeId) {
+				existingVolumeId = requested;
+				persistentStorage = true;
+				storageSource = 'existing';
+				selectVolume();
+			}
+		} catch (e) { storageError = e instanceof Error ? e.message : 'Storage could not be loaded.'; }
+	}
+	function selectVolume() {
+		const v = reusableVolumes.find(v => v.id === existingVolumeId);
+		if (v) { mountPath = v.mountPath; storageSize = v.size; }
+	}
 
 	// Step 6 – Deploy
 	let operationId = $state('');
@@ -90,6 +113,7 @@
 
 	$effect(() => { if (step === 1) loadCredentials(); });
 	$effect(() => { if (step === 4) loadSecrets(); });
+	$effect(() => { if (step === 4) loadStorage(); });
 
 	// ── Final submission ─────────────────────────────────────────────────────────
 	async function deploy() {
@@ -107,7 +131,9 @@
 				registryCredentialId: credentialId || undefined,
 				containerPort,
 				profile: 'http',
-				storage: persistentStorage ? { size: storageSize.trim(), mountPath: mountPath.trim() } : undefined,
+				storage: persistentStorage ? (storageSource === 'existing'
+					? { existingVolumeId, mountPath: mountPath.trim() }
+					: { size: storageSize.trim(), mountPath: mountPath.trim() }) : undefined,
 				environment: Object.keys(env).length > 0 ? env : undefined,
 				health: readinessPath ? { readinessPath } : undefined,
 				secretRefs: secretRef.secretId ? [{ environmentVariable: secretRef.envVar, secretId: secretRef.secretId, version: secretRef.version }] : undefined,
@@ -267,10 +293,25 @@
 			<legend class="text-sm font-medium">Application storage</legend>
 			<label class="block text-sm"><input type="checkbox" bind:checked={persistentStorage} /> Persistent storage</label>
 			{#if persistentStorage}
+				<label class="block text-sm" for="storage-source">Storage source</label>
+				<select id="storage-source" bind:value={storageSource} class="border rounded px-2 py-1">
+					<option value="new">Create a new volume</option>
+					<option value="existing">Reuse a retained volume</option>
+				</select>
+				{#if storageSource === 'existing'}
+					<label class="block text-sm" for="existing-volume">Retained volume</label>
+					<select id="existing-volume" bind:value={existingVolumeId} onchange={selectVolume} class="border rounded px-2 py-1">
+						<option value="">Select a retained volume…</option>
+						{#each reusableVolumes as v}<option value={v.id}>{v.id} — {v.size} at {v.mountPath}</option>{/each}
+					</select>
+					<p class="text-xs text-gray-600">Only detached volumes can be reused. A stopped application still owns its volume. The image must support the existing data and schema.</p>
+					{#if storageError}<p role="alert" class="text-sm text-red-700">{storageError}</p>{/if}
+				{:else}
 				<label class="block text-sm" for="storage-size">Requested size</label>
 				<input id="storage-size" bind:value={storageSize} placeholder="1Gi" class="border rounded px-2 py-1" />
+				{/if}
 				<label class="block text-sm" for="storage-path">Mount path</label>
-				<input id="storage-path" bind:value={mountPath} placeholder="/data" class="border rounded px-2 py-1" />
+				<input id="storage-path" bind:value={mountPath} readonly={storageSource === 'existing'} placeholder="/data" class="border rounded px-2 py-1" />
 				<p class="text-xs text-gray-600">Configure the application to write its database and uploads at this path. One running instance is supported; updates have downtime. Data is retained after application deletion.</p>
 				<p class="text-xs text-gray-600">Requested size is not an enforced disk quota. Persistent storage requires a separate backup for recovery after storage failure.</p>
 			{:else}
@@ -320,7 +361,7 @@
 	</div>
 	<div class="flex gap-2 mt-4">
 		<button onclick={() => goToStep(3)} class="px-4 py-2 border border-gray-300 text-sm rounded hover:bg-gray-50 transition-colors">← Back</button>
-		<button onclick={() => goToStep(5)} class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded transition-colors">Next →</button>
+		<button onclick={() => goToStep(5)} disabled={persistentStorage && storageSource === 'existing' && !reusableVolumes.some(v => v.id === existingVolumeId)} class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm rounded transition-colors">Next →</button>
 	</div>
 
 <!-- Step 5: Review -->
@@ -334,7 +375,7 @@
 			</div>
 		{/each}
 	</dl>
-	{#if persistentStorage}<p class="text-sm mt-3">Persistent storage: {storageSize} at <code>{mountPath}</code>. Updates stop the previous instance before starting another.</p>{/if}
+	{#if persistentStorage}<p class="text-sm mt-3">Persistent storage: {storageSource === 'existing' ? `reuse ${existingVolumeId}, ` : ''}{storageSize} at <code>{mountPath}</code>. Updates stop the previous instance before starting another.</p>{/if}
 	{#if submitError}
 		<div class="mt-4 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{submitError}</div>
 	{/if}

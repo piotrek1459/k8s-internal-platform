@@ -95,7 +95,7 @@ export interface ImageInspectResult {
 }
 
 export interface CreateApplicationRequest {
-	storage?: { size: string; mountPath: string };
+	storage?: { size: string; mountPath: string } | { existingVolumeId: string; mountPath: string };
 	name: string;
 	image: string;
 	registryCredentialId?: string;
@@ -112,6 +112,25 @@ export interface CreateApplicationRequest {
 	};
 	health?: { readinessPath?: string; startupPath?: string };
 	exposure: { mode: string; hostname?: string };
+}
+
+export interface Volume {
+	id: string;
+	version: number;
+	state: 'reserved' | 'pending' | 'bound' | 'retained' | 'deleting' | 'deletion_blocked' | 'deleted';
+	size: string;
+	mountPath: string;
+	storageClass: string;
+	applicationId: string;
+	formerApplicationId: string;
+	applicationHistory: string[];
+	claimName: string;
+	claimUID: string;
+	pvName: string;
+	pvUID: string;
+	createdAt: string;
+	observedAt: string;
+	deletionMessage: string;
 }
 
 export interface Revision {

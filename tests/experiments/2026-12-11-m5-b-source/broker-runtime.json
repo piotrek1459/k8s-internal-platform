@@ -1,0 +1,15 @@
+[
+  {
+    "name": "platform-69f6c49dcb-ldght",
+    "uid": "0a03fa1b-c98f-47aa-a0c4-336157a3a979",
+    "phase": "Running",
+    "containers": [
+      {
+        "name": "broker",
+        "ready": true,
+        "restartCount": 0,
+        "lastTermination": {}
+      }
+    ]
+  }
+]

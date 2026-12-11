@@ -183,7 +183,7 @@
 			<h2 class="font-semibold mb-2">Persistent storage</h2>
 			<p>Volume <code>{app.storage.volumeId}</code>: {app.storage.size} at <code>{app.storage.mountPath}</code> ({app.storage.state}).</p>
 			<p>One running instance; updates have downtime. Application deletion retains this volume. Code rollback does not reverse database or file changes.</p>
-			<p class="text-xs mt-1">Requested size is not an enforced disk quota. Retained-volume reuse, deletion and backup/restore are planned for a later release.</p>
+			<p class="text-xs mt-1">Requested size is not an enforced disk quota. Retained data is managed in <a class="text-blue-700 underline" href="/volumes">Volumes</a>. Backup/restore is planned separately.</p>
 		</section>
 	{/if}
 

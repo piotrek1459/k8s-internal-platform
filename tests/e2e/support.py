@@ -281,6 +281,23 @@ class Environment:
         if not self.config.exists(): return
         result = self.kubectl("-n", "platform-system", "logs", "deployment/platform", "--tail=250", check=False)
         (self.artifacts / "broker.log").write_text(self.redact(result.stdout + result.stderr))
+        result = self.kubectl("-n", "platform-system", "logs", "deployment/platform", "--previous", "--tail=250", check=False)
+        (self.artifacts / "broker-previous.log").write_text(self.redact(result.stdout + result.stderr))
+        result = self.kubectl('-n', 'platform-system', 'get', 'pods', '-l', 'app.kubernetes.io/name=platform', '-o', 'json', check=False)
+        if result.returncode == 0:
+            # Status-only evidence distinguishes an OOM/restart from a failed
+            # forwarding process. Do not export Pod env, tokens or Secret specs.
+            runtime = []
+            for pod in json.loads(result.stdout)['items']:
+                containers = []
+                for container in pod.get('status', {}).get('containerStatuses', []):
+                    last = container.get('lastState', {}).get('terminated', {})
+                    containers.append({'name': container['name'], 'ready': container.get('ready'),
+                                       'restartCount': container.get('restartCount'),
+                                       'lastTermination': {k: last[k] for k in ('reason', 'exitCode', 'signal', 'startedAt', 'finishedAt') if k in last}})
+                runtime.append({'name': pod['metadata']['name'], 'uid': pod['metadata']['uid'],
+                                'phase': pod.get('status', {}).get('phase'), 'containers': containers})
+            (self.artifacts / 'broker-runtime.json').write_text(self.redact(json.dumps(runtime, indent=2)))
         result = self.kubectl("-n", "platform-apps", "get", "deployment,pod,service", "-o", "wide", check=False)
         (self.artifacts / "resources.txt").write_text(self.redact(result.stdout + result.stderr))
 

@@ -49,7 +49,7 @@ Older dated reports remain evidence only for their recorded source and scope.
 | M3 | Released setup/auth/forms/history/Secret and credential management/logs/events; source queued/running refresh, native v0.1.7 Secret cleanup/retry and v0.1.8 LAN HTTPS/browser/URL acceptance. | Complete for the original core scope. Additional browser onboarding/automatic URLs are accepted through v0.1.15 and the 2026-12-08 administrator report. |
 | M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | Complete for the original core scope through v0.1.12; additional onboarding/native acceptance and administrator-reported manual review are complete below. |
 | Additional LAN UX | Published v0.1.15 first fresh profiles, native browser/retention evidence and 2026-12-08 administrator-reported manual acceptance. | Complete for the recorded reference scope; issue #16 accepted. |
-| M5 | Platform metadata persistence already belongs to the completed core; SQLite/upload reference and implementation plan are specified. | Increment A passed published v0.1.16 automated Pi validation; administrator manual acceptance remains pending. B/C have not started. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) tracks 12 acceptance criteria across persistent deployment, retained volumes and verified backup/restore. |
+| M5 | Platform metadata persistence already belongs to the completed core; SQLite/upload reference and implementation plan are specified. | Increment A passed published v0.1.16 automated Pi validation and administrator-reported manual acceptance on 2026-12-09. B passed [36-case source E2E](../tests/experiments/2026-12-11-m5-b-source.md); its release/native/manual gates and C remain open. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) tracks 12 acceptance criteria across persistent deployment, retained volumes and verified backup/restore. |
 | M6 | Private LAN routes and source policies are implemented. | Planned: a selected public access mode, public TLS and external isolation checks. |
 | M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance. | Partial: native AMD64, supported upgrade/recovery, machine tokens and private-path CI example remain. |
 | M8 | The core M4 resource/system evaluation is complete. | Planned: the full observability profile and evaluation of the extensions. |
@@ -249,8 +249,10 @@ SQLite/upload fixture, storage/recovery contract and increments A/B/C. Live
 per-criterion status and PR/release/native evidence are maintained in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
 Increment A passed [v0.1.16 automated native validation](../tests/experiments/2026-12-08-v0.1.16-native.md).
-Administrator manual acceptance remains pending. The high-level checklist below
-records verified A behavior and leaves remaining B/C criteria open.
+The administrator reported successful manual acceptance on 2026-12-09. Increment
+B passed [source verification](../tests/experiments/2026-12-11-m5-b-source.md)
+for retained-volume management; its published/native/manual gates remain pending.
+The checklist records accepted A behavior and leaves B/C open.
 
 **Risk and completion boundary:** moderate to high risk due to potential data
 loss. Completion requires data preservation through replacement and reboot,
@@ -359,8 +361,8 @@ compatibility passed in v0.1.3.
    [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) and
    [the implementation plan](m5-implementation-plan.md). SQLite/upload persistence,
    retained volumes and verified recovery proceed through separate serial gates.
-   Increment A source implementation is under review; published native acceptance
-   remains pending. The baseline demo/summary remains
+   Increment A is accepted through published v0.1.16; B passed source verification
+   and awaits its own release/native/manual cycle. The baseline demo/summary remains
    separately planned; full M7 remains partial and M6 depends on app/network needs.
 
 The demo, charts, API, queue, UI and release tooling already exist. This order

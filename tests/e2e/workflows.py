@@ -126,7 +126,7 @@ class Workflows(unittest.TestCase):
                 ({"storage": {"size": "1Gi"}}, 400),
                 ({"storage": {"size": "1Gi", "mountPath": "/proc"}}, 400),
                 ({"storage": {"size": "1Gi", "mountPath": "/data"}, "replicas": 2}, 400),
-                ({"storage": {"existingVolumeId": "vol_missing", "mountPath": "/data"}}, 422),
+                ({"storage": {"existingVolumeId": "vol_missing", "mountPath": "/data"}}, 409),
                 ({"exposure": {"mode": "public"}}, 422)):
             code, response = self.e.client.request("POST", "/apps", {**body, **override}, {"Idempotency-Key": secrets.token_hex(16)})
             self.assertEqual(code, expected); self.assertIn("code", response["error"])
@@ -718,6 +718,28 @@ class Workflows(unittest.TestCase):
     def test_64_persistent_crash_after_claim_before_recording(self):
         from persistence import crash_provisioning
         crash_provisioning(self, after_create=True)
+
+    def test_65_retained_volume_api_and_reclamation(self):
+        from volume_lifecycle import api_lifecycle
+        api_lifecycle(self.e)
+
+    def test_66_retained_volume_browser(self):
+        from volume_lifecycle import browser_lifecycle
+        browser_lifecycle(self)
+
+    def test_67_login_stability_after_volume_lifecycle(self):
+        def broker_identity():
+            pods=json.loads(self.e.kubectl('-n','platform-system','get','pods','-l','app.kubernetes.io/name=platform','-o','json').stdout)['items']
+            self.assertEqual(len(pods),1)
+            pod=pods[0];container=pod['status']['containerStatuses'][0]
+            self.assertTrue(container['ready'])
+            return pod['metadata']['uid'],container['containerID'],container['restartCount']
+        before=broker_identity()
+        for _ in range(8):
+            self.e.client.login()
+            self.assertIn('administratorId',self.e.client.get('/auth/me'))
+        self.assertEqual(broker_identity(),before)
+        self.e.record('Repeated real logins after volume workflows preserved broker container identity and restart count within the configured resource limit')
 
     def test_70_unhealthy_update_restores_previous_snapshot(self):
         self.e.record("Testing unhealthy rollout: the intentional Helm timeout can take five minutes")
