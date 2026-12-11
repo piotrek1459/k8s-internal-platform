@@ -19,8 +19,8 @@ remain the local development/API path; normal home setup uses the
 [browser walkthrough](../../tests/manual/README.md).
 
 Application storage is covered in the [persistent-app guide](persistent-applications.md).
-Source increment B adds the [volume API](volumes.md#api-operation), including
-confirmed asynchronous deletion; those B endpoints are absent from published v0.1.16.
+Published v0.1.17 adds the [volume API](volumes.md#api-operation), including
+confirmed asynchronous deletion; those B endpoints are absent from v0.1.16.
 
 ## 1. Start the platform and establish shell helpers
 

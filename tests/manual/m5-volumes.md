@@ -1,9 +1,42 @@
 # Manual M5 B walkthrough — retain, reuse and delete data
 
-Status: prepared for a release containing increment B. Published v0.1.16 does not
-provide these volume operations. The exact release/image references and installed
-platform address shall be recorded during the next published-asset Pi validation.
-The accepted [M5 A scenario](m5-persistence.md) is preserved separately.
+Status: administrator acceptance pending for published v0.1.17. Release CI,
+asset verification and [automated native validation](../experiments/2026-12-11-v0.1.17-native.md) passed. Published
+v0.1.16 does not provide these volume operations. The accepted
+[M5 A scenario](m5-persistence.md) is preserved separately.
+
+## Reference installation and images
+
+The reference Pi uses published [v0.1.17](https://github.com/piotrek1459/k8s-internal-platform/releases/tag/v0.1.17)
+and the home-HTTPS profile. Open
+**https://platform-kip-9232c7e32bc4.local:8443/** from the Mac on the same permitted
+LAN. A separate installation has its own printed hostname.
+
+For a device without the new certificate trust, open
+**http://192.168.68.227:8080/connect** and follow enrollment before sign-in.
+The SSH/enrollment-verified CA SHA-256 for this reference installation is
+`8F:DD:48:4F:1E:A5:7B:C0:77:71:17:A8:35:C4:1D:23:26:CE:52:CF:9C:8D:07:CB:43:AE:82:B0:B5:B0:B6:BF`.
+The test administrator password is provided privately and is not included here.
+macOS must also allow the browser under **Privacy & Security → Local Network**.
+
+Copy the following exact ARM64 SQLite demo reference into **Image reference**:
+
+```text
+platform.local/persistence-demo@sha256:e77a4386494f5a063538950e51b9b6ae66a69e50e328044794773735edfe6cb2
+```
+
+The optional v2 reference for reuse or an update is:
+
+```text
+platform.local/persistence-demo@sha256:97abe997a7c2c961ef20784d6d8d5a0d458e3682e80072815d2d23096a568436
+```
+
+Both images were imported by the published installer. Select **Next →** directly;
+registry inspection is unnecessary for these pinned references. `platform.local`
+is an imported image name, not a registry service to open in the browser. Other
+releases or AMD64 installations shall use their own `release.json` image entries.
+
+## Browser scenario
 
 Use the platform's trusted HTTPS address, sign in, and use the exact bundled
 SQLite demo image reference provided for that validated release. No SSH, kubectl,
@@ -43,7 +76,7 @@ Docker or registry account is required for normal application/volume actions.
 
 Automated source tests separately cover concurrent reservations,
 failed first deployments, foreign ownership, finalizer waits, broker interruption
-and PVC/PV reclamation. Published native validation must additionally verify
-the owned fixture's backing-directory removal and unrelated-data preservation.
+and PVC/PV reclamation. Published v0.1.17 native validation also verified
+the owned fixtures' backing-directory removal and unrelated-data preservation.
 Browser completion alone does not establish a successful
 backup or replacement-storage restoration; those remain increment C.

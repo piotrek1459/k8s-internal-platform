@@ -1,10 +1,10 @@
 # Retained volumes — M5 increment B
 
-Status: [source verification passed](../../tests/experiments/2026-12-11-m5-b-source.md);
-release/native/manual acceptance pending.
+Status: published v0.1.17 passed [automated native validation](../../tests/experiments/2026-12-11-v0.1.17-native.md).
+Administrator B manual acceptance remains pending.
 Published v0.1.16 supports new volumes and retention only. Its accepted
 [A walkthrough](../../tests/manual/m5-persistence.md) remains unchanged.
-These B operations require a release containing increment B.
+These B operations are available from published v0.1.17.
 
 ## Browser operation
 
@@ -65,5 +65,5 @@ application operation or `Idempotency-Key` is fabricated for detached deletion.
 Missing/replaced claim identity, foreign intent, uncertain consumers, unsupported
 reclaim policy or unresolved finalizers never imply successful erasure. Only the
 supported local-path Delete profile is reclaimed automatically. Native acceptance
-also verifies the owned fixture's backing directory removal; that physical-host
-gate remains pending until a B release is validated.
+verified the owned fixtures' backing-directory removal on the reference Pi; see
+the linked native report. This does not establish backup or replacement-storage recovery.

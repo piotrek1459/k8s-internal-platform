@@ -47,7 +47,7 @@ these values do not size arbitrary workloads or establish a generic minimum host
 Disk admission and storage-endurance evaluation remain separate requirements.
 [K3s requirements](https://docs.k3s.io/installation/requirements)
 
-Source increment B derives a soft Go memory budget from the broker container's
+Published v0.1.17 derives a soft Go memory budget from the broker container's
 declared limit through the Kubernetes downward API. The default 256 MiB container
 limit yields a 128 MiB Go budget, leaving room for mapped pages and transient
 allocations. An explicit `GOMEMLIMIT` takes precedence. The hard Kubernetes limit

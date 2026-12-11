@@ -1,0 +1,40 @@
+[
+  {
+    "phase": "Fresh setup API rejected invalid code; valid setup and login passed over verified LAN HTTPS"
+  },
+  {
+    "phase": "Retained volume API: data/hash reuse after failed first deployment, idempotent exclusive attach, nonce refusal, finalizer/SIGKILL recovery and verified PVC/PV reclamation",
+    "volume": "vol_1495dd190e1a7d13",
+    "claimUID": "dabec9fd-92bb-4aff-8c0d-66657ada7858"
+  },
+  {
+    "phase": "Native B API and physical backing-directory verification passed"
+  },
+  {
+    "phase": "Independent retained dataset explicitly reused as the healthy maintenance/manual reference"
+  },
+  {
+    "phase": "Retained volume browser: list/details, exclusive reuse with original SQLite/files, attached deletion unavailable, typed confirmation and live verified reclamation status",
+    "volume": "vol_c25e209fcfdefa61"
+  },
+  {
+    "phase": "Native B browser reuse/confirmation/deletion and physical backing removal passed"
+  },
+  {
+    "phase": "Same-version published installer rerun retained CA/installation, session, revision, PVC/PV and exact database/file state"
+  },
+  {
+    "phase": "Actual Pi reboot recovered verified LAN app/management before SSH; original session, CA, revision and exact SQLite/files survived",
+    "appRecoverySeconds": 60.497,
+    "managementRecoverySeconds": 65.244
+  },
+  {
+    "phase": "Normal post-boot browser reused-data forms/downloads verified: before application restart"
+  },
+  {
+    "phase": "Normal post-boot browser reused-data forms/downloads verified: after application restart"
+  },
+  {
+    "phase": "Eight actual post-workflow logins retained broker identity/restart count and reference data"
+  }
+]

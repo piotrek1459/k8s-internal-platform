@@ -4,8 +4,9 @@ Updated: 2026-12-11. Increment A is published in v0.1.16; source, publication,
 native checks and administrator-reported manual acceptance are complete for A.
 Increment B passed source verification: all 36 full E2E cases passed without
 failures, errors or skips; the [source record](../tests/experiments/2026-12-11-m5-b-source.md)
-retains the tested implementation and artifact identities. B release/native and
-administrator acceptance remain pending. C has not started.
+retains the tested implementation and artifact identities. Published v0.1.17
+passed [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
+Administrator B manual acceptance remains pending. C has not started.
 [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.
@@ -54,8 +55,8 @@ One application may reference one platform-managed PVC in `platform-apps`, at on
 clean absolute container path, using the tested K3s `local-path` class. Initial
 examples are `{"size":"1Gi","mountPath":"/data"}` for new storage and
 `{"existingVolumeId":"vol_01","mountPath":"/data"}` for explicit reuse.
-The new-volume form is published in v0.1.16. Increment B adds explicit reuse
-in source; published v0.1.16 still refuses that form.
+The new-volume form is published in v0.1.16; explicit reuse is published in
+v0.1.17. Published v0.1.16 still refuses the reuse form.
 
 - New and existing-volume forms are mutually exclusive. Quantities must be
   positive and valid; unknown fields, host paths and system mount targets such

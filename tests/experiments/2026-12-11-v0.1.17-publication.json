@@ -1,0 +1,167 @@
+{
+  "version": "0.1.17",
+  "source": "140cbbb4a8323e413db5ef52dae8553369afa125",
+  "assets": [
+    {
+      "name": "INSTALL.md",
+      "SHA256": "e4c2996b7b35d6ecc037ea8a04ff4802e833967be04a0d3d504be44911afe2e3",
+      "bytes": 9214
+    },
+    {
+      "name": "install.sh",
+      "SHA256": "b26b7a59c4b9565c943812e55523ea986297064534f60c770c968598973c59c9",
+      "bytes": 67774
+    },
+    {
+      "name": "platform-v0.1.17-linux-amd64.tar.gz",
+      "SHA256": "9020805cd4a23cdf5630f9483ce6e02877e70a2cb4e5b95108f83c84a83bdbb4",
+      "bytes": 37648271
+    },
+    {
+      "name": "platform-v0.1.17-linux-arm64.tar.gz",
+      "SHA256": "808b2a8f5dfd330d488247dc0be803da0202ac9b5c366139e3e613c4a74366e7",
+      "bytes": 34126654
+    },
+    {
+      "name": "release.json",
+      "SHA256": "a5aa8e55ccecea5a8d12c5a4a5ee27e871705798e2a51b859d04dd31171cfbbf",
+      "bytes": 1907
+    },
+    {
+      "name": "SHA256SUMS",
+      "SHA256": "36aa9aa8684584919e77de36e4863d24add706accf79155ce840e87a57096757",
+      "bytes": 437
+    }
+  ],
+  "checksummedPayloads": 5,
+  "bundles": [
+    {
+      "architecture": "arm64",
+      "images": [
+        {
+          "kind": "platform",
+          "digest": "sha256:ab5af08c65d77c68cbffa74162ffe564fa9dc7190eb1a9e83bd553616ce4c364",
+          "blobsVerified": 15,
+          "architecture": "arm64",
+          "versionLabel": "0.1.17"
+        },
+        {
+          "kind": "v1",
+          "digest": "sha256:5deaf00f0f2f7fee8d30d464962d35bc33ae7f7c1b15bc669d1c35639fcc7ac8",
+          "blobsVerified": 3,
+          "architecture": "arm64",
+          "versionLabel": "v1"
+        },
+        {
+          "kind": "v2",
+          "digest": "sha256:9188a74b08729c021e62e559b325aa0770c689a33e3c613b277cd609fa3301af",
+          "blobsVerified": 3,
+          "architecture": "arm64",
+          "versionLabel": "v2"
+        },
+        {
+          "kind": "v3",
+          "digest": "sha256:e46781be41fa7778eaec16d294bff24a56571efc2ab425d3f712537304918483",
+          "blobsVerified": 3,
+          "architecture": "arm64",
+          "versionLabel": "v3"
+        },
+        {
+          "kind": "persistence-v1",
+          "digest": "sha256:e77a4386494f5a063538950e51b9b6ae66a69e50e328044794773735edfe6cb2",
+          "blobsVerified": 3,
+          "architecture": "arm64",
+          "versionLabel": "persistence-v1"
+        },
+        {
+          "kind": "persistence-v2",
+          "digest": "sha256:97abe997a7c2c961ef20784d6d8d5a0d458e3682e80072815d2d23096a568436",
+          "blobsVerified": 3,
+          "architecture": "arm64",
+          "versionLabel": "persistence-v2"
+        }
+      ],
+      "strictBundleLayout": true,
+      "manifestEnvironmentChartMatched": true
+    },
+    {
+      "architecture": "amd64",
+      "images": [
+        {
+          "kind": "platform",
+          "digest": "sha256:98c6b8d5e0e06a864e4881b3851583a20956addfc787daaa5ac55eaf2b9590d9",
+          "blobsVerified": 15,
+          "architecture": "amd64",
+          "versionLabel": "0.1.17"
+        },
+        {
+          "kind": "v1",
+          "digest": "sha256:eb1a931d4f2b63c8de6cf3008cae9b68bc71d5e4967e9c530e3a3aae95f0244d",
+          "blobsVerified": 3,
+          "architecture": "amd64",
+          "versionLabel": "v1"
+        },
+        {
+          "kind": "v2",
+          "digest": "sha256:fda906f6369db13dd7aea943f4903aba9e8f90d53c7f17870798bfb3e95c5fb4",
+          "blobsVerified": 3,
+          "architecture": "amd64",
+          "versionLabel": "v2"
+        },
+        {
+          "kind": "v3",
+          "digest": "sha256:07c131dd0b5fb566d24a49969dac3ec572db0fcb5c105c73992ced5475e39e7c",
+          "blobsVerified": 3,
+          "architecture": "amd64",
+          "versionLabel": "v3"
+        },
+        {
+          "kind": "persistence-v1",
+          "digest": "sha256:98ccedc289110a56c52831eccdc4ba15efbf0b4f2a49625af066fe3a06c6ef04",
+          "blobsVerified": 3,
+          "architecture": "amd64",
+          "versionLabel": "persistence-v1"
+        },
+        {
+          "kind": "persistence-v2",
+          "digest": "sha256:1d1ca4df5c13e2342688759a977f48cdb1a85f920f8d9d4ef4bbb988185249b1",
+          "blobsVerified": 3,
+          "architecture": "amd64",
+          "versionLabel": "persistence-v2"
+        }
+      ],
+      "strictBundleLayout": true,
+      "manifestEnvironmentChartMatched": true
+    }
+  ],
+  "physicalARM64Execution": "published home-HTTPS installation, API/browser reuse/deletion, same-version rerun and reboot passed",
+  "physicalAMD64Execution": "not performed",
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-11",
+  "release": "v0.1.17",
+  "url": "https://github.com/piotrek1459/k8s-internal-platform/releases/tag/v0.1.17",
+  "releaseCI": {
+    "source": "140cbbb4a8323e413db5ef52dae8553369afa125",
+    "run": 48761384677,
+    "tests": 36,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "artifactID": 16514797721,
+    "artifactSHA256": "4f09ce08fb13cbf88e6fc776d285deb5b259ef2e1c5f9e81863bc3e1702b1440",
+    "steps": 41
+  },
+  "mergedPR": 35,
+  "freshHomeHTTPSInstallation": {
+    "version": "0.1.17",
+    "profile": "home-https",
+    "firstAttempt": true,
+    "exit": 0,
+    "elapsedSeconds": 160.826,
+    "freshPreflightExit": 0,
+    "preflightCreatedHostPrerequisites": false,
+    "publishedAssetsUnmodified": true
+  },
+  "nativeM5BWorkflows": "automated reference-Pi validation passed; administrator B manual acceptance pending",
+  "crossVersionUpgrade": "unsupported; published preflight refused existing v0.1.16"
+}

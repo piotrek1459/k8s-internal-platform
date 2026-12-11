@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-11",
+  "release": "v0.1.17",
+  "runtimeCommit": "140cbbb4a8323e413db5ef52dae8553369afa125",
+  "automatedNativePassed": true,
+  "administratorBManualAcceptance": "pending",
+  "C": "not started",
+  "environment": {
+    "hardware": "Raspberry Pi 5, nominal 8 GB RAM and 32 GB microSD",
+    "OS": "Debian 13 ARM64",
+    "kernel": "6.18.60+rpt-rpi-2712",
+    "K3s": "v1.36.5+k3s1",
+    "profile": "home-https",
+    "freshOS": false
+  },
+  "releaseCI": {
+    "source": "140cbbb4a8323e413db5ef52dae8553369afa125",
+    "run": 48761384677,
+    "tests": 36,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "artifactID": 16514797721,
+    "artifactSHA256": "4f09ce08fb13cbf88e6fc776d285deb5b259ef2e1c5f9e81863bc3e1702b1440",
+    "steps": 41
+  },
+  "publishedAssetSHA256": [
+    {
+      "name": "INSTALL.md",
+      "SHA256": "e4c2996b7b35d6ecc037ea8a04ff4802e833967be04a0d3d504be44911afe2e3",
+      "bytes": 9214
+    },
+    {
+      "name": "install.sh",
+      "SHA256": "b26b7a59c4b9565c943812e55523ea986297064534f60c770c968598973c59c9",
+      "bytes": 67774
+    },
+    {
+      "name": "platform-v0.1.17-linux-amd64.tar.gz",
+      "SHA256": "9020805cd4a23cdf5630f9483ce6e02877e70a2cb4e5b95108f83c84a83bdbb4",
+      "bytes": 37648271
+    },
+    {
+      "name": "platform-v0.1.17-linux-arm64.tar.gz",
+      "SHA256": "808b2a8f5dfd330d488247dc0be803da0202ac9b5c366139e3e613c4a74366e7",
+      "bytes": 34126654
+    },
+    {
+      "name": "release.json",
+      "SHA256": "a5aa8e55ccecea5a8d12c5a4a5ee27e871705798e2a51b859d04dd31171cfbbf",
+      "bytes": 1907
+    },
+    {
+      "name": "SHA256SUMS",
+      "SHA256": "36aa9aa8684584919e77de36e4863d24add706accf79155ce840e87a57096757",
+      "bytes": 437
+    }
+  ],
+  "archiveReset": {
+    "sha256": "11935ff0dccf82b4491fe8abc3f0cc44309fb521678523ba82aee7500c6c55b2",
+    "bytes": 377020539,
+    "archiveIntegrityChecked": true,
+    "archiveRestorationTested": false,
+    "applicationDataVolumesArchived": 2,
+    "allDatabaseMembersPresent": true,
+    "sharedAvahiPreserved": true,
+    "previousOwnedCNIConfigurationRemoved": true
+  },
+  "administratorApprovedScopedReset": true,
+  "installation": {
+    "version": "0.1.17",
+    "profile": "home-https",
+    "firstAttempt": true,
+    "exit": 0,
+    "elapsedSeconds": 160.826,
+    "freshPreflightExit": 0,
+    "preflightCreatedHostPrerequisites": false,
+    "publishedAssetsUnmodified": true
+  },
+  "publishedImageAndHelperMatched": true,
+  "managementURL": "https://platform-kip-9232c7e32bc4.local:8443",
+  "CAFingerprintSHA256": "8fdd484f1ea57bc0777117a835c41d2326ce52cf9c8d07cb43ae82b0b5b0b6bf",
+  "MacSSLTrust": {
+    "administratorApproved": true,
+    "SSLOnly": true,
+    "loginKeychain": true,
+    "addTrustedCertExit": 0,
+    "fingerprintMatched": true,
+    "SHA256": "8fdd484f1ea57bc0777117a835c41d2326ce52cf9c8d07cb43ae82b0b5b0b6bf"
+  },
+  "browserReadiness": [
+    {
+      "channel": "bundled-chromium",
+      "version": "156.0.8078.4",
+      "status": 200,
+      "body": "{\"cluster\":\"available\",\"status\":\"ready\"}\n",
+      "failedRequests": []
+    },
+    {
+      "channel": "chrome",
+      "version": "158.0.8127.108",
+      "status": 200,
+      "body": "{\"cluster\":\"available\",\"status\":\"ready\"}\n",
+      "failedRequests": []
+    }
+  ],
+  "APITransportPolicy": {
+    "initialVolumeAPI": "normal system mDNS AF_UNSPEC; completed",
+    "laterAPIHostChecks": "system mDNS explicitly AF_INET for the IPv4-only home profile",
+    "customHostMapping": false,
+    "hostsFileChanged": false,
+    "TLSHostnameVerification": true,
+    "browserResolverPolicy": "unchanged; normal browser",
+    "reason": "finite resolver comparison: AF_INET 0.006s versus AF_UNSPEC 5.012s"
+  },
+  "nativeAPI": {
+    "passed": true,
+    "elapsedSeconds": 490.494,
+    "publishedRelease": "v0.1.17",
+    "physicalDirectories": [
+      {
+        "volume": "vol_1495dd190e1a7d13",
+        "claimUID": "dabec9fd-92bb-4aff-8c0d-66657ada7858",
+        "state": "deleted",
+        "exists": false,
+        "isDir": false
+      },
+      {
+        "volume": "vol_01f9ecb090d9aad3",
+        "claimUID": "dad97bd2-8824-4a34-bf07-7d759f24448b",
+        "state": "retained",
+        "exists": true,
+        "isDir": true
+      }
+    ],
+    "transport": "ordinary LAN HTTPS",
+    "realResponseLossInjected": false,
+    "acceptanceReplayVerified": true
+  },
+  "brokerSIGKILL": {
+    "podUID": "98db0340-46c4-4665-bfcf-1809b4eb5c8a",
+    "oldContainerID": "containerd://b2616c78b6e7a7289f2ab9760302ac3e44dd6b267fd1fc25f125f244a102bd3b",
+    "newContainerID": "containerd://4cf84453186dcc46b361988376510a92f895b616c7b96cc31b546dc37c6e9e70",
+    "restartCount": 1,
+    "lastState": {
+      "terminated": {
+        "containerID": "containerd://b2616c78b6e7a7289f2ab9760302ac3e44dd6b267fd1fc25f125f244a102bd3b",
+        "exitCode": 137,
+        "finishedAt": "2026-12-11T14:22:46Z",
+        "reason": "Error",
+        "startedAt": "2026-12-11T14:03:35Z"
+      }
+    }
+  },
+  "nativeBrowser": {
+    "passed": true,
+    "elapsedSeconds": 99.618,
+    "normalLANBrowser": true,
+    "bundledImageRegistryInspection": false,
+    "physicalDirectories": [
+      {
+        "volume": "vol_c25e209fcfdefa61",
+        "claimUID": "53d08f74-f49e-4540-9c79-24b9cbb545cc",
+        "directoryAbsent": true
+      }
+    ]
+  },
+  "nativeBrowserTransport": {
+    "browserVersion": "156.0.8078.4",
+    "certificateIgnoreFlags": false,
+    "resolverOverrides": false,
+    "normalMDNS": true,
+    "normalTLSTrust": true
+  },
+  "sameVersionReinstall": {
+    "passed": true,
+    "elapsedSeconds": 14.265,
+    "hostIdentity": {
+      "installationID": "9232c7e32bc4",
+      "profile": "home-https",
+      "managementHostname": "platform-kip-9232c7e32bc4.local",
+      "metadataPVCUID": "c2656d54-f75e-4ffe-916c-2daef0e4a631",
+      "metadataPV": "pvc-c2656d54-f75e-4ffe-916c-2daef0e4a631",
+      "caFileSHA256": "a54cc18f39f21f281d1bb790532cd9c2cf720996987cfee25a70fba6ed1551d5",
+      "bootID": "aefc0804-4efa-497f-bafa-c9d6f59db4d7",
+      "caKeyOwner": 0,
+      "caKeyMode": "0o640"
+    },
+    "originalSessionAppDataVolumeRetained": true
+  },
+  "reboot": {
+    "passed": true,
+    "actualBootChanged": true,
+    "outageObserved": true,
+    "appRecoverySeconds": 60.497,
+    "managementRecoverySeconds": 65.244,
+    "recoveredBeforeSSHReconnectOrManualStartup": true,
+    "sameSavedSessionAndVolumeData": true,
+    "observationCount": 17
+  },
+  "maintenance": {
+    "passed": true,
+    "volumeHistoryAndTombstonesRetained": true,
+    "volumeCount": 3,
+    "browserSessionRetention": "not claimed; API session verified"
+  },
+  "postBootBrowserBeforeAppRestart": {
+    "passed": true,
+    "normalBrowserTLS": true,
+    "originalSessionUsed": false,
+    "checkpoint": "before-application-restart",
+    "cookieIsolation": true,
+    "originalFileDownloaded": true,
+    "records": [
+      "retained database row",
+      "Post-reuse browser record"
+    ],
+    "files": {
+      "fixture.bin": "9154c179f380720dc8f0543370794729754f74072b524371aded44c343a67394",
+      "browser-upload.bin": "57cc6e167b7ecbc0a3cdf55b97efd7e48078d30ff42c02e14a888fd43cbb1dc3"
+    },
+    "browserVersion": "156.0.8078.4"
+  },
+  "postBootAppRestart": {
+    "passed": true,
+    "operationId": "op_273a4cdb4b45cec1",
+    "dataAndVolumeIdentityRetained": true
+  },
+  "postBootBrowserAfterAppRestart": {
+    "passed": true,
+    "normalBrowserTLS": true,
+    "originalSessionUsed": true,
+    "checkpoint": "after-application-restart",
+    "cookieIsolation": true,
+    "originalFileDownloaded": true,
+    "records": [
+      "retained database row",
+      "Post-reuse browser record"
+    ],
+    "files": {
+      "fixture.bin": "9154c179f380720dc8f0543370794729754f74072b524371aded44c343a67394",
+      "browser-upload.bin": "57cc6e167b7ecbc0a3cdf55b97efd7e48078d30ff42c02e14a888fd43cbb1dc3"
+    },
+    "browserVersion": "156.0.8078.4"
+  },
+  "loginStability": {
+    "passed": true,
+    "realLogins": 8,
+    "before": {
+      "podUID": "98db0340-46c4-4665-bfcf-1809b4eb5c8a",
+      "containerID": "containerd://1b4b7bad9912c495c7bf4902b7f591e05fcac80360faa699d24425f116588e2a",
+      "restartCount": 2
+    },
+    "after": {
+      "podUID": "98db0340-46c4-4665-bfcf-1809b4eb5c8a",
+      "containerID": "containerd://1b4b7bad9912c495c7bf4902b7f591e05fcac80360faa699d24425f116588e2a",
+      "restartCount": 2
+    },
+    "unexpectedRestarts": 0,
+    "observations": [
+      {
+        "login": 1,
+        "seconds": 0.775,
+        "sessionRevoked": true
+      },
+      {
+        "login": 2,
+        "seconds": 0.542,
+        "sessionRevoked": true
+      },
+      {
+        "login": 3,
+        "seconds": 0.593,
+        "sessionRevoked": true
+      },
+      {
+        "login": 4,
+        "seconds": 0.656,
+        "sessionRevoked": true
+      },
+      {
+        "login": 5,
+        "seconds": 0.689,
+        "sessionRevoked": true
+      },
+      {
+        "login": 6,
+        "seconds": 0.677,
+        "sessionRevoked": true
+      },
+      {
+        "login": 7,
+        "seconds": 0.615,
+        "sessionRevoked": true
+      },
+      {
+        "login": 8,
+        "seconds": 0.751,
+        "sessionRevoked": true
+      }
+    ],
+    "referenceDataRetained": true
+  },
+  "finalInventory": {
+    "passed": true,
+    "oneHealthyReferenceApplication": "app_0b5c0ce518f67caa",
+    "referenceURL": "https://app-m5-reference-kip-9232c7e32bc4.local:8443/",
+    "activeVolumeCount": 1,
+    "deletionTombstones": 2,
+    "applicationPVCCount": 1,
+    "publishedBrokerImageID": "platform.local/platform-broker@sha256:ab5af08c65d77c68cbffa74162ffe564fa9dc7190eb1a9e83bd553616ce4c364",
+    "brokerReady": true,
+    "noActiveAppOperation": true,
+    "volumes": [
+      {
+        "applicationHistory": [
+          "app_126228770200ae1b",
+          "app_9658f02034c63e2f",
+          "app_aaca42781e2253bd",
+          "app_b915a15397cbaac0"
+        ],
+        "applicationId": "",
+        "claimName": "data-vol-1495dd190e1a7d13",
+        "claimUID": "dabec9fd-92bb-4aff-8c0d-66657ada7858",
+        "createdAt": "2026-12-11T14:08:25.590864959Z",
+        "deletionMessage": "",
+        "formerApplicationId": "app_b915a15397cbaac0",
+        "id": "vol_1495dd190e1a7d13",
+        "mountPath": "/data",
+        "observedAt": "2026-12-11T14:23:09.017091727Z",
+        "pvName": "pvc-dabec9fd-92bb-4aff-8c0d-66657ada7858",
+        "pvUID": "b7c4510f-6b05-42c2-b6e8-17b65480dc93",
+        "size": "64Mi",
+        "state": "deleted",
+        "storageClass": "local-path",
+        "version": 14
+      },
+      {
+        "applicationHistory": [
+          "app_0b5c0ce518f67caa",
+          "app_83db3a701f18652e"
+        ],
+        "applicationId": "app_0b5c0ce518f67caa",
+        "claimName": "data-vol-01f9ecb090d9aad3",
+        "claimUID": "dad97bd2-8824-4a34-bf07-7d759f24448b",
+        "createdAt": "2026-12-11T14:13:32.388301013Z",
+        "deletionMessage": "",
+        "formerApplicationId": "app_83db3a701f18652e",
+        "id": "vol_01f9ecb090d9aad3",
+        "mountPath": "/data",
+        "observedAt": "2026-12-11T14:36:19.259000577Z",
+        "pvName": "pvc-dad97bd2-8824-4a34-bf07-7d759f24448b",
+        "pvUID": "969ac28f-4157-412a-94cf-b269bde77c4f",
+        "size": "64Mi",
+        "state": "bound",
+        "storageClass": "local-path",
+        "version": 5
+      },
+      {
+        "applicationHistory": [
+          "app_6fc07c9dec50f5b7",
+          "app_f130e78c9b47ec54"
+        ],
+        "applicationId": "",
+        "claimName": "data-vol-c25e209fcfdefa61",
+        "claimUID": "53d08f74-f49e-4540-9c79-24b9cbb545cc",
+        "createdAt": "2026-12-11T14:29:35.664595524Z",
+        "deletionMessage": "",
+        "formerApplicationId": "app_6fc07c9dec50f5b7",
+        "id": "vol_c25e209fcfdefa61",
+        "mountPath": "/data",
+        "observedAt": "2026-12-11T14:31:09.010312038Z",
+        "pvName": "pvc-53d08f74-f49e-4540-9c79-24b9cbb545cc",
+        "pvUID": "0257e5b7-2218-4aa6-95f7-fdc1da70db98",
+        "size": "64Mi",
+        "state": "deleted",
+        "storageClass": "local-path",
+        "version": 8
+      }
+    ]
+  },
+  "failedPrivateHarnessObservations": [
+    "The prior SSH helper had deliberately removed its temporary credential; a new private connection used the already supplied credential. No Pi authentication change.",
+    "A publication download through the local Python CA store failed verification; the system curl verifier downloaded the unchanged assets successfully. No certificate bypass.",
+    "One connection probe was invoked before the local installation-result file existed; it made no remote request. Published installation completed on its first attempt.",
+    "The first private native API adaptation had an indentation error at compile time, before application mutation; corrected before execution.",
+    "An extra Playwright APIRequestContext probe used Node\u2019s separate CA store and failed despite normal browser TLS working. Its diagnostic included a test-session Cookie; that session was revoked. The probe was moved into browser fetch without relaxing certificate verification.",
+    "The replacement extra probe raced the SPA sign-in redirect. Explicit browser sign-in corrected the harness. The main retained-volume browser case passed separately."
+  ],
+  "limits": [
+    "No native wire-level accepted-response loss injection; native replay verified and real response-drop coverage retained in release E2E.",
+    "Initial complete native API run used normal AF_UNSPEC system mDNS. Later API host probes explicitly select the supported IPv4 family after a finite 0.006s versus 5.012s resolver comparison; no host mapping or OS/browser resolver change.",
+    "API session retention through reboot verified. Browser fresh sign-in occurred after reboot; browser session retention is verified across the later application restart, not claimed across reboot.",
+    "Finite reference-host observations, not availability/performance or OOM-avoidance guarantees.",
+    "Archive restoration, encrypted off-device backup, replacement-storage recovery, cross-version upgrades and native AMD64 acceptance remain unverified/unsupported."
+  ],
+  "artifacts": {
+    "mac-resolver-comparison.json": {
+      "SHA256": "33900e4159482ef4120cbc5f3b40069a1b868118546b94a49b380ebc39b8feb6",
+      "bytes": 195
+    },
+    "native-rbac-memory.json": {
+      "SHA256": "be925c8077e7ee38db1ae233349cacf59d15fd8965b162763d1ffdb59e26aaf4",
+      "bytes": 1339
+    },
+    "native-steps.json": {
+      "SHA256": "b2dc9030d9a2138902aeae3c5c9f906b998f109cf7892b63105b172419e2952f",
+      "bytes": 1664
+    },
+    "reboot-observations.json": {
+      "SHA256": "2a701cc49ba312ed64c0e770969738e2f275402463649acd5d179bb6e5f4d13d",
+      "bytes": 2828
+    },
+    "release-junit.xml": {
+      "SHA256": "fa4657731cbc8f2da8c8d291e0bfc047f637b0f9f2e4d707ace3661dd047b1ad",
+      "bytes": 3430
+    },
+    "release-steps.json.gz": {
+      "SHA256": "d01723e69b81471030b98fea1b34e2a907050b031bbe8be94602dac4e6911e16",
+      "bytes": 3861
+    }
+  },
+  "testClientCleanup": {
+    "passed": true,
+    "ownedBrowserAndAPISessionsRevokedAfterProof": true,
+    "savedCookiesRemoved": true,
+    "temporarySSHCredentialRemoved": true,
+    "SSHMasterClosed": true,
+    "boundedRemoteStagingRemoved": true,
+    "stagingFilesHashMatched": 9,
+    "initialStagingGuardRefusedAdditionalOwnedTestManifests": true,
+    "administratorAndHealthyReferenceRetained": true,
+    "approvedMacSSLTrustRetained": true
+  }
+}
