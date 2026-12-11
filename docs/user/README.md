@@ -290,5 +290,7 @@ rebuilds and upgrades the installation on the next run. Stopping is not a backup
 important state requires a separately verified backup procedure.
 
 The [persistent-application walkthrough](persistent-applications.md) covers M5
-increment A, its SQLite/upload images and the storage fields. Published native
-acceptance and later reuse/erasure/backup scope remain in issue #31.
+increment A, its SQLite/upload images and the storage fields. A is accepted through
+published v0.1.16. The [volume guide](volumes.md) covers source increment B;
+its release/native/manual gates and backup/restore remain in
+[issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).

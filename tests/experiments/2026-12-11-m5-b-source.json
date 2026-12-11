@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-11",
+  "scope": "M5 B source/disposable-cluster verification; published Pi/manual acceptance pending",
+  "PR": 35,
+  "implementationCommit": "bdc6e219f5ce1bf697a022be6a67c63ed4bfb151",
+  "baseCommit": "b8301a4847ca5e693a65761b31f28b963ef077d6",
+  "CI": {
+    "implementationCommit": "bdc6e219f5ce1bf697a022be6a67c63ed4bfb151",
+    "runID": 48746749391,
+    "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/48746749391",
+    "artifactID": 16506580358,
+    "artifactSHA256": "50171ebbeb2e8dfddbe8ab1e0b8fd04f699830308c378c468f9893706bdeb5ba",
+    "tests": 36,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "stepRecords": 41,
+    "allJobsSuccessful": true
+  },
+  "sourceBuiltBundle": {
+    "architecture": "amd64",
+    "fixtureVersion": "0.1.2",
+    "publishedRelease": false
+  },
+  "localVerification": {
+    "brokerAndFixtureFormattingVetTests": "passed",
+    "focusedGoRaceChecks": "passed",
+    "pythonRegressions": 133,
+    "fullOpenAPIValidation": "passed",
+    "chartAndShellChecks": "passed",
+    "UITypeCheckLintBuild": "passed",
+    "finalFocusedCases": 3,
+    "focusedFailures": 0,
+    "focusedSkips": 0
+  },
+  "newCases": [
+    "test_65_retained_volume_api_and_reclamation",
+    "test_66_retained_volume_browser",
+    "test_67_login_stability_after_volume_lifecycle"
+  ],
+  "recordedChecks": [
+    "original SQLite rows, integrity, downloaded bytes and hashes after explicit reuse",
+    "failed initial deployment preserves the reused dataset",
+    "unrelated independent database/claim remains unchanged after reclamation",
+    "idempotent app replay and transactional exclusive reuse/deletion reservations",
+    "foreign idle-controller and intent refusal before unsafe mutation",
+    "finalizer wait, actual broker SIGKILL and durable deletion resumption",
+    "UID/resource-version-guarded PVC removal and observed PV removal",
+    "normal browser list/details, prefilled reuse, attached-volume protection and typed confirmation",
+    "eight real post-workflow logins preserve broker container identity and restart count"
+  ],
+  "earlierFailedCI": {
+    "run": 48262830198,
+    "source": "e89afd034016f3af909847cbf22ab4a4fd24c9e9",
+    "artifact": 16265791262,
+    "artifactSHA256": "1e016bbc797d3baa223f9b2f08d27e81cd9d56cea44ab0f29dac2342edaae827",
+    "tests": 35,
+    "failedCases": [
+      "workflows.Workflows.test_70_unhealthy_update_restores_previous_snapshot",
+      "workflows.Workflows.test_75_private_lan_https",
+      "workflows.Workflows.test_76_home_http",
+      "workflows.Workflows.test_77_home_https",
+      "workflows.Workflows.test_80_release_bundle_deploys_on_a_fresh_cluster",
+      "workflows.Workflows.test_90_status_contract",
+      "workflows.Workflows.test_91_application_restart",
+      "workflows.Workflows.test_95_pending_first_install_and_queued_browser_resume"
+    ],
+    "skips": 0,
+    "observation": "Both new volume workflows passed. Eight later cases failed during setup after the management port-forward lost its broker connection; termination cause not captured in the original artifact."
+  },
+  "supersededRuns": [
+    {
+      "id": 48260422183,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/48260422183",
+      "head": "8910e3272d23ed6f6f7891fabbff85763321203e",
+      "reason": "Superseded immediately after review found an old E2E expectation: missing retained volume now returns 409 instead of unsupported-feature 422."
+    },
+    {
+      "id": 48260584776,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/48260584776",
+      "head": "db22ce08e2f08d3199bf315e4fb53aa534eebf1a",
+      "reason": "Superseded after code review added idle foreign-controller refusal before reuse/update; the final implementation head requires a new complete run."
+    }
+  ],
+  "memoryPolicy": {
+    "hardDefaultBytes": 268435456,
+    "GoBudgetDefaultBytes": 134217728,
+    "derivedFraction": 0.5,
+    "explicitGOMEMLIMITTakesPrecedence": true,
+    "softLimitNotOOMGuarantee": true,
+    "originalCITerminationReason": "not captured; original OOM not confirmed",
+    "experiments": {
+      "observations": [
+        {
+          "experiment": "reproduce-memory",
+          "recordedDate": "2026-12-09",
+          "hardLimitBytes": 268435456,
+          "GoBudgetMiB": null,
+          "postWorkflowSamples": 12,
+          "sampledMinBytes": 210518016,
+          "sampledMaxBytes": 258113536,
+          "metricsSHA256": "b0734d1064bacafeb0ba5dd840b796e99d1cbbf182d77e8a9fdee16065d81907"
+        },
+        {
+          "experiment": "reproduce-budget",
+          "recordedDate": "2026-12-09",
+          "hardLimitBytes": 268435456,
+          "GoBudgetMiB": 192,
+          "postWorkflowSamples": 12,
+          "sampledMinBytes": 205275136,
+          "sampledMaxBytes": 266534912,
+          "metricsSHA256": "6297ab9f13acea3922a2f69c7a3bcea6698a21261f6aff2e653f6e30db92b871"
+        },
+        {
+          "experiment": "reproduce-half",
+          "recordedDate": "2026-12-11",
+          "hardLimitBytes": 268435456,
+          "GoBudgetMiB": 128,
+          "postWorkflowSamples": 12,
+          "sampledMinBytes": 38961152,
+          "sampledMaxBytes": 167124992,
+          "metricsSHA256": "473010fef0bc2d3caa02df3f6c2e8ad4e7d29a743a41bdbc6ca49405f9e68c45"
+        }
+      ],
+      "measurementLimit": "Finite checkpoints between serial logins, not continuous sampling or absolute peaks. Original CI OOM is not confirmed."
+    }
+  },
+  "remainingGates": {
+    "BPublishedAssets": "pending user merge/manual release",
+    "BPiNative": "pending including owned backing directory reclamation",
+    "BManual": "pending",
+    "C": "not started",
+    "M5Issue": "open"
+  },
+  "runtimeTrees": {
+    "api": "e598b4c77584b76419152ba4ad8ccda0d636eaef",
+    "broker": "638cdcefffa30ed1b8a7e7eeb526f8f125dd5351",
+    "deploy": "fdc8890e8915c79ed5e424d79f2c4805b092df07",
+    "web": "2356c93288ae6b80ddfe48c9a25bb79042750673",
+    "scripts": "d2d9296c3f6138581fb6838a2b1cc78a5e744b12",
+    "installer": "8f8cccd99cc66d69645eb6c0168feb56dc8540f2",
+    "release": "e20ebdcf036c434b60456c865aeba04bb2c8ec93",
+    "dev": "df2b9cc40ef6e7cd03ebd1e732736024022ccbae",
+    ".github/workflows": "59767334243aee9d1f3db09d41f564f1591cbbed",
+    "tests/checks": "e4e7abbad778d99d37b4183c381cca5c72794d20",
+    "tests/regression": "b3013a9a3d5acb69673b4eb8fa360bbb8f3934a3",
+    "tests/e2e": "abae02cb79df44d6dac642b20506d216859e9858",
+    "tests/run.py": "bbf6287d18f10bd899c42f432e1c41944a56e2f3"
+  },
+  "artifacts": {
+    "junit.xml": {
+      "SHA256": "9fd5c1c75f8e8b2c59d6010fb2e5d02246dd2c94b93a84b1f239d0565d17b64e",
+      "bytes": 3433
+    },
+    "broker-runtime.json": {
+      "SHA256": "b834e1c88a38bf48478691a5601523e3292bc71a834c190c841a79e326d402ef",
+      "bytes": 275
+    },
+    "steps.json.gz": {
+      "SHA256": "d94dd4d585da6fffb7fbe96e463ae84ec88b540a65db78596b56d200eaac5f21",
+      "expandedSHA256": "061ae53f1b31dfe4d49d23260e9be3b48cba04cae0b9e337f92c0e9df057626e",
+      "bytes": 3854
+    },
+    "memory-comparison.json": {
+      "SHA256": "64f28faa03b25d611592a29b4e6d588a3988d15ebdf41214bda1b24582744a20",
+      "bytes": 1204
+    }
+  }
+}

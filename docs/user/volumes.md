@@ -1,6 +1,7 @@
 # Retained volumes — M5 increment B
 
-Status: implemented in source; release/native/manual acceptance pending.
+Status: [source verification passed](../../tests/experiments/2026-12-11-m5-b-source.md);
+release/native/manual acceptance pending.
 Published v0.1.16 supports new volumes and retention only. Its accepted
 [A walkthrough](../../tests/manual/m5-persistence.md) remains unchanged.
 These B operations require a release containing increment B.

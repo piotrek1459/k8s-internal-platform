@@ -1,9 +1,11 @@
 # M5 — Application persistence and verified recovery
 
-Updated: 2026-12-09. Increment A is published in v0.1.16; source, publication,
+Updated: 2026-12-11. Increment A is published in v0.1.16; source, publication,
 native checks and administrator-reported manual acceptance are complete for A.
-Increment B is implemented in source and undergoing verification; release/native
-and administrator acceptance remain pending. C has not started.
+Increment B passed source verification: all 36 full E2E cases passed without
+failures, errors or skips; the [source record](../tests/experiments/2026-12-11-m5-b-source.md)
+retains the tested implementation and artifact identities. B release/native and
+administrator acceptance remain pending. C has not started.
 [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.

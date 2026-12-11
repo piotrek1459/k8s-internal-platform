@@ -41,7 +41,9 @@ Docker or registry account is required for normal application/volume actions.
 11. Confirm an unrelated app/volume remains available. Record release, device,
     browser, tested steps and actual outcomes, including any failed observations.
 
-The automated source/native evidence separately covers concurrent reservations,
+Automated source tests separately cover concurrent reservations,
 failed first deployments, foreign ownership, finalizer waits, broker interruption
-and actual reclamation. Browser completion alone does not establish a successful
+and PVC/PV reclamation. Published native validation must additionally verify
+the owned fixture's backing-directory removal and unrelated-data preservation.
+Browser completion alone does not establish a successful
 backup or replacement-storage restoration; those remain increment C.

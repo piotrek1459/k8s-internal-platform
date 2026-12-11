@@ -11,7 +11,7 @@ records actual data retention, guarded recovery, same-version rerun and reboot.
 v0.1.15 predates application storage. Cross-version updates remain unsupported;
 validation uses an isolated fresh installation or an explicitly approved test reset.
 The [M5 tracker](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
-records the verified A criteria and remaining manual/B/C results.
+records the accepted A criteria and remaining B/C results.
 
 The [release-specific manual walkthrough](../../tests/manual/m5-persistence.md)
 provides the reference Pi URL, exact bundled image references and click-by-click

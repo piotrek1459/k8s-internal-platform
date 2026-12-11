@@ -1,6 +1,6 @@
 # Implementation status and next work
 
-Updated: 2026-12-08. This document distinguishes implemented behavior, executed
+Updated: 2026-12-11. This document distinguishes implemented behavior, executed
 verification and remaining scope. Plans and passing unit tests are not evidence
 of acceptance on every deployment target.
 
@@ -31,7 +31,7 @@ embedded first-party Helm chart.
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing, capacity and metrics remain open; controlled disclosure paths passed published native v0.1.10 acceptance. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
 | Home onboarding | Installer profiles, protected expiring setup, generated local app URLs, device enrollment and independent network policies. Published v0.1.15 reserves CNI interfaces before K3s startup. | First-attempt published HTTP/HTTPS installation, normal Mac browser workflows, same-version/K3s restart and actual reboot retention passed. The administrator accepted the remaining manual checklist on 2026-12-08. The acceptance record identifies this as reported evidence; migration/upgrades remain refused. |
-| Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. | Increment A is published in v0.1.16 with new-volume creation, frozen claim identity, guarded single-instance lifecycle and retention. Published release CI/assets and automated Pi validation passed; administrator manual acceptance was reported on 2026-12-09. Increment B adds list/reuse/erasure in source; its release/native/manual gates and backup/restore (C) remain open in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31). |
+| Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. Increment A adds per-app SQLite/upload storage; B adds volume list/history, exclusive reuse and confirmed durable deletion in source. | A is published in v0.1.16; published release CI/assets, automated Pi validation and administrator-reported manual acceptance passed. B passed [36-case source E2E](../tests/experiments/2026-12-11-m5-b-source.md) without failures, errors or skips. B release/native/manual gates and backup/restore (C) remain open in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31). |
 
 ## Known correctness and integration gaps
 
@@ -277,8 +277,9 @@ The original M0–M4 baseline is complete. Published v0.1.15 passed the addition
 home-profile native gates; administrator-reported manual acceptance completed
 issue #16 on 2026-12-08. PR #30 is merged. M5 increment A is published in
 v0.1.16 and passed automated Pi validation. Administrator manual acceptance
-was reported on 2026-12-09. Increment B is being implemented; its publication
-and native/manual gates remain open. Historical evidence is preserved.
+was reported on 2026-12-09. Increment B passed
+[source verification](../tests/experiments/2026-12-11-m5-b-source.md); its publication
+and native/manual gates remain open. Historical failures remain preserved.
 
 1. Review the [M5 implementation plan](m5-implementation-plan.md), with live
    acceptance/delivery status in

@@ -21,11 +21,14 @@ changing production interfaces solely for test placement.
 | `tests/manual/` | Primary install/browser click walkthrough, separate native operator checklist and historical v0.1.12 reference. | Administrator-run functional acceptance. |
 | `tests/experiments/` | Dated curated evidence and historical reports. | Documentation. |
 
-The [M5 implementation plan](../docs/m5-implementation-plan.md) specifies planned
+The [M5 implementation plan](../docs/m5-implementation-plan.md) specifies
 SQLite/upload persistence, retained-volume, crash/ownership and coordinated
-backup/restore coverage using this layout. Increment A adds package/fixture regressions and API/browser/runtime-crash
-workflows in `tests/e2e/persistence.py`. Native reboot and published acceptance
-remain pending; source tests do not establish replacement-storage recovery. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
+backup/restore coverage using this layout. Increment A adds package/fixture
+regressions and API/browser/runtime-crash workflows in `tests/e2e/persistence.py`;
+published v0.1.16 native reboot and administrator manual acceptance passed.
+Increment B passed [36-case source E2E](experiments/2026-12-11-m5-b-source.md);
+its release/native/manual gates and C backup/restore remain pending. Source tests
+do not establish replacement-storage recovery. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 tracks the criteria and source/release/native/manual evidence separately.
 
 ## Fast regression checks on every pull request
@@ -241,7 +244,9 @@ identity/consumer/policy refusal, durable retry and metadata disclosure. B still
 requires its own published native and [manual](manual/m5-volumes.md) acceptance;
 backup/restore remains C.
 
-An additional source case checks repeated real logins after the volume workflows
+The [B source record](experiments/2026-12-11-m5-b-source.md) retains exact tested
+source, the downloaded artifact checksum, all 36 passing cases and the earlier
+failed run. An additional source case checks repeated real logins after the volume workflows
 without an unexpected broker container replacement/restart. Failure artifacts
 include status-only broker termination evidence and redacted previous-container
 logs, so process failure can be distinguished from a broken management forward.

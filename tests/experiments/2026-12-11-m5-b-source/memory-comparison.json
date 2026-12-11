@@ -1,0 +1,35 @@
+{
+  "observations": [
+    {
+      "experiment": "reproduce-memory",
+      "recordedDate": "2026-12-09",
+      "hardLimitBytes": 268435456,
+      "GoBudgetMiB": null,
+      "postWorkflowSamples": 12,
+      "sampledMinBytes": 210518016,
+      "sampledMaxBytes": 258113536,
+      "metricsSHA256": "b0734d1064bacafeb0ba5dd840b796e99d1cbbf182d77e8a9fdee16065d81907"
+    },
+    {
+      "experiment": "reproduce-budget",
+      "recordedDate": "2026-12-09",
+      "hardLimitBytes": 268435456,
+      "GoBudgetMiB": 192,
+      "postWorkflowSamples": 12,
+      "sampledMinBytes": 205275136,
+      "sampledMaxBytes": 266534912,
+      "metricsSHA256": "6297ab9f13acea3922a2f69c7a3bcea6698a21261f6aff2e653f6e30db92b871"
+    },
+    {
+      "experiment": "reproduce-half",
+      "recordedDate": "2026-12-11",
+      "hardLimitBytes": 268435456,
+      "GoBudgetMiB": 128,
+      "postWorkflowSamples": 12,
+      "sampledMinBytes": 38961152,
+      "sampledMaxBytes": 167124992,
+      "metricsSHA256": "473010fef0bc2d3caa02df3f6c2e8ad4e7d29a743a41bdbc6ca49405f9e68c45"
+    }
+  ],
+  "measurementLimit": "Finite checkpoints between serial logins, not continuous sampling or absolute peaks. Original CI OOM is not confirmed."
+}

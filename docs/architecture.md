@@ -20,7 +20,8 @@ The diagrams and responsibility tables below describe the target architecture.
 The restricted private listener and stateless recovery have native acceptance.
 New application volumes are published in v0.1.16 (M5 increment A); automated
 Pi validation and administrator-reported manual acceptance passed. Retained-volume
-management is implemented in source increment B, with release/native gates pending.
+management passed [source verification](../tests/experiments/2026-12-11-m5-b-source.md)
+in increment B, with release/native/manual gates pending.
 Public hosting, verified backup restoration, cross-version
 upgrades, high availability and extended monitoring remain separate requirements.
 
@@ -386,8 +387,9 @@ namespaces shown above. Resource names and labels must contain stable applicatio
 - Helm owns workload manifests; scaling, restarting, and updating all pass through
   the same chart configuration path.
 - The broker owns versioned application Secrets separately from the workload
-  release, and the chart refers to them by name. Separately retained application
-  PVC ownership is planned for M5.
+  release, and the chart refers to them by name. It also owns application PVCs
+  separately from workload releases in published M5 A; source increment B adds
+  guarded reuse and durable confirmed deletion.
 - Application pods receive no Kubernetes API credentials by default.
 - Users cannot use the UI to deploy arbitrary cluster-scoped resources.
 

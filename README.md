@@ -47,8 +47,11 @@ The administrator accepted the remaining manual checklist on 2026-12-08;
 [the acceptance record](tests/experiments/2026-12-08-home-onboarding-acceptance.md)
 distinguishes that report from automated observations. M0–M4 and the additional
 LAN follow-up are complete for the recorded scope; full M7 remains partial.
-Public hosting, application volumes, verified backup restoration and cross-version
-upgrades retain separate acceptance boundaries.
+Public hosting, application persistence, verified backup restoration and
+cross-version upgrades retain separate acceptance boundaries. Application
+storage increment A is accepted through v0.1.16; retained-volume increment B
+passed [source verification](tests/experiments/2026-12-11-m5-b-source.md) and awaits
+its own published/native/manual cycle.
 
 ## Local startup
 
@@ -117,6 +120,10 @@ for controlled failure experiments.
 - [API walkthrough and endpoint reference](docs/user/api-reference.md): cookie
   authentication, executable curl examples, asynchronous operations, updates,
   rollback and deletion.
+- [Persistent applications](docs/user/persistent-applications.md): bundled
+  SQLite/upload images, deployment and data-retention limits in published M5 A.
+- [Retained volumes](docs/user/volumes.md): list/history, exclusive reuse and
+  confirmed deletion in source M5 B; its release/native/manual gates remain open.
 - [Contributor guide](docs/contributor/README.md): build targets, checks, local
   configuration and script responsibilities.
 - [Script inventory](scripts/README.md): local operations, thesis building and test/release entry points.
@@ -138,8 +145,9 @@ profile uses Internal exposure. Home installation profiles provide direct LAN
 browser access and default LAN application routes with automatically assigned names;
 SSH-only access remains an explicit option.
 [Implementation status](docs/status.md) records reference-host results and the
-remaining recovery boundaries. Public HTTPS, application data volumes, verified
-backup/restore and cross-version platform upgrades remain separate work.
+remaining recovery boundaries. Application data volumes are published in
+v0.1.16; retained-volume management passed source verification in B. Public HTTPS,
+verified backup/restore and cross-version platform upgrades remain separate work.
 The [audited implementation plan](docs/milestones.md) marks verified work and
 separates remaining acceptance. The original M0–M4 core baseline is complete.
 [Issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) records
