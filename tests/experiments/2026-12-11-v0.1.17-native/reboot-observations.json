@@ -1,0 +1,130 @@
+[
+  {
+    "elapsedSeconds": 0.0,
+    "appStatus": 200,
+    "appDataValid": true,
+    "managementStatus": 200
+  },
+  {
+    "elapsedSeconds": 1.072,
+    "appStatus": null,
+    "appError": "URLError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "URLError"
+  },
+  {
+    "elapsedSeconds": 12.094,
+    "appStatus": null,
+    "appError": "URLError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "URLError"
+  },
+  {
+    "elapsedSeconds": 23.114,
+    "appStatus": null,
+    "appError": "URLError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "URLError"
+  },
+  {
+    "elapsedSeconds": 34.132,
+    "appStatus": null,
+    "appError": "URLError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "URLError"
+  },
+  {
+    "elapsedSeconds": 45.151,
+    "appStatus": null,
+    "appError": "URLError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "URLError"
+  },
+  {
+    "elapsedSeconds": 53.153,
+    "appStatus": null,
+    "appError": "URLError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "URLError"
+  },
+  {
+    "elapsedSeconds": 54.384,
+    "appStatus": null,
+    "appError": "URLError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "URLError"
+  },
+  {
+    "elapsedSeconds": 55.62,
+    "appStatus": null,
+    "appError": "URLError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "URLError"
+  },
+  {
+    "elapsedSeconds": 56.842,
+    "appStatus": null,
+    "appError": "URLError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "URLError"
+  },
+  {
+    "elapsedSeconds": 58.158,
+    "appStatus": null,
+    "appError": "URLError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "URLError"
+  },
+  {
+    "elapsedSeconds": 59.238,
+    "appStatus": null,
+    "appError": "HTTPError",
+    "appDataValid": false,
+    "managementStatus": null,
+    "managementError": "HTTPError"
+  },
+  {
+    "elapsedSeconds": 60.497,
+    "appStatus": 200,
+    "appDataValid": true,
+    "managementStatus": null,
+    "managementError": "HTTPError"
+  },
+  {
+    "elapsedSeconds": 61.779,
+    "appStatus": 200,
+    "appDataValid": true,
+    "managementStatus": null,
+    "managementError": "HTTPError"
+  },
+  {
+    "elapsedSeconds": 62.988,
+    "appStatus": 200,
+    "appDataValid": true,
+    "managementStatus": null,
+    "managementError": "HTTPError"
+  },
+  {
+    "elapsedSeconds": 64.082,
+    "appStatus": 200,
+    "appDataValid": true,
+    "managementStatus": null,
+    "managementError": "HTTPError"
+  },
+  {
+    "elapsedSeconds": 65.164,
+    "appStatus": 200,
+    "appDataValid": true,
+    "managementStatus": 200
+  }
+]

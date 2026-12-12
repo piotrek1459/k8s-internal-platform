@@ -18,8 +18,8 @@ distinguishes completed core validation from additional source/release/native ga
 
 The requirements below include planned behavior. New application storage is
 published in v0.1.16 with automated Pi and administrator-reported manual acceptance.
-Retained-volume management is added in source increment B; its published native
-gate remains pending. Coordinated
+Retained-volume management is published in v0.1.17 with automated Pi validation;
+administrator B manual acceptance remains pending. Coordinated
 backup/restore, production public routing, automation tokens and a durable
 searchable log archive remain unavailable.
 The endpoint table identifies the implemented subset; executable current commands
@@ -145,11 +145,11 @@ can safely run with several copies.
 
 New-volume application persistence is published in v0.1.16 (increment A);
 automated Pi and administrator-reported manual acceptance passed.
-Retained-volume reuse/erasure is added in source increment B, with release/native
-acceptance pending. Coordinated backup/restore is still planned. The
+Retained-volume reuse/erasure is published in v0.1.17 and passed automated Pi
+validation; administrator B manual acceptance remains pending. Coordinated backup/restore is still planned. The
 [M5 implementation plan](m5-implementation-plan.md) and
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) define
-the SQLite/upload reference, sequential delivery and acceptance. Published A and source B have the following boundaries:
+the SQLite/upload reference, sequential delivery and acceptance. Published A/B have the following boundaries:
 
 - Replica counts are restricted to zero or one, with `Recreate` updates and a
   visible indication of expected downtime.
@@ -201,7 +201,7 @@ and storage design.
 | Audit event | Actor, action, target, time, outcome, request/operation ID, safe configuration diff. |
 | Registry credential metadata | ID, registry, label, username and Kubernetes Secret reference. Passwords remain in Kubernetes; inspection and guarded usage are implemented. Creation does not claim credential verification. |
 | Secret metadata | Owner, name/key metadata, immutable Kubernetes Secret reference/version and durable deletion reservation; no plaintext value. |
-| Volume | Persisted creation intent, app association, requested size/mount, PVC/PV identity and retained state. v0.1.16 supports new volumes through app APIs; source increment B adds list/reuse/erasure APIs and persistent association/deletion records; published native acceptance remains pending. |
+| Volume | Persisted creation intent, app association, requested size/mount, PVC/PV identity and retained state. v0.1.16 supports new volumes through app APIs; v0.1.17 adds list/reuse/erasure APIs and persistent association/deletion records; automated Pi validation passed and administrator B manual acceptance remains pending. |
 | Settings (planned API) | A placeholder schema table exists; no settings endpoints are registered. |
 
 Audit data answers **who requested what and when**. Operation history records
@@ -279,9 +279,9 @@ explicit; planned rows are not callable interfaces.
 | `POST /api/v1/secrets` | Versioned secret creation before use in an application. | Implemented; single value key |
 | `POST /api/v1/secrets/{id}/versions` | Creation of an immutable replacement secret version. | Implemented |
 | `DELETE /api/v1/secrets/{id}` | Remove recorded Kubernetes versions and metadata after verifying live references. | Released from v0.1.6; published v0.1.7 native cleanup/retry passed with UID/ownership guards and retained metadata/session/PVC evidence |
-| `GET /api/v1/volumes` | Attached/retained volumes and deletion tombstones, with recorded identity and association history. | Source increment B; release/native pending |
-| `GET /api/v1/volumes/{id}` | Volume details and durable deletion status. | Source increment B; release/native pending |
-| `DELETE /api/v1/volumes/{id}` | Versioned, named confirmation; durable reservation and asynchronous verified reclamation. | Source increment B; release/native pending |
+| `GET /api/v1/volumes` | Attached/retained volumes and deletion tombstones, with recorded identity and association history. | Published v0.1.17; automated Pi passed; B manual pending |
+| `GET /api/v1/volumes/{id}` | Volume details and durable deletion status. | Published v0.1.17; automated Pi passed; B manual pending |
+| `DELETE /api/v1/volumes/{id}` | Versioned, named confirmation; durable reservation and asynchronous verified reclamation. | Published v0.1.17; automated Pi passed; B manual pending |
 | `GET /metrics` | Private platform metrics for the monitoring profile. | Planned |
 
 Secrets created during an abandoned form submission require visible unused status

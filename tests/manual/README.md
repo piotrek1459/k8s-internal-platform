@@ -3,8 +3,9 @@
 Application-data extension: the [M5 A SQLite/upload walkthrough](m5-persistence.md)
 provides the release image references and browser steps. Its manual outcome is
 recorded separately from this completed M0–M4/LAN baseline.
-The [M5 B volume walkthrough](m5-volumes.md) prepares retention/reuse/deletion
-acceptance for its own release; published v0.1.16 does not provide B.
+The [M5 B volume walkthrough](m5-volumes.md) provides the published v0.1.17
+reference URL/images and retention/reuse/deletion clicks. Automated Pi validation
+passed; administrator B manual acceptance remains pending.
 
 Record functional outcomes as **Pass**, **Fail** or **Not run**. This is a browser
 walkthrough, not a timed usability study. Routine application management requires

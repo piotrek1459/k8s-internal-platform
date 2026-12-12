@@ -31,7 +31,7 @@ embedded first-party Helm chart.
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing, capacity and metrics remain open; controlled disclosure paths passed published native v0.1.10 acceptance. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
 | Home onboarding | Installer profiles, protected expiring setup, generated local app URLs, device enrollment and independent network policies. Published v0.1.15 reserves CNI interfaces before K3s startup. | First-attempt published HTTP/HTTPS installation, normal Mac browser workflows, same-version/K3s restart and actual reboot retention passed. The administrator accepted the remaining manual checklist on 2026-12-08. The acceptance record identifies this as reported evidence; migration/upgrades remain refused. |
-| Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. Increment A adds per-app SQLite/upload storage; B adds volume list/history, exclusive reuse and confirmed durable deletion in source. | A is published in v0.1.16; published release CI/assets, automated Pi validation and administrator-reported manual acceptance passed. B passed [36-case source E2E](../tests/experiments/2026-12-11-m5-b-source.md) without failures, errors or skips. B release/native/manual gates and backup/restore (C) remain open in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31). |
+| Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. Increment A adds per-app SQLite/upload storage; published v0.1.17 adds volume list/history, exclusive reuse and confirmed durable deletion. | A is published in v0.1.16; published release CI/assets, automated Pi validation and administrator-reported manual acceptance passed. B passed release E2E (36 cases, zero failures/errors/skips) and [automated Pi validation](../tests/experiments/2026-12-11-v0.1.17-native.md). Administrator B manual acceptance and backup/restore (C) remain open in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31). |
 
 ## Known correctness and integration gaps
 
@@ -120,17 +120,27 @@ backup/restore and upgrades retain separate boundaries.
 
 ## Verification available
 
+- The [v0.1.17 native record](../tests/experiments/2026-12-11-v0.1.17-native.md)
+  verifies published B reuse with original SQLite/files, failed-deployment retention,
+  ownership/consumer guards, durable deletion across real broker SIGKILL, actual
+  backing-directory removal, normal trusted browser flow and unrelated-data
+  preservation. Same-version rerun and actual reboot retained identity/history/data.
+  One healthy reference app and two erased-volume tombstones remain; administrator
+  B manual acceptance is pending. No new platform fix or release is required for
+  the evidence documentation.
+
 - The [v0.1.16 native record](../tests/experiments/2026-12-08-v0.1.16-native.md)
   verifies fresh published HTTPS installation, real Mac storage UI, independent
   SQLite apps, data/identity retention through lifecycle/restoration/recovery,
   same-version rerun and actual reboot, retained deletion and stateless compatibility.
   Original sessions survived maintenance and were then revoked. A healthy
-  persistent demo and one retained test volume remain. The
+  persistent demo and one retained test volume remained at that recording. The
   [publication record](../tests/experiments/2026-12-08-v0.1.16-publication.md)
   verifies release E2E 33/0/0 and all native bundles/assets. The
   [2026-12-09 administrator report](../tests/experiments/2026-12-09-m5-a-manual-acceptance.md)
-  accepts the preserved A scenario. B release/native acceptance and C remain open;
-  archive restoration and upgrades were not tested.
+  accepts the preserved A scenario. This is historical v0.1.16 evidence; its test
+  installation/data were later archived and reset with explicit approval.
+  Archive restoration and upgrades were not tested.
 
 - The [2026-12-08 administrator acceptance](../tests/experiments/2026-12-08-home-onboarding-acceptance.md)
   records the overall completion report for the remaining manual checklist and
@@ -277,17 +287,19 @@ The original M0–M4 baseline is complete. Published v0.1.15 passed the addition
 home-profile native gates; administrator-reported manual acceptance completed
 issue #16 on 2026-12-08. PR #30 is merged. M5 increment A is published in
 v0.1.16 and passed automated Pi validation. Administrator manual acceptance
-was reported on 2026-12-09. Increment B passed
-[source verification](../tests/experiments/2026-12-11-m5-b-source.md); its publication
-and native/manual gates remain open. Historical failures remain preserved.
+was reported on 2026-12-09. Increment B is published in v0.1.17 and passed
+[automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
+Administrator B manual acceptance remains pending; C has not started. Historical
+failures remain preserved.
 
 1. Review the [M5 implementation plan](m5-implementation-plan.md), with live
    acceptance/delivery status in
    [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
    SQLite plus uploaded files is the confirmed reference fixture. The
    [M5 A browser walkthrough](../tests/manual/m5-persistence.md) is preserved and
-   accepted. Review increment B, then release and validate retained-volume reuse
-   and deletion before C. M5 is not complete.
+   accepted. Complete the [B administrator browser walkthrough](../tests/manual/m5-volumes.md)
+   and record acceptance before C. B source/release/automated native checks passed;
+   M5 is not complete.
 2. Proceed one increment at a time: A, persistent deployment; B, retained-volume
    reuse/deletion; C, coordinated off-device backup and replacement-storage
    restore. Each implementation PR is followed by administrator merge/manual

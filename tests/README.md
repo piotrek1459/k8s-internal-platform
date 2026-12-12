@@ -26,8 +26,8 @@ SQLite/upload persistence, retained-volume, crash/ownership and coordinated
 backup/restore coverage using this layout. Increment A adds package/fixture
 regressions and API/browser/runtime-crash workflows in `tests/e2e/persistence.py`;
 published v0.1.16 native reboot and administrator manual acceptance passed.
-Increment B passed [36-case source E2E](experiments/2026-12-11-m5-b-source.md);
-its release/native/manual gates and C backup/restore remain pending. Source tests
+Increment B passed [36-case release E2E and published Pi validation](experiments/2026-12-11-v0.1.17-native.md);
+administrator B manual acceptance and C backup/restore remain pending. Source tests
 do not establish replacement-storage recovery. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 tracks the criteria and source/release/native/manual evidence separately.
 
@@ -240,9 +240,9 @@ The scenario remains unchanged. Increment B adds two source workflows in
 deployment and actual guarded reclamation across a finalizer hold/SIGKILL, plus
 browser list/details/reuse/typed confirmation and verified completion. Store,
 cluster, worker and HTTP regressions cover migration, concurrent reservations,
-identity/consumer/policy refusal, durable retry and metadata disclosure. B still
-requires its own published native and [manual](manual/m5-volumes.md) acceptance;
-backup/restore remains C.
+identity/consumer/policy refusal, durable retry and metadata disclosure. Published
+v0.1.17 passed [native API/browser/reclamation and reboot checks](experiments/2026-12-11-v0.1.17-native.md).
+Administrator [manual](manual/m5-volumes.md) acceptance remains pending; backup/restore remains C.
 
 The [B source record](experiments/2026-12-11-m5-b-source.md) retains exact tested
 source, the downloaded artifact checksum, all 36 passing cases and the earlier

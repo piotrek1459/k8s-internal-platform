@@ -50,8 +50,8 @@ LAN follow-up are complete for the recorded scope; full M7 remains partial.
 Public hosting, application persistence, verified backup restoration and
 cross-version upgrades retain separate acceptance boundaries. Application
 storage increment A is accepted through v0.1.16; retained-volume increment B
-passed [source verification](tests/experiments/2026-12-11-m5-b-source.md) and awaits
-its own published/native/manual cycle.
+is published in v0.1.17 and passed [automated native validation](tests/experiments/2026-12-11-v0.1.17-native.md).
+Administrator B manual acceptance remains pending.
 
 ## Local startup
 
@@ -123,7 +123,7 @@ for controlled failure experiments.
 - [Persistent applications](docs/user/persistent-applications.md): bundled
   SQLite/upload images, deployment and data-retention limits in published M5 A.
 - [Retained volumes](docs/user/volumes.md): list/history, exclusive reuse and
-  confirmed deletion in source M5 B; its release/native/manual gates remain open.
+  confirmed deletion in published v0.1.17; administrator B manual acceptance remains open.
 - [Contributor guide](docs/contributor/README.md): build targets, checks, local
   configuration and script responsibilities.
 - [Script inventory](scripts/README.md): local operations, thesis building and test/release entry points.
@@ -146,7 +146,7 @@ browser access and default LAN application routes with automatically assigned na
 SSH-only access remains an explicit option.
 [Implementation status](docs/status.md) records reference-host results and the
 remaining recovery boundaries. Application data volumes are published in
-v0.1.16; retained-volume management passed source verification in B. Public HTTPS,
+v0.1.16; retained-volume management passed published v0.1.17 native validation. Public HTTPS,
 verified backup/restore and cross-version platform upgrades remain separate work.
 The [audited implementation plan](docs/milestones.md) marks verified work and
 separates remaining acceptance. The original M0–M4 core baseline is complete.

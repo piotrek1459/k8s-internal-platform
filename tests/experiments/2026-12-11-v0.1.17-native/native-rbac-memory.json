@@ -1,0 +1,65 @@
+{
+  "RBAC": [
+    {
+      "verb": "get",
+      "resource": "deployments.apps",
+      "namespace": "platform-apps",
+      "answer": "yes"
+    },
+    {
+      "verb": "get",
+      "resource": "statefulsets.apps",
+      "namespace": "platform-apps",
+      "answer": "yes"
+    },
+    {
+      "verb": "get",
+      "resource": "daemonsets.apps",
+      "namespace": "platform-apps",
+      "answer": "yes"
+    },
+    {
+      "verb": "get",
+      "resource": "jobs.batch",
+      "namespace": "platform-apps",
+      "answer": "yes"
+    },
+    {
+      "verb": "get",
+      "resource": "cronjobs.batch",
+      "namespace": "platform-apps",
+      "answer": "yes"
+    },
+    {
+      "verb": "patch",
+      "resource": "cronjobs.batch",
+      "namespace": "platform-apps",
+      "answer": "no"
+    },
+    {
+      "verb": "patch",
+      "resource": "persistentvolumes",
+      "namespace": null,
+      "answer": "no"
+    },
+    {
+      "verb": "get",
+      "resource": "secrets",
+      "namespace": "kube-system",
+      "answer": "no"
+    }
+  ],
+  "memoryLimit": "256Mi",
+  "downwardMemory": {
+    "name": "PLATFORM_MEMORY_LIMIT_BYTES",
+    "valueFrom": {
+      "resourceFieldRef": {
+        "containerName": "broker",
+        "divisor": "1",
+        "resource": "limits.memory"
+      }
+    }
+  },
+  "GoSoftBudgetBytes": 134217728,
+  "budgetLogged": true
+}

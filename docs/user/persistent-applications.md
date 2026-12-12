@@ -2,8 +2,8 @@
 
 Status: published v0.1.16 passed automated Pi validation. The administrator
 reported successful manual acceptance on 2026-12-09; the A scenario is preserved.
-Retained-volume management is added in source increment B, whose release/native
-gates remain pending; see the [volume guide](volumes.md). The
+Retained-volume management is published in v0.1.17 and passed automated Pi
+validation; administrator B manual acceptance remains pending. See the [volume guide](volumes.md). The
 [publication record](../../tests/experiments/2026-12-08-v0.1.16-publication.md)
 verifies release CI/assets. The
 [native record](../../tests/experiments/2026-12-08-v0.1.16-native.md)
@@ -65,9 +65,10 @@ The two `image` commands print the references to paste into the wizard.
    normal HTTPS access, original volume identity and retained note/file content.
    A source-cluster pass alone does not establish this reboot result.
 10. Select **Delete** on the application and confirm. Its workload/routes are
-    removed; its PVC, metadata and deployment history remain. Increment B adds a
-    retained-volume screen, explicit reuse and separately confirmed volume erasure.
-    Those actions are unavailable in A; no manual PVC deletion is part of this flow.
+    removed; its PVC, metadata and deployment history remain. Published v0.1.17
+    adds a [retained-volume screen](volumes.md), explicit reuse and separately
+    confirmed volume erasure. Those actions are unavailable in v0.1.16; no manual
+    PVC deletion is part of this flow.
 
 The reference app's `/state` response additionally reports SQLite integrity,
 records and SHA-256 file hashes. Automated acceptance checks these fields and
