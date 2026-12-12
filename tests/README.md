@@ -471,3 +471,15 @@ checklist. The former timed human comparison and CSV tools were removed; no huma
 operator-time or usability result is inferred. The fast Python suite
 checks incomplete data, invalid statistics, cache classification and fixture
 ownership without contacting or mutating a cluster.
+
+## M5 C source recovery coverage
+
+`test_68_maintenance_fence` exercises the real K3s broker barrier and draining
+without restarting its Pod. `test_69_encrypted_recovery_workflow` uses a Linux
+sandbox with actual age encryption/decryption, SQLite/files, corrupt/wrong-key/
+occupied-target refusal, removed source, real SIGKILL during backup and partial
+restore, guarded resume and session revocation. Service control and physical
+off-device media are modeled in that sandbox; published native systemd/reboot
+and replacement-storage acceptance remain separate mandatory gates.
+Fast regressions cover the journal/lock, boot phases, private input ownership,
+archive identity/hash/path/type guards and diagnostic disclosure.

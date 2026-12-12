@@ -78,7 +78,11 @@ def verify_payload(stream, expected_identity, max_bytes):
         raise ValueError('complete target identity and positive byte budget required')
     try:
         with tarfile.open(fileobj=stream, mode='r:') as archive:
-            entries = archive.getmembers()
+            entries = []
+            for entry in archive:
+                entries.append(entry)
+                if len(entries) > 4:
+                    raise InvalidBackup("unexpected payload member count")
             if len(entries) != 4 or {e.name for e in entries} != COMPONENTS | {'manifest.json'}:
                 raise InvalidBackup('incomplete or unexpected payload members')
             if any(not e.isfile() for e in entries):
@@ -87,7 +91,7 @@ def verify_payload(stream, expected_identity, max_bytes):
             if not 0 < manifest_entry.size <= MAX_MANIFEST:
                 raise InvalidBackup('manifest size outside bounds')
             manifest = json.loads(archive.extractfile(manifest_entry).read(), object_pairs_hook=_object)
-            if not isinstance(manifest, dict) or set(manifest) != IDENTITY | {'formatVersion', 'components'}:
+            if not isinstance(manifest, dict) or set(manifest) != IDENTITY | {'formatVersion', 'components', 'plan'}:
                 raise InvalidBackup('unsupported manifest fields')
             if type(manifest['formatVersion']) is not int or manifest['formatVersion'] != 1:
                 raise InvalidBackup('unsupported backup format')
@@ -95,6 +99,8 @@ def verify_payload(stream, expected_identity, max_bytes):
                 raise InvalidBackup('backup and target identity differ')
             if not re.fullmatch(r'[0-9a-f]{40}', manifest['platformCommit']):
                 raise InvalidBackup('invalid source identity')
+            if not isinstance(manifest['plan'], dict):
+                raise InvalidBackup('invalid snapshot plan')
             components = manifest['components']
             if not isinstance(components, dict) or set(components) != COMPONENTS:
                 raise InvalidBackup('incomplete component manifest')

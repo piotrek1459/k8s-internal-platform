@@ -29,7 +29,7 @@ def tar(entries):
 def payload(component=None, change=None):
     component = component if component is not None else tar([('data/state.db', b'fixture')])
     parts = {n: component for n in recovery.COMPONENTS}
-    manifest = dict(IDENTITY, formatVersion=1, components={n: {'bytes': len(v), 'sha256': hashlib.sha256(v).hexdigest()} for n,v in parts.items()})
+    manifest = dict(IDENTITY, formatVersion=1, plan={}, components={n: {'bytes': len(v), 'sha256': hashlib.sha256(v).hexdigest()} for n,v in parts.items()})
     if change: change(manifest)
     return tar([('manifest.json', json.dumps(manifest).encode()), *parts.items()])
 

@@ -329,17 +329,15 @@ public routing and platform upgrades are outside this first M5 scope.
 
 ## Increment C source progress — 2026-12-12
 
-Implementation is in progress on `feat/m5-backup-recovery`. The first source
-change adds a verification-only decrypted payload reader with exact target
-identity, complete component inventory, bounded manifest/size checks, streaming
-checksums and nested archive path/type/duplicate refusal. It never extracts or
-changes a target. Host, K3s and volume component writers must generate canonical
-regular-file/directory archives; raw filesystem archives containing symlinks are
-not accepted by this reader.
+The C source branch adds `platform-maintenance` backup/verify/restore/resume/abort,
+recipient encryption with age, mutation fencing/draining, stopped-writer checks,
+private staging, a persistent startup journal, strict payload/identity checks and
+guarded same-version restoration with session revocation. Release installation
+embeds the helpers and installs systemd interruption conditions. The
+[operator guide](user/backup-restore.md) defines commands and supported limits.
 
-This is not a usable backup/restore command. Writer coordination and interruption
-recovery, recipient encryption, protected staging/atomic publication, installer
-and release integration, guarded extraction/session revocation, complete E2E and
-published replacement-storage validation remain required before C acceptance.
-The implementation PR remains a draft until that work and source verification
-are complete. No current Pi installation is modified by this source step.
+The source workflow tests use real K3s for the HTTP fence and an isolated Linux
+filesystem/SQLite/age recovery sandbox for backup/restore and process-death
+recovery. Native service, physical off-device copy and replacement-media gates
+are not inferred from that sandbox. Source validation is still in progress;
+AC09–12 require the later publication/native/manual evidence before acceptance.

@@ -17,6 +17,8 @@ HOME_JSON=
 RENEW_SETUP=false
 
 # The release assembler embeds the reviewed Python source before checksumming.
+MAINTENANCE_PY_SOURCE=''
+RECOVERY_PY_SOURCE=''
 HOME_PY_SOURCE=''
 home_source() {
     # Published installers use only the helper covered by their own checksum.
@@ -26,6 +28,44 @@ home_source() {
     sibling="$(dirname "${BASH_SOURCE[0]}")/home.py"
     [[ -f "$sibling" ]] || fail 'Home network helper is unavailable; use the complete source checkout or the verified release installer.'
     cat "$sibling"
+}
+maintenance_source() {
+    if [[ -n "$MAINTENANCE_PY_SOURCE" ]]; then printf '%s' "$MAINTENANCE_PY_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/maintenance.py"; fi
+}
+recovery_source() {
+    if [[ -n "$RECOVERY_PY_SOURCE" ]]; then printf '%s' "$RECOVERY_PY_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/recovery.py"; fi
+}
+maintenance_install() {
+    if [[ ! -x /usr/bin/age ]]; then
+        command -v apt-get >/dev/null || fail 'Maintenance requires age from the supported Debian/Ubuntu repository.'
+        apt-get update
+        apt-get install -y --no-install-recommends age
+    fi
+    maintenance_source > "$TOOL_ROOT/maintenance.py"
+    recovery_source > "$TOOL_ROOT/recovery.py"
+    chmod 0644 "$TOOL_ROOT/maintenance.py" "$TOOL_ROOT/recovery.py"
+    cat > /usr/local/sbin/platform-maintenance <<'MAINT_WRAPPER'
+#!/bin/sh
+exec /usr/bin/python3 /usr/local/lib/k8s-internal-platform/maintenance.py "$@"
+MAINT_WRAPPER
+    chmod 0755 /usr/local/sbin/platform-maintenance
+    if [[ ! -f "$STATE_ROOT/maintenance-identity.json" ]]; then
+        python3 -c 'import json,secrets;print(json.dumps({"installationID":secrets.token_hex(6)}))' > "$STATE_ROOT/maintenance-identity.json"
+        chmod 0600 "$STATE_ROOT/maintenance-identity.json"
+    fi
+    local service directory content
+    for service in k3s platform-network; do
+        [[ "$service" != platform-network || "$HOME_PROFILE" == home-* ]] || continue
+        directory="/etc/systemd/system/$service.service.d"
+        content=$'[Service]\nExecCondition=+/usr/bin/python3 /usr/local/lib/k8s-internal-platform/maintenance.py boot-check'
+        if [[ -e "$directory/90-platform-maintenance.conf" ]]; then
+            [[ ! -L "$directory/90-platform-maintenance.conf" && "$(cat "$directory/90-platform-maintenance.conf")" == "$content" ]] || fail 'Foreign maintenance startup guard.'
+        fi
+        install -d -m 0755 "$directory"
+        printf '%s\n' "$content" > "$directory/90-platform-maintenance.conf"
+        chmod 0644 "$directory/90-platform-maintenance.conf"
+    done
+    systemctl daemon-reload
 }
 home_tool() { python3 -c "$(home_source)" "$@"; }
 home_configuration() {
@@ -342,6 +382,9 @@ preflight() {
     disk="$(df -Pk /var/lib | awk 'END {print $4}')"
     (( memory >= 2097152 )) || fail 'Installation requires at least 2 GiB RAM.'
     (( disk >= 6291456 )) || fail 'At least 6 GiB free space under /var/lib is required.'
+    if [[ -e /var/lib/k8s-internal-platform-maintenance/journal.json ]]; then
+        python3 -c 'import json;from pathlib import Path;p=Path("/var/lib/k8s-internal-platform-maintenance/journal.json");assert not p.is_symlink() and p.stat().st_uid==0 and not p.stat().st_mode&0o077;assert json.loads(p.read_text())["phase"]=="complete"' || fail 'Finish interrupted maintenance before installation.'
+    fi
     if [[ -e "$STATE_ROOT/owner" ]]; then
         [[ "$(cat "$STATE_ROOT/owner")" == "$REPOSITORY" ]] || fail 'The installation marker belongs to another installation.'
         if [[ -f "$STATE_ROOT/release.env" ]]; then
@@ -383,10 +426,11 @@ verify_bundle() {
 load_metadata() {
     local key value
     while IFS='=' read -r key value; do
-        case "$key" in PLATFORM_VERSION|PLATFORM_ARCH|K3S_VERSION|HELM_VERSION|PLATFORM_IMAGE|DEMO_V1_IMAGE|DEMO_V2_IMAGE|DEMO_V3_IMAGE|PERSISTENCE_V1_IMAGE|PERSISTENCE_V2_IMAGE) ;; *) fail 'Unexpected release metadata key.' ;; esac
+        case "$key" in PLATFORM_COMMIT|PLATFORM_VERSION|PLATFORM_ARCH|K3S_VERSION|HELM_VERSION|PLATFORM_IMAGE|DEMO_V1_IMAGE|DEMO_V2_IMAGE|DEMO_V3_IMAGE|PERSISTENCE_V1_IMAGE|PERSISTENCE_V2_IMAGE) ;; *) fail 'Unexpected release metadata key.' ;; esac
         [[ "$value" =~ ^[A-Za-z0-9._@:+/-]+$ ]] || fail 'Invalid release metadata value.'
         printf -v "$key" '%s' "$value"
     done < "$WORK/bundle/release.env"
+    [[ "${PLATFORM_COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail 'Missing release source identity.'
     [[ "${PLATFORM_VERSION:-}" == "$REQUESTED_VERSION" && "${PLATFORM_ARCH:-}" == "$ARCH" ]] || fail 'Release version or architecture does not match this installation.'
     [[ "${K3S_VERSION:-}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+\+k3s[0-9]+$ ]] || fail 'Invalid K3s version pin.'
     [[ "${HELM_VERSION:-}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'Invalid Helm version pin.'
@@ -464,6 +508,7 @@ install_platform() {
         response="$("$TOOL_ROOT/kubectl" --kubeconfig "$KUBECONFIG_PATH" --request-timeout=10s get --raw /api/v1/namespaces/platform-system/services/platform:80/proxy/readyz 2>/dev/null)" || response='{}'
         if grep -Eq '"status":[[:space:]]*"ready"' <<< "$response" && grep -Eq '"cluster":[[:space:]]*"available"' <<< "$response"; then
             install -m 0600 "$WORK/bundle/release.env" "$STATE_ROOT/release.env"
+            maintenance_install
             if [[ -n "$LAN_CONFIG" ]]; then
                 python3 - "$WORK/lan-values.json" "$WORK/lan-config.json" <<'PY'
 import json,sys

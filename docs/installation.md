@@ -147,3 +147,10 @@ mutually exclusive with home options. Its [technical guide](private-lan.md) and 
 [SSH-only procedure](reference/installation-v0.1.12.md#4-open-the-ui-over-ssh) remain
 available. A failed home agent does not downgrade HTTPS. Operator diagnostics,
 native checks and owned cleanup are in the [acceptance runbook](../tests/manual/native-acceptance.md).
+
+## Backup and recovery extension
+
+Releases containing M5 C install the root-only `platform-maintenance` command
+and systemd interruption guards. See the [backup/restore guide](user/backup-restore.md)
+for supported same-version recovery, encryption and replacement-storage gates.
+Published v0.1.17 predates this tool.

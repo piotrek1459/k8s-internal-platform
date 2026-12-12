@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -102,6 +103,7 @@ func run(ctx context.Context, logger *slog.Logger) error {
 	}
 
 	cfg := httpapi.Config{
+		MaintenanceDirectory:  filepath.Join(filepath.Dir(dbPath), ".maintenance"),
 		Logger:                logger,
 		Store:                 st,
 		Factory:               applications.Factory{IDs: platform.RandomIDGenerator{}, Clock: platform.SystemClock{}},

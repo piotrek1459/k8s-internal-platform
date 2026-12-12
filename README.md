@@ -128,6 +128,9 @@ for controlled failure experiments.
   configuration and script responsibilities.
 - [Script inventory](scripts/README.md): local operations, thesis building and test/release entry points.
 
+The [backup/restore guide](docs/user/backup-restore.md) describes the M5 C host
+maintenance command in source; published native acceptance remains pending.
+
 ## Verification
 
 `python3 -B tests/run.py unit` selects all fast suites. Required checks run on
