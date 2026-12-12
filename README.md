@@ -54,7 +54,8 @@ is published in v0.1.17 and passed [automated native validation](tests/experimen
 Administrator B manual acceptance was reported on 2026-12-12. C source adds an
 installed root maintenance command for encrypted coordinated backup and verified
 same-version restore; published native and physical replacement-storage acceptance
-remain pending. See the [backup/restore guide](docs/user/backup-restore.md).
+remain pending. The [source report](tests/experiments/2026-12-12-m5-c-source.md)
+records 38/0/0 E2E. See the [backup/restore guide](docs/user/backup-restore.md).
 
 ## Local startup
 

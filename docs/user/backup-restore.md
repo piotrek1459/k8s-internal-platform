@@ -1,6 +1,6 @@
 # Coordinated backup and restore — M5 C
 
-Status: implemented in the C source branch; published-release and physical
+Status: implemented and [source-verified](../../tests/experiments/2026-12-12-m5-c-source.md); published-release and physical
 replacement-storage acceptance remain pending in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
 Published v0.1.17 does not contain this command. These instructions require a
@@ -39,6 +39,31 @@ K3s requires its original server token with the datastore; stopping its service
 alone does not stop its containers. See the official
 [SQLite backup/restore contract](https://docs.k3s.io/datastore/backup-restore)
 and [stopping behavior](https://docs.k3s.io/upgrades/killall).
+
+## Prepare reference data in the browser
+
+Use the exact bundled SQLite reference image from the C-containing release.
+The installed image reference can be printed on the Pi without registry access:
+
+```bash
+sudo awk '/^PERSISTENCE_V1_IMAGE=/ {sub(/^[^=]*=/, ""); print}' \
+  /etc/k8s-internal-platform/release.env
+```
+
+In the platform browser, select **New application**, paste that reference and
+select **Next →** without image inspection. Use name `recovery-demo`, port `8080`,
+readiness `/healthz`, **Local network**, and persistent storage `64Mi` at `/data`.
+Select **Deploy**, wait for **succeeded**, then **Open application**. Save a note
+named `before-backup`, upload a small text file and download it. On the Mac,
+record the downloaded file's hash with `shasum -a 256 FILE`. Record the app URL,
+application/volume IDs, claim UID and History entries. Leave the app running.
+The [persistent-app walkthrough](../../tests/manual/m5-persistence.md) illustrates
+these screens; its old release digests are historical and must not replace the
+current release's image reference.
+
+Complete backup and the verified off-device copy below. Then add a distinct
+`after-backup` note/file and confirm they are visible before stopping the source.
+Recovery must reproduce the first dataset and exclude these later writes.
 
 ## 1. Prepare the off-device key and destination
 
@@ -135,6 +160,13 @@ install the exact same published platform/K3s release, and retain the original
 hostname, interface/address/subnet, profile and dedicated-agent UID/GID layout.
 Reserve the address before the rehearsal. Cross-host migration is not supported.
 
+Container image caches are not part of this backup. The fresh installer imports
+the same release's bundled platform/reference images. Additional app images must
+remain available by the recorded digest from their registry, or be supplied from
+separately retained OCI archives before resuming the app. Restored registry
+credentials must still be valid. A data snapshot cannot recreate unavailable
+application image bytes.
+
 Leave the new target unused: no administrator, applications or additional PVCs.
 Do not complete its browser setup. Record its new installation ID:
 
@@ -197,15 +229,28 @@ raw child diagnostics because they may contain credentials.
 Record release/asset identities, encrypted size, backup outage, restore start to
 fresh verified login/app content, and actual errors. After a published restore:
 
-1. Sign in normally from the Mac over trusted LAN HTTPS; the old session must fail.
-2. Verify history, Secret references, access policies, volume/PVC/PV mapping and
-   host/agent permissions. No user operation may require manual path repair.
-3. Verify SQLite integrity, original records and downloaded file hashes. Writes
-   made after backup must be absent at the restored recovery point.
-4. Verify the source is unavailable and the backup was independently copied off
-   its primary storage. Retain the failed observations and measured recovery time.
+1. With the original source disconnected, reopen the original trusted management
+   URL on the Mac and refresh. The old session must no longer authorize management.
+   Sign in with the administrator password from the recorded backup point. Setup
+   and a new CA trust confirmation must not be required.
+2. Open **Applications → recovery-demo**. Compare application/volume identity,
+   **Storage details and history**, revision history and the original app URL.
+3. Select **Open application**. The `before-backup` note/file must be present;
+   `after-backup` must be absent. Download the original file and compare its
+   `shasum -a 256 FILE` result with the value saved before backup.
+4. In **Network**, compare the management/application source policies. Confirm
+   normal trusted HTTPS for both platform and app. Check any configured Secret
+   references without exposing values. A client on an allowed LAN can visit the
+   app without a platform account, subject to normal per-device CA trust/discovery.
+5. The native operator verification separately checks SQLite integrity, PVC/PV
+   mapping, host/agent permissions, interruption/reboot behavior and exact dataset
+   hashes. Browser completion alone does not fill these technical result fields.
+6. Record Pass, Fail or Not run for each observation, the verified off-device copy,
+   disconnected source, actual errors and measured restore-to-usable time.
 
 Source coverage includes a real-K3s mutation-fence case and a Linux sandbox with
 actual age, SQLite/file restoration and SIGKILL recovery. The sandbox models
-service control and uses separate directories rather than physical media. Neither
-source test substitutes for systemd/reboot or replacement-storage acceptance.
+service control, removes its source tree, creates an unused target at the same
+logical paths and keeps ciphertext in a separate directory. It does not replace
+physical media. Neither source test substitutes for systemd/reboot or
+replacement-storage acceptance.

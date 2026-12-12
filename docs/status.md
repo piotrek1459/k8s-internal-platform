@@ -120,6 +120,16 @@ retain separate versioned boundaries; published M5 A/B acceptance is recorded be
 
 ## Verification available
 
+- The [M5 C source report](../tests/experiments/2026-12-12-m5-c-source.md) records
+  implementation `77b7d96bcd2937705247db50db278431f71ac4b5`, all 151 Python
+  regressions, five automatic PR checks and the complete 38-case E2E run with
+  zero failures, errors or skips. Downloaded artifact `16618769173` matched
+  SHA-256 `a7656a07786cbd042cc5d5b782e0e9cb1e085a65d93cf41151aded7c0b1d8ec6`.
+  Real K3s fencing and the Linux age/SQLite/file SIGKILL-recovery sandbox passed;
+  the sandbox models service control. Published C assets, native systemd/reboot,
+  physical off-device copy, replacement storage and manual acceptance remain
+  pending. AC09–12 remain open; the Pi was not changed by source verification.
+
 - The [v0.1.17 native record](../tests/experiments/2026-12-11-v0.1.17-native.md)
   verifies published B reuse with original SQLite/files, failed-deployment retention,
   ownership/consumer guards, durable deletion across real broker SIGKILL, actual
@@ -299,7 +309,8 @@ failures remain preserved.
    SQLite plus uploaded files is the confirmed reference fixture. The
    [M5 A browser walkthrough](../tests/manual/m5-persistence.md) is preserved and
    accepted. The [B administrator browser walkthrough](../tests/manual/m5-volumes.md)
-   was accepted on 2026-12-12. Complete C source review, then administrator
+   was accepted on 2026-12-12. C [source verification](../tests/experiments/2026-12-12-m5-c-source.md)
+   passed 38/0/0. Complete PR review, then administrator
    merge/manual release and published-asset recovery validation using the
    [backup/restore guide](user/backup-restore.md). M5 is not complete.
 2. Proceed one increment at a time: A, persistent deployment; B, retained-volume

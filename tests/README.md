@@ -30,7 +30,8 @@ Increment B passed [36-case release E2E and published Pi validation](experiments
 administrator B manual acceptance was reported on 2026-12-12. C source adds
 `maintenance_workflows.py` and the Linux fixture in `fixtures/maintenance/`: the
 HTTP fence uses real K3s; actual age encryption, SQLite/files and SIGKILL recovery
-use a sandbox whose service control is modeled. Source tests
+use a sandbox whose service control is modeled. The complete [C source run](experiments/2026-12-12-m5-c-source.md)
+passed all 38 cases without failures, errors or skips. Source tests
 do not establish replacement-storage recovery. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 tracks the criteria and source/release/native/manual evidence separately.
 

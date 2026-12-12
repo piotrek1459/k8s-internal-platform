@@ -162,7 +162,7 @@ the SQLite/upload reference, sequential delivery and acceptance. Published A/B h
   creation. Validation covers ownership, storage class, mount path, and absence of
   an existing application association; concurrent attachment to two application
   records is prohibited.
-- Published A retains volume metadata on the deleted application. Source B adds
+- Published A retains volume metadata on the deleted application. Published B adds
   a separate retained-volume screen with association history.
 - Source B: volume deletion is a separate operation requiring an in-use check and explicit confirmation.
 - Resizing, storage-class migration, and distributed storage are deferred.

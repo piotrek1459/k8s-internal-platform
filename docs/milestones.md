@@ -252,7 +252,9 @@ Increment A passed [v0.1.16 automated native validation](../tests/experiments/20
 The administrator reported successful manual acceptance on 2026-12-09. Increment
 B passed source and [published v0.1.17 native validation](../tests/experiments/2026-12-11-v0.1.17-native.md)
 for retained-volume management. [Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. B items are accepted. C backup/restore is implemented in source; its published
-native/replacement-storage and final manual gates remain open.
+native/replacement-storage and final manual gates remain open. The
+[C source report](../tests/experiments/2026-12-12-m5-c-source.md) records 38/0/0
+E2E and the verified artifact; these source results do not complete M5.
 
 **Risk and completion boundary:** moderate to high risk due to potential data
 loss. Completion requires data preservation through replacement and reboot,

@@ -6,8 +6,10 @@ Increment B passed source verification: all 36 full E2E cases passed without
 failures, errors or skips; the [source record](../tests/experiments/2026-12-11-m5-b-source.md)
 retains the tested implementation and artifact identities. Published v0.1.17
 passed [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
-[Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. C is implemented in source; final source verification,
-publication, native service/boot, replacement-storage and manual gates remain open.
+[Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. C is implemented and [source-verified](../tests/experiments/2026-12-12-m5-c-source.md):
+38 E2E cases passed with zero failures, errors or skips; five PR checks and 151
+Python regressions passed. Publication, native service/boot, replacement-storage
+and manual gates remain open.
 [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.
@@ -341,5 +343,7 @@ embeds the helpers and installs systemd interruption conditions. The
 The source workflow tests use real K3s for the HTTP fence and an isolated Linux
 filesystem/SQLite/age recovery sandbox for backup/restore and process-death
 recovery. Native service, physical off-device copy and replacement-media gates
-are not inferred from that sandbox. Source validation is still in progress;
-AC09–12 require the later publication/native/manual evidence before acceptance.
+are not inferred from that sandbox. The [source report](../tests/experiments/2026-12-12-m5-c-source.md)
+retains the successful complete 38-case run, authenticated artifact digest and
+unchanged runtime/test trees in the later documentation commit. AC09–12 require
+the later publication/native/manual evidence before acceptance.
