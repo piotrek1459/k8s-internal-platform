@@ -60,8 +60,11 @@ a single administrator and a single managed cluster.
 The original M0–M4 core is implemented and validated through published v0.1.12:
 the HTTP demonstration, both Helm charts, durable Go broker, administrator UI,
 private images, recovery, diagnostics and core evaluation. Installer-managed LAN
-onboarding is additional UX work with its own acceptance gates. Application data,
-public hosting, upgrades and extended monitoring remain planned extensions.
+onboarding completed its own acceptance gates through v0.1.15. Application
+persistence and retained-volume lifecycle are accepted through v0.1.16–v0.1.17.
+Coordinated backup/restore is implemented in C source, with published native
+recovery acceptance pending. Public hosting, upgrades and extended monitoring
+remain planned extensions.
 Current execution instructions are in
 [local-development.md](local-development.md); historical observations are indexed
 in the [test guide](../tests/README.md#historical-reports).
@@ -84,7 +87,8 @@ in the [test guide](../tests/README.md#historical-reports).
 
 The current implementation order and acceptance criteria are defined in
 [milestones.md](milestones.md). M0–M4 constitute the core prototype and include
-basic evaluation. M5–M8 define planned product extensions and extended evaluation.
+basic evaluation. M5–M8 define product extensions and extended evaluation; their
+current source and acceptance status is recorded separately in the status report.
 These implementation boundaries do not establish academic sufficiency.
 
 ## Original design questions and subsequent decisions

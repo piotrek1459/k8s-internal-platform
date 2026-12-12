@@ -1,6 +1,7 @@
 # Manual M5 B walkthrough — retain, reuse and delete data
 
-Status: administrator acceptance pending for published v0.1.17. Release CI,
+Status: administrator acceptance reported on 2026-12-12 for published v0.1.17.
+See the [acceptance record](../experiments/2026-12-12-m5-b-manual-acceptance.md). Release CI,
 asset verification and [automated native validation](../experiments/2026-12-11-v0.1.17-native.md) passed. Published
 v0.1.16 does not provide these volume operations. The accepted
 [M5 A scenario](m5-persistence.md) is preserved separately.

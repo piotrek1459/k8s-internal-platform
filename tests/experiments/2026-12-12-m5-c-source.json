@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-12",
+  "scope": "M5 C source verification; native service/boot, physical off-device copy and replacement-storage/manual acceptance pending",
+  "PR": 37,
+  "implementationCommit": "77b7d96bcd2937705247db50db278431f71ac4b5",
+  "baseCommit": "04e391c7080ec31dfdc23a38d0a1e06e14d5fbdd",
+  "CI": {
+    "runID": 48975137252,
+    "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/48975137252",
+    "artifactID": 16618769173,
+    "artifactSHA256": "a7656a07786cbd042cc5d5b782e0e9cb1e085a65d93cf41151aded7c0b1d8ec6",
+    "tests": 38,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "stepRecords": 43,
+    "allJobsSuccessful": true
+  },
+  "localVerification": {
+    "pythonRegressions": 151,
+    "focusedWorkflowCases": 2,
+    "focusedSourceIsEarlierImplementation": true,
+    "focusedGoRaceChecks": "passed; HTTP API and command packages",
+    "brokerFixtureFormatVetTests": "passed",
+    "OpenAPIChartShellChecks": "passed",
+    "relativeDocumentationLinks": 374,
+    "operatorBashBlocksSyntaxOnly": 10
+  },
+  "fastChecks": [
+    {
+      "name": "Format / Vet / Test",
+      "id": 150634724692,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/48975126229/job/150634724692",
+      "conclusion": "success"
+    },
+    {
+      "name": "HTTP demo regression tests",
+      "id": 150634724371,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/48975126229/job/150634724371",
+      "conclusion": "success"
+    },
+    {
+      "name": "OpenAPI spec",
+      "id": 150634724266,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/48975126067/job/150634724266",
+      "conclusion": "success"
+    },
+    {
+      "name": "Helm chart",
+      "id": 150634723994,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/48975126067/job/150634723994",
+      "conclusion": "success"
+    },
+    {
+      "name": "Type-check / Lint / Build",
+      "id": 150634723640,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/48975126031/job/150634723640",
+      "conclusion": "success"
+    }
+  ],
+  "sourceBuiltBundle": {
+    "architecture": "amd64",
+    "fixtureVersion": "0.1.2",
+    "publishedRelease": false
+  },
+  "newCases": [
+    "workflows.Workflows.test_68_maintenance_fence",
+    "workflows.Workflows.test_69_encrypted_recovery_workflow"
+  ],
+  "sandboxChecks": {
+    "passed": true,
+    "actualAgeEncryption": true,
+    "wrongKeyRefused": true,
+    "sourceRemoved": true,
+    "occupiedTargetRefused": true,
+    "corruptPayloadRefusedBeforeMutation": true,
+    "interruptedBackupUnpublished": true,
+    "actualSIGKILLResumed": true,
+    "sessionsRevoked": true,
+    "postBackupWritesAbsent": true,
+    "fileHashesRetained": true,
+    "privateStagingCleaned": true,
+    "serviceBoundary": "modeled; native acceptance required",
+    "backupDestination": "separate sandbox directory; physical off-device validation pending"
+  },
+  "supersededCI": [
+    {
+      "runID": 48973916711,
+      "source": "107cb75b71d329e78f38ef8937b3895c96aec504",
+      "conclusion": "cancelled",
+      "reason": "Added recorded application/PVC ownership checks during host inventory review; final source head requires a complete new run."
+    },
+    {
+      "runID": 48974555870,
+      "source": "86fe7db2f5838989ff75fde85de1d544033b370e",
+      "conclusion": "cancelled",
+      "reason": "Final inventory review added refusal for a missing previously recorded PVC, preventing a backup that silently omits recorded volume data."
+    }
+  ],
+  "runtimeTrees": {
+    "api": "23d9293993bb37e467095ef9dda7ab6de4bae13e",
+    "broker": "ce7761f9d19cf8d5b8625e0279ad781ce8f4384d",
+    "deploy": "fdc8890e8915c79ed5e424d79f2c4805b092df07",
+    "web": "2356c93288ae6b80ddfe48c9a25bb79042750673",
+    "scripts": "90e2e8af2a08c73a373217de0b5d8c7896539c48",
+    "installer": "99605e467c0c545e997ccf1043660199a9c311a2",
+    "release": "2883df0d3d256d44f8833fc53d8ccde21bf7f90b",
+    "dev": "df2b9cc40ef6e7cd03ebd1e732736024022ccbae",
+    ".github/workflows": "59767334243aee9d1f3db09d41f564f1591cbbed",
+    "tests/checks": "e4e7abbad778d99d37b4183c381cca5c72794d20",
+    "tests/regression": "65050eb2a10b61895c7607602c239d421509b1b1",
+    "tests/e2e": "22cc3caf09e950e68d2c55cf0017aa46149e3e0b",
+    "tests/run.py": "bbf6287d18f10bd899c42f432e1c41944a56e2f3",
+    "examples": "dcea0bfcfb4a41c37481ed9a2c72c8cf2e0f1c91"
+  },
+  "artifacts": {
+    "junit.xml": {
+      "SHA256": "f990a7c2d0ccbaa82e658d8692e6354f152a541c2f3725a1191eee0202df2582",
+      "bytes": 3599
+    },
+    "steps.json.gz": {
+      "SHA256": "0a5f9fc89baf78f0cb95464d2fbf1361bae9c13afbe33c18835949d740e979e4",
+      "expandedSHA256": "134fa6cc88b3ce1a6d2b26dcc4d53611bde2d237ea1e768790741cd69b6a1b9b",
+      "bytes": 4221
+    },
+    "broker-runtime.json": {
+      "SHA256": "9b105ee3b6a03b57408b8b9beffda96014336b92bc42b75cebf00b29a4a31d16",
+      "bytes": 274
+    }
+  },
+  "remainingGates": {
+    "publishedCAssets": "pending administrator merge/manual release",
+    "PiSystemdAndReboot": "pending",
+    "physicalOffDeviceCopy": "pending",
+    "sourceUnavailableReplacementRestore": "pending; spare 32 GB USB confirmed, exact device and capacity inventory required before authorized wipe",
+    "manualAcceptance": "pending",
+    "AC09-12": "open",
+    "M5Issue": "open"
+  },
+  "dataHandling": "Only curated JUnit, compressed sanitized step records and status-only broker runtime are retained. No raw backup, age identity, token, kubeconfig or private key is exported."
+}

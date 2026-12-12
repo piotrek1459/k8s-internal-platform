@@ -21,8 +21,12 @@ The restricted private listener and stateless recovery have native acceptance.
 New application volumes are published in v0.1.16 (M5 increment A); automated
 Pi validation and administrator-reported manual acceptance passed. Retained-volume
 management is published in v0.1.17 and passed [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
-Administrator B manual acceptance remains pending.
-Public hosting, verified backup restoration, cross-version
+Administrator B manual acceptance was reported on 2026-12-12. The C source branch
+adds a root host maintenance command that fences API mutations, stops writers,
+encrypts coordinated host/K3s/volume state and restores a verified same-version
+snapshot to an unused matching target. It adds no broker host access or root API.
+The [recovery guide](user/backup-restore.md) describes the startup journal and limits.
+Public hosting, published native backup restoration, cross-version
 upgrades, high availability and extended monitoring remain separate requirements.
 
 The [home-network architecture](home-network.md) details installer-selected HTTP/HTTPS,

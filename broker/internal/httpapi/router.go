@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"sync"
 
 	"k8s-internal-platform/broker/internal/applications"
 	"k8s-internal-platform/broker/internal/platform"
@@ -26,6 +27,7 @@ type Enqueuer interface {
 // Config wires the HTTP layer to application policy, persistence, authentication
 // and optional cluster/image/Secret capabilities.
 type Config struct {
+	MaintenanceDirectory  string
 	PrivateIngressEnabled bool
 	PrivateNetwork        PrivateNetwork
 	Logger                *slog.Logger
@@ -47,8 +49,9 @@ type Config struct {
 
 // Router builds the HTTP handler with all registered routes.
 type Router struct {
-	cfg Config
-	mux *http.ServeMux
+	cfg         Config
+	maintenance sync.RWMutex
+	mux         *http.ServeMux
 	// One broker owns SQLite. Serialize Secret writes across the external
 	// Kubernetes call so version creation cannot race a deletion reservation.
 	secretMutations chan struct{}
@@ -82,7 +85,9 @@ func NewRouter(cfg Config) *Router {
 }
 
 // Handler returns the composed http.Handler with request-ID correlation applied.
-func (r *Router) Handler() http.Handler { return withRequestID(r.homeBoundary(r.mux)) }
+func (r *Router) Handler() http.Handler {
+	return withRequestID(r.homeBoundary(r.maintenanceBoundary(r.mux)))
+}
 
 func (r *Router) registerHealth() {
 	// Liveness: the process is running. No sensitive information, no cluster call.

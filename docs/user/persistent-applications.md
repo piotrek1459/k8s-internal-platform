@@ -3,7 +3,7 @@
 Status: published v0.1.16 passed automated Pi validation. The administrator
 reported successful manual acceptance on 2026-12-09; the A scenario is preserved.
 Retained-volume management is published in v0.1.17 and passed automated Pi
-validation; administrator B manual acceptance remains pending. See the [volume guide](volumes.md). The
+validation; administrator B manual acceptance was reported on 2026-12-12. See the [volume guide](volumes.md). The
 [publication record](../../tests/experiments/2026-12-08-v0.1.16-publication.md)
 verifies release CI/assets. The
 [native record](../../tests/experiments/2026-12-08-v0.1.16-native.md)
@@ -103,8 +103,9 @@ storage. Application deletion retains its PVC, but deleting the PVC/namespace or
 uninstalling K3s can remove its data under the provisioner's reclaim policy.
 Retention across Pod replacement and code rollback do not provide recovery from
 storage failure. Database migrations and file writes are not reversed by image
-rollback. Coordinated encrypted off-device backup and verified recovery remain
-increment C; M5 remains open until those criteria are accepted.
+rollback. The [C host maintenance command](backup-restore.md) coordinates encrypted
+backup/restore in source. Published native and replacement-storage recovery remain
+pending; M5 stays open until those criteria are accepted.
 
 The initial reference is SQLite plus uploads in one HTTP container. Multiple
 applications receive independent volumes/databases. A separate PostgreSQL/MySQL

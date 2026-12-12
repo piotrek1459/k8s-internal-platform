@@ -117,8 +117,9 @@ def package(version, architecture, images, output, helm):
         raise ValueError("The platform, HTTP demos and both persistence images are required")
     output.mkdir(parents=True, exist_ok=True)
     destination = output / f"platform-v{version}-linux-{architecture}.tar.gz"
-    manifest = {"version": version, "architecture": architecture, "images": references, "k3s": pins["K3S_VERSION"], "helm": pins["HELM_VERSION"]}
-    environment = {"PLATFORM_VERSION": version, "PLATFORM_ARCH": architecture, "K3S_VERSION": pins["K3S_VERSION"], "HELM_VERSION": pins["HELM_VERSION"], "PLATFORM_IMAGE": references["platform"], **{f"DEMO_{key.upper()}_IMAGE": references[key] for key in ("v1", "v2", "v3")}, **{key.upper().replace("-", "_")+"_IMAGE": references[key] for key in ("persistence-v1", "persistence-v2")}}
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    manifest = {"commit": commit, "version": version, "architecture": architecture, "images": references, "k3s": pins["K3S_VERSION"], "helm": pins["HELM_VERSION"]}
+    environment = {"PLATFORM_COMMIT": commit, "PLATFORM_VERSION": version, "PLATFORM_ARCH": architecture, "K3S_VERSION": pins["K3S_VERSION"], "HELM_VERSION": pins["HELM_VERSION"], "PLATFORM_IMAGE": references["platform"], **{f"DEMO_{key.upper()}_IMAGE": references[key] for key in ("v1", "v2", "v3")}, **{key.upper().replace("-", "_")+"_IMAGE": references[key] for key in ("persistence-v1", "persistence-v2")}}
     with tempfile.TemporaryDirectory(prefix="platform-package-") as directory:
         staging = Path(directory)
         normalized = {}

@@ -1,12 +1,15 @@
 # M5 — Application persistence and verified recovery
 
-Updated: 2026-12-11. Increment A is published in v0.1.16; source, publication,
+Updated: 2026-12-12. Increment A is published in v0.1.16; source, publication,
 native checks and administrator-reported manual acceptance are complete for A.
 Increment B passed source verification: all 36 full E2E cases passed without
 failures, errors or skips; the [source record](../tests/experiments/2026-12-11-m5-b-source.md)
 retains the tested implementation and artifact identities. Published v0.1.17
 passed [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
-Administrator B manual acceptance remains pending. C has not started.
+[Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. C is implemented and [source-verified](../tests/experiments/2026-12-12-m5-c-source.md):
+38 E2E cases passed with zero failures, errors or skips; five PR checks and 151
+Python regressions passed. Publication, native service/boot, replacement-storage
+and manual gates remain open.
 [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.
@@ -90,7 +93,8 @@ v0.1.17. Published v0.1.16 still refuses the reuse form.
 
 Local storage provides retention across workload replacement, not host redundancy.
 Application files, platform SQLite and the K3s datastore are separate data sets.
-The planned backup set coordinates all three.
+The C host maintenance command coordinates all three; published native recovery
+acceptance remains separate.
 
 ## Identity, attachment and failure handling
 
@@ -326,3 +330,20 @@ demonstrated on replacement storage, docs match the published behavior and the
 administrator accepts the outcome. Generic PostgreSQL management, PITR, automatic
 database migrations, multi-volume apps, hard disk quotas, CSI/distributed storage,
 public routing and platform upgrades are outside this first M5 scope.
+
+## Increment C source progress — 2026-12-12
+
+The C source branch adds `platform-maintenance` backup/verify/restore/resume/abort,
+recipient encryption with age, mutation fencing/draining, stopped-writer checks,
+private staging, a persistent startup journal, strict payload/identity checks and
+guarded same-version restoration with session revocation. Release installation
+embeds the helpers and installs systemd interruption conditions. The
+[operator guide](user/backup-restore.md) defines commands and supported limits.
+
+The source workflow tests use real K3s for the HTTP fence and an isolated Linux
+filesystem/SQLite/age recovery sandbox for backup/restore and process-death
+recovery. Native service, physical off-device copy and replacement-media gates
+are not inferred from that sandbox. The [source report](../tests/experiments/2026-12-12-m5-c-source.md)
+retains the successful complete 38-case run, authenticated artifact digest and
+unchanged runtime/test trees in the later documentation commit. AC09–12 require
+the later publication/native/manual evidence before acceptance.

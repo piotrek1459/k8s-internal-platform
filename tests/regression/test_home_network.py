@@ -385,6 +385,9 @@ class StandaloneHomeInstallerTests(unittest.TestCase):
             manifest.assemble(folder,'9.8.7','a'*40)
             installer=folder/'install.sh'
             subprocess.run(['bash','-n',str(installer)],check=True)
+            for helper in ('maintenance','recovery'):
+                observed=subprocess.run(['bash','-c','source "$1"; '+helper+'_source','bash',str(installer)],capture_output=True,check=True,text=True)
+                self.assertEqual(observed.stdout,(ROOT/'installer'/(helper+'.py')).read_text())
             # No sibling helper is present: the downloaded installer is standalone.
             result=subprocess.run(['bash','-c','source "$1"; home_source','bash',str(installer)],capture_output=True,check=True,text=True)
             self.assertEqual(result.stdout.strip(),(ROOT/'installer/home.py').read_text().strip())

@@ -741,6 +741,14 @@ class Workflows(unittest.TestCase):
         self.assertEqual(broker_identity(),before)
         self.e.record('Repeated real logins after volume workflows preserved broker container identity and restart count within the configured resource limit')
 
+    def test_68_maintenance_fence(self):
+        from maintenance_workflows import mutation_fence
+        mutation_fence(self.e)
+
+    def test_69_encrypted_recovery_workflow(self):
+        from maintenance_workflows import encrypted_recovery
+        encrypted_recovery(self.e)
+
     def test_70_unhealthy_update_restores_previous_snapshot(self):
         self.e.record("Testing unhealthy rollout: the intentional Helm timeout can take five minutes")
         app = self.e.create("failed", "v2")

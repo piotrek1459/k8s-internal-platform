@@ -1,6 +1,6 @@
 # Implementation status and next work
 
-Updated: 2026-12-11. This document distinguishes implemented behavior, executed
+Updated: 2026-12-12. This document distinguishes implemented behavior, executed
 verification and remaining scope. Plans and passing unit tests are not evidence
 of acceptance on every deployment target.
 
@@ -21,7 +21,7 @@ embedded first-party Helm chart.
 | Installation | Published v0.1.15 passed both first fresh home profiles, browser setup, same-version retention and reboot on the reference Pi. The installer provisions pinned K3s/Helm, native OCI digests and CNI ownership. | Prior failed attempts remain retained. Only verified owned test state was archived/reset; cross-version upgrades and archive restoration remain unsupported/unverified. |
 | Authentication | Single-administrator setup, expiring bootstrap token, Argon2id password hashing, hashed sessions, logout and mutation-header checks. Root navigation selects setup on a fresh installation. | Published v0.1.8–v0.1.12 LAN browser/cookie acceptance passed; login throttling/password recovery remain outstanding. |
 | UI/API | CamelCase workload status, nested error messages, object-shaped Secret versions, Secret-reference submission, lifecycle/history screens and recovery retry. | Released diagnostics include bounded application logs/events and drift inspection; the complete configuration editor remains planned. Home profiles preselect LAN exposure and allocate app names; the local development profile uses Internal exposure. |
-| Application lifecycle | Digest-pinned deployment, update, scale 2/0/1, restart, reapply, rollback and deletion with retained history. | Replicas on one node do not provide host availability. Application data volumes remain M5 scope. |
+| Application lifecycle | Digest-pinned deployment, update, scale 2/0/1, restart, reapply, rollback and deletion with retained history. | Replicas on one node do not provide host availability. Published v0.1.16–v0.1.17 add application volumes; coordinated recovery has separate C acceptance. |
 | Resource profile and draining | Published v0.1.12 application chart 0.1.3 and broker defaults use measured 25m/48Mi requests and 250m/128Mi limits. A native five-second preStop sleep allows routing propagation before shutdown; lifecycle drift is reported. | Six joined Pi load trials passed 7,200 steady requests; cold/cached pulls and native explicit-profile checks are retained. Direct-Helm source comparison reduced observed rollout failures from 31/375 to 0/375 across three updates. Published embedded-chart/default checks passed on native Go/Nginx. The Service-routing correction passed [published v0.1.12](../tests/experiments/2026-11-27-v0.1.12-native.md) with 2,400/2,400 rollout/broker-outage app requests. The old v0.1.11 failure remains retained. |
 | Temporary files | A Pod-local `/tmp` emptyDir, introduced in chart `0.1.1` and retained through source chart `0.1.5`, provides temporary storage with a 64Mi size limit and non-root filesystem-group access. | Published `v0.1.3` passed unpatched browser deployment of unprivileged Nginx and real HTTP verification on the Pi. The volume is ephemeral; it does not provide M5 persistence. |
 | Execution snapshots | Image digest, exact Secret references, chart version, embedded chart content digest, canonical values hash and stable restart token are recorded before apply. | A different chart artifact is refused; old chart retrieval and rollback across chart changes are not implemented. See the M7 boundary and core acceptance tracker. |
@@ -31,7 +31,7 @@ embedded first-party Helm chart.
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing, capacity and metrics remain open; controlled disclosure paths passed published native v0.1.10 acceptance. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
 | Home onboarding | Installer profiles, protected expiring setup, generated local app URLs, device enrollment and independent network policies. Published v0.1.15 reserves CNI interfaces before K3s startup. | First-attempt published HTTP/HTTPS installation, normal Mac browser workflows, same-version/K3s restart and actual reboot retention passed. The administrator accepted the remaining manual checklist on 2026-12-08. The acceptance record identifies this as reported evidence; migration/upgrades remain refused. |
-| Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. Increment A adds per-app SQLite/upload storage; published v0.1.17 adds volume list/history, exclusive reuse and confirmed durable deletion. | A is published in v0.1.16; published release CI/assets, automated Pi validation and administrator-reported manual acceptance passed. B passed release E2E (36 cases, zero failures/errors/skips) and [automated Pi validation](../tests/experiments/2026-12-11-v0.1.17-native.md). Administrator B manual acceptance and backup/restore (C) remain open in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31). |
+| Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. Increment A adds per-app SQLite/upload storage; published v0.1.17 adds volume list/history, exclusive reuse and confirmed durable deletion. | A is published in v0.1.16; published release CI/assets, automated Pi validation and administrator-reported manual acceptance passed. B passed release E2E (36 cases, zero failures/errors/skips) and [automated Pi validation](../tests/experiments/2026-12-11-v0.1.17-native.md). Administrator B manual acceptance was reported on 2026-12-12. C backup/restore is implemented in source; publication, native service/boot and physical replacement-storage acceptance remain open in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31). |
 
 ## Known correctness and integration gaps
 
@@ -115,10 +115,20 @@ Published v0.1.15 completes the additional LAN-first native/browser gate. The
 [administrator acceptance](../tests/experiments/2026-12-08-home-onboarding-acceptance.md) completes its manual follow-up on 2026-12-08.
 The original M0–M4 baseline remains complete. The timed human Helm/UI comparison
 was replaced by a functional walkthrough; no human operator-time or comparative
-usability result is claimed. Public routing, application volumes, verified
-backup/restore and upgrades retain separate boundaries.
+usability result is claimed. Public routing, application-volume acceptance, verified backup/restore and upgrades
+retain separate versioned boundaries; published M5 A/B acceptance is recorded below.
 
 ## Verification available
+
+- The [M5 C source report](../tests/experiments/2026-12-12-m5-c-source.md) records
+  implementation `77b7d96bcd2937705247db50db278431f71ac4b5`, all 151 Python
+  regressions, five automatic PR checks and the complete 38-case E2E run with
+  zero failures, errors or skips. Downloaded artifact `16618769173` matched
+  SHA-256 `a7656a07786cbd042cc5d5b782e0e9cb1e085a65d93cf41151aded7c0b1d8ec6`.
+  Real K3s fencing and the Linux age/SQLite/file SIGKILL-recovery sandbox passed;
+  the sandbox models service control. Published C assets, native systemd/reboot,
+  physical off-device copy, replacement storage and manual acceptance remain
+  pending. AC09–12 remain open; the Pi was not changed by source verification.
 
 - The [v0.1.17 native record](../tests/experiments/2026-12-11-v0.1.17-native.md)
   verifies published B reuse with original SQLite/files, failed-deployment retention,
@@ -126,7 +136,7 @@ backup/restore and upgrades retain separate boundaries.
   backing-directory removal, normal trusted browser flow and unrelated-data
   preservation. Same-version rerun and actual reboot retained identity/history/data.
   One healthy reference app and two erased-volume tombstones remain; administrator
-  B manual acceptance is pending. No new platform fix or release is required for
+  B manual acceptance was reported on 2026-12-12. No new platform fix or release is required for
   the evidence documentation.
 
 - The [v0.1.16 native record](../tests/experiments/2026-12-08-v0.1.16-native.md)
@@ -289,7 +299,8 @@ issue #16 on 2026-12-08. PR #30 is merged. M5 increment A is published in
 v0.1.16 and passed automated Pi validation. Administrator manual acceptance
 was reported on 2026-12-09. Increment B is published in v0.1.17 and passed
 [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
-Administrator B manual acceptance remains pending; C has not started. Historical
+Administrator B manual acceptance was reported on 2026-12-12. C is implemented in source;
+its publication and native recovery gates remain pending. Historical
 failures remain preserved.
 
 1. Review the [M5 implementation plan](m5-implementation-plan.md), with live
@@ -297,16 +308,20 @@ failures remain preserved.
    [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
    SQLite plus uploaded files is the confirmed reference fixture. The
    [M5 A browser walkthrough](../tests/manual/m5-persistence.md) is preserved and
-   accepted. Complete the [B administrator browser walkthrough](../tests/manual/m5-volumes.md)
-   and record acceptance before C. B source/release/automated native checks passed;
-   M5 is not complete.
+   accepted. The [B administrator browser walkthrough](../tests/manual/m5-volumes.md)
+   was accepted on 2026-12-12. C [source verification](../tests/experiments/2026-12-12-m5-c-source.md)
+   passed 38/0/0. Complete PR review, then administrator
+   merge/manual release and published-asset recovery validation using the
+   [backup/restore guide](user/backup-restore.md). M5 is not complete.
 2. Proceed one increment at a time: A, persistent deployment; B, retained-volume
    reuse/deletion; C, coordinated off-device backup and replacement-storage
    restore. Each implementation PR is followed by administrator merge/manual
    release and published-asset Pi validation before the next increment.
 3. Keep the baseline demo/project summary as a separate planned deliverable.
    Preparing M5 does not claim that demo is complete. An isolated native test
-   target and later off-device backup/replacement storage are validation inputs;
+   target, off-device backup and replacement storage are validation inputs. Spare
+   replacement storage was confirmed available on 2026-12-12; its exact medium
+   and contents still require inventory before any destructive preparation;
    unsupported cross-version installation remains refused.
 4. Supported platform upgrade/recovery in M7 can build on that backup foundation;
    M6 public exposure follows when app/network requirements are selected. Full M7

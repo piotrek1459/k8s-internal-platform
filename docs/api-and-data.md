@@ -19,9 +19,11 @@ distinguishes completed core validation from additional source/release/native ga
 The requirements below include planned behavior. New application storage is
 published in v0.1.16 with automated Pi and administrator-reported manual acceptance.
 Retained-volume management is published in v0.1.17 with automated Pi validation;
-administrator B manual acceptance remains pending. Coordinated
-backup/restore, production public routing, automation tokens and a durable
-searchable log archive remain unavailable.
+administrator B manual acceptance was reported on 2026-12-12. C implements a
+[host backup/restore command](user/backup-restore.md) in source; published native
+recovery remains pending. Backup/restore has no management API endpoint.
+Production public routing, automation tokens and a durable searchable log archive
+remain unavailable.
 The endpoint table identifies the implemented subset; executable current commands
 are in the [API walkthrough](user/api-reference.md).
 
@@ -59,7 +61,7 @@ is running or published. [Dockerfile reference](https://docs.docker.com/referenc
 | Readiness | Optional HTTP path; otherwise a documented TCP readiness fallback. |
 | Startup check | Independent optional `health.startupPath`; omitted paths use TCP startup. The current UI supplies only readiness, so startup remains TCP there. |
 | Liveness | Configurable in direct chart values; disabled in broker-generated values and not exposed through the current application API. |
-| Storage | Published A supports a new local-path volume, replicas 0/1, Recreate and retention. Source B adds retained-volume list/reuse/erasure; backup/restore remains C. |
+| Storage | Published A supports a new local-path volume, replicas 0/1, Recreate and retention. Published B adds retained-volume list/reuse/erasure; C source adds host backup/restore, with native acceptance pending. |
 
 A compatible application must listen on `0.0.0.0` inside the container, support
 the host's Linux CPU architecture, and obtain runtime settings from the configured
@@ -146,7 +148,8 @@ can safely run with several copies.
 New-volume application persistence is published in v0.1.16 (increment A);
 automated Pi and administrator-reported manual acceptance passed.
 Retained-volume reuse/erasure is published in v0.1.17 and passed automated Pi
-validation; administrator B manual acceptance remains pending. Coordinated backup/restore is still planned. The
+validation; administrator B manual acceptance was reported on 2026-12-12. Coordinated
+backup/restore is implemented in C source with published native acceptance pending. The
 [M5 implementation plan](m5-implementation-plan.md) and
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) define
 the SQLite/upload reference, sequential delivery and acceptance. Published A/B have the following boundaries:
@@ -159,7 +162,7 @@ the SQLite/upload reference, sequential delivery and acceptance. Published A/B h
   creation. Validation covers ownership, storage class, mount path, and absence of
   an existing application association; concurrent attachment to two application
   records is prohibited.
-- Published A retains volume metadata on the deleted application. Source B adds
+- Published A retains volume metadata on the deleted application. Published B adds
   a separate retained-volume screen with association history.
 - Source B: volume deletion is a separate operation requiring an in-use check and explicit confirmation.
 - Resizing, storage-class migration, and distributed storage are deferred.
@@ -201,7 +204,7 @@ and storage design.
 | Audit event | Actor, action, target, time, outcome, request/operation ID, safe configuration diff. |
 | Registry credential metadata | ID, registry, label, username and Kubernetes Secret reference. Passwords remain in Kubernetes; inspection and guarded usage are implemented. Creation does not claim credential verification. |
 | Secret metadata | Owner, name/key metadata, immutable Kubernetes Secret reference/version and durable deletion reservation; no plaintext value. |
-| Volume | Persisted creation intent, app association, requested size/mount, PVC/PV identity and retained state. v0.1.16 supports new volumes through app APIs; v0.1.17 adds list/reuse/erasure APIs and persistent association/deletion records; automated Pi validation passed and administrator B manual acceptance remains pending. |
+| Volume | Persisted creation intent, app association, requested size/mount, PVC/PV identity and retained state. v0.1.16 supports new volumes through app APIs; v0.1.17 adds list/reuse/erasure APIs and persistent association/deletion records; automated Pi validation passed and administrator B manual acceptance was reported on 2026-12-12. |
 | Settings (planned API) | A placeholder schema table exists; no settings endpoints are registered. |
 
 Audit data answers **who requested what and when**. Operation history records

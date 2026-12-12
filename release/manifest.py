@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shlex
 import tarfile
 
 
@@ -32,6 +33,13 @@ def assemble(directory, version, commit, prerelease=False):
             raise ValueError("Invalid embedded helper delimiter")
         embedded = 'HOME_PY_SOURCE="$(cat <<\'' + marker + "'\n" + home_source + "\n" + marker + '\n)"'
         installer_text = installer_text.replace("HOME_PY_SOURCE=''", embedded, 1)
+    for name in ('maintenance', 'recovery'):
+        variable = name.upper() + "_PY_SOURCE"
+        source = (Path(__file__).resolve().parents[1] / 'installer' / (name + '.py')).read_text()
+        marker = '__PLATFORM_' + name.upper() + '_SOURCE__'
+        if marker in source: raise ValueError('Invalid embedded maintenance delimiter')
+        embedded = variable + "=" + shlex.quote(source)
+        installer_text = installer_text.replace(variable + "=''", embedded, 1)
     installer.write_text(installer_text)
     guide = directory / "INSTALL.md"
     guide_text = guide.read_text()

@@ -51,7 +51,11 @@ Public hosting, application persistence, verified backup restoration and
 cross-version upgrades retain separate acceptance boundaries. Application
 storage increment A is accepted through v0.1.16; retained-volume increment B
 is published in v0.1.17 and passed [automated native validation](tests/experiments/2026-12-11-v0.1.17-native.md).
-Administrator B manual acceptance remains pending.
+Administrator B manual acceptance was reported on 2026-12-12. C source adds an
+installed root maintenance command for encrypted coordinated backup and verified
+same-version restore; published native and physical replacement-storage acceptance
+remain pending. The [source report](tests/experiments/2026-12-12-m5-c-source.md)
+records 38/0/0 E2E. See the [backup/restore guide](docs/user/backup-restore.md).
 
 ## Local startup
 
@@ -127,6 +131,9 @@ for controlled failure experiments.
 - [Contributor guide](docs/contributor/README.md): build targets, checks, local
   configuration and script responsibilities.
 - [Script inventory](scripts/README.md): local operations, thesis building and test/release entry points.
+
+The [backup/restore guide](docs/user/backup-restore.md) describes the M5 C host
+maintenance command in source; published native acceptance remains pending.
 
 ## Verification
 

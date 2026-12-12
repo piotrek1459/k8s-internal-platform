@@ -1,7 +1,7 @@
 # Retained volumes — M5 increment B
 
 Status: published v0.1.17 passed [automated native validation](../../tests/experiments/2026-12-11-v0.1.17-native.md).
-Administrator B manual acceptance remains pending.
+Administrator B manual acceptance was reported on 2026-12-12.
 Published v0.1.16 supports new volumes and retention only. Its accepted
 [A walkthrough](../../tests/manual/m5-persistence.md) remains unchanged.
 These B operations are available from published v0.1.17.
@@ -42,7 +42,8 @@ finalizers or modifies PVs to force completion.
 Only one writable instance is supported; updates have downtime. Requested size
 is not an enforced filesystem quota. Reusing an image requires schema/data
 compatibility. Neither reuse nor code rollback reverses a database migration.
-Encrypted backup and replacement-storage restore remain increment C.
+The [C backup/restore guide](backup-restore.md) describes the implemented source
+command. Published native and replacement-storage acceptance remain pending.
 
 ## API operation
 

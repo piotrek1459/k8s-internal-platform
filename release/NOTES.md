@@ -91,11 +91,24 @@ Recreate updates. Application deletion retains its volume. Ownership/UID guards,
 consumer/controller draining and durable recovery prevent silent storage
 replacement. SQLite/upload reference images are included in both native bundles.
 Source behavior requires its own published native acceptance; M5 is not complete.
-Retained-volume reuse/erasure and coordinated off-device backup/restore remain
-increments B/C. Requested size is not a hard local-path quota, and image rollback
+Published v0.1.17 adds retained-volume list/history, guarded exclusive reuse and
+confirmed durable erasure. B published native and administrator manual acceptance
+passed. C adds root-controlled coordinated backup/restore; its native recovery
+acceptance is recorded separately. Requested size is not a hard local-path quota, and image rollback
 does not reverse database/file changes.
 
-Public HTTPS, verified backup/restore and cross-version
+The installed `platform-maintenance` host command fences new API mutations,
+drains accepted work, verifies stopped writers and encrypts host/K3s/volume state
+to an age public recipient. Decryption keys stay off the Pi. Same-version restore
+requires an unused matching target, verifies staged components before replacement
+and revokes imported sessions. A persistent journal blocks unsafe startup after
+interruption and provides explicit resume or pre-replacement abort. The restricted
+network agent retains its runtime account; no root API or broker host access is
+added. The release installer installs age and checksum-covered recovery helpers.
+The recovery guide documents the maintenance outage, private transfer and limits.
+Source sandbox coverage does not establish physical replacement-storage recovery.
+
+Public HTTPS, published native backup/restore acceptance and cross-version
 platform upgrades remain separate work. Home profiles provide installer-managed
 LAN administration and app addresses; SSH-only and supplied-certificate modes
 remain explicit options. Release publication requires

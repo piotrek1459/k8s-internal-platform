@@ -27,7 +27,11 @@ backup/restore coverage using this layout. Increment A adds package/fixture
 regressions and API/browser/runtime-crash workflows in `tests/e2e/persistence.py`;
 published v0.1.16 native reboot and administrator manual acceptance passed.
 Increment B passed [36-case release E2E and published Pi validation](experiments/2026-12-11-v0.1.17-native.md);
-administrator B manual acceptance and C backup/restore remain pending. Source tests
+administrator B manual acceptance was reported on 2026-12-12. C source adds
+`maintenance_workflows.py` and the Linux fixture in `fixtures/maintenance/`: the
+HTTP fence uses real K3s; actual age encryption, SQLite/files and SIGKILL recovery
+use a sandbox whose service control is modeled. The complete [C source run](experiments/2026-12-12-m5-c-source.md)
+passed all 38 cases without failures, errors or skips. Source tests
 do not establish replacement-storage recovery. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 tracks the criteria and source/release/native/manual evidence separately.
 
@@ -471,3 +475,15 @@ checklist. The former timed human comparison and CSV tools were removed; no huma
 operator-time or usability result is inferred. The fast Python suite
 checks incomplete data, invalid statistics, cache classification and fixture
 ownership without contacting or mutating a cluster.
+
+## M5 C source recovery coverage
+
+`test_68_maintenance_fence` exercises the real K3s broker barrier and draining
+without restarting its Pod. `test_69_encrypted_recovery_workflow` uses a Linux
+sandbox with actual age encryption/decryption, SQLite/files, corrupt/wrong-key/
+occupied-target refusal, removed source, real SIGKILL during backup and partial
+restore, guarded resume and session revocation. Service control and physical
+off-device media are modeled in that sandbox; published native systemd/reboot
+and replacement-storage acceptance remain separate mandatory gates.
+Fast regressions cover the journal/lock, boot phases, private input ownership,
+archive identity/hash/path/type guards and diagnostic disclosure.
