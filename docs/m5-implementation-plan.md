@@ -17,7 +17,9 @@ implementation sequence.
 Published v0.1.18 passed release E2E and first fresh home-HTTPS installation,
 but [native backup preflight refused](../tests/experiments/2026-12-12-v0.1.18-native.md)
 Kine's runtime socket and normal setgid volume directories. A focused source
-correction and a fixed-release native cycle are required; no physical restore
+correction passed [38-case complete source E2E](../tests/experiments/2026-12-12-native-backup-fix-source.md)
+with zero failures, errors or skips and all 154 local Python regressions. A
+fixed-release native cycle is required; no physical restore
 or AC09–12 acceptance is inferred from source tests.
 
 M0–M4 and the additional LAN onboarding acceptance remain complete. This extension

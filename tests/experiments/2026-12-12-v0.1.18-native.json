@@ -156,5 +156,88 @@
     "AC09-12": "open; native backup failed, no accepted backup/restore",
     "M5": "open"
   },
-  "failureBoundary": "Backup refused before journal/fencing/quiescence. Installed release helpers were not patched. Source sandbox and read-only source checks are not published native acceptance."
+  "failureBoundary": "Backup refused before journal/fencing/quiescence. Installed release helpers were not patched. Source sandbox and read-only source checks are not published native acceptance.",
+  "nativeNegativeChecks": {
+    "invalidPayload": {
+      "refused": true,
+      "exit": 1,
+      "diagnostic": "Maintenance refused: unreadable backup payload. Inspect status; resume interrupted work."
+    },
+    "occupiedTarget": {
+      "refused": true,
+      "exit": 1,
+      "diagnostic": "Maintenance refused: restore requires an unused fresh same-release target. Inspect status; resume interrupted work."
+    },
+    "exclusiveLock": {
+      "concurrentCommandRefused": true,
+      "statusAfterUnlock": {
+        "identity": {
+          "platformVersion": "0.1.18",
+          "platformCommit": "6f5bc982616171b53a0cb87b7b1cf0f7087eb92b",
+          "k3sVersion": "v1.36.5+k3s1",
+          "architecture": "arm64",
+          "nodeName": "k8s-platform",
+          "installationID": "2d723031de3a"
+        },
+        "maintenance": null
+      }
+    }
+  },
+  "normalSourceReboot": {
+    "bootID": "bb7c850b-8a3e-4332-a396-a31e202bd3f3",
+    "root": "/dev/mmcblk0p2",
+    "services": {
+      "k3s": "active",
+      "platform-network": "active"
+    },
+    "journalExists": false,
+    "actualReboot": true,
+    "elapsedToVerifiedSeconds": 69.192,
+    "probeExceptions": 7,
+    "originalSessionRetained": true,
+    "claimIdentityRetained": true,
+    "runningAndStoppedStatesRetained": true,
+    "runningAppDatasetAndFileHashRetained": true,
+    "secretBytesRetained": true,
+    "interruptedJournalGateTested": false,
+    "beforeBootID": "027dc078-a56e-4183-a594-8cbc221c6f67"
+  },
+  "browserAfterReboot": {
+    "normalTLSVerified": true,
+    "originalBrowserSessionRetained": true,
+    "bothAppsVisible": true
+  },
+  "finalAudit": {
+    "version": "0.1.18",
+    "helperHashes": {
+      "home": "f94f13f3bdc7ef17f26a9182f414f74cb5a084eac6d9f7c07217d5224b600e30",
+      "maintenance": "a139a742085895849f465ffda9961db7ad9713c602acbcc0de0a84f7e717c0c5",
+      "recovery": "1144a9eea87ff407eb2c799188341e397bca106023a1d9d53b95c81791407259"
+    },
+    "root": "/dev/mmcblk0p2",
+    "journalExists": false,
+    "privateStagingCount": 0,
+    "backupPublished": false,
+    "agentProperties": "CapabilityBoundingSet=\nUser=kip-network\nGroup=kip-network\nNoNewPrivileges=yes\n",
+    "ageVersion": "1.2.1"
+  },
+  "knownTestSessionCleanup": {
+    "knownAPISessionRevoked": true,
+    "knownBrowserSessionRevoked": true,
+    "privateCookieExportsRemoved": true,
+    "consumedSetupCodeCopiesRemoved": true,
+    "administratorAndAppsRetained": true,
+    "unidentifiedSessionsNotModified": true
+  },
+  "handoff": {
+    "services": {
+      "k3s": "active",
+      "platform-network": "active"
+    },
+    "root": "/dev/mmcblk0p2",
+    "USBMounted": false,
+    "journalExists": false,
+    "temporarySSHCredentialRemoved": true,
+    "privateRecoveryIdentityRetainedOffDevice": true
+  }
 }

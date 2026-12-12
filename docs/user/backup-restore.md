@@ -1,6 +1,6 @@
 # Coordinated backup and restore — M5 C
 
-Status: implemented and [source-verified](../../tests/experiments/2026-12-12-m5-c-source.md); published-release and physical
+Status: implemented and [source-verified](../../tests/experiments/2026-12-12-native-backup-fix-source.md); published-release and physical
 replacement-storage acceptance remain pending in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
 Published v0.1.18 introduces the command but [native backup preflight failed](../../tests/experiments/2026-12-12-v0.1.18-native.md)
