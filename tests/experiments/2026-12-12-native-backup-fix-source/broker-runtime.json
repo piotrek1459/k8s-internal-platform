@@ -1,0 +1,15 @@
+[
+  {
+    "name": "platform-89c8ffc4c-57ntn",
+    "uid": "1d975b8a-0483-4395-bab9-fa79b0a44726",
+    "phase": "Running",
+    "containers": [
+      {
+        "name": "broker",
+        "ready": true,
+        "restartCount": 0,
+        "lastTermination": {}
+      }
+    ]
+  }
+]

@@ -153,4 +153,7 @@ native checks and owned cleanup are in the [acceptance runbook](../tests/manual/
 Releases containing M5 C install the root-only `platform-maintenance` command
 and systemd interruption guards. See the [backup/restore guide](user/backup-restore.md)
 for supported same-version recovery, encryption and replacement-storage gates.
-Published v0.1.17 predates this tool.
+Published v0.1.17 predates this tool. Published v0.1.18 installs it successfully,
+but its [native backup preflight refused](../tests/experiments/2026-12-12-v0.1.18-native.md)
+normal runtime/socket and volume-directory metadata. A release containing the
+source correction is required before continuing native recovery validation.

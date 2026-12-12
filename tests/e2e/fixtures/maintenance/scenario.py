@@ -6,11 +6,13 @@ real-cluster case; native systemd/reboot/replacement media are release gates.
 import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
 import shutil
 import signal
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -74,6 +76,12 @@ def scenario():
         private=operator/'identity';subprocess.run(['/usr/bin/age-keygen','-o',str(private)],capture_output=True,check=True)
         recipient=subprocess.check_output(['/usr/bin/age-keygen','-y',str(private)],text=True).strip()
         host=FileHost(work/'source');app=setup(host)
+        # Real kubelet-style group inheritance and Kine's live runtime socket.
+        for v in host.plan['volumes']:
+            path=Path(v['path']);os.chown(path,0,65532 if v['namespace']=='platform-system' else 2000);path.chmod(0o2770)
+        uploads=app/'uploads';uploads.mkdir();os.chown(uploads,65532,2000);uploads.chmod(0o3770);(uploads/'inherited.bin').write_bytes(b'inherited upload')
+        os.chown(uploads/'inherited.bin',65532,2000)
+        listener=socket.socket(socket.AF_UNIX);listener.bind(str(m.SERVER/'kine.sock'))
         journal=m.Journal(work/'journal');engine=m.Engine(host,journal)
         # Service seam only; Go barrier is exercised in the real-cluster test.
         m.fence=lambda plan, op:None
@@ -103,7 +111,7 @@ def scenario():
         source_plan=json.loads(json.dumps(host.plan));old_upload=hashlib.sha256((app/'upload.bin').read_bytes()).hexdigest()
         # Post-backup writes must not appear at the restored recovery point.
         with contextlib.closing(sqlite3.connect(app/'notes.db')) as db:db.execute("INSERT INTO notes VALUES('after backup')");db.commit()
-        shutil.rmtree(host.base)
+        listener.close();shutil.rmtree(host.base)
         setup(host,target=True)
         # Corrupt input fails before fencing/replacing the fresh target.
         bad_payload=operator/'corrupt.tar'
@@ -114,6 +122,27 @@ def scenario():
         try:engine.restore(bad_payload,'source','fresh',1024**3)
         except m.InvalidBackup:pass
         else:raise AssertionError('corrupt payload accepted')
+        assert host.running and journal.data['phase']=='complete'
+        # A hash-consistent payload cannot materialize the runtime socket path
+        # as a regular file. Refuse it before changing the unused target.
+        with tarfile.open(payload) as envelope:
+            entries={entry.name:envelope.extractfile(entry).read() for entry in envelope}
+        member=io.BytesIO()
+        with tarfile.open(fileobj=io.BytesIO(entries['k3s.tar'])) as original,tarfile.open(fileobj=member,mode='w') as rewritten:
+            for entry in original:
+                rewritten.addfile(entry,original.extractfile(entry) if entry.isfile() else None)
+            reserved=tarfile.TarInfo(str(m.SERVER/'kine.sock').lstrip('/'));reserved.size=3
+            rewritten.addfile(reserved,io.BytesIO(b'IPC'))
+        entries['k3s.tar']=member.getvalue();manifest=json.loads(entries['manifest.json'])
+        manifest['components']['k3s.tar']={'bytes':len(entries['k3s.tar']),'sha256':hashlib.sha256(entries['k3s.tar']).hexdigest()}
+        entries['manifest.json']=json.dumps(manifest).encode();reserved_payload=operator/'reserved-runtime.tar'
+        with tarfile.open(reserved_payload,mode='w') as rewritten:
+            for name,data in entries.items():
+                entry=tarfile.TarInfo(name);entry.size=len(data);rewritten.addfile(entry,io.BytesIO(data))
+        reserved_payload.chmod(0o600)
+        try:engine.restore(reserved_payload,'source','fresh',1024**3)
+        except m.MaintenanceError:pass
+        else:raise AssertionError('runtime socket path accepted as restored data')
         assert host.running and journal.data['phase']=='complete'
         # A populated fresh target must fail before any replacement.
         with contextlib.closing(sqlite3.connect(host.plan['database'])) as db:db.execute("INSERT INTO administrators VALUES('conflict')");db.commit()
@@ -145,12 +174,18 @@ def scenario():
         with contextlib.closing(sqlite3.connect(app/'notes.db')) as db:assert db.execute('SELECT value FROM notes').fetchall()==[('before backup',)]
         assert hashlib.sha256((app/'upload.bin').read_bytes()).hexdigest()==old_upload
         assert (m.SERVER/'token').read_text()=='private fixture server token'
+        assert not (m.SERVER/'kine.sock').exists()
+        assert app.stat().st_mode&0o7777==0o2770
+        assert uploads.stat().st_mode&0o7777==0o3770 and (uploads/'inherited.bin').read_bytes()==b'inherited upload'
+        assert (app.stat().st_uid,app.stat().st_gid)==(0,2000)
+        assert (uploads.stat().st_uid,uploads.stat().st_gid)==(65532,2000)
+        assert ((uploads/'inherited.bin').stat().st_uid,(uploads/'inherited.bin').stat().st_gid)==(65532,2000)
         assert (m.STATE/'ca.key').stat().st_mode&0o777==0o600
         assert not list((work/'journal').glob('staging-*'))
         journal.close()
         print(json.dumps({'passed':True,'actualAgeEncryption':True,'wrongKeyRefused':True,'sourceRemoved':True,
               'occupiedTargetRefused':True,'corruptPayloadRefusedBeforeMutation':True,'interruptedBackupUnpublished':True,'actualSIGKILLResumed':True,'sessionsRevoked':True,'postBackupWritesAbsent':True,
-              'fileHashesRetained':True,'privateStagingCleaned':True,'serviceBoundary':'modeled; native acceptance required','backupDestination':'separate sandbox directory; physical off-device validation pending'}))
+              'fileHashesRetained':True,'privateStagingCleaned':True,'kineRuntimeSocketExcluded':True,'directoryGroupInheritanceRetained':True,'runtimeSocketRestoreRefused':True,'serviceBoundary':'modeled; native acceptance required','backupDestination':'separate sandbox directory; physical off-device validation pending'}))
 
 
 if __name__=='__main__':scenario()

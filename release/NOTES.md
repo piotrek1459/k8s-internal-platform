@@ -141,3 +141,11 @@ the original M0–M4 baseline, including measured defaults, Service routing, rol
 continuity, restoration and retention. Earlier failed traces and cause-unconfirmed
 browser timeouts remain historical observations. The new home profiles require
 their own exact published-asset Pi/Mac acceptance.
+
+Native v0.1.18 backup preflight refused Kine's runtime socket and normal setgid
+volume directories before maintenance began. This source excludes only the owned
+Kine socket, forbids restoring its reserved path, and preserves setgid/sticky
+directory modes while retaining privileged-file and unexpected-special-file
+refusals. The expanded recovery sandbox covers these native filesystem conditions.
+Fixed published backup and physical replacement-storage acceptance remain pending;
+the original failed observation is retained in the v0.1.18 native report.

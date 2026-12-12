@@ -1,0 +1,48 @@
+{
+  "version": "0.1.18",
+  "commit": "6f5bc982616171b53a0cb87b7b1cf0f7087eb92b",
+  "runID": 48981655563,
+  "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/48981655563",
+  "artifactID": 16621809916,
+  "artifactSHA256": "380a4052c4d3ee6d865c3cc4b46525bdcc6618e6bfe9fe1f3a19262872503e6e",
+  "tests": 38,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "allJobsSuccessful": true,
+  "recordedDate": "2026-12-12",
+  "assets": {
+    "INSTALL.md": {
+      "assetID": 870495848,
+      "bytes": 9603,
+      "SHA256": "4d74560bb769d7236d1ca2ce0d7e7d665a34207a4b4dc24dc4e867f276f99e0d"
+    },
+    "install.sh": {
+      "assetID": 870495849,
+      "bytes": 126355,
+      "SHA256": "ffc2aaf1635b605184044880a7f302f160df107e11626b9c147a28c24c1f085d"
+    },
+    "platform-v0.1.18-linux-amd64.tar.gz": {
+      "assetID": 870495846,
+      "bytes": 37651540,
+      "SHA256": "54260f435fd5c742c6f2e07768175c2c80ef4b46c99b131369c19c72fc819ad6"
+    },
+    "platform-v0.1.18-linux-arm64.tar.gz": {
+      "assetID": 870495847,
+      "bytes": 34131504,
+      "SHA256": "965cdcabf5faca32e58e0c7a7f7c72d6308c8ca3b22bdcb5277acb8e24b291f8"
+    },
+    "release.json": {
+      "assetID": 870495850,
+      "bytes": 2027,
+      "SHA256": "99cee50df93b1d3d8cf86d5f9fe78d4eb80b298854638b25b00d3e77a92ba565"
+    },
+    "SHA256SUMS": {
+      "assetID": 870495882,
+      "bytes": 437,
+      "SHA256": "6e3519cfc0164665dd3b4bad748bdb1c66fa0a3500b9b3b85d97f8b1f7937948"
+    }
+  },
+  "allPublishedAssetsAndChecksumsVerified": true,
+  "nativeAcceptance": "separate; backup failed in v0.1.18"
+}
