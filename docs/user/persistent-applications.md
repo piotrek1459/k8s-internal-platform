@@ -103,8 +103,9 @@ storage. Application deletion retains its PVC, but deleting the PVC/namespace or
 uninstalling K3s can remove its data under the provisioner's reclaim policy.
 Retention across Pod replacement and code rollback do not provide recovery from
 storage failure. Database migrations and file writes are not reversed by image
-rollback. Coordinated encrypted off-device backup and verified recovery remain
-increment C; M5 remains open until those criteria are accepted.
+rollback. The [C host maintenance command](backup-restore.md) coordinates encrypted
+backup/restore in source. Published native and replacement-storage recovery remain
+pending; M5 stays open until those criteria are accepted.
 
 The initial reference is SQLite plus uploads in one HTTP container. Multiple
 applications receive independent volumes/databases. A separate PostgreSQL/MySQL

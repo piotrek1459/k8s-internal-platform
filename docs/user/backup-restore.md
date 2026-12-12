@@ -121,7 +121,8 @@ rm -- "$HOME/platform-recovery.tar"
 ```
 
 Verification checks all hashes, schema/shape, exact release/architecture/node
-identity and safe component contents without extraction or stopping writers.
+identity and safe component contents without changing the installation or
+stopping writers. Database copies are inspected in private temporary staging.
 The private received payload contains credentials: remove it after the command.
 Verification and decryption alone do not prove restoration.
 

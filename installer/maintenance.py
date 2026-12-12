@@ -224,6 +224,9 @@ class Host:
                     row=known_volumes.get(volume_id)
                     require(row and row[0]==c['metadata']['name'] and (not row[1] or row[1]==c['metadata']['uid']) and
                             row[2]==c['metadata'].get('annotations',{}).get('platform.local/creation-nonce'), 'PVC ownership differs from recorded intent')
+            observed={(c['metadata']['name'],c['metadata']['uid']) for c in claims if c['metadata']['namespace']=='platform-apps'}
+            require(all(not uid or (name,uid) in observed for name,uid,_ in known_volumes.values()),
+                    'recorded PVC is missing from the cluster')
             schemas = [r[0] for r in con.execute('SELECT name FROM schema_migrations ORDER BY name')]
             charts = [list(r) for r in con.execute('SELECT DISTINCT chart_version,chart_artifact_digest FROM revisions WHERE frozen=1 ORDER BY chart_version,chart_artifact_digest')]
         home = json.loads((STATE/'home.json').read_text()) if (STATE/'home.json').exists() else None

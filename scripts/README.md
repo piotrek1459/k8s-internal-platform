@@ -21,7 +21,10 @@ or reset wrappers are provided.
 Verification is grouped under `tests/` and selected through
 `python3 -B tests/run.py`; the [test guide](../tests/README.md) describes suites,
 prerequisites and CI. The direct Helm baseline lives in `tests/integration/`.
-Native host installation lives in `installer/install.sh`; OCI packaging and
+Native host installation lives in `installer/install.sh`. The installed root
+`platform-maintenance` command uses `installer/maintenance.py` and its private
+payload verifier `installer/recovery.py`; the [recovery guide](../docs/user/backup-restore.md)
+describes its supported commands and pending native acceptance. OCI packaging and
 manual release validation, packaging and publication live in `release/`. The
 [release guide](../release/README.md) is the publication procedure. The [installation guide](../docs/installation.md)
 describes release installation and the [contributor guide](../docs/contributor/README.md)

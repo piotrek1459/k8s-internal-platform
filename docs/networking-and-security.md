@@ -181,14 +181,16 @@ still controls the host and cluster. [Kubernetes secret practices](https://kuber
 
 ### Backup and restore
 
-Backup/restore tooling and acceptance are not implemented. The
-[M5 implementation plan](m5-implementation-plan.md) defines maintenance-window
-consistency, encrypted off-device export, same-version replacement-storage
-recovery and failure checks; execution status is in
-[issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
-Root-controlled encrypted PKI recovery export is planned separately from runtime
-on-host custody. No privileged backup endpoint is added to the broker/UI.
-The target design comprises three coordinated tasks:
+C source implements the root `platform-maintenance` command; published native
+and physical replacement-storage acceptance remain pending. The
+[operator guide](user/backup-restore.md) covers maintenance-window consistency,
+age recipient encryption, private payload transfer, same-version recovery and
+interruption handling. The [M5 plan](m5-implementation-plan.md) and
+[issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) retain
+the acceptance contract and evidence. Root-controlled encrypted PKI recovery
+export is separate from runtime on-host custody. The decryption identity stays
+off the Pi. No privileged backup endpoint is added to the broker/UI.
+The coordinated snapshot contains:
 
 1. Platform database, settings, secret references/material, and version manifest.
 2. K3s datastore and the server token required by its restore procedure.

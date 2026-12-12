@@ -42,7 +42,8 @@ finalizers or modifies PVs to force completion.
 Only one writable instance is supported; updates have downtime. Requested size
 is not an enforced filesystem quota. Reusing an image requires schema/data
 compatibility. Neither reuse nor code rollback reverses a database migration.
-Encrypted backup and replacement-storage restore remain increment C.
+The [C backup/restore guide](backup-restore.md) describes the implemented source
+command. Published native and replacement-storage acceptance remain pending.
 
 ## API operation
 

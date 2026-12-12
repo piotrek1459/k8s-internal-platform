@@ -2,7 +2,9 @@
 #
 # This schema documents the implemented core/lifecycle API and credential
 # metadata, private network settings, application volumes and bounded diagnostics.
-# Automation tokens, backup/restore and observability endpoints remain planned. Current implementation
+# Automation tokens and observability endpoints remain planned. Backup/restore
+# is a root host command, with no management endpoint. During maintenance all
+# mutations return 503 with Retry-After: 30; /readyz also returns 503. Current
 # remaining boundaries are recorded in docs/status.md; fixed contracts
 # are distinguished from planned features and host-specific acceptance.
 #

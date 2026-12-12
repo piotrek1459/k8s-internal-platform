@@ -6,7 +6,8 @@ Increment B passed source verification: all 36 full E2E cases passed without
 failures, errors or skips; the [source record](../tests/experiments/2026-12-11-m5-b-source.md)
 retains the tested implementation and artifact identities. Published v0.1.17
 passed [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
-[Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. C implementation is in progress; its source/release/native and replacement-storage gates remain open.
+[Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. C is implemented in source; final source verification,
+publication, native service/boot, replacement-storage and manual gates remain open.
 [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.
@@ -90,7 +91,8 @@ v0.1.17. Published v0.1.16 still refuses the reuse form.
 
 Local storage provides retention across workload replacement, not host redundancy.
 Application files, platform SQLite and the K3s datastore are separate data sets.
-The planned backup set coordinates all three.
+The C host maintenance command coordinates all three; published native recovery
+acceptance remains separate.
 
 ## Identity, attachment and failure handling
 

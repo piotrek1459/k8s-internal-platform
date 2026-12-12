@@ -103,7 +103,7 @@ class MaintenanceTests(unittest.TestCase):
     def test_host_inventory_refuses_unrecorded_apps_and_claim_identity_drift(self):
         import uuid
         original_path=Path
-        for variant in ('valid','unrecorded-app','foreign-nonce','changed-uid'):
+        for variant in ('valid','unrecorded-app','foreign-nonce','changed-uid','missing-pvc'):
             with self.subTest(variant=variant), tempfile.TemporaryDirectory() as t:
                 root=Path(t);state=root/'state';state.mkdir();server=root/'server';(server/'db').mkdir(parents=True)
                 (server/'db/state.db').write_bytes(b'host detection fixture')
@@ -122,6 +122,7 @@ class MaintenanceTests(unittest.TestCase):
                     db.execute('INSERT INTO volumes VALUES(?,?,?,?,0)',('vol_a','data-vol-a','different' if variant=='changed-uid' else claims[1]['metadata']['uid'],'owned'))
                     db.commit()
                 if variant=='foreign-nonce':claims[1]['metadata']['annotations']['platform.local/creation-nonce']='foreign'
+                if variant=='missing-pvc':claims.pop()
                 class Host(m.Host):
                     def identity(self):return {'nodeName':'test','k3sVersion':'v1'}
                     def kube(self,*args):

@@ -22,6 +22,15 @@ Application storage is covered in the [persistent-app guide](persistent-applicat
 Published v0.1.17 adds the [volume API](volumes.md#api-operation), including
 confirmed asynchronous deletion; those B endpoints are absent from v0.1.16.
 
+During host maintenance, requests with methods other than GET, HEAD and OPTIONS
+return HTTP 503 with `Retry-After: 30` and the normal dependency-unavailable error
+body. This includes setup, login and logout. Previously accepted durable operations
+are drained before writers stop. Reads remain available while the broker is
+running; `/readyz` returns 503 and `/healthz` stays healthy. Once workloads stop,
+the management URL can be unreachable until maintenance resumes. The root
+[backup/restore command](backup-restore.md) is a host operation, with no UI/API
+backup endpoint.
+
 ## 1. Start the platform and establish shell helpers
 
 Keep a management forward running in another terminal:

@@ -1,6 +1,6 @@
 # Application platform plan (index)
 
-Updated: 2026-12-08. Status: M0–M4 is complete, including retained functional,
+Updated: 2026-12-12. Status: M0–M4 is complete, including retained functional,
 recovery/security and system/resource evidence through v0.1.12. Published v0.1.15
 passed additional LAN onboarding native acceptance; the remaining manual checklist
 was accepted by administrator report on 2026-12-08. Full M7 remains partial.
@@ -30,7 +30,7 @@ This file is the **index**. The detailed plan is split across focused documents:
 
 | Document | Covers |
 | --- | --- |
-| [m5-implementation-plan.md](m5-implementation-plan.md) | Planned application volumes, retained-data lifecycle, coordinated backup/restore and sequential acceptance tracked in issue #31. |
+| [m5-implementation-plan.md](m5-implementation-plan.md) | Accepted A/B application volumes and retained-data lifecycle; C source backup/restore and pending published native recovery, tracked in issue #31. |
 | [lan-onboarding-plan.md](lan-onboarding-plan.md) | Installer-managed home HTTP/HTTPS contracts, accepted evidence and future public boundary. |
 | [home-network.md](home-network.md) | Implemented profile/agent/PKI ownership, addressing, policies, failure behavior and API boundaries. |
 | [status.md](status.md) | Current implementation, known limitations, verification boundaries and immediate next work. |

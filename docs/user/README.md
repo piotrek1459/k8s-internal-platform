@@ -270,8 +270,8 @@ the [v0.1.9 native installer/LAN/reinstall/reboot gate](../../tests/experiments/
 details show its persisted HTTPS URL after reload. Internal access and the explicit
 SSH-only profile remain available. The [home-network guide](../home-network.md)
 documents the independent source policies, HTTP consequence and guided HTTPS trust.
-Public HTTPS, application volumes, a complete configuration editor and durable
-searchable log storage remain planned. Application diagnostics and drift inspection
+Public HTTPS, a complete configuration editor and durable searchable log storage
+remain planned. Application volumes are available through M5 A/B below. Application diagnostics and drift inspection
 are included in published v0.1.5. The reference Pi verified masking, ownership
 checks, escaped text and explicit Service repair. The earlier v0.1.5 native run exposed
 Secret-deletion defects; that failure remains retained as evidence. Published
@@ -292,5 +292,8 @@ important state requires a separately verified backup procedure.
 The [persistent-application walkthrough](persistent-applications.md) covers M5
 increment A, its SQLite/upload images and the storage fields. A is accepted through
 published v0.1.16. The [volume guide](volumes.md) covers published v0.1.17, whose
-automated Pi checks passed. B acceptance and the remaining backup/restore work are tracked in
+automated Pi checks and administrator manual acceptance passed. The
+[backup/restore guide](backup-restore.md) covers the C source command; it requires
+a maintenance window and still awaits published native recovery acceptance.
+M5 completion is tracked in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).

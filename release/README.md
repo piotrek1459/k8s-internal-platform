@@ -91,8 +91,12 @@ failing check on the source branch, start a new **Run workflow** dispatch to use
 the updated branch HEAD. **Re-run failed jobs** retains the earlier prepared
 commit. Preparation checks version/tag conflicts again on each new dispatch.
 
-The standalone installer embeds the reviewed `installer/home.py` before asset
-checksums are calculated; no extra mutable helper download is required. The
+The standalone installer embeds the reviewed `installer/home.py`,
+`installer/maintenance.py` and `installer/recovery.py` before asset checksums are
+calculated; no extra mutable helper download is required. Bundle metadata also
+records `PLATFORM_COMMIT` for exact same-source recovery identity. Age is installed
+from the supported OS repository; only its public recipient is needed for backup.
+The [recovery guide](../docs/user/backup-restore.md) defines the maintenance boundary. The
 home profile, protected setup, CA trust and network contract are described in
 [installation](../docs/installation.md). Source-guide version placeholders render
 to the dispatched release version. Profile publication does not itself establish

@@ -251,7 +251,8 @@ per-criterion status and PR/release/native evidence are maintained in
 Increment A passed [v0.1.16 automated native validation](../tests/experiments/2026-12-08-v0.1.16-native.md).
 The administrator reported successful manual acceptance on 2026-12-09. Increment
 B passed source and [published v0.1.17 native validation](../tests/experiments/2026-12-11-v0.1.17-native.md)
-for retained-volume management. [Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. B items are accepted; C implementation is in progress.
+for retained-volume management. [Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. B items are accepted. C backup/restore is implemented in source; its published
+native/replacement-storage and final manual gates remain open.
 
 **Risk and completion boundary:** moderate to high risk due to potential data
 loss. Completion requires data preservation through replacement and reboot,
@@ -361,7 +362,9 @@ compatibility passed in v0.1.3.
    [the implementation plan](m5-implementation-plan.md). SQLite/upload persistence,
    retained volumes and verified recovery proceed through separate serial gates.
    Increment A is accepted through published v0.1.16; B passed published v0.1.17
-   automated native validation and administrator-reported manual acceptance. C is in progress. The baseline demo/summary remains
+   automated native validation and administrator-reported manual acceptance. C source
+   implements coordinated backup/restore; publication/native acceptance is pending.
+   The baseline demo/summary remains
    separately planned; full M7 remains partial and M6 depends on app/network needs.
 
 The demo, charts, API, queue, UI and release tooling already exist. This order

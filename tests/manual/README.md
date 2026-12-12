@@ -6,6 +6,11 @@ recorded separately from this completed M0–M4/LAN baseline.
 The [M5 B volume walkthrough](m5-volumes.md) provides the published v0.1.17
 reference URL/images and retention/reuse/deletion clicks. Automated Pi validation
 passed; administrator B manual acceptance was reported on 2026-12-12.
+The [C backup/restore guide](../../docs/user/backup-restore.md) is the single host
+maintenance procedure and includes the final browser/data acceptance checklist.
+It requires a C-containing release; published native and physical replacement-
+storage validation remain pending. The routine browser walkthrough below does
+not perform host recovery.
 
 Record functional outcomes as **Pass**, **Fail** or **Not run**. This is a browser
 walkthrough, not a timed usability study. Routine application management requires
