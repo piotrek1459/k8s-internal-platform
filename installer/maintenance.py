@@ -213,6 +213,17 @@ class Host:
         db = Path(metadata['path'])/'platform.db'
         with contextlib.closing(sqlite3.connect(db.as_uri()+'?mode=ro', uri=True)) as con:
             require(con.execute('PRAGMA quick_check').fetchone()[0] == 'ok', 'platform database integrity failure')
+            known_apps={r[0] for r in con.execute('SELECT id FROM applications WHERE deleted=0')}
+            known_volumes={r[0]:r[1:] for r in con.execute('SELECT id,pvc_name,pvc_uid,creation_nonce FROM volumes WHERE deleted=0')}
+            for d in deployments:
+                if d['metadata']['namespace']=='platform-apps':
+                    require(d['metadata'].get('labels',{}).get('platform.local/app-id') in known_apps, 'Deployment is not recorded by the platform')
+            for c in claims:
+                if c['metadata']['namespace']=='platform-apps':
+                    volume_id=c['metadata'].get('labels',{}).get('platform.local/volume-id')
+                    row=known_volumes.get(volume_id)
+                    require(row and row[0]==c['metadata']['name'] and (not row[1] or row[1]==c['metadata']['uid']) and
+                            row[2]==c['metadata'].get('annotations',{}).get('platform.local/creation-nonce'), 'PVC ownership differs from recorded intent')
             schemas = [r[0] for r in con.execute('SELECT name FROM schema_migrations ORDER BY name')]
             charts = [list(r) for r in con.execute('SELECT DISTINCT chart_version,chart_artifact_digest FROM revisions WHERE frozen=1 ORDER BY chart_version,chart_artifact_digest')]
         home = json.loads((STATE/'home.json').read_text()) if (STATE/'home.json').exists() else None
