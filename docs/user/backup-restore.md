@@ -3,8 +3,10 @@
 Status: implemented and [source-verified](../../tests/experiments/2026-12-12-m5-c-source.md); published-release and physical
 replacement-storage acceptance remain pending in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
-Published v0.1.17 does not contain this command. These instructions require a
-release containing C, installed on a dedicated single-node Linux host.
+Published v0.1.18 introduces the command but [native backup preflight failed](../../tests/experiments/2026-12-12-v0.1.18-native.md)
+on Kine's runtime socket and normal setgid volume directories. This source fixes
+that handling; its published native/physical recovery validation remains pending.
+These instructions require a release containing the fix on a dedicated host.
 
 ## Supported recovery boundary
 
@@ -31,8 +33,11 @@ age identity stays on the administrator's Mac/off-device storage. The Pi needs
 only the public recipient for backup. The encrypted backup includes server tokens,
 Secret state and host private keys; plaintext staging is private and removed on
 completion/recovery. The tool does not add broker host access or a root API.
-Internal file aliases are canonicalized; escaping links, directory links,
-special files and set-ID files are refused. Foreign changes to the cluster or
+Internal file aliases are canonicalized. The exact root-owned Kine Unix socket
+is runtime IPC and is omitted from preflight/snapshots; restore cannot materialize
+that reserved path. Setgid/sticky directories retain their group-inheritance and
+permission bits. Escaping links, directory links, other special files, set-ID
+regular files and setuid directories are refused. Foreign changes to the cluster or
 host storage during maintenance are outside the supported ownership boundary.
 
 K3s requires its original server token with the datastore; stopping its service

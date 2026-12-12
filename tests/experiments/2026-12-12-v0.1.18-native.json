@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-12",
+  "version": "0.1.18",
+  "commit": "6f5bc982616171b53a0cb87b7b1cf0f7087eb92b",
+  "installation": {
+    "version": "0.1.18",
+    "profile": "home-https",
+    "sourceCommit": "6f5bc982616171b53a0cb87b7b1cf0f7087eb92b",
+    "exit": 0,
+    "firstFreshAttempt": true,
+    "freshPreflightExit": 0,
+    "publishedAssetsUnmodified": true,
+    "preflightCreatedHostPrerequisites": false,
+    "elapsedSeconds": 126.771
+  },
+  "connection": {
+    "installationID": "2d723031de3a",
+    "url": "https://platform-kip-2d723031de3a.local:8443",
+    "caFingerprint": "9420304d603a89288ca2dd3fa7581a6bbff102ecb17d0bb61a214bfeae71e554",
+    "publishedHelperHashesMatch": true,
+    "agentIDs": [
+      999,
+      984
+    ],
+    "releaseCommit": "6f5bc982616171b53a0cb87b7b1cf0f7087eb92b"
+  },
+  "normalBrowser": {
+    "normalBrowserTLSVerified": true,
+    "ignoreHTTPSErrors": false,
+    "managementLoginPassed": true,
+    "bothAppsVisible": true,
+    "appDataVisible": true,
+    "administratorID": "admin_98829d80b607130c"
+  },
+  "backupAttempt": {
+    "exit": 1,
+    "elapsedSeconds": 1.716,
+    "publishedHelperUnmodified": true,
+    "status": {
+      "identity": {
+        "platformVersion": "0.1.18",
+        "platformCommit": "6f5bc982616171b53a0cb87b7b1cf0f7087eb92b",
+        "k3sVersion": "v1.36.5+k3s1",
+        "architecture": "arm64",
+        "nodeName": "k8s-platform",
+        "installationID": "2d723031de3a"
+      },
+      "maintenance": null
+    },
+    "diagnostic": "Maintenance refused: special source file is unsupported. Inspect status; resume interrupted work."
+  },
+  "diagnosis": {
+    "specialFiles": [
+      {
+        "path": "/var/lib/rancher/k3s/server/kine.sock",
+        "type": "socket",
+        "mode": "0o140600",
+        "uid": 0,
+        "gid": 0
+      }
+    ],
+    "setIDEntries": [
+      {
+        "path": "/var/lib/rancher/k3s/storage/pvc-76993aa2-fa49-404c-b2a0-a2253e809b49_platform-apps_data-vol-706d89246301bb32",
+        "directory": true,
+        "mode": "0o2777",
+        "uid": 0,
+        "gid": 2000
+      },
+      {
+        "path": "/var/lib/rancher/k3s/storage/pvc-76993aa2-fa49-404c-b2a0-a2253e809b49_platform-apps_data-vol-706d89246301bb32/uploads",
+        "directory": true,
+        "mode": "0o2700",
+        "uid": 65532,
+        "gid": 2000
+      },
+      {
+        "path": "/var/lib/rancher/k3s/storage/pvc-a84e6137-e6bb-4639-a88a-a6f3c71beebe_platform-apps_data-vol-f692d9ace186a40b",
+        "directory": true,
+        "mode": "0o2777",
+        "uid": 0,
+        "gid": 2000
+      },
+      {
+        "path": "/var/lib/rancher/k3s/storage/pvc-a84e6137-e6bb-4639-a88a-a6f3c71beebe_platform-apps_data-vol-f692d9ace186a40b/uploads",
+        "directory": true,
+        "mode": "0o2700",
+        "uid": 65532,
+        "gid": 2000
+      },
+      {
+        "path": "/var/lib/rancher/k3s/storage/pvc-bd0e5a74-cef1-4077-b5de-f7c0c6d32835_platform-system_platform-metadata",
+        "directory": true,
+        "mode": "0o2777",
+        "uid": 0,
+        "gid": 65532
+      }
+    ],
+    "volumeRoots": [
+      {
+        "namespace": "platform-apps",
+        "name": "data-vol-706d89246301bb32",
+        "mode": "0o2777",
+        "uid": 0,
+        "gid": 2000
+      },
+      {
+        "namespace": "platform-apps",
+        "name": "data-vol-f692d9ace186a40b",
+        "mode": "0o2777",
+        "uid": 0,
+        "gid": 2000
+      },
+      {
+        "namespace": "platform-system",
+        "name": "platform-metadata",
+        "mode": "0o2777",
+        "uid": 0,
+        "gid": 65532
+      }
+    ]
+  },
+  "independentPublishedSetgidRefusal": {
+    "publishedReadOnlyVolumeWalkRefused": true,
+    "diagnostic": "set-ID source member is unsupported",
+    "rootMode": "0o2777"
+  },
+  "legacyArchive": {
+    "encryptedMacCopyVerified": true,
+    "decryptionHashVerified": true,
+    "ciphertextSHA256": "d386477b5bf19b9d2e657efe505aa624210df86da20d0282c0adf74606ffd76a",
+    "bytes": 376621037,
+    "restorationTested": false
+  },
+  "replacementMedia": {
+    "model": "ADATA USB Flash Drive",
+    "capacityBytes": 31037849600,
+    "OSImageURL": "https://downloads.raspberrypi.com/raspios_arm64/images/raspios_arm64-2026-12-12/2026-12-12-raspios-trixie-arm64.img.xz",
+    "OSImageSHA256": "9fa0e8f8408cc94905b17b168e25cb6809805e3d77c5acf9e88f7598278ed803",
+    "writtenImageSHA256": "111d4ddd77d591feafd9ce6d8eb436cc9a4d92f8a90730ceeec548793a42e466",
+    "readbackSHA256": "111d4ddd77d591feafd9ce6d8eb436cc9a4d92f8a90730ceeec548793a42e466",
+    "readbackVerified": true,
+    "OSBootstrapPrepared": true,
+    "booted": false,
+    "physicalRestoreTested": false
+  },
+  "sourceOnlyReadonlyLayoutCheck": {
+    "sourceOnlyReadOnlyExperiment": true,
+    "selectedRegularBytes": 12265937,
+    "installedPublishedHelperUnchanged": true,
+    "volumeCount": 3
+  },
+  "acceptance": {
+    "AC01-08": "accepted through A/B; unchanged",
+    "AC09-12": "open; native backup failed, no accepted backup/restore",
+    "M5": "open"
+  },
+  "failureBoundary": "Backup refused before journal/fencing/quiescence. Installed release helpers were not patched. Source sandbox and read-only source checks are not published native acceptance."
+}

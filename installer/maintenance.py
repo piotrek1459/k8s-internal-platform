@@ -340,11 +340,20 @@ def unfence(plan):
 def walk(path, boundary):
     # Canonicalize internal aliases only. Never follow links outside the selected
     # component roots, including arbitrary links written by an application.
+    # Kine's live listener is runtime IPC, including during space preflight.
+    # It must never enter a snapshot or be recreated by restore. Only the exact
+    # owned server socket is excluded; arbitrary special files still fail closed.
+    if path == SERVER/'kine.sock':
+        st = path.lstat()
+        require(stat.S_ISSOCK(st.st_mode) and st.st_uid == os.geteuid(),
+                'unexpected Kine runtime socket identity')
+        return
     resolved = path.resolve(strict=True)
     require(resolved == boundary or boundary in resolved.parents, 'component link escapes selected tree')
     require(not path.is_symlink() or resolved.is_file(), 'directory links are unsupported')
     st = resolved.stat()
-    require(not st.st_mode & 0o6000, 'set-ID source member is unsupported')
+    require(not st.st_mode & 0o4000 and (stat.S_ISDIR(st.st_mode) or not st.st_mode & 0o2000),
+            'set-ID source member is unsupported')
     if resolved.is_dir():
         yield path, resolved
         for child in sorted(path.iterdir()):
@@ -417,7 +426,10 @@ def validate_plan(plan, manifest):
 
 def allowed(name, kind, paths):
     if kind=='host.tar': return any(name==p or name.startswith(p+'/') for p in HOST_PATHS)
-    if kind=='k3s.tar': return name==str(SERVER).lstrip('/') or name.startswith(str(SERVER).lstrip('/')+'/')
+    if kind=='k3s.tar':
+        runtime=str(SERVER/'kine.sock').lstrip('/')
+        if name==runtime or name.startswith(runtime+'/'): return False
+        return name==str(SERVER).lstrip('/') or name.startswith(str(SERVER).lstrip('/')+'/')
     return any(name==str(p).lstrip('/') or name.startswith(str(p).lstrip('/')+'/') for p in paths)
 
 
@@ -494,7 +506,7 @@ def extract_payload(payload, plan):
                         os.fchmod(target.fileno(),entry.mode & 0o777);target.flush();os.fsync(target.fileno())
                     syncdir(dest.parent)
                 for dest,entry in reversed(directories):
-                    os.chown(dest,entry.uid,entry.gid);dest.chmod(entry.mode & 0o777);syncdir(dest)
+                    os.chown(dest,entry.uid,entry.gid);dest.chmod(entry.mode & 0o3777);syncdir(dest)
     with contextlib.closing(sqlite3.connect(plan['database'])) as db:
         require(db.execute('PRAGMA integrity_check').fetchone()[0]=='ok','restored database integrity failure')
         db.execute('DELETE FROM sessions');db.commit()

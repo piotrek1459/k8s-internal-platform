@@ -14,6 +14,12 @@ and manual gates remain open.
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.
 
+Published v0.1.18 passed release E2E and first fresh home-HTTPS installation,
+but [native backup preflight refused](../tests/experiments/2026-12-12-v0.1.18-native.md)
+Kine's runtime socket and normal setgid volume directories. A focused source
+correction and a fixed-release native cycle are required; no physical restore
+or AC09–12 acceptance is inferred from source tests.
+
 M0–M4 and the additional LAN onboarding acceptance remain complete. This extension
 adds application data protection; the existing platform metadata PVC is not M5
 application storage. M6 public routing and full M7 distribution remain separate.

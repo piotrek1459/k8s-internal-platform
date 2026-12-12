@@ -76,6 +76,19 @@ class RecoveryPayloadTests(unittest.TestCase):
         with self.assertRaises(recovery.InvalidBackup): self.verify(payload(), budget=1)
         with self.assertRaises(recovery.InvalidBackup): self.verify(payload()[:600])
 
+    def test_group_inheriting_directories_are_valid_but_privileged_files_are_not(self):
+        def component(mode, directory):
+            out=io.BytesIO()
+            with tarfile.open(fileobj=out,mode='w') as archive:
+                entry=tarfile.TarInfo('data');entry.type=tarfile.DIRTYPE if directory else tarfile.REGTYPE
+                entry.mode=mode;archive.addfile(entry)
+            return out.getvalue()
+        for mode in (0o2770,0o3770):
+            self.verify(payload(component=component(mode,True)))
+        for mode,directory in ((0o2640,False),(0o4640,False),(0o4770,True)):
+            with self.subTest(mode=mode,directory=directory),self.assertRaises(recovery.InvalidBackup):
+                self.verify(payload(component=component(mode,directory)))
+
     def test_duplicate_manifest_fields_refused(self):
         raw = b'{"formatVersion":1,"formatVersion":1}'
         entries = [('manifest.json', raw)] + [(n, b'x') for n in recovery.COMPONENTS]
