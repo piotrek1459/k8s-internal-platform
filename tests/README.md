@@ -27,7 +27,7 @@ backup/restore coverage using this layout. Increment A adds package/fixture
 regressions and API/browser/runtime-crash workflows in `tests/e2e/persistence.py`;
 published v0.1.16 native reboot and administrator manual acceptance passed.
 Increment B passed [36-case release E2E and published Pi validation](experiments/2026-12-11-v0.1.17-native.md);
-administrator B manual acceptance and C backup/restore remain pending. Source tests
+administrator B manual acceptance was reported on 2026-12-12; C backup/restore remains pending. Source tests
 do not establish replacement-storage recovery. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 tracks the criteria and source/release/native/manual evidence separately.
 

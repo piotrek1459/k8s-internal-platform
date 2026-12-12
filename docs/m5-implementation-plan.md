@@ -1,12 +1,12 @@
 # M5 — Application persistence and verified recovery
 
-Updated: 2026-12-11. Increment A is published in v0.1.16; source, publication,
+Updated: 2026-12-12. Increment A is published in v0.1.16; source, publication,
 native checks and administrator-reported manual acceptance are complete for A.
 Increment B passed source verification: all 36 full E2E cases passed without
 failures, errors or skips; the [source record](../tests/experiments/2026-12-11-m5-b-source.md)
 retains the tested implementation and artifact identities. Published v0.1.17
 passed [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
-Administrator B manual acceptance remains pending. C has not started.
+[Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. C implementation is in progress; its source/release/native and replacement-storage gates remain open.
 [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.
@@ -326,3 +326,20 @@ demonstrated on replacement storage, docs match the published behavior and the
 administrator accepts the outcome. Generic PostgreSQL management, PITR, automatic
 database migrations, multi-volume apps, hard disk quotas, CSI/distributed storage,
 public routing and platform upgrades are outside this first M5 scope.
+
+## Increment C source progress — 2026-12-12
+
+Implementation is in progress on `feat/m5-backup-recovery`. The first source
+change adds a verification-only decrypted payload reader with exact target
+identity, complete component inventory, bounded manifest/size checks, streaming
+checksums and nested archive path/type/duplicate refusal. It never extracts or
+changes a target. Host, K3s and volume component writers must generate canonical
+regular-file/directory archives; raw filesystem archives containing symlinks are
+not accepted by this reader.
+
+This is not a usable backup/restore command. Writer coordination and interruption
+recovery, recipient encryption, protected staging/atomic publication, installer
+and release integration, guarded extraction/session revocation, complete E2E and
+published replacement-storage validation remain required before C acceptance.
+The implementation PR remains a draft until that work and source verification
+are complete. No current Pi installation is modified by this source step.

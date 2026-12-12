@@ -21,7 +21,7 @@ The restricted private listener and stateless recovery have native acceptance.
 New application volumes are published in v0.1.16 (M5 increment A); automated
 Pi validation and administrator-reported manual acceptance passed. Retained-volume
 management is published in v0.1.17 and passed [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
-Administrator B manual acceptance remains pending.
+Administrator B manual acceptance was reported on 2026-12-12.
 Public hosting, verified backup restoration, cross-version
 upgrades, high availability and extended monitoring remain separate requirements.
 

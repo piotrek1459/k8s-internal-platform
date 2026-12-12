@@ -292,5 +292,5 @@ important state requires a separately verified backup procedure.
 The [persistent-application walkthrough](persistent-applications.md) covers M5
 increment A, its SQLite/upload images and the storage fields. A is accepted through
 published v0.1.16. The [volume guide](volumes.md) covers published v0.1.17, whose
-automated Pi checks passed. B manual acceptance and backup/restore remain in
+automated Pi checks passed. B acceptance and the remaining backup/restore work are tracked in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
