@@ -139,6 +139,44 @@ class MaintenanceTests(unittest.TestCase):
                     else:
                         with self.assertRaises(m.MaintenanceError):Host().inventory()
 
+    def test_kine_runtime_socket_is_excluded_but_other_special_files_are_refused(self):
+        import socket
+        with tempfile.TemporaryDirectory(prefix='kip-', dir='/tmp') as t:
+            root=Path(t).resolve();server=root/'server';server.mkdir();(server/'state').write_bytes(b'data')
+            with socket.socket(socket.AF_UNIX) as listener, patch.object(m,'SERVER',server):
+                listener.bind(str(server/'kine.sock'))
+                m.check_space([server],[root])
+                m.component(root/'snapshot.tar',[server])
+                with tarfile.open(root/'snapshot.tar') as archive:
+                    names=archive.getnames()
+                    self.assertIn(str(server/'state').lstrip('/'),names)
+                    self.assertNotIn(str(server/'kine.sock').lstrip('/'),names)
+                with patch.object(m.os,'geteuid',return_value=os.geteuid()+1):
+                    with self.assertRaises(m.MaintenanceError):list(m.walk(server,server))
+                with socket.socket(socket.AF_UNIX) as foreign:
+                    foreign.bind(str(server/'unexpected.sock'))
+                    with self.assertRaises(m.MaintenanceError):m.component(root/'bad.tar',[server])
+                (server/'unexpected.sock').unlink()
+                listener.close();(server/'kine.sock').unlink();(server/'kine.sock').write_bytes(b'not IPC')
+                with self.assertRaises(m.MaintenanceError):m.component(root/'regular.tar',[server])
+                (server/'kine.sock').unlink();(server/'kine.sock').symlink_to('state')
+                with self.assertRaises(m.MaintenanceError):m.component(root/'alias.tar',[server])
+
+    def test_directory_group_inheritance_is_preserved_in_snapshot(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);data=root/'data';data.mkdir();data.chmod(0o2770)
+            (data/'uploads').mkdir();(data/'uploads').chmod(0o3770)
+            (data/'uploads/file').write_bytes(b'original upload')
+            m.component(root/'snapshot.tar',[data])
+            with tarfile.open(root/'snapshot.tar') as archive:
+                self.assertEqual(archive.getmember(str(data).lstrip('/')).mode,0o2770)
+                self.assertEqual(archive.getmember(str(data/'uploads').lstrip('/')).mode,0o3770)
+                self.assertEqual(archive.extractfile(str(data/'uploads/file').lstrip('/')).read(),b'original upload')
+            for path,mode in ((data/'uploads/file',0o2640),(data/'uploads/file',0o4640),(data,0o4770)):
+                path.chmod(mode)
+                with self.subTest(path=path,mode=mode),self.assertRaises(m.MaintenanceError):m.component(root/'refused.tar',[data])
+                path.chmod(0o2770 if path==data else 0o640)
+
     def test_external_command_error_contains_no_child_output(self):
         with self.assertRaises(m.MaintenanceError) as error:
             m.run([sys.executable,'-c','import sys;print("PRIVATE-TOKEN",file=sys.stderr);sys.exit(1)'])

@@ -35,6 +35,17 @@ embedded first-party Helm chart.
 
 ## Known correctness and integration gaps
 
+Published [v0.1.18](../tests/experiments/2026-12-12-v0.1.18-publication.md) passed
+38-case release E2E, first fresh home-HTTPS Pi installation and normal trusted
+Mac browser access. Its [native backup](../tests/experiments/2026-12-12-v0.1.18-native.md)
+refused before maintenance on Kine's live socket; a separate read-only check
+also reproduced refusal of normal setgid PVC directories. The focused source
+correction omits only the owned runtime socket and preserves safe directory
+inheritance bits; 154 Python regressions and the expanded Linux sandbox passed.
+A source-only read-only check accepted the actual Pi layout without patching
+installed helpers. Fixed published/native backup and physical restore acceptance
+remain pending; AC09–12 and M5 stay open.
+
 The [LAN-first implementation](home-network.md) adds home profiles, protected
 setup, automatic names/certificates, independent source policies and browser
 settings. The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
@@ -310,7 +321,8 @@ failures remain preserved.
    [M5 A browser walkthrough](../tests/manual/m5-persistence.md) is preserved and
    accepted. The [B administrator browser walkthrough](../tests/manual/m5-volumes.md)
    was accepted on 2026-12-12. C [source verification](../tests/experiments/2026-12-12-m5-c-source.md)
-   passed 38/0/0. Complete PR review, then administrator
+   passed 38/0/0. Published v0.1.18 then exposed the native backup file-handling
+   gap recorded above. Complete its focused correction review, then administrator
    merge/manual release and published-asset recovery validation using the
    [backup/restore guide](user/backup-restore.md). M5 is not complete.
 2. Proceed one increment at a time: A, persistent deployment; B, retained-volume

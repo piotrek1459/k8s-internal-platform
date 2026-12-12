@@ -51,7 +51,7 @@ def _component(stream):
                 seen[name] = entry.isdir()
                 if entry.issparse() or not (entry.isfile() or entry.isdir()):
                     raise InvalidBackup('unsupported component member type')
-                if entry.mode & 0o6000:
+                if entry.mode & 0o4000 or (entry.mode & 0o2000 and not entry.isdir()):
                     raise InvalidBackup('set-ID archive member')
                 if entry.isfile():
                     with archive.extractfile(entry) as content:

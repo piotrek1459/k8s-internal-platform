@@ -55,7 +55,10 @@ Administrator B manual acceptance was reported on 2026-12-12. C source adds an
 installed root maintenance command for encrypted coordinated backup and verified
 same-version restore; published native and physical replacement-storage acceptance
 remain pending. The [source report](tests/experiments/2026-12-12-m5-c-source.md)
-records 38/0/0 E2E. See the [backup/restore guide](docs/user/backup-restore.md).
+records 38/0/0 E2E. Published v0.1.18 passed installation and browser checks;
+[native backup preflight refused](tests/experiments/2026-12-12-v0.1.18-native.md).
+This source corrects runtime-socket and directory-permission handling, pending
+fixed-release native recovery. See the [backup/restore guide](docs/user/backup-restore.md).
 
 ## Local startup
 
