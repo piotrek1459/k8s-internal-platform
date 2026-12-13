@@ -1,0 +1,66 @@
+{
+  "version": "v0.1.19",
+  "commit": "415d66c0e0cc11cbf889a8cbcd635ab0c48a6d1f",
+  "assets": [
+    {
+      "name": "INSTALL.md",
+      "bytes": 9965,
+      "SHA256": "21e4a4c71bae17589adbc59db3b36c85df7871666c029d40d58219f7cb8a6c3f"
+    },
+    {
+      "name": "install.sh",
+      "bytes": 127095,
+      "SHA256": "d6df65bba95780daaff37cebe0cc66bddcca5c0fd3ee10b0a16dc4fa48985f7b"
+    },
+    {
+      "name": "platform-v0.1.19-linux-amd64.tar.gz",
+      "bytes": 37651447,
+      "SHA256": "34d69f66439b229215565478e6c08b548ca58ad1aa79f543691273aae07d013d"
+    },
+    {
+      "name": "platform-v0.1.19-linux-arm64.tar.gz",
+      "bytes": 34130818,
+      "SHA256": "d35b354d63f2da3bdc1b48cc58af01c04597db6c4561a29f82728011fa00fb84"
+    },
+    {
+      "name": "release.json",
+      "bytes": 2027,
+      "SHA256": "d14a5227895318bf4a2fabb7c679129342dd2e53857bafc601213a186cb8f980"
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 437,
+      "SHA256": "1e96b826967f6001d3d33e440b76af0d42d1e71e3c9c9582628189398d81142d"
+    }
+  ],
+  "runID": 49031669084,
+  "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49031669084",
+  "artifactID": 16643188596,
+  "artifactSHA256": "168fd7077a0a0f4a43ae258de33ea4ad7c64e5e92cf5a3ea156a632fd8636dae",
+  "tests": 38,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "allJobsSuccessful": true,
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-13",
+  "prerelease": false,
+  "publishedAt": "2026-12-12T22:56:03Z",
+  "runtimeTrees": {
+    "api": "23d9293993bb37e467095ef9dda7ab6de4bae13e",
+    "broker": "ce7761f9d19cf8d5b8625e0279ad781ce8f4384d",
+    "deploy": "fdc8890e8915c79ed5e424d79f2c4805b092df07",
+    "web": "2356c93288ae6b80ddfe48c9a25bb79042750673",
+    "scripts": "90e2e8af2a08c73a373217de0b5d8c7896539c48",
+    "installer": "df77078d796cf4cc04cd8a77effebcd51c8ff5c7",
+    "release": "e2244e8713d456fec2ebcfb619316c3253b6568d",
+    "dev": "df2b9cc40ef6e7cd03ebd1e732736024022ccbae",
+    ".github/workflows": "59767334243aee9d1f3db09d41f564f1591cbbed",
+    "tests/checks": "e4e7abbad778d99d37b4183c381cca5c72794d20",
+    "tests/regression": "5d871bd586bdb4180fb25333789d3bfde3af7feb",
+    "tests/e2e": "f9d94041b40ad88ef6229c51b0656c5de6bd7afd",
+    "tests/run.py": "bbf6287d18f10bd899c42f432e1c41944a56e2f3",
+    "examples": "dcea0bfcfb4a41c37481ed9a2c72c8cf2e0f1c91"
+  },
+  "scope": "Published release identity and CI verification; native/physical recovery evidence recorded separately"
+}

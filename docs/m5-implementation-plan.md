@@ -1,6 +1,6 @@
 # M5 — Application persistence and verified recovery
 
-Updated: 2026-12-12. Increment A is published in v0.1.16; source, publication,
+Updated: 2026-12-13. Increment A is published in v0.1.16; source, publication,
 native checks and administrator-reported manual acceptance are complete for A.
 Increment B passed source verification: all 36 full E2E cases passed without
 failures, errors or skips; the [source record](../tests/experiments/2026-12-11-m5-b-source.md)
@@ -8,8 +8,9 @@ retains the tested implementation and artifact identities. Published v0.1.17
 passed [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
 [Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. C is implemented and [source-verified](../tests/experiments/2026-12-12-m5-c-source.md):
 38 E2E cases passed with zero failures, errors or skips; five PR checks and 151
-Python regressions passed. Publication, native service/boot, replacement-storage
-and manual gates remain open.
+Python regressions passed. Published v0.1.19 now adds native backup, interruption
+recovery and verified off-device copying. Physical replacement-storage and final
+manual gates remain open.
 [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 owns execution status; this document owns the design, acceptance contract and
 implementation sequence.
@@ -18,9 +19,19 @@ Published v0.1.18 passed release E2E and first fresh home-HTTPS installation,
 but [native backup preflight refused](../tests/experiments/2026-12-12-v0.1.18-native.md)
 Kine's runtime socket and normal setgid volume directories. A focused source
 correction passed [38-case complete source E2E](../tests/experiments/2026-12-12-native-backup-fix-source.md)
-with zero failures, errors or skips and all 154 local Python regressions. A
-fixed-release native cycle is required; no physical restore
-or AC09–12 acceptance is inferred from source tests.
+with zero failures, errors or skips and all 154 local Python regressions. The
+fixed release v0.1.19 passed [native validation](../tests/experiments/2026-12-13-v0.1.19-native.md):
+actual encrypted backup, independent off-device decryption/verification, native
+SIGKILL/reboot startup gating and supported resume. AC09 has native evidence;
+physical restore and AC10–12 remain pending. No physical acceptance is inferred
+from source tests or payload verification.
+
+On 2026-12-13, the administrator deferred the physical replacement-storage
+rehearsal to final project validation. The result remains **deferred / not run**;
+this scheduling decision permits subsequent work without completing AC10–12.
+The final sequence is physical boot/restore with the source unavailable, recovery
+and dataset verification, then administrator review and M5 acceptance. No
+automated test is disabled or counted as passed by this deferral.
 
 M0–M4 and the additional LAN onboarding acceptance remain complete. This extension
 adds application data protection; the existing platform metadata PVC is not M5
@@ -355,3 +366,25 @@ are not inferred from that sandbox. The [source report](../tests/experiments/202
 retains the successful complete 38-case run, authenticated artifact digest and
 unchanged runtime/test trees in the later documentation commit. AC09–12 require
 the later publication/native/manual evidence before acceptance.
+
+## Increment C native progress — 2026-12-13
+
+The [v0.1.19 publication record](../tests/experiments/2026-12-13-v0.1.19-publication.md)
+verifies all six assets and 38 release E2E cases without failures, errors or skips.
+The [native record](../tests/experiments/2026-12-13-v0.1.19-native.md) accepts AC09:
+unmodified published backup exited zero, ciphertext/checksum and actual decryption
+were independently verified on the Mac, and the published payload verifier passed.
+The private recovery identity remained off-device. An initial SSH transport loss
+without an observed command exit is retained separately from the supervised pass.
+
+Actual SIGKILL at copying left no published output. Reboot retained the journal;
+both enabled service conditions exited one and blocked writers. Published resume
+restored service with original sessions, volume identities, data, Secret bytes and
+directory modes intact. Native malformed/corrupt/wrong-version/missing-token/
+reserved-path and populated-target/lock refusals passed. Payload size-budget
+refusal does not imply a native free-disk-exhaustion experiment.
+
+The prepared USB remains unused as a restore target. AC10 requires physical
+removal of the original source storage; AC11 final recovery evidence and AC12
+explicit manual acceptance remain open. Post-backup record/file markers were
+added and must be absent after actual restore. M5 remains open in issue #31.

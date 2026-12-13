@@ -1,12 +1,18 @@
 # Coordinated backup and restore — M5 C
 
-Status: implemented and [source-verified](../../tests/experiments/2026-12-12-native-backup-fix-source.md); published-release and physical
-replacement-storage acceptance remain pending in
+Status: published v0.1.19 passed [native backup, interruption/reboot recovery,
+off-device copy and payload verification](../../tests/experiments/2026-12-13-v0.1.19-native.md).
+Physical replacement-storage restoration and final manual acceptance remain pending in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
 Published v0.1.18 introduces the command but [native backup preflight failed](../../tests/experiments/2026-12-12-v0.1.18-native.md)
-on Kine's runtime socket and normal setgid volume directories. This source fixes
-that handling; its published native/physical recovery validation remains pending.
-These instructions require a release containing the fix on a dedicated host.
+on Kine's runtime socket and normal setgid volume directories. Published v0.1.19
+corrects both. These instructions require that fix on a dedicated host.
+Payload verification does not establish a successful physical restore.
+
+The administrator deferred the reference-Pi physical rehearsal to final project
+validation on 2026-12-13. Its result is **deferred / not run**; subsequent work
+may proceed. The replacement-storage procedure below remains the final
+acceptance task, followed by recovery verification and manual review.
 
 ## Supported recovery boundary
 

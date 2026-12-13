@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-13",
+  "version": "0.1.19",
+  "commit": "415d66c0e0cc11cbf889a8cbcd635ab0c48a6d1f",
+  "scope": "Published native backup, interruption/reboot/resume and verified off-device copy; physical replacement-storage restore and manual acceptance pending",
+  "installation": {
+    "version": "0.1.19",
+    "profile": "home-https",
+    "sourceCommit": "415d66c0e0cc11cbf889a8cbcd635ab0c48a6d1f",
+    "exit": 0,
+    "firstFreshAttempt": true,
+    "freshPreflightExit": 0,
+    "publishedAssetsUnmodified": true,
+    "preflightCreatedHostPrerequisites": false,
+    "elapsedSeconds": 185.451
+  },
+  "connection": {
+    "installationID": "0fd92774b80d",
+    "url": "https://platform-kip-0fd92774b80d.local:8443",
+    "caFingerprint": "af3a113153ff11ce167217e5f097d69616070b53d0c7db776b3ff088281be0b7",
+    "publishedHelperHashesMatch": true,
+    "agentIDs": [
+      999,
+      984
+    ],
+    "releaseCommit": "415d66c0e0cc11cbf889a8cbcd635ab0c48a6d1f"
+  },
+  "normalBrowser": {
+    "normalBrowserTLSVerified": true,
+    "ignoreHTTPSErrors": false,
+    "managementLoginPassed": true,
+    "bothAppsVisible": true,
+    "appDataVisible": true,
+    "administratorID": "admin_3bb9c8ad40dbf934"
+  },
+  "initialBackupTransportObservation": {
+    "SSHExit": 255,
+    "commandExitObserved": false,
+    "journalPhase": "complete",
+    "backupPublished": true,
+    "checksumPublished": true,
+    "acceptedAsExitZeroBackup": false,
+    "cause": "unconfirmed SSH/master connection loss; remote journal and services inspected after reconnect"
+  },
+  "interruptedBackup": {
+    "exit": -9,
+    "elapsedSeconds": 14.228,
+    "actualSIGKILL": true,
+    "journalPhase": "copying",
+    "backupPublished": false,
+    "checksumPublished": false,
+    "services": {
+      "k3s": "inactive",
+      "platform-network": "inactive"
+    }
+  },
+  "interruptedBoot": {
+    "changedBootID": true,
+    "startupBlockedByJournal": true,
+    "observedAfterSeconds": 38.654,
+    "probeExceptions": 3,
+    "journalPhase": "copying",
+    "stagingDirectories": 1,
+    "containerShims": 0,
+    "services": {
+      "k3s": {
+        "Result": "success",
+        "ActiveState": "inactive",
+        "SubState": "dead"
+      },
+      "platform-network": {
+        "Result": "success",
+        "ActiveState": "inactive",
+        "SubState": "dead"
+      }
+    },
+    "bothEnabledUnitConditionsActuallyExitedOne": true
+  },
+  "resume": {
+    "exit": 0,
+    "elapsedSeconds": 36.59,
+    "result": {
+      "state": "complete"
+    }
+  },
+  "sourceAfterResume": {
+    "originalAPISessionRetained": true,
+    "apps": [
+      {
+        "id": "app_767a8d931a3a4b1a",
+        "claimUID": "350cf04f-f170-4c40-8bfb-782073710606",
+        "pvUID": "ddbd44d3-6cbb-476c-a3aa-db3d241267d0",
+        "originalDataRetained": true,
+        "replicas": 1,
+        "secretHashRetained": true,
+        "ownership": {
+          ".": [
+            0,
+            2000,
+            "0o2777"
+          ],
+          "uploads": [
+            65532,
+            2000,
+            "0o2700"
+          ],
+          "notes.db": [
+            65532,
+            2000,
+            "0o644"
+          ],
+          "uploads/before.bin": [
+            65532,
+            2000,
+            "0o600"
+          ]
+        }
+      },
+      {
+        "id": "app_f7ce58991b9bf9b3",
+        "claimUID": "99f06e1c-bea7-4fc7-8497-f31817c0a969",
+        "pvUID": "d33cdb2b-4700-4392-8f4c-a3c046a649c5",
+        "originalDataRetained": true,
+        "replicas": 0,
+        "secretHashRetained": true,
+        "ownership": {
+          ".": [
+            0,
+            2000,
+            "0o2777"
+          ],
+          "uploads": [
+            65532,
+            2000,
+            "0o2700"
+          ],
+          "notes.db": [
+            65532,
+            2000,
+            "0o644"
+          ],
+          "uploads/before.bin": [
+            65532,
+            2000,
+            "0o600"
+          ]
+        }
+      }
+    ],
+    "maintenanceComplete": true
+  },
+  "browserAfterInterruptedBoot": {
+    "normalTLSVerified": true,
+    "originalBrowserSessionRetained": true,
+    "bothAppsVisible": true
+  },
+  "acceptedBackup": {
+    "state": "finished",
+    "exit": 0,
+    "startedAt": 1797155441.0839345,
+    "finishedAt": 1797155487.845268,
+    "elapsedSeconds": 46.761,
+    "transportProbeExceptions": 0,
+    "backup": {
+      "state": "complete",
+      "sha256": "07a876bd0bed31e3343238d5cb3255ec32c7d2924f29ff8e1f4036ae0ac96467",
+      "bytes": 15251272,
+      "installationID": "0fd92774b80d"
+    },
+    "probeCount": 11,
+    "observedUnavailableSamples": 6,
+    "probeScope": "one-second delay between sequential probes; two-second HTTP socket timeout excludes DNS-resolution latency; actual sample times retained, not exact downtime/SLA"
+  },
+  "offDeviceCopy": {
+    "ciphertextSHA256": "07a876bd0bed31e3343238d5cb3255ec32c7d2924f29ff8e1f4036ae0ac96467",
+    "ciphertextBytes": 15251272,
+    "offDeviceCopyVerified": true,
+    "actualDecryptionVerified": true,
+    "identityRemainedOffDevice": true,
+    "restorationTested": false
+  },
+  "publishedVerify": {
+    "exit": 0,
+    "elapsedSeconds": 0.415,
+    "result": {
+      "state": "verified",
+      "identity": {
+        "platformVersion": "0.1.19",
+        "platformCommit": "415d66c0e0cc11cbf889a8cbcd635ab0c48a6d1f",
+        "k3sVersion": "v1.36.5+k3s1",
+        "architecture": "arm64",
+        "nodeName": "k8s-platform",
+        "installationID": "0fd92774b80d"
+      },
+      "volumeCount": 3,
+      "restorePerformed": false
+    }
+  },
+  "nativeNegativeChecks": {
+    "invalidPayload": {
+      "refused": true,
+      "exit": 1,
+      "diagnostic": "Maintenance refused: unreadable backup payload. Inspect status; resume interrupted work."
+    },
+    "occupiedTarget": {
+      "refused": true,
+      "exit": 1,
+      "diagnostic": "Maintenance refused: restore requires an unused fresh same-release target. Inspect status; resume interrupted work."
+    },
+    "exclusiveLock": {
+      "concurrentCommandRefused": true,
+      "statusAfterUnlock": {
+        "identity": {
+          "platformVersion": "0.1.19",
+          "platformCommit": "415d66c0e0cc11cbf889a8cbcd635ab0c48a6d1f",
+          "k3sVersion": "v1.36.5+k3s1",
+          "architecture": "arm64",
+          "nodeName": "k8s-platform",
+          "installationID": "0fd92774b80d"
+        },
+        "maintenance": {
+          "kind": "backup",
+          "phase": "complete",
+          "startedAt": 1797155194.2213395
+        }
+      }
+    }
+  },
+  "payloadNegativeChecks": {
+    "payloadSizeBudget": {
+      "refused": true,
+      "exit": 1,
+      "diagnostic": "Maintenance refused: payload outside size budget. Inspect status; resume interrupted work."
+    },
+    "wrongVersion": {
+      "refused": true,
+      "exit": 1,
+      "diagnostic": "Maintenance refused: backup and target identity differ. Inspect status; resume interrupted work."
+    },
+    "missingServerToken": {
+      "refused": true,
+      "exit": 1,
+      "diagnostic": "Maintenance refused: server token missing or invalid. Inspect status; resume interrupted work."
+    },
+    "reservedRuntimePath": {
+      "refused": true,
+      "exit": 1,
+      "diagnostic": "Maintenance refused: unexpected component destination. Inspect status; resume interrupted work."
+    },
+    "corruptComponent": {
+      "refused": true,
+      "exit": 1,
+      "diagnostic": "Maintenance refused: component checksum mismatch. Inspect status; resume interrupted work."
+    },
+    "maintenanceStateUnchanged": true
+  },
+  "offDeviceNegativeChecks": {
+    "wrongKey": {
+      "refused": true,
+      "exit": 1
+    },
+    "missingKey": {
+      "refused": true,
+      "exit": 1
+    }
+  },
+  "sourceHandoff": {
+    "version": "0.1.19",
+    "installationID": "0fd92774b80d",
+    "root": "/dev/mmcblk0p2",
+    "maintenancePhase": "complete",
+    "stagingCount": 0,
+    "services": {
+      "k3s": "active",
+      "platform-network": "active"
+    },
+    "helperHashes": {
+      "home": "f94f13f3bdc7ef17f26a9182f414f74cb5a084eac6d9f7c07217d5224b600e30",
+      "maintenance": "de0cce0f7148796adff7421d315cb1a5e5ce01d09b4ab429c5489b5bdf903a32",
+      "recovery": "0619e52d0da4cebd4cdcbab9043d8992f1d357233573e2e27faa8c14a2182aed"
+    },
+    "transferredPlaintextRemoved": true
+  },
+  "USB": {
+    "stableDevice": "/dev/disk/by-id/usb-ADATA_USB_Flash_Drive_29C1801230050049-0:0",
+    "bytes": 31037849600,
+    "rootPartitionUUID": "0d94cc0e-02",
+    "hostname": "k8s-platform",
+    "uid": 1000,
+    "sshFingerprint": "256 SHA256:/HC22CbFwrt0W4N7bqe/zgJjwhspeMzIi2tW/+hCQM0 root@k8s-platform (ED25519)",
+    "privateWLANProfilePresent": true,
+    "platformStatePresent": false,
+    "originalSourceIsMicroSD": true,
+    "USBUnmounted": true
+  },
+  "postBackupWritesAddedAndObserved": true,
+  "physicalRestore": {
+    "bootedReplacement": false,
+    "originalSourceUnavailable": false,
+    "restorePerformed": false,
+    "manualAcceptance": false,
+    "validationStatus": "deferred / not run",
+    "deferredDate": "2026-12-13",
+    "deferredBy": "administrator",
+    "plannedPhase": "final project validation",
+    "allowsSubsequentWork": true
+  },
+  "acceptance": {
+    "AC01-08": "previously accepted",
+    "AC09": "native backup and independently verified off-device copy passed",
+    "AC10": "deferred to final project validation; physical restore not run",
+    "AC11": "executed source/native backup guards passed; remaining restore failure/recovery evidence deferred",
+    "AC12": "deferred pending physical restore, final documentation review and manual acceptance",
+    "M5": "open"
+  }
+}
