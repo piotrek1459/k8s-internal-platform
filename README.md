@@ -63,6 +63,13 @@ the physical rehearsal was deferred to final project validation on 2026-12-13.
 Subsequent work may proceed; M5 acceptance remains open. See the
 [backup/restore guide](docs/user/backup-restore.md).
 
+M6 public hosting is the selected next implementation. The
+[implementation plan](docs/m6-implementation-plan.md) and
+[issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
+define an optional separate public gateway, guarded publication retaining home
+LAN access, then one selected internet adapter and external acceptance. No public
+mode is implemented or enabled by the planning documentation.
+
 ## Local startup
 
 Prerequisites: a running Linux Docker engine (Docker Desktop on macOS), k3d,

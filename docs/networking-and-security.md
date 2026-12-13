@@ -75,6 +75,12 @@ browser trust setup. [cert-manager private certificate guidance](https://cert-ma
 
 ### Public mode decision
 
+M6 planning is active in [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
+and the [implementation plan](m6-implementation-plan.md). The reference Pi has
+private IPv4 and global IPv6 addresses; inbound connectivity/CGNAT remain
+unverified. No domain or Cloudflare account is currently available, and no public
+mode has been selected. Local gateway/isolation work may proceed first.
+
 The public access mode is selected after successful validation of the LAN
 workflow. Selection depends on the deployment environment:
 
@@ -181,8 +187,10 @@ still controls the host and cluster. [Kubernetes secret practices](https://kuber
 
 ### Backup and restore
 
-C source implements the root `platform-maintenance` command; published native
-and physical replacement-storage acceptance remain pending. The
+Published v0.1.19 implements the root `platform-maintenance` command and passed
+[native backup/off-device copying and interruption/reboot/resume validation](../tests/experiments/2026-12-13-v0.1.19-native.md).
+Physical replacement-storage restore and final acceptance are deferred to final
+project validation in issue #31. The
 [operator guide](user/backup-restore.md) covers maintenance-window consistency,
 age recipient encryption, private payload transfer, same-version recovery and
 interruption handling. The [M5 plan](m5-implementation-plan.md) and
