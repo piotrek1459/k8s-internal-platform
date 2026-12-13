@@ -266,11 +266,14 @@ class Host:
                 'public gateway runtime configuration differs')
         security = c.get('securityContext', {})
         pod_security = spec.get('securityContext', {})
-        require(security.get('allowPrivilegeEscalation') is False and security.get('readOnlyRootFilesystem') is True and
-                security.get('capabilities') == {'drop': ['ALL']} and not security.get('privileged') and
-                pod_security.get('runAsNonRoot') is True and pod_security.get('runAsUser') == 65532 and
-                pod_security.get('runAsGroup') == 65532 and pod_security.get('fsGroup') == 65532 and
-                pod_security.get('seccompProfile') == {'type': 'RuntimeDefault'}, 'public gateway hardening differs')
+        # Container fields override Pod security settings. Validate both exact
+        # contexts so an added runAsUser/runAsNonRoot/procMount cannot bypass
+        # the owned non-root profile while retaining its Pod-level labels.
+        require(security == {'allowPrivilegeEscalation': False, 'readOnlyRootFilesystem': True,
+                             'capabilities': {'drop': ['ALL']}} and
+                pod_security == {'runAsNonRoot': True, 'runAsUser': 65532, 'runAsGroup': 65532,
+                                 'fsGroup': 65532, 'seccompProfile': {'type': 'RuntimeDefault'}},
+                'public gateway hardening differs')
         require(spec.get('volumes') == [
             {'name': 'configuration', 'configMap': {'name': 'platform-public', 'defaultMode': 420,
              'items': [{'key': 'dynamic.yaml', 'path': 'dynamic.yaml'}]}},

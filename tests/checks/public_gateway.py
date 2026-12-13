@@ -68,6 +68,9 @@ mutate('Deployment', lambda o:o['metadata']['labels'].update({'platform.local/in
 mutate('Deployment', lambda o:o['spec']['template']['spec'].update({'hostNetwork':True}))
 mutate('Deployment', lambda o:o['spec']['template']['spec']['containers'][0]['args'].append('--api.insecure=true'))
 mutate('Deployment', lambda o:o['spec']['template']['spec']['containers'][0]['securityContext'].update({'privileged':True}))
+for override in ({'runAsUser':0}, {'runAsNonRoot':False}, {'procMount':'Unmasked'}):
+    mutate('Deployment', lambda o:o['spec']['template']['spec']['containers'][0]['securityContext'].update(override))
+mutate('Deployment', lambda o:o['spec']['template']['spec']['securityContext'].update({'supplementalGroups':[0]}))
 mutate('Deployment', lambda o:o['spec']['template']['spec']['volumes'].append({'name':'host','hostPath':{'path':'/'}}))
 mutate('Service', lambda o:o['spec'].update({'type':'NodePort'}))
 mutate('Service', lambda o:o['spec'].update({'externalIPs':['192.0.2.1']}))
