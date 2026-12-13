@@ -3,13 +3,13 @@
   "recordedDate": "2026-12-13",
   "scope": "M6 A source foundation; published/native/internet acceptance pending",
   "PR": 42,
-  "implementationCommit": "a8ef235f440b4d161806a99c6f6f2aa8e4071b5f",
+  "implementationCommit": "2472ad1766a34e6fe0350b68db785963941e6a54",
   "baseCommit": "28f4f38c9eedffb3a9f913916cdfb7156d6592b1",
   "CI": {
-    "runID": 49110744414,
-    "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49110744414",
-    "artifactID": 16676669182,
-    "artifactSHA256": "adc61defbb1a1b61c337bbc72b5c4e75fee53997d66a6979f5cabdbcee401a7b",
+    "runID": 49116794588,
+    "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116794588",
+    "artifactID": 16679531772,
+    "artifactSHA256": "d97ef1fdaed2cfd4f1a2e65246dee5e69fe280b45a2a1a3d1b40b45395dac58c",
     "tests": 39,
     "failures": 0,
     "errors": 0,
@@ -21,38 +21,39 @@
     "pythonRegressions": 158,
     "chartAndShellChecks": "passed",
     "focusedRealK3sCases": 1,
-    "focusedGatewaySeconds": 69.002,
+    "focusedGatewaySeconds": 59.785,
+    "focusedSourceBoundary": "Exact final implementation head 2472ad1766a34e6fe0350b68db785963941e6a54",
     "LinuxEncryptedRecovery": "passed; modeled service control"
   },
   "fastChecks": [
     {
-      "name": "Format / Vet / Test",
-      "id": 151069705074,
-      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49110750240/job/151069705074",
-      "conclusion": "success"
-    },
-    {
       "name": "Helm chart",
-      "id": 151069705032,
-      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49110750237/job/151069705032",
-      "conclusion": "success"
-    },
-    {
-      "name": "Type-check / Lint / Build",
-      "id": 151069704896,
-      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49110750236/job/151069704896",
-      "conclusion": "success"
-    },
-    {
-      "name": "HTTP demo regression tests",
-      "id": 151069704865,
-      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49110750240/job/151069704865",
+      "id": 151088816730,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116803087/job/151088816730",
       "conclusion": "success"
     },
     {
       "name": "OpenAPI spec",
-      "id": 151069704694,
-      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49110750237/job/151069704694",
+      "id": 151088816441,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116803087/job/151088816441",
+      "conclusion": "success"
+    },
+    {
+      "name": "Format / Vet / Test",
+      "id": 151088815565,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116802778/job/151088815565",
+      "conclusion": "success"
+    },
+    {
+      "name": "HTTP demo regression tests",
+      "id": 151088815266,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116802778/job/151088815266",
+      "conclusion": "success"
+    },
+    {
+      "name": "Type-check / Lint / Build",
+      "id": 151088815126,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116802752/job/151088815126",
       "conclusion": "success"
     }
   ],
@@ -99,6 +100,12 @@
   },
   "supersededCI": [
     {
+      "runID": 49110744414,
+      "source": "a8ef235f440b4d161806a99c6f6f2aa8e4071b5f",
+      "conclusion": "success",
+      "reason": "39 cases passed; final review tightened exact container/Pod security-context validation and added override refusals, requiring a new full source run."
+    },
+    {
       "runID": 49110425388,
       "source": "d03a8e08af6ee2fcf874171ec9596d9049fe29d0",
       "conclusion": "cancelled",
@@ -111,11 +118,11 @@
     "deploy": "320c02e8ac9372328561530691747beaa337d1ec",
     "web": "2356c93288ae6b80ddfe48c9a25bb79042750673",
     "scripts": "90e2e8af2a08c73a373217de0b5d8c7896539c48",
-    "installer": "0aedfdb34d2a785ab0e1a7d08e9bc4173890fe2f",
+    "installer": "dd6d83bc7ef983b827e8bd668aebef9eb3e96511",
     "release": "cb18ab6ff4a4776db84038fb838e01be716b3c86",
     "dev": "df2b9cc40ef6e7cd03ebd1e732736024022ccbae",
     ".github/workflows": "59767334243aee9d1f3db09d41f564f1591cbbed",
-    "tests/checks": "eee2497c94646a812bd733631d0bc6890888211a",
+    "tests/checks": "cc9db2358d1d8701f464357351437b13649dce29",
     "tests/regression": "97bf7eb1477fab3cadb0f1b0353da20a44255752",
     "tests/e2e": "ed7c1e696c6f05d68eaf3e9124e31859a4526e40",
     "tests/run.py": "bbf6287d18f10bd899c42f432e1c41944a56e2f3",
@@ -123,16 +130,16 @@
   },
   "artifacts": {
     "steps.json.gz": {
-      "SHA256": "f8162684a56b16dba508f0ba9d2600f91b8fec18bdfe2824e2f0a01300733e94",
-      "bytes": 4601
+      "SHA256": "1cbac95b5ca64369cfb397f46480abf66adec2b973ce1ffccc3c75accca50f29",
+      "bytes": 4599
     },
     "junit.xml": {
-      "SHA256": "32dd65f2cbfad4301809d760ee0838fed6d1b6bfe099405c6bf93b294af560f6",
+      "SHA256": "0e492daa4f5abafc4b0301e5cd4e2cffd1abe93788763d07aed4ed58e4e31859",
       "bytes": 3683
     },
     "broker-runtime.json": {
-      "SHA256": "c6fcf956199a3346e7190fc5bec10f97b1ba14cac585f182a7e908c3b8853281",
-      "bytes": 274
+      "SHA256": "12978a6e7cacef57b353568cf758c8a783021c821bab3d7d74ad4f38468f3482",
+      "bytes": 275
     }
   },
   "remainingGates": [
