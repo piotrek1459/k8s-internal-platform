@@ -59,7 +59,9 @@ Its [release verification](tests/experiments/2026-12-13-v0.1.19-publication.md)
 records 38 E2E cases with no failures, errors or skips. This corrects the retained
 [v0.1.18 backup refusal](tests/experiments/2026-12-12-v0.1.18-native.md).
 Physical replacement-storage restore and final manual acceptance remain pending;
-M5 remains open. See the [backup/restore guide](docs/user/backup-restore.md).
+the physical rehearsal was deferred to final project validation on 2026-12-13.
+Subsequent work may proceed; M5 acceptance remains open. See the
+[backup/restore guide](docs/user/backup-restore.md).
 
 ## Local startup
 

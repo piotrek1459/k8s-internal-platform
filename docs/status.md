@@ -58,6 +58,11 @@ command exit is retained separately from the later supervised exit-zero backup.
 AC09 has native evidence. Physical restore and final acceptance remain pending;
 AC10–12 and M5 stay open. Full M7 remains partial.
 
+On 2026-12-13, the administrator deferred the physical replacement-storage
+rehearsal to final project validation. It is recorded as **deferred / not run**.
+Subsequent planning and implementation may proceed while this acceptance gate
+remains open. Automated E2E requirements and executed results are unchanged.
+
 The [LAN-first implementation](home-network.md) adds home profiles, protected
 setup, automatic names/certificates, independent source policies and browser
 settings. The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
@@ -149,9 +154,11 @@ retain separate versioned boundaries; published M5 A/B acceptance is recorded be
   zero failures, errors or skips. Downloaded artifact `16618769173` matched
   SHA-256 `a7656a07786cbd042cc5d5b782e0e9cb1e085a65d93cf41151aded7c0b1d8ec6`.
   Real K3s fencing and the Linux age/SQLite/file SIGKILL-recovery sandbox passed;
-  the sandbox models service control. Published C assets, native systemd/reboot,
-  physical off-device copy, replacement storage and manual acceptance remain
-  pending. AC09–12 remain open; the Pi was not changed by source verification.
+  the sandbox models service control. The later
+  [v0.1.19 native record](../tests/experiments/2026-12-13-v0.1.19-native.md)
+  verifies publication, native interruption/reboot/resume, encrypted backup and
+  independent off-device copying; AC09 is accepted. Physical replacement-storage
+  restore is deferred to final project validation; AC10–12 remain open.
 
 - The [v0.1.17 native record](../tests/experiments/2026-12-11-v0.1.17-native.md)
   verifies published B reuse with original SQLite/files, failed-deployment retention,

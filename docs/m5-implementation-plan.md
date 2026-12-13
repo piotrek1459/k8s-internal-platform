@@ -26,6 +26,13 @@ SIGKILL/reboot startup gating and supported resume. AC09 has native evidence;
 physical restore and AC10–12 remain pending. No physical acceptance is inferred
 from source tests or payload verification.
 
+On 2026-12-13, the administrator deferred the physical replacement-storage
+rehearsal to final project validation. The result remains **deferred / not run**;
+this scheduling decision permits subsequent work without completing AC10–12.
+The final sequence is physical boot/restore with the source unavailable, recovery
+and dataset verification, then administrator review and M5 acceptance. No
+automated test is disabled or counted as passed by this deferral.
+
 M0–M4 and the additional LAN onboarding acceptance remain complete. This extension
 adds application data protection; the existing platform metadata PVC is not M5
 application storage. M6 public routing and full M7 distribution remain separate.

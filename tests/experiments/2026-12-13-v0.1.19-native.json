@@ -299,14 +299,19 @@
     "bootedReplacement": false,
     "originalSourceUnavailable": false,
     "restorePerformed": false,
-    "manualAcceptance": false
+    "manualAcceptance": false,
+    "validationStatus": "deferred / not run",
+    "deferredDate": "2026-12-13",
+    "deferredBy": "administrator",
+    "plannedPhase": "final project validation",
+    "allowsSubsequentWork": true
   },
   "acceptance": {
     "AC01-08": "previously accepted",
     "AC09": "native backup and independently verified off-device copy passed",
-    "AC10": "pending physical source-unavailable restore",
-    "AC11": "source/native backup failure checks passed; final recovery evidence remains pending",
-    "AC12": "pending physical restore and explicit final manual acceptance",
+    "AC10": "deferred to final project validation; physical restore not run",
+    "AC11": "executed source/native backup guards passed; remaining restore failure/recovery evidence deferred",
+    "AC12": "deferred pending physical restore, final documentation review and manual acceptance",
     "M5": "open"
   }
 }

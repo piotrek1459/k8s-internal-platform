@@ -9,6 +9,11 @@ on Kine's runtime socket and normal setgid volume directories. Published v0.1.19
 corrects both. These instructions require that fix on a dedicated host.
 Payload verification does not establish a successful physical restore.
 
+The administrator deferred the reference-Pi physical rehearsal to final project
+validation on 2026-12-13. Its result is **deferred / not run**; subsequent work
+may proceed. The replacement-storage procedure below remains the final
+acceptance task, followed by recovery verification and manual review.
+
 ## Supported recovery boundary
 
 One root command, `platform-maintenance`, coordinates the metadata database,

@@ -251,16 +251,23 @@ per-criterion status and PR/release/native evidence are maintained in
 Increment A passed [v0.1.16 automated native validation](../tests/experiments/2026-12-08-v0.1.16-native.md).
 The administrator reported successful manual acceptance on 2026-12-09. Increment
 B passed source and [published v0.1.17 native validation](../tests/experiments/2026-12-11-v0.1.17-native.md)
-for retained-volume management. [Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md) was reported on 2026-12-12. B items are accepted. C backup/restore is implemented in source; its published
-native/replacement-storage and final manual gates remain open. The
-[C source report](../tests/experiments/2026-12-12-m5-c-source.md) records 38/0/0
-E2E and the verified artifact; these source results do not complete M5.
+for retained-volume management. [Administrator B acceptance](../tests/experiments/2026-12-12-m5-b-manual-acceptance.md)
+was reported on 2026-12-12. B items are accepted. C is published in v0.1.19;
+[native evidence](../tests/experiments/2026-12-13-v0.1.19-native.md) accepts AC09
+for coordinated encrypted backup and independently verified off-device copying,
+including actual interrupted-backup/reboot/resume validation.
+The administrator deferred physical replacement-storage restoration to final
+project validation on 2026-12-13. It remains **deferred / not run**; AC10–12 and
+final M5 acceptance remain open. Release E2E retains 38 cases without failures,
+errors or skips.
 
 **Risk and completion boundary:** moderate to high risk due to potential data
 loss. Completion requires data preservation through replacement and reboot,
 retention after application deletion, and successful same-version restoration to
-replacement storage with the source unavailable. M5 precedes M6 under the current
-selection. Three serial PR/release/native-validation increments are planned;
+replacement storage with the source unavailable. Subsequent work may proceed
+while the physical rehearsal is deferred; the final sequence remains physical
+restore, recovery verification and administrator acceptance. Three serial
+PR/release/native-validation increments define the implementation sequence;
 cross-version platform upgrades remain M7 and are not enabled implicitly.
 
 **Tasks:**
