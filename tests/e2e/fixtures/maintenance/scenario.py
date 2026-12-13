@@ -23,7 +23,7 @@ sys.path.insert(0,'/installer')
 import maintenance as m
 
 IDENTITY={'platformVersion':'0.0.1','platformCommit':'a'*40,'k3sVersion':'v1.36.5+k3s1',
-          'architecture':'amd64','nodeName':'owned-sandbox','installationID':'source'}
+          'architecture':'amd64','nodeName':'owned-sandbox','installationID':'123456abcdef'}
 
 
 def database(path, sql):
@@ -52,7 +52,7 @@ def setup(host, target=False):
     (m.STATE/'ca.key').chmod(0o600)
     (m.STATE/'owner').write_text('piotrek1459/k8s-internal-platform\n')
     (m.STATE/'release.env').write_text('PLATFORM_VERSION=0.0.1\nPLATFORM_COMMIT='+IDENTITY['platformCommit']+'\n')
-    (m.STATE/'maintenance-identity.json').write_text(json.dumps({'installationID':'fresh' if target else 'source'}))
+    (m.STATE/'maintenance-identity.json').write_text(json.dumps({'installationID':'fedcba654321' if target else '123456abcdef'}))
     uid=str(uuid.uuid4());vol=m.STORAGE/('pvc-'+uid+'_platform-system_platform-metadata');vol.mkdir(parents=True)
     db=vol/'platform.db'
     database(db,'CREATE TABLE administrators(id); CREATE TABLE applications(id); CREATE TABLE secrets(id); CREATE TABLE registry_credentials(id); CREATE TABLE sessions(id); CREATE TABLE schema_migrations(name); INSERT INTO schema_migrations VALUES("0001"); CREATE TABLE operations(state);'+('' if target else "INSERT INTO administrators VALUES('admin');INSERT INTO sessions VALUES('old-session');"))
@@ -61,11 +61,21 @@ def setup(host, target=False):
     (app/'upload.bin').write_bytes(bytes(range(256))*100)
     database(m.SERVER/'db/state.db',"CREATE TABLE state(value);INSERT INTO state VALUES('cluster snapshot');")
     (m.SERVER/'token').write_text('private fixture server token')
-    ident={**IDENTITY,'installationID':'fresh' if target else 'source'}
+    ident={**IDENTITY,'installationID':'fedcba654321' if target else '123456abcdef'}
     host.plan={'identity':ident,'deployments':[{'namespace':'platform-system','name':'platform','uid':'broker-uid','replicas':1}],
                'volumes':[{'namespace':'platform-system','name':'platform-metadata','uid':uid,'path':str(vol),'pvUID':str(uuid.uuid4())}],
                'database':str(db),'schemas':['0001'],'charts':[],'capturedAt':None,'home':None,'agent':None}
-    if not target:host.plan['volumes'].append({'namespace':'platform-apps','name':'data','uid':appuid,'path':str(app),'pvUID':str(uuid.uuid4())})
+    if not target:
+        host.plan['volumes'].append({'namespace':'platform-apps','name':'data','uid':appuid,'path':str(app),'pvUID':str(uuid.uuid4())})
+        resources={k:str(uuid.uuid4()) for k in ('deployment','configuration','service','account','role','binding','clusterRole','clusterBinding','class','tls')}
+        public={'configuration':{'schemaVersion':1,'stage':'foundation','installationID':ident['installationID'],
+            'appsNamespace':'platform-apps','tlsSecretName':'platform-public-tls','image':'docker.io/library/traefik@sha256:'+'a'*64},
+            'resources':resources,'certificateSHA256':hashlib.sha256(b'public leaf fixture').hexdigest()}
+        host.plan['publicGateway']=public
+        host.plan['deployments'].append({'namespace':'platform-system','name':'platform-public','uid':resources['deployment'],'replicas':1})
+        # Models public Kubernetes configuration/Secret state in the server
+        # component, not a native Kine resource encoding or a physical restore.
+        (m.SERVER/'public-foundation.json').write_text(json.dumps({'snapshot':public,'leafKey':'private public-gateway leaf fixture'}))
     else:shutil.rmtree(app)
     return app
 
@@ -119,7 +129,7 @@ def scenario():
         import tarfile
         with tarfile.open(payload) as envelope: offset=envelope.getmember('host.tar').offset_data
         raw[offset+512]^=1;bad_payload.write_bytes(raw);bad_payload.chmod(0o600)
-        try:engine.restore(bad_payload,'source','fresh',1024**3)
+        try:engine.restore(bad_payload,'123456abcdef','fedcba654321',1024**3)
         except m.InvalidBackup:pass
         else:raise AssertionError('corrupt payload accepted')
         assert host.running and journal.data['phase']=='complete'
@@ -140,13 +150,13 @@ def scenario():
             for name,data in entries.items():
                 entry=tarfile.TarInfo(name);entry.size=len(data);rewritten.addfile(entry,io.BytesIO(data))
         reserved_payload.chmod(0o600)
-        try:engine.restore(reserved_payload,'source','fresh',1024**3)
+        try:engine.restore(reserved_payload,'123456abcdef','fedcba654321',1024**3)
         except m.MaintenanceError:pass
         else:raise AssertionError('runtime socket path accepted as restored data')
         assert host.running and journal.data['phase']=='complete'
         # A populated fresh target must fail before any replacement.
         with contextlib.closing(sqlite3.connect(host.plan['database'])) as db:db.execute("INSERT INTO administrators VALUES('conflict')");db.commit()
-        try:engine.restore(payload,'source','fresh',1024**3)
+        try:engine.restore(payload,'123456abcdef','fedcba654321',1024**3)
         except m.MaintenanceError:pass
         else:raise AssertionError('occupied target accepted')
         assert (m.STATE/'ca.key').read_bytes()==b'private fixture CA key'
@@ -160,20 +170,24 @@ def scenario():
                 (m.STATE/'partial').write_text('interrupted replacement')
                 os.kill(os.getpid(),signal.SIGKILL)
             m.extract_payload=crash_extract
-            engine.restore(payload,'source','fresh',1024**3)
+            engine.restore(payload,'123456abcdef','fedcba654321',1024**3)
             os._exit(5)
         _,status=os.waitpid(pid,0);assert os.WIFSIGNALED(status) and os.WTERMSIG(status)==signal.SIGKILL
         journal.close();journal=m.Journal(work/'journal');host.running=False;engine=m.Engine(host,journal)
         assert journal.data['phase']=='restoring' and not m.boot_allowed(journal.directory)
         assert (m.STATE/'partial').exists() and not (m.STATE/'ca.key').exists()
         engine.resume();assert journal.data['phase']=='complete' and host.running
-        assert host.identity()['installationID']=='source'
+        assert host.identity()['installationID']=='123456abcdef'
         with contextlib.closing(sqlite3.connect(source_plan['database'])) as db:
             assert db.execute('SELECT count(*) FROM sessions').fetchone()[0]==0
             assert db.execute('SELECT count(*) FROM administrators').fetchone()[0]==1
         with contextlib.closing(sqlite3.connect(app/'notes.db')) as db:assert db.execute('SELECT value FROM notes').fetchall()==[('before backup',)]
         assert hashlib.sha256((app/'upload.bin').read_bytes()).hexdigest()==old_upload
         assert (m.SERVER/'token').read_text()=='private fixture server token'
+        public=json.loads((m.SERVER/'public-foundation.json').read_text())
+        assert public['snapshot']==source_plan['publicGateway']==host.plan['publicGateway']
+        assert public['leafKey']=='private public-gateway leaf fixture'
+        assert next(d for d in host.plan['deployments'] if d['name']=='platform-public')['uid']==public['snapshot']['resources']['deployment']
         assert not (m.SERVER/'kine.sock').exists()
         assert app.stat().st_mode&0o7777==0o2770
         assert uploads.stat().st_mode&0o7777==0o3770 and (uploads/'inherited.bin').read_bytes()==b'inherited upload'
@@ -185,7 +199,7 @@ def scenario():
         journal.close()
         print(json.dumps({'passed':True,'actualAgeEncryption':True,'wrongKeyRefused':True,'sourceRemoved':True,
               'occupiedTargetRefused':True,'corruptPayloadRefusedBeforeMutation':True,'interruptedBackupUnpublished':True,'actualSIGKILLResumed':True,'sessionsRevoked':True,'postBackupWritesAbsent':True,
-              'fileHashesRetained':True,'privateStagingCleaned':True,'kineRuntimeSocketExcluded':True,'directoryGroupInheritanceRetained':True,'runtimeSocketRestoreRefused':True,'serviceBoundary':'modeled; native acceptance required','backupDestination':'separate sandbox directory; physical off-device validation pending'}))
+              'fileHashesRetained':True,'privateStagingCleaned':True,'kineRuntimeSocketExcluded':True,'directoryGroupInheritanceRetained':True,'runtimeSocketRestoreRefused':True,'publicGatewaySnapshotRestored':True,'serviceBoundary':'modeled; native acceptance required','backupDestination':'separate sandbox directory; physical off-device validation pending'}))
 
 
 if __name__=='__main__':scenario()

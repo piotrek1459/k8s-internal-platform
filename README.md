@@ -63,12 +63,13 @@ the physical rehearsal was deferred to final project validation on 2026-12-13.
 Subsequent work may proceed; M5 acceptance remains open. See the
 [backup/restore guide](docs/user/backup-restore.md).
 
-M6 public hosting is the selected next implementation. The
+M6 public hosting is the current implementation milestone. The
 [implementation plan](docs/m6-implementation-plan.md) and
 [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
 define an optional separate public gateway, guarded publication retaining home
-LAN access, then one selected internet adapter and external acceptance. No public
-mode is implemented or enabled by the planning documentation.
+LAN access, then one selected internet adapter and external acceptance. Increment A adds an optional internal public gateway and isolation tests; it is
+disabled by default. Public application creation and internet attachment remain
+unavailable until the subsequent increments.
 
 ## Local startup
 

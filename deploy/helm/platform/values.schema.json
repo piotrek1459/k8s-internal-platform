@@ -176,7 +176,10 @@
             ]
           }
         },
-        "gatewaySourceAddress": {"type": "string", "pattern": "^(10\\.42\\.[0-9]{1,3}\\.[0-9]{1,3})?$"},
+        "gatewaySourceAddress": {
+          "type": "string",
+          "pattern": "^(10\\.42\\.[0-9]{1,3}\\.[0-9]{1,3})?$"
+        },
         "setupRevision": {
           "type": "string"
         }
@@ -275,6 +278,51 @@
                 }
               }
             ]
+          }
+        }
+      ]
+    },
+    "publicGateway": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "installationID",
+        "tlsSecretName",
+        "image"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "installationID": {
+          "type": "string"
+        },
+        "tlsSecretName": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+          "maxLength": 63
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^docker\\.io/library/traefik@sha256:[0-9a-f]{64}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "installationID": {
+                "pattern": "^[0-9a-f]{12}$"
+              }
+            }
           }
         }
       ]

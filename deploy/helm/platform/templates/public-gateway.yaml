@@ -1,0 +1,174 @@
+{{- if .Values.publicGateway.enabled }}
+{{- $public := .Values.publicGateway }}
+{{- if or (ne .Release.Name "platform") (ne .Release.Namespace "platform-system") (ne .Values.appsNamespace "platform-apps") }}
+{{- fail "public gateway foundation requires the dedicated platform/platform-system installation" }}
+{{- end }}
+{{- if and .Values.home.enabled (ne $public.installationID .Values.home.installationID) }}
+{{- fail "public gateway installation identity must match the home installation" }}
+{{- end }}
+{{- if or (eq $public.tlsSecretName "platform-private-tls") (eq $public.tlsSecretName .Values.privateLAN.tlsSecretName) }}
+{{- fail "public gateway requires a separate public TLS Secret" }}
+{{- end }}
+{{- $identity := dict "schemaVersion" 1 "stage" "foundation" "installationID" $public.installationID "appsNamespace" .Values.appsNamespace "tlsSecretName" $public.tlsSecretName "image" $public.image }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: platform-public
+  namespace: platform-system
+  labels: {{ include "platform.publicLabels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: platform-public-read
+  labels: {{ include "platform.publicLabels" . | nindent 4 }}
+rules:
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingressclasses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: platform-public-read
+  labels: {{ include "platform.publicLabels" . | nindent 4 }}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: platform-public-read}
+subjects:
+  - {kind: ServiceAccount, name: platform-public, namespace: platform-system}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: platform-public-read
+  namespace: platform-apps
+  labels: {{ include "platform.publicLabels" . | nindent 4 }}
+rules:
+  # The pinned provider watches non-Helm Secrets in its app namespace, even when
+  # an Ingress label selector is set. This is a trusted-controller read scope.
+  - apiGroups: [""]
+    resources: ["services", "secrets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-public-read
+  namespace: platform-apps
+  labels: {{ include "platform.publicLabels" . | nindent 4 }}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: platform-public-read}
+subjects:
+  - {kind: ServiceAccount, name: platform-public, namespace: platform-system}
+---
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: platform-public
+  labels: {{ include "platform.publicLabels" . | nindent 4 }}
+spec:
+  controller: traefik.io/ingress-controller
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-public
+  namespace: platform-system
+  labels: {{ include "platform.publicLabels" . | nindent 4 }}
+data:
+  foundation.json: {{ $identity | toJson | quote }}
+  dynamic.yaml: {{ dict "tls" (dict "certificates" (list (dict "certFile" "/certificates/tls.crt" "keyFile" "/certificates/tls.key")) "options" (dict "default" (dict "minVersion" "VersionTLS12" "sniStrict" true))) | toJson | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: platform-public
+  namespace: platform-system
+  labels: {{ include "platform.publicLabels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: platform-public, app.kubernetes.io/instance: platform}
+  template:
+    metadata:
+      labels: {{ include "platform.publicLabels" . | nindent 8 }}
+      annotations:
+        platform.local/config: {{ $identity | toJson | sha256sum | quote }}
+    spec:
+      serviceAccountName: platform-public
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: ingress
+          image: {{ $public.image | quote }}
+          args:
+            - --global.checknewversion=false
+            - --global.sendanonymoususage=false
+            - --api.dashboard=false
+            - --api.insecure=false
+            - --entrypoints.public.address=:8443
+            - --entrypoints.public.http.tls=true
+            - --entrypoints.public.forwardedheaders.insecure=false
+            - --providers.file.directory=/configuration
+            - --providers.file.watch=true
+            - --providers.kubernetesingress=true
+            - --providers.kubernetesingress.ingressclass=platform-public
+            - --providers.kubernetesingress.namespaces=platform-apps
+            - --providers.kubernetesingress.labelselector=app.kubernetes.io/part-of=k8s-internal-platform,platform.local/visibility=public
+            - --providers.kubernetesingress.nativelbbydefault=true
+            - --providers.kubernetesingress.allowexternalnameservices=false
+            - --providers.kubernetesingress.allowemptyservices=false
+            - --entrypoints.health.address=:9000
+            - --ping=true
+            - --ping.entrypoint=health
+          ports:
+            - {name: https, containerPort: 8443}
+            - {name: health, containerPort: 9000}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 25m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 192Mi}
+          readinessProbe:
+            httpGet: {path: /ping, port: health}
+          livenessProbe:
+            httpGet: {path: /ping, port: health}
+          volumeMounts:
+            - {name: configuration, mountPath: /configuration, readOnly: true}
+            - {name: certificates, mountPath: /certificates, readOnly: true}
+      volumes:
+        - name: configuration
+          configMap:
+            name: platform-public
+            items:
+              - {key: dynamic.yaml, path: dynamic.yaml}
+        - name: certificates
+          secret: {secretName: {{ $public.tlsSecretName }}, defaultMode: 0440}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: platform-public
+  namespace: platform-system
+  labels: {{ include "platform.publicLabels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: platform-public, app.kubernetes.io/instance: platform}
+  ports:
+    - {name: https, port: 443, targetPort: https}
+{{- end }}

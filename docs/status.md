@@ -30,6 +30,7 @@ embedded first-party Helm chart.
 | Registry credentials | Immutable Kubernetes Docker configuration Secrets support inspection and kubelet pulls. SQLite contains metadata only. Credentials are registry-scoped and deletion is guarded by active/rollback references. | Password creation does not itself verify registry access. Credential rotation and external registry-provider variations require separate acceptance. |
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing, capacity and metrics remain open; controlled disclosure paths passed published native v0.1.10 acceptance. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
+| Public gateway foundation | Optional separate controller/class/ClusterIP Service, read-only RBAC and separate TLS; default absence and coordinated-maintenance support. Public app creation remains unsupported. | M6 A [source verification](../tests/experiments/2026-12-13-m6-a-source.md): 39 E2E cases and five fast checks pass. Published/native foundation checks, B publication and C internet/external acceptance remain pending. App-namespace Secret read scope is explicit; management Secret reads are denied. |
 | Home onboarding | Installer profiles, protected expiring setup, generated local app URLs, device enrollment and independent network policies. Published v0.1.15 reserves CNI interfaces before K3s startup. | First-attempt published HTTP/HTTPS installation, normal Mac browser workflows, same-version/K3s restart and actual reboot retention passed. The administrator accepted the remaining manual checklist on 2026-12-08. The acceptance record identifies this as reported evidence; migration/upgrades remain refused. |
 | Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. Increment A adds per-app SQLite/upload storage; published v0.1.17 adds volume list/history, exclusive reuse and confirmed durable deletion. | A is published in v0.1.16; published release CI/assets, automated Pi validation and administrator-reported manual acceptance passed. B passed release E2E (36 cases, zero failures/errors/skips) and [automated Pi validation](../tests/experiments/2026-12-11-v0.1.17-native.md). Administrator B manual acceptance was reported on 2026-12-12. The v0.1.18 native backup failure is corrected in published v0.1.19, which passed [native backup, interruption/reboot/resume and independently verified Mac copying](../tests/experiments/2026-12-13-v0.1.19-native.md). AC09 has native evidence; physical replacement-storage restore and final manual acceptance remain open in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31). |
 
@@ -333,8 +334,12 @@ Historical failures and unexecuted acceptance gates remain recorded separately.
 1. Implement **M6 public hosting** using the
    [implementation plan](m6-implementation-plan.md) and
    [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40).
-   Begin with A, the optional separate public gateway and actual local isolation
-   tests; then B, guarded application publication with retained home LAN access;
+   A source work adds the optional separate public gateway, actual local isolation
+   tests and coordinated-maintenance compatibility. It passed
+   [39 source E2E cases](../tests/experiments/2026-12-13-m6-a-source.md), zero failures,
+   errors or skips, and all five fast checks. It remains disabled by default;
+   published/native validation is pending. Next is B, guarded application
+   publication with retained home LAN access;
    then C, one selected internet adapter and real outside-LAN HTTPS/isolation
    acceptance. No domain/provider has been selected; their prerequisites do not
    block the provider-independent local foundation.
@@ -358,4 +363,5 @@ Historical failures and unexecuted acceptance gates remain recorded separately.
 
 The [milestone checklists](milestones.md) retain the complete project plan. The
 M6 mode decision requires connectivity evidence and administrator choice before
-internet activation; M6-AC01–12 remain unaccepted during planning.
+internet activation; M6-AC01–12 remain unaccepted until their required release and external evidence
+is recorded; increment A alone does not complete M6.

@@ -77,6 +77,7 @@ if [[ -d "$platform_chart" ]]; then
     "$PLATFORM_HELM" template platform "$platform_chart" \
         --namespace platform-system --set image.tag=dev >/dev/null
     printf 'Platform chart lint and render passed.\n'
+    python3 "$PLATFORM_ROOT/tests/checks/public_gateway.py" "$PLATFORM_HELM"
     lan_options=(--set privateLAN.enabled=true --set-string privateLAN.address=192.168.68.227
         --set-string 'privateLAN.allowedCIDRs[0]=192.168.68.0/24'
         --set privateLAN.managementHostname=platform.home.arpa,privateLAN.applicationDomain=apps.home.arpa)

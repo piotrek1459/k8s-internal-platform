@@ -776,6 +776,10 @@ class Workflows(unittest.TestCase):
         from home_lan import verify_home_lan
         verify_home_lan(self, 'home-https')
 
+    def test_78_public_gateway_foundation(self):
+        from public_gateway import verify_public_gateway
+        verify_public_gateway(self)
+
     def test_80_release_bundle_deploys_on_a_fresh_cluster(self):
         from bundle import verify_bundle_installation
         verify_bundle_installation(self.e)

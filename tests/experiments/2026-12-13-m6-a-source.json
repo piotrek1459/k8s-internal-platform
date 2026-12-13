@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-13",
+  "scope": "M6 A source foundation; published/native/internet acceptance pending",
+  "PR": 42,
+  "implementationCommit": "2472ad1766a34e6fe0350b68db785963941e6a54",
+  "baseCommit": "28f4f38c9eedffb3a9f913916cdfb7156d6592b1",
+  "CI": {
+    "runID": 49116794588,
+    "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116794588",
+    "artifactID": 16679531772,
+    "artifactSHA256": "d97ef1fdaed2cfd4f1a2e65246dee5e69fe280b45a2a1a3d1b40b45395dac58c",
+    "tests": 39,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "stepRecords": 44,
+    "allJobsSuccessful": true
+  },
+  "localVerification": {
+    "pythonRegressions": 158,
+    "chartAndShellChecks": "passed",
+    "focusedRealK3sCases": 1,
+    "focusedGatewaySeconds": 59.785,
+    "focusedSourceBoundary": "Exact final implementation head 2472ad1766a34e6fe0350b68db785963941e6a54",
+    "LinuxEncryptedRecovery": "passed; modeled service control"
+  },
+  "fastChecks": [
+    {
+      "name": "Helm chart",
+      "id": 151088816730,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116803087/job/151088816730",
+      "conclusion": "success"
+    },
+    {
+      "name": "OpenAPI spec",
+      "id": 151088816441,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116803087/job/151088816441",
+      "conclusion": "success"
+    },
+    {
+      "name": "Format / Vet / Test",
+      "id": 151088815565,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116802778/job/151088815565",
+      "conclusion": "success"
+    },
+    {
+      "name": "HTTP demo regression tests",
+      "id": 151088815266,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116802778/job/151088815266",
+      "conclusion": "success"
+    },
+    {
+      "name": "Type-check / Lint / Build",
+      "id": 151088815126,
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49116802752/job/151088815126",
+      "conclusion": "success"
+    }
+  ],
+  "sourceBuiltBundle": {
+    "architecture": "amd64",
+    "fixtureVersion": "0.1.2",
+    "publishedRelease": false
+  },
+  "publicGatewayChecks": {
+    "passed": true,
+    "clusterIPOnly": true,
+    "publicAPIStillUnsupported": true,
+    "privateRouteRetained": true,
+    "metadataClaimRetained": true,
+    "originalSessionRetained": true,
+    "maintenanceOwnedResourcesVerified": true,
+    "appNamespaceSecretReadScopeConfirmed": true,
+    "managementSecretAccessRefused": true,
+    "publicGatewayRestartRecovered": true,
+    "missingTLSNoReadyBackends": true,
+    "removedRouteRefused": true,
+    "IPv6Scope": "actual IPv6 client over owned loopback port-forward; not native IPv6 internet ingress",
+    "publicInternetAcceptance": false
+  },
+  "sandboxChecks": {
+    "passed": true,
+    "actualAgeEncryption": true,
+    "wrongKeyRefused": true,
+    "sourceRemoved": true,
+    "occupiedTargetRefused": true,
+    "corruptPayloadRefusedBeforeMutation": true,
+    "interruptedBackupUnpublished": true,
+    "actualSIGKILLResumed": true,
+    "sessionsRevoked": true,
+    "postBackupWritesAbsent": true,
+    "fileHashesRetained": true,
+    "privateStagingCleaned": true,
+    "kineRuntimeSocketExcluded": true,
+    "directoryGroupInheritanceRetained": true,
+    "runtimeSocketRestoreRefused": true,
+    "publicGatewaySnapshotRestored": true,
+    "serviceBoundary": "modeled; native acceptance required",
+    "backupDestination": "separate sandbox directory; physical off-device validation pending"
+  },
+  "supersededCI": [
+    {
+      "runID": 49110744414,
+      "source": "a8ef235f440b4d161806a99c6f6f2aa8e4071b5f",
+      "conclusion": "success",
+      "reason": "39 cases passed; final review tightened exact container/Pod security-context validation and added override refusals, requiring a new full source run."
+    },
+    {
+      "runID": 49110425388,
+      "source": "d03a8e08af6ee2fcf874171ec9596d9049fe29d0",
+      "conclusion": "cancelled",
+      "reason": "Focused missing-TLS test required handling the real API null EndpointSlice list; replaced with complete final-source execution."
+    }
+  ],
+  "runtimeTrees": {
+    "api": "23d9293993bb37e467095ef9dda7ab6de4bae13e",
+    "broker": "ce7761f9d19cf8d5b8625e0279ad781ce8f4384d",
+    "deploy": "320c02e8ac9372328561530691747beaa337d1ec",
+    "web": "2356c93288ae6b80ddfe48c9a25bb79042750673",
+    "scripts": "90e2e8af2a08c73a373217de0b5d8c7896539c48",
+    "installer": "dd6d83bc7ef983b827e8bd668aebef9eb3e96511",
+    "release": "cb18ab6ff4a4776db84038fb838e01be716b3c86",
+    "dev": "df2b9cc40ef6e7cd03ebd1e732736024022ccbae",
+    ".github/workflows": "59767334243aee9d1f3db09d41f564f1591cbbed",
+    "tests/checks": "cc9db2358d1d8701f464357351437b13649dce29",
+    "tests/regression": "97bf7eb1477fab3cadb0f1b0353da20a44255752",
+    "tests/e2e": "ed7c1e696c6f05d68eaf3e9124e31859a4526e40",
+    "tests/run.py": "bbf6287d18f10bd899c42f432e1c41944a56e2f3",
+    "examples": "dcea0bfcfb4a41c37481ed9a2c72c8cf2e0f1c91"
+  },
+  "artifacts": {
+    "steps.json.gz": {
+      "SHA256": "1cbac95b5ca64369cfb397f46480abf66adec2b973ce1ffccc3c75accca50f29",
+      "bytes": 4599
+    },
+    "junit.xml": {
+      "SHA256": "0e492daa4f5abafc4b0301e5cd4e2cffd1abe93788763d07aed4ed58e4e31859",
+      "bytes": 3683
+    },
+    "broker-runtime.json": {
+      "SHA256": "12978a6e7cacef57b353568cf758c8a783021c821bab3d7d74ad4f38468f3482",
+      "bytes": 275
+    }
+  },
+  "remainingGates": [
+    "Administrator merge and manual release",
+    "Published asset and native foundation/backup validation",
+    "B: guarded application publication and retained LAN address",
+    "C: selected internet adapter, domain/TLS and outside-LAN IPv4/IPv6 acceptance",
+    "Deferred M5 physical restore and final acceptance in issue 31"
+  ],
+  "dataHandling": "Only sanitized JUnit, compressed steps and status-only runtime retained; no private keys, credentials, kubeconfig or snapshot exported."
+}

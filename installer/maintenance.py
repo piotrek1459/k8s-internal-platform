@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Root maintenance for the owned single-node, SQLite-backed K3s installation."""
 import argparse
+import base64
 import contextlib
 import fcntl
 import hashlib
@@ -147,12 +148,167 @@ def boot_allowed(directory=WORK, owner=0):
     return data['phase'] in ('resuming', 'complete')
 
 
+def public_gateway_tls():
+    return {'tls': {'certificates': [{'certFile': '/certificates/tls.crt', 'keyFile': '/certificates/tls.key'}],
+                    'options': {'default': {'minVersion': 'VersionTLS12', 'sniStrict': True}}}}
+
+
+def public_gateway_args():
+    return ['--global.checknewversion=false', '--global.sendanonymoususage=false',
+            '--api.dashboard=false', '--api.insecure=false', '--entrypoints.public.address=:8443',
+            '--entrypoints.public.http.tls=true', '--entrypoints.public.forwardedheaders.insecure=false',
+            '--providers.file.directory=/configuration', '--providers.file.watch=true', '--providers.kubernetesingress=true',
+            '--providers.kubernetesingress.ingressclass=platform-public',
+            '--providers.kubernetesingress.namespaces=platform-apps',
+            '--providers.kubernetesingress.labelselector=app.kubernetes.io/part-of=k8s-internal-platform,platform.local/visibility=public',
+            '--providers.kubernetesingress.nativelbbydefault=true',
+            '--providers.kubernetesingress.allowexternalnameservices=false',
+            '--providers.kubernetesingress.allowemptyservices=false', '--entrypoints.health.address=:9000',
+            '--ping=true', '--ping.entrypoint=health']
+
+
+def public_gateway_rules():
+    return [{'apiGroups': [''], 'resources': ['services', 'secrets'], 'verbs': ['get', 'list', 'watch']},
+            {'apiGroups': ['discovery.k8s.io'], 'resources': ['endpointslices'], 'verbs': ['get', 'list', 'watch']},
+            {'apiGroups': ['networking.k8s.io'], 'resources': ['ingresses'], 'verbs': ['get', 'list', 'watch']}]
+
+
+def public_gateway_cluster_rules():
+    return [{'apiGroups': ['networking.k8s.io'], 'resources': ['ingressclasses'], 'verbs': ['get', 'list', 'watch']},
+            {'apiGroups': [''], 'resources': ['nodes'], 'verbs': ['get', 'list', 'watch']}]
+
+
+def validate_public_gateway_config(config, identity):
+    require(isinstance(config, dict) and set(config) == {
+        'schemaVersion', 'stage', 'installationID', 'appsNamespace', 'tlsSecretName', 'image'},
+        'invalid public gateway foundation descriptor')
+    require(type(config['schemaVersion']) is int and config['schemaVersion'] == 1 and config['stage'] == 'foundation' and
+            config['installationID'] == identity['installationID'] and
+            isinstance(config['installationID'], str) and re.fullmatch(r'[0-9a-f]{12}', config['installationID']) and
+            config['appsNamespace'] == 'platform-apps', 'public gateway installation configuration differs')
+    require(isinstance(config['tlsSecretName'], str) and len(config['tlsSecretName']) <= 63 and
+            re.fullmatch(r'[a-z0-9](?:[-a-z0-9]*[a-z0-9])?', config['tlsSecretName']) and
+            config['tlsSecretName'] != 'platform-private-tls' and isinstance(config['image'], str) and
+            re.fullmatch(r'docker\.io/library/traefik@sha256:[0-9a-f]{64}', config['image']),
+            'public gateway image or TLS reference is invalid')
+
+
+def validate_public_gateway_plan(public, plan):
+    require(isinstance(public, dict) and set(public) == {'configuration', 'resources', 'certificateSHA256'},
+            'invalid public gateway snapshot')
+    validate_public_gateway_config(public['configuration'], plan['identity'])
+    resources = public['resources']
+    require(isinstance(resources, dict) and set(resources) == {
+        'deployment', 'configuration', 'service', 'account', 'role', 'binding', 'clusterRole', 'clusterBinding', 'class', 'tls'} and
+        all(isinstance(uid, str) and re.fullmatch(r'[0-9a-f-]{36}', uid) for uid in resources.values()) and
+        isinstance(public['certificateSHA256'], str) and re.fullmatch(r'[0-9a-f]{64}', public['certificateSHA256']),
+        'invalid public gateway snapshot identities')
+    deployments = [d for d in plan['deployments'] if d['namespace'] == 'platform-system' and d['name'] == 'platform-public']
+    require(len(deployments) == 1 and deployments[0]['uid'] == resources['deployment'],
+            'public gateway snapshot Deployment differs')
+
+
 class Host:
     def kube(self, *args):
         raw = run([TOOLS/'kubectl', '--kubeconfig=/etc/rancher/k3s/k3s.yaml', *args], timeout=180)
         return json.loads(raw) if raw.strip().startswith((b'{', b'[')) else raw
 
     def service(self, action, name): run(['/bin/systemctl', action, name])
+
+    def public_gateway(self, deployment, identity):
+        """Accept only the installer-owned, in-cluster M6 A foundation."""
+        def owned(obj, namespace, helm=True):
+            meta = obj['metadata']; labels = meta.get('labels', {})
+            require(meta.get('namespace', '') == namespace and
+                    labels.get('app.kubernetes.io/part-of') == 'k8s-internal-platform' and
+                    labels.get('app.kubernetes.io/component') == 'public-gateway' and
+                    labels.get('platform.local/installation-id') == identity['installationID'],
+                    'public gateway ownership differs')
+            if helm:
+                annotations = meta.get('annotations', {})
+                require(labels.get('app.kubernetes.io/instance') == 'platform' and
+                        annotations.get('meta.helm.sh/release-name') == 'platform' and
+                        annotations.get('meta.helm.sh/release-namespace') == 'platform-system',
+                        'public gateway release ownership differs')
+            uid = meta.get('uid', '')
+            require(isinstance(uid, str) and re.fullmatch(r'[0-9a-f-]{36}', uid), 'invalid public gateway resource identity')
+            return uid
+
+        resources = {'deployment': owned(deployment, 'platform-system')}
+        objects = {}
+        for key, kind, namespace, name in (
+                ('configuration', 'configmap', 'platform-system', 'platform-public'),
+                ('service', 'service', 'platform-system', 'platform-public'),
+                ('account', 'serviceaccount', 'platform-system', 'platform-public'),
+                ('role', 'role', 'platform-apps', 'platform-public-read'),
+                ('binding', 'rolebinding', 'platform-apps', 'platform-public-read'),
+                ('clusterRole', 'clusterrole', '', 'platform-public-read'),
+                ('clusterBinding', 'clusterrolebinding', '', 'platform-public-read'),
+                ('class', 'ingressclass', '', 'platform-public')):
+            args = ['-n', namespace] if namespace else []
+            obj = self.kube(*args, 'get', kind, name, '-o', 'json')
+            require(obj['metadata']['name'] == name, 'public gateway resource name differs')
+            resources[key] = owned(obj, namespace); objects[key] = obj
+        data = objects['configuration'].get('data', {})
+        require(set(data) == {'foundation.json', 'dynamic.yaml'} and len(data['foundation.json']) <= 4096,
+                'invalid public gateway configuration')
+        config = json.loads(data['foundation.json'])
+        validate_public_gateway_config(config, identity)
+        require(json.loads(data['dynamic.yaml']) == public_gateway_tls(), 'public gateway TLS/routing configuration differs')
+        spec = deployment['spec']['template']['spec']; containers = spec.get('containers', [])
+        require(len(containers) == 1 and not spec.get('initContainers') and not spec.get('hostNetwork') and
+                not spec.get('hostPID') and not spec.get('hostIPC') and spec.get('serviceAccountName') == 'platform-public' and
+                spec.get('automountServiceAccountToken') is True, 'unsupported public gateway workload')
+        c = containers[0]
+        require(c['image'] == config['image'] and c.get('name') == 'ingress' and
+                c.get('args') == public_gateway_args() and not c.get('command') and not c.get('env') and
+                not c.get('envFrom') and not any(p.get('hostPort') for p in c.get('ports', [])),
+                'public gateway runtime configuration differs')
+        security = c.get('securityContext', {})
+        pod_security = spec.get('securityContext', {})
+        # Container fields override Pod security settings. Validate both exact
+        # contexts so an added runAsUser/runAsNonRoot/procMount cannot bypass
+        # the owned non-root profile while retaining its Pod-level labels.
+        require(security == {'allowPrivilegeEscalation': False, 'readOnlyRootFilesystem': True,
+                             'capabilities': {'drop': ['ALL']}} and
+                pod_security == {'runAsNonRoot': True, 'runAsUser': 65532, 'runAsGroup': 65532,
+                                 'fsGroup': 65532, 'seccompProfile': {'type': 'RuntimeDefault'}},
+                'public gateway hardening differs')
+        require(spec.get('volumes') == [
+            {'name': 'configuration', 'configMap': {'name': 'platform-public', 'defaultMode': 420,
+             'items': [{'key': 'dynamic.yaml', 'path': 'dynamic.yaml'}]}},
+            {'name': 'certificates', 'secret': {'secretName': config['tlsSecretName'], 'defaultMode': 288}}],
+            'public gateway volume mapping differs')
+        require(c.get('volumeMounts') == [
+            {'name': 'configuration', 'mountPath': '/configuration', 'readOnly': True},
+            {'name': 'certificates', 'mountPath': '/certificates', 'readOnly': True}],
+            'public gateway mount mapping differs')
+        selector = {'app.kubernetes.io/name': 'platform-public', 'app.kubernetes.io/instance': 'platform'}
+        require(deployment['spec']['selector']['matchLabels'] == selector and
+                all(deployment['spec']['template']['metadata']['labels'].get(k) == v for k, v in selector.items()),
+                'public gateway selector differs')
+        service = objects['service']['spec']
+        require(service.get('type') == 'ClusterIP' and not service.get('externalIPs') and not service.get('externalName') and
+                not service.get('loadBalancerIP') and service.get('selector') == selector and
+                service.get('ports') == [{'name': 'https', 'port': 443, 'protocol': 'TCP', 'targetPort': 'https'}],
+                'public gateway is not the ClusterIP foundation')
+        require(objects['class']['spec'] == {'controller': 'traefik.io/ingress-controller'} and
+                objects['class']['metadata'].get('annotations', {}).get('ingressclass.kubernetes.io/is-default-class') != 'true',
+                'public gateway class differs')
+        require(objects['role']['rules'] == public_gateway_rules() and
+                objects['clusterRole']['rules'] == public_gateway_cluster_rules(), 'public gateway permissions differ')
+        for key, kind in (('binding', 'Role'), ('clusterBinding', 'ClusterRole')):
+            obj = objects[key]
+            require(obj.get('roleRef') == {'apiGroup': 'rbac.authorization.k8s.io', 'kind': kind, 'name': 'platform-public-read'} and
+                    obj.get('subjects') == [{'kind': 'ServiceAccount', 'name': 'platform-public', 'namespace': 'platform-system'}],
+                    'public gateway binding differs')
+        tls = self.kube('-n', 'platform-system', 'get', 'secret', config['tlsSecretName'], '-o', 'json')
+        resources['tls'] = owned(tls, 'platform-system', helm=False)
+        require(tls['metadata']['name'] == config['tlsSecretName'] and tls.get('type') == 'kubernetes.io/tls' and
+                set(tls.get('data', {})) == {'tls.crt', 'tls.key'}, 'public gateway TLS identity differs')
+        certificate = base64.b64decode(tls['data']['tls.crt'], validate=True)
+        require(certificate and base64.b64decode(tls['data']['tls.key'], validate=True), 'public gateway TLS material is empty')
+        return {'configuration': config, 'resources': resources, 'certificateSHA256': hashlib.sha256(certificate).hexdigest()}
 
     def identity(self):
         require((STATE/'owner').read_text().strip() == 'piotrek1459/k8s-internal-platform', 'installation is not owned')
@@ -186,10 +342,14 @@ class Host:
         namespaces = {n['metadata']['name'] for n in self.kube('get', 'namespaces', '-o', 'json')['items']}
         require(namespaces <= {'default','kube-system','kube-public','kube-node-lease','platform-system','platform-apps'}, 'unmanaged namespace prevents maintenance')
         deployments = self.kube('get', 'deployments', '-A', '-o', 'json')['items']
+        public = None
         saved = []
         for d in deployments:
             ns = d['metadata']['namespace']; name = d['metadata']['name']
             allowed = (ns == 'kube-system' and name in ('coredns','metrics-server','local-path-provisioner')) or (ns == 'platform-system' and name in ('platform','platform-private'))
+            if ns == 'platform-system' and name == 'platform-public':
+                public = self.public_gateway(d, identity)
+                allowed = True
             if ns == 'platform-apps':
                 app = d['metadata'].get('labels', {}).get('platform.local/app-id', '')
                 allowed = bool(app) and name == 'app-'+app.replace('_','-')
@@ -234,8 +394,10 @@ class Host:
         if home:
             import pwd
             u = pwd.getpwnam('kip-network'); agent = [u.pw_uid, u.pw_gid]
-        return {'identity':identity,'deployments':saved,'volumes':volumes,'database':str(db),
+        plan = {'identity':identity,'deployments':saved,'volumes':volumes,'database':str(db),
                 'schemas':schemas,'charts':charts,'capturedAt':None,'home':home,'agent':agent}
+        if public is not None: plan['publicGateway'] = public
+        return plan
 
     def scale(self, d, replicas):
         current = self.kube('-n', d['namespace'], 'get', 'deployment', d['name'], '-o', 'json')
@@ -294,7 +456,8 @@ class Host:
         self.kube('wait','--for=condition=Ready','node',plan['identity']['nodeName'],'--timeout=180s')
         unfence(plan)
         # Workload writers first, then broker; routing and host agent last.
-        ordered = sorted(plan['deployments'], key=lambda d: (d['namespace']=='platform-system', d['name']=='platform-private'))
+        ordered = sorted(plan['deployments'], key=lambda d: (d['namespace']=='platform-system',
+                         {'platform':0, 'platform-private':1, 'platform-public':2}.get(d['name'], 0)))
         for d in ordered:
             self.scale(d, d['replicas'])
             if d['replicas']:
@@ -400,7 +563,8 @@ def check_space(paths, directories):
 
 
 def validate_plan(plan, manifest):
-    require(isinstance(plan,dict) and set(plan)=={'identity','deployments','volumes','database','schemas','charts','capturedAt','home','agent'}, 'invalid snapshot plan')
+    fields = {'identity','deployments','volumes','database','schemas','charts','capturedAt','home','agent'}
+    require(isinstance(plan,dict) and set(plan) in (fields, fields | {'publicGateway'}), 'invalid snapshot plan')
     require(plan['identity']=={k:manifest[k] for k in plan['identity']} and len(plan['identity'])==6, 'snapshot identity mismatch')
     require(isinstance(plan['deployments'],list) and isinstance(plan['volumes'],list), 'invalid snapshot inventory')
     require(type(plan['capturedAt']) in (int,float) and plan['capturedAt']>0, 'missing recovery point')
@@ -417,10 +581,14 @@ def validate_plan(plan, manifest):
     names=set()
     for d in plan['deployments']:
         require(set(d)=={'namespace','name','uid','replicas'} and type(d['replicas']) is int and 0<=d['replicas']<=100, 'invalid replica descriptor')
-        require((d['namespace']=='platform-system' and d['name'] in ('platform','platform-private')) or
+        require((d['namespace']=='platform-system' and d['name'] in ('platform','platform-private','platform-public')) or
                 (d['namespace']=='platform-apps' and re.fullmatch(r'app-app-[0-9a-f]+',d['name'])), 'invalid Deployment mapping')
         key=(d['namespace'],d['name']); require(key not in names,'duplicate Deployment');names.add(key)
     require(('platform-system','platform') in names, 'broker missing from snapshot')
+    if 'publicGateway' in plan:
+        validate_public_gateway_plan(plan['publicGateway'], plan)
+    else:
+        require(('platform-system', 'platform-public') not in names, 'public gateway snapshot descriptor is missing')
     return paths
 
 

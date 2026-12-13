@@ -19,3 +19,13 @@ app.kubernetes.io/instance: {{ .Release.Name | quote }}
 {{- printf "%s:%s" $repo (required "image.tag or image.digest is required" .Values.image.tag) -}}
 {{- end -}}
 {{- end -}}
+
+{{- define "platform.publicLabels" -}}
+app.kubernetes.io/name: platform-public
+app.kubernetes.io/instance: {{ .Release.Name | quote }}
+app.kubernetes.io/managed-by: {{ .Release.Service | quote }}
+app.kubernetes.io/part-of: k8s-internal-platform
+app.kubernetes.io/component: public-gateway
+platform.local/installation-id: {{ .Values.publicGateway.installationID | quote }}
+helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | quote }}
+{{- end -}}
