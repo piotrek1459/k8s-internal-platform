@@ -37,7 +37,7 @@ passed all 38 cases without failures, errors or skips. Source tests
 do not establish replacement-storage recovery. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 tracks the criteria and source/release/native/manual evidence separately.
 
-M6 A adds `tests/checks/public_gateway.py`, `tests/regression/test_public_gateway.py`
+M6 A passed [39 source E2E cases with zero failures/errors/skips](experiments/2026-12-13-m6-a-source.md). It adds `tests/checks/public_gateway.py`, `tests/regression/test_public_gateway.py`
 and `tests/e2e/public_gateway.py` to the existing runners. Chart checks exercise
 the actual maintenance validator against rendered resources and unsafe mutations.
 The real K3s case verifies independent public/private TLS, class/namespace/label/

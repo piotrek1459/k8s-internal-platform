@@ -1,7 +1,7 @@
 # M6 — Public application hosting
 
-Updated: 2026-12-13. Status: increment A source implementation in progress; public
-installation and M6 acceptance remain pending. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
+Updated: 2026-12-13. Status: increment A source verified; published/native installation and
+M6 acceptance remain pending. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
 owns delivery and M6-AC01–12 evidence; this document owns the design and sequence.
 
 M0–M4 and additional LAN onboarding are accepted. M5 is implemented through
@@ -174,6 +174,10 @@ sandboxing of arbitrary malicious application code; untrusted tenancy and genera
 workload egress policies retain their separate scope.
 
 ## Increment A source implementation
+
+[PR #42](https://github.com/piotrek1459/k8s-internal-platform/pull/42) passed
+[39 source E2E cases](../tests/experiments/2026-12-13-m6-a-source.md), zero failures,
+errors or skips, and all five fast checks. Published/native validation is pending.
 
 The optional root-chart `publicGateway` installs a separate `platform-public`
 Deployment, ClusterIP Service, service account, class and read-only RBAC. It is
