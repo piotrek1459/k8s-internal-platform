@@ -37,6 +37,17 @@ passed all 38 cases without failures, errors or skips. Source tests
 do not establish replacement-storage recovery. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31)
 tracks the criteria and source/release/native/manual evidence separately.
 
+M6 A adds `tests/checks/public_gateway.py`, `tests/regression/test_public_gateway.py`
+and `tests/e2e/public_gateway.py` to the existing runners. Chart checks exercise
+the actual maintenance validator against rendered resources and unsafe mutations.
+The real K3s case verifies independent public/private TLS, class/namespace/label/
+ExternalName isolation, forged Host/SNI/headers, RBAC, retained session/PVC/private
+traffic, updates, restart and route withdrawal. IPv6 uses a loopback port-forward;
+no internet/physical IPv6 acceptance is implied. Public app creation remains
+unsupported. The Linux encrypted recovery fixture additionally restores modeled
+public configuration and leaf-key state from its encrypted server component;
+real systemd/Kine encoding and replacement-media recovery remain separate gates.
+
 ## Fast regression checks on every pull request
 
 Prerequisites: Go matching the module files, Node.js 22/npm, Python 3.10+, Bash,

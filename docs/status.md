@@ -333,8 +333,10 @@ Historical failures and unexecuted acceptance gates remain recorded separately.
 1. Implement **M6 public hosting** using the
    [implementation plan](m6-implementation-plan.md) and
    [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40).
-   Begin with A, the optional separate public gateway and actual local isolation
-   tests; then B, guarded application publication with retained home LAN access;
+   A source work adds the optional separate public gateway, actual local isolation
+   tests and coordinated-maintenance compatibility. It remains disabled by
+   default, pending source/release validation. Next is B, guarded application
+   publication with retained home LAN access;
    then C, one selected internet adapter and real outside-LAN HTTPS/isolation
    acceptance. No domain/provider has been selected; their prerequisites do not
    block the provider-independent local foundation.
@@ -358,4 +360,5 @@ Historical failures and unexecuted acceptance gates remain recorded separately.
 
 The [milestone checklists](milestones.md) retain the complete project plan. The
 M6 mode decision requires connectivity evidence and administrator choice before
-internet activation; M6-AC01–12 remain unaccepted during planning.
+internet activation; M6-AC01–12 remain unaccepted until their required release and external evidence
+is recorded; increment A alone does not complete M6.

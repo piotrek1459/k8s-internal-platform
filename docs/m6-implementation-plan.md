@@ -1,7 +1,7 @@
 # M6 — Public application hosting
 
-Updated: 2026-12-13. Status: planning; no M6 runtime implementation or public
-installation has been accepted. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
+Updated: 2026-12-13. Status: increment A source implementation in progress; public
+installation and M6 acceptance remain pending. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
 owns delivery and M6-AC01–12 evidence; this document owns the design and sequence.
 
 M0–M4 and additional LAN onboarding are accepted. M5 is implemented through
@@ -173,6 +173,38 @@ This contract protects the platform's routing boundary. It does not claim networ
 sandboxing of arbitrary malicious application code; untrusted tenancy and general
 workload egress policies retain their separate scope.
 
+## Increment A source implementation
+
+The optional root-chart `publicGateway` installs a separate `platform-public`
+Deployment, ClusterIP Service, service account, class and read-only RBAC. It is
+absent by default. It requires the existing installation identity and a separate
+TLS Secret in `platform-system`; it has no host network, host ports, NodePort,
+LoadBalancer or internet adapter. The file provider receives TLS configuration
+only. The public controller watches the public class and labelled routes in
+`platform-apps`, uses native Service routing and refuses ExternalName backends.
+The [platform chart guide](../deploy/helm/platform/README.md) records the values,
+resource requests and trust boundary.
+
+Maintenance inventories the exact owned resource chain and public certificate
+hash before accepting this gateway for a coordinated backup. Ownership, extra
+routing configuration, changed exposure or expanded permissions cause refusal.
+The existing snapshot format remains valid without a gateway; the optional
+public descriptor binds its captured resource UIDs and installation identity.
+Resume restores workloads, broker/private gateway, then the public gateway.
+The encrypted Linux recovery fixture includes public configuration and dummy
+leaf-key state in the server component. Its service control and Kubernetes
+storage encoding remain modeled; it does not establish a native restore result.
+
+`tests/e2e/public_gateway.py` installs both gateways in an owned disposable K3s
+cluster. Low-level route fixtures test the foundation only; they are not broker
+publication support. Public requests use a separate verified test CA. The case
+covers routing/class/namespace/label and ExternalName refusal, unknown/private
+Host/SNI, forged forwarding headers, real RBAC, retained private traffic/session/
+metadata PVC, backend update, gateway restart and route withdrawal. An IPv6
+client uses an owned loopback port-forward; native IPv6 internet attachment and
+outside-LAN refusal remain increment C acceptance. API public creation still
+returns `UNSUPPORTED_SPEC`; the UI remains disabled.
+
 ## Planned API and revision contract
 
 These are proposed contracts for increment B, not implemented endpoints.
@@ -242,10 +274,10 @@ provider tokens, DNS credentials and private keys never enter Helm values,
 revision JSON, ordinary API responses or public logs. Broker RBAC does not gain
 access to provider credentials or the private home CA key.
 
-M5 currently refuses unknown controllers/namespaces; adding `platform-public`,
-a connector or cert-manager without maintenance integration would break backup.
-Extend the supported inventory, exact owned identities, snapshot validation and
-quiesce/resume ordering for the selected components. Retain rejection of foreign
+Maintenance refuses unknown controllers/namespaces. Increment A extends its
+inventory, exact owned identities, snapshot validation and quiesce/resume ordering
+for the public foundation. Adding a connector or certificate controller requires
+further integration for the selected components. Retain rejection of foreign
 controllers and active unowned work. Record certificate/account/route state in
 K3s recovery data and installation-level configuration in owned host state.
 Resume dependencies and gateway configuration in an order that cannot expose an
@@ -258,8 +290,8 @@ The final physical M5 rehearsal must use a newly verified same-version backup of
 the final relevant installation. The existing v0.1.19 backup remains evidence for
 that release and is not a cross-version upgrade or restore path.
 
-This planning cycle performs no installation/reset, opens no ports and changes no
-DNS. Future native release installation must respect the current cross-version
+Planning and increment A source checks perform no native installation/reset,
+open no internet ports and change no DNS. Future native release installation must respect the current cross-version
 refusal; a fixture archive/reset requires its established explicit authorization
 and inventory. No physical media work is resumed by M6 planning.
 

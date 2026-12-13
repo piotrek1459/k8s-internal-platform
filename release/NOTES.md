@@ -149,3 +149,13 @@ directory modes while retaining privileged-file and unexpected-special-file
 refusals. The expanded recovery sandbox covers these native filesystem conditions.
 Fixed published backup and physical replacement-storage acceptance remain pending;
 the original failed observation is retained in the v0.1.18 native report.
+
+## Optional M6 public gateway foundation
+
+The root platform chart adds a disabled-by-default separate public gateway.
+It has its own class, service account, read-only RBAC, public TLS reference and
+ClusterIP Service. It has no host ports, public listener or internet adapter.
+Public application creation remains unsupported; the normal installer does not
+enable this foundation. Maintenance verifies the owned resource chain before
+including it in a coordinated snapshot. This increment does not establish public
+internet acceptance or change the unsupported cross-version upgrade policy.
