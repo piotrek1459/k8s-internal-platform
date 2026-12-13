@@ -53,12 +53,13 @@ storage increment A is accepted through v0.1.16; retained-volume increment B
 is published in v0.1.17 and passed [automated native validation](tests/experiments/2026-12-11-v0.1.17-native.md).
 Administrator B manual acceptance was reported on 2026-12-12. C source adds an
 installed root maintenance command for encrypted coordinated backup and verified
-same-version restore; published native and physical replacement-storage acceptance
-remain pending. The [source report](tests/experiments/2026-12-12-m5-c-source.md)
-records 38/0/0 E2E. Published v0.1.18 passed installation and browser checks;
-[native backup preflight refused](tests/experiments/2026-12-12-v0.1.18-native.md).
-This source corrects runtime-socket and directory-permission handling, pending
-fixed-release native recovery. See the [backup/restore guide](docs/user/backup-restore.md).
+same-version restore. Published v0.1.19 passed [native backup, interruption/reboot
+recovery and independently verified off-device copying](tests/experiments/2026-12-13-v0.1.19-native.md).
+Its [release verification](tests/experiments/2026-12-13-v0.1.19-publication.md)
+records 38 E2E cases with no failures, errors or skips. This corrects the retained
+[v0.1.18 backup refusal](tests/experiments/2026-12-12-v0.1.18-native.md).
+Physical replacement-storage restore and final manual acceptance remain pending;
+M5 remains open. See the [backup/restore guide](docs/user/backup-restore.md).
 
 ## Local startup
 

@@ -1,6 +1,6 @@
 # Implementation status and next work
 
-Updated: 2026-12-12. This document distinguishes implemented behavior, executed
+Updated: 2026-12-13. This document distinguishes implemented behavior, executed
 verification and remaining scope. Plans and passing unit tests are not evidence
 of acceptance on every deployment target.
 
@@ -31,7 +31,7 @@ embedded first-party Helm chart.
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing, capacity and metrics remain open; controlled disclosure paths passed published native v0.1.10 acceptance. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
 | Home onboarding | Installer profiles, protected expiring setup, generated local app URLs, device enrollment and independent network policies. Published v0.1.15 reserves CNI interfaces before K3s startup. | First-attempt published HTTP/HTTPS installation, normal Mac browser workflows, same-version/K3s restart and actual reboot retention passed. The administrator accepted the remaining manual checklist on 2026-12-08. The acceptance record identifies this as reported evidence; migration/upgrades remain refused. |
-| Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. Increment A adds per-app SQLite/upload storage; published v0.1.17 adds volume list/history, exclusive reuse and confirmed durable deletion. | A is published in v0.1.16; published release CI/assets, automated Pi validation and administrator-reported manual acceptance passed. B passed release E2E (36 cases, zero failures/errors/skips) and [automated Pi validation](../tests/experiments/2026-12-11-v0.1.17-native.md). Administrator B manual acceptance was reported on 2026-12-12. C is published in v0.1.18, whose native backup preflight failed. The correction passed source verification; fixed publication/native recovery and physical replacement-storage acceptance remain open in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31). |
+| Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. Increment A adds per-app SQLite/upload storage; published v0.1.17 adds volume list/history, exclusive reuse and confirmed durable deletion. | A is published in v0.1.16; published release CI/assets, automated Pi validation and administrator-reported manual acceptance passed. B passed release E2E (36 cases, zero failures/errors/skips) and [automated Pi validation](../tests/experiments/2026-12-11-v0.1.17-native.md). Administrator B manual acceptance was reported on 2026-12-12. The v0.1.18 native backup failure is corrected in published v0.1.19, which passed [native backup, interruption/reboot/resume and independently verified Mac copying](../tests/experiments/2026-12-13-v0.1.19-native.md). AC09 has native evidence; physical replacement-storage restore and final manual acceptance remain open in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31). |
 
 ## Known correctness and integration gaps
 
@@ -47,8 +47,16 @@ installed helpers. The [corrective source report](../tests/experiments/2026-12-1
 records all 38 full E2E cases passing with zero failures, errors or skips at
 `17babd80965fea084c8cdf2f7a2840c630971480`; artifact `16637985101` matched SHA-256
 `2a5fed50a50324bcd837aa9bbd8fac4b04e46e1cb1db3bc7c7aa6c32649c0278`.
-Fixed published/native backup and physical restore acceptance remain pending;
-AC09–12 and M5 stay open.
+Published [v0.1.19](../tests/experiments/2026-12-13-v0.1.19-publication.md)
+includes that correction and passed 38 release E2E cases without failures,
+errors or skips. Its [native validation](../tests/experiments/2026-12-13-v0.1.19-native.md)
+passed fresh installation, trusted browser access, encrypted backup, independently
+verified Mac copy and published payload verification. Actual SIGKILL during copying,
+reboot with both enabled startup conditions refusing, and supported resume
+retained original sessions, volumes, data and Secrets. The earlier unobserved SSH
+command exit is retained separately from the later supervised exit-zero backup.
+AC09 has native evidence. Physical restore and final acceptance remain pending;
+AC10–12 and M5 stay open. Full M7 remains partial.
 
 The [LAN-first implementation](home-network.md) adds home profiles, protected
 setup, automatic names/certificates, independent source policies and browser

@@ -1,0 +1,57 @@
+[
+  {
+    "seconds": 0.0,
+    "management": 200,
+    "application": 200
+  },
+  {
+    "seconds": 1.142,
+    "management": 200,
+    "application": 200
+  },
+  {
+    "seconds": 2.223,
+    "management": "HTTPError",
+    "application": 200
+  },
+  {
+    "seconds": 3.31,
+    "management": "HTTPError",
+    "application": 200
+  },
+  {
+    "seconds": 4.408,
+    "management": "URLError",
+    "application": "URLError"
+  },
+  {
+    "seconds": 15.424,
+    "management": "URLError",
+    "application": "URLError"
+  },
+  {
+    "seconds": 26.443,
+    "management": "URLError",
+    "application": "URLError"
+  },
+  {
+    "seconds": 37.455,
+    "management": "URLError",
+    "application": "URLError"
+  },
+  {
+    "seconds": 48.473,
+    "management": 200,
+    "application": 200
+  },
+  {
+    "seconds": 49.651,
+    "management": 200,
+    "application": 200
+  },
+  {
+    "seconds": 50.058,
+    "management": 200,
+    "application": 200
+  }
+]
