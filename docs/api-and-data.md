@@ -20,10 +20,14 @@ The requirements below include planned behavior. New application storage is
 published in v0.1.16 with automated Pi and administrator-reported manual acceptance.
 Retained-volume management is published in v0.1.17 with automated Pi validation;
 administrator B manual acceptance was reported on 2026-12-12. C implements a
-[host backup/restore command](user/backup-restore.md) in source; published native
-recovery remains pending. Backup/restore has no management API endpoint.
+[host backup/restore command](user/backup-restore.md) is published in v0.1.19,
+with native backup/off-device copying and interruption recovery verified.
+Physical restore/final acceptance are deferred. Backup/restore has no management API endpoint.
 Production public routing, automation tokens and a durable searchable log archive
 remain unavailable.
+M6 is the selected next implementation. Its proposed public capability, exposure
+and companion LAN contract is in [the M6 plan](m6-implementation-plan.md#planned-api-and-revision-contract);
+those proposed interfaces are not part of the current executable OpenAPI contract.
 The endpoint table identifies the implemented subset; executable current commands
 are in the [API walkthrough](user/api-reference.md).
 
@@ -61,7 +65,7 @@ is running or published. [Dockerfile reference](https://docs.docker.com/referenc
 | Readiness | Optional HTTP path; otherwise a documented TCP readiness fallback. |
 | Startup check | Independent optional `health.startupPath`; omitted paths use TCP startup. The current UI supplies only readiness, so startup remains TCP there. |
 | Liveness | Configurable in direct chart values; disabled in broker-generated values and not exposed through the current application API. |
-| Storage | Published A supports a new local-path volume, replicas 0/1, Recreate and retention. Published B adds retained-volume list/reuse/erasure; C source adds host backup/restore, with native acceptance pending. |
+| Storage | Accepted A/B provide local-path volumes, replicas 0/1, Recreate, retention/reuse/erasure. Published v0.1.19 verifies coordinated backup and interruption recovery; physical restore/final acceptance remain deferred. |
 
 A compatible application must listen on `0.0.0.0` inside the container, support
 the host's Linux CPU architecture, and obtain runtime settings from the configured
@@ -149,7 +153,8 @@ New-volume application persistence is published in v0.1.16 (increment A);
 automated Pi and administrator-reported manual acceptance passed.
 Retained-volume reuse/erasure is published in v0.1.17 and passed automated Pi
 validation; administrator B manual acceptance was reported on 2026-12-12. Coordinated
-backup/restore is implemented in C source with published native acceptance pending. The
+backup/off-device copying and interruption recovery passed published v0.1.19;
+physical restore and final acceptance are deferred. The
 [M5 implementation plan](m5-implementation-plan.md) and
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) define
 the SQLite/upload reference, sequential delivery and acceptance. Published A/B have the following boundaries:

@@ -323,42 +323,39 @@ reliability. Measurements must record release/source, host, pins and conditions.
 
 ## Next implementation order
 
-The original M0–M4 baseline is complete. Published v0.1.15 passed the additional
-home-profile native gates; administrator-reported manual acceptance completed
-issue #16 on 2026-12-08. PR #30 is merged. M5 increment A is published in
-v0.1.16 and passed automated Pi validation. Administrator manual acceptance
-was reported on 2026-12-09. Increment B is published in v0.1.17 and passed
-[automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
-Administrator B manual acceptance was reported on 2026-12-12. C is implemented in source;
-its publication and native recovery gates remain pending. Historical
-failures remain preserved.
+M0–M4 and additional LAN onboarding are accepted. M5 A/B and C native backup,
+independently verified off-device copying and interruption/reboot/resume have
+published evidence through v0.1.19. PR #39 is merged. Physical restoration and
+final AC10–12 acceptance remain deferred in
+[issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
+Historical failures and unexecuted acceptance gates remain recorded separately.
 
-1. Review the [M5 implementation plan](m5-implementation-plan.md), with live
-   acceptance/delivery status in
-   [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
-   SQLite plus uploaded files is the confirmed reference fixture. The
-   [M5 A browser walkthrough](../tests/manual/m5-persistence.md) is preserved and
-   accepted. The [B administrator browser walkthrough](../tests/manual/m5-volumes.md)
-   was accepted on 2026-12-12. C [source verification](../tests/experiments/2026-12-12-m5-c-source.md)
-   passed 38/0/0. Published v0.1.18 then exposed the native backup file-handling
-   gap recorded above. [PR #38](https://github.com/piotrek1459/k8s-internal-platform/pull/38)
-   passed corrective source verification. Complete its review, then administrator
-   merge/manual release and published-asset recovery validation using the
-   [backup/restore guide](user/backup-restore.md). M5 is not complete.
-2. Proceed one increment at a time: A, persistent deployment; B, retained-volume
-   reuse/deletion; C, coordinated off-device backup and replacement-storage
-   restore. Each implementation PR is followed by administrator merge/manual
-   release and published-asset Pi validation before the next increment.
-3. Keep the baseline demo/project summary as a separate planned deliverable.
-   Preparing M5 does not claim that demo is complete. An isolated native test
-   target, off-device backup and replacement storage are validation inputs. Spare
-   replacement storage was confirmed available on 2026-12-12; its exact medium
-   and contents still require inventory before any destructive preparation;
-   unsupported cross-version installation remains refused.
-4. Supported platform upgrade/recovery in M7 can build on that backup foundation;
-   M6 public exposure follows when app/network requirements are selected. Full M7
-   also retains native AMD64, machine tokens and the private-path CI example.
-   M8 adds extended observability/evaluation. These extensions remain separate;
-   their order can be revised after the next concrete app goal is agreed.
+1. Implement **M6 public hosting** using the
+   [implementation plan](m6-implementation-plan.md) and
+   [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40).
+   Begin with A, the optional separate public gateway and actual local isolation
+   tests; then B, guarded application publication with retained home LAN access;
+   then C, one selected internet adapter and real outside-LAN HTTPS/isolation
+   acceptance. No domain/provider has been selected; their prerequisites do not
+   block the provider-independent local foundation.
+2. Retain one implementation PR, administrator merge/manual release and published
+   validation per increment. Planning documentation requires no release. Source
+   or local TLS checks do not substitute for external public-access acceptance.
+   No public ports, DNS records, provider accounts or credentials are configured
+   by the planning PR. The read-only Pi assessment observed private IPv4 and global
+   IPv6; router inbound reachability and CGNAT remain undetermined.
+3. Complete remaining **M7** distribution work: native AMD64 installation,
+   supported upgrade/recovery, scoped machine tokens and a private-path CI
+   deployment example. Existing release/installer work remains accepted for its
+   recorded scope; cross-version upgrades remain refused until implemented.
+4. Implement **M8** bounded observability and evaluate the completed extensions.
+   The baseline demo/project summary remains a separately planned deliverable.
+5. Perform **final project validation**, including the deferred M5 physical
+   source-unavailable restore, remaining recovery evidence, browser walkthroughs
+   and administrator acceptance. A new same-version backup of the relevant final
+   installation is required; the earlier v0.1.19 archive is not a cross-version
+   recovery path.
 
-The [milestone checklists](milestones.md) retain the complete project plan.
+The [milestone checklists](milestones.md) retain the complete project plan. The
+M6 mode decision requires connectivity evidence and administrator choice before
+internet activation; M6-AC01–12 remain unaccepted during planning.

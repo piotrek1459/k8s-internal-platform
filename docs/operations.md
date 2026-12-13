@@ -25,11 +25,12 @@ passed [published v0.1.12 Pi acceptance](../tests/experiments/2026-11-27-v0.1.12
 The additional LAN/manual acceptance completed through v0.1.15 and the
 [administrator record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
 Backup/restore, upgrades and metrics retain separate acceptance requirements.
-The C source implementation provides the root `platform-maintenance` command
+Published v0.1.19 provides the root `platform-maintenance` command
 for coordinated backup, verification, same-version restore and interruption
 recovery. The [operator guide](user/backup-restore.md) defines the supported layout,
 maintenance outage, recipient encryption and startup journal. The [M5 plan](m5-implementation-plan.md)
-retains the native acceptance gates. Broker permissions and the cross-version
+records accepted native backup/off-device-copy and interruption/reboot/resume
+evidence; physical restore and final acceptance are deferred. Broker permissions and the cross-version
 installation refusal are unchanged.
 Local startup or a healthy update does not establish backup/restore acceptance.
 
@@ -142,8 +143,9 @@ replacement. Application-volume support in M5 is independent of this requirement
 ## Upgrade and uninstall
 
 The current local launcher can rebuild and upgrade the platform while retaining
-its volume. C implements same-version backup/restore in source; published native
-recovery acceptance remains pending. Cross-version platform upgrades are separate
+its volume. Published v0.1.19 verifies same-version backup and interruption
+recovery; physical restoration remains deferred to final project validation.
+Cross-version platform upgrades are separate
 from application updates and same-version recovery. A target
 host-side upgrade
 command first backs up platform state, validates supported version transitions,

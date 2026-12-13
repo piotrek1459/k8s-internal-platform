@@ -1,0 +1,27 @@
+{
+  "recordedDate": "2026-12-13",
+  "version": "0.1.19",
+  "installationID": "0fd92774b80d",
+  "profile": "home-https",
+  "sourceRoot": "/dev/mmcblk0p2",
+  "services": {
+    "k3s": "active",
+    "platform-network": "active"
+  },
+  "maintenancePhase": "complete",
+  "privateIPv4Present": true,
+  "globallyRoutableIPv6Observed": true,
+  "IPv4DefaultRoutePresent": true,
+  "IPv6DefaultRoutePresent": true,
+  "routerWANAddress": "not inspected",
+  "inboundPortForwarding": "not verified",
+  "CGNAT": "not determined",
+  "publicDNSAndCertificate": "not configured",
+  "publicModeSelection": "pending host connectivity evidence and administrator decision",
+  "hostMutationsPerformed": false,
+  "scope": "Read-only host/network inventory; no internet ingress/CGNAT test or public mode selection",
+  "domainAvailable": false,
+  "CloudflareAccountAvailable": false,
+  "providerAcceptance": "not confirmed",
+  "physicalStorageTest": "deferred; no media work performed"
+}

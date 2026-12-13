@@ -27,7 +27,7 @@ and user-experience work with separate source/release/native acceptance below.
 
 ## Implementation readiness and entry criteria
 
-Updated: 2026-12-08. The audit includes the published v0.1.12 baseline and
+Updated: 2026-12-13. The audit includes the published v0.1.12 baseline and
 [home-onboarding source evidence](../tests/experiments/2026-12-06-home-onboarding-source.md), merged PR #24 and
 [published v0.1.11 native acceptance](../tests/experiments/2026-11-27-v0.1.11-native.md),
 published `v0.1.10`, its [recovery/native report](../tests/experiments/2026-11-25-v0.1.10-native.md),
@@ -49,8 +49,8 @@ Older dated reports remain evidence only for their recorded source and scope.
 | M3 | Released setup/auth/forms/history/Secret and credential management/logs/events; source queued/running refresh, native v0.1.7 Secret cleanup/retry and v0.1.8 LAN HTTPS/browser/URL acceptance. | Complete for the original core scope. Additional browser onboarding/automatic URLs are accepted through v0.1.15 and the 2026-12-08 administrator report. |
 | M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | Complete for the original core scope through v0.1.12; additional onboarding/native acceptance and administrator-reported manual review are complete below. |
 | Additional LAN UX | Published v0.1.15 first fresh profiles, native browser/retention evidence and 2026-12-08 administrator-reported manual acceptance. | Complete for the recorded reference scope; issue #16 accepted. |
-| M5 | Platform metadata persistence already belongs to the completed core; SQLite/upload reference and implementation plan are specified. | Increment A passed published v0.1.16 automated Pi validation and administrator-reported manual acceptance on 2026-12-09. B is published in v0.1.17 and passed [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md); B administrator manual acceptance was reported on 2026-12-12; C implementation remains open. [Issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31) tracks 12 acceptance criteria across persistent deployment, retained volumes and verified backup/restore. |
-| M6 | Private LAN routes and source policies are implemented. | Planned: a selected public access mode, public TLS and external isolation checks. |
+| M5 | Accepted A/B persistent deployment and retained-volume lifecycle; published v0.1.19 native backup/off-device copy and interruption/reboot/resume evidence. | AC01–09 accepted in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31); physical restore and final AC10–12 acceptance deferred to final project validation. |
+| M6 | Active [implementation plan](m6-implementation-plan.md) and read-only Pi assessment; existing private routes remain implemented. | [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40): optional public gateway, guarded app publication, one selected internet mode, public TLS and external isolation. No M6 acceptance criterion is yet complete. |
 | M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance. | Partial: native AMD64, supported upgrade/recovery, machine tokens and private-path CI example remain. |
 | M8 | The core M4 resource/system evaluation is complete. | Planned: the full observability profile and evaluation of the extensions. |
 
@@ -285,6 +285,13 @@ after application deletion, explicit volume reuse, and successful restoration.
 
 ## M6 — Public application (extension)
 
+Selected next milestone on 2026-12-13. The [implementation plan](m6-implementation-plan.md)
+and [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
+track increments A/B/C and M6-AC01–12. No domain or Cloudflare account is currently
+available; provider choice and inbound connectivity remain unconfirmed. Local
+routing/isolation work proceeds before the selected internet adapter. The
+reference host has global IPv6, so isolation cannot rely on private IPv4/NAT.
+
 **Objective:** configuration of one public ingress mode, domain and TLS, and
 publication of the separate application over HTTPS.
 
@@ -371,10 +378,16 @@ compatibility passed in v0.1.3.
    [the implementation plan](m5-implementation-plan.md). SQLite/upload persistence,
    retained volumes and verified recovery proceed through separate serial gates.
    Increment A is accepted through published v0.1.16; B passed published v0.1.17
-   automated native validation and administrator-reported manual acceptance. C source
-   implements coordinated backup/restore; publication/native acceptance is pending.
-   The baseline demo/summary remains
-   separately planned; full M7 remains partial and M6 depends on app/network needs.
+   automated native validation and administrator-reported manual acceptance.
+   Published v0.1.19 accepts C backup/off-device copying and interruption recovery;
+   physical restoration/final acceptance are deferred in issue #31.
+5. M6 is the selected next implementation, tracked in [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40).
+   Follow the [M6 plan](m6-implementation-plan.md): local public gateway foundation,
+   guarded publication preserving LAN access, then one measured/approved internet
+   mode and external acceptance. No public networking is enabled by planning.
+6. Complete remaining M7 work and M8 observability/evaluation, then perform final
+   project validation including the deferred M5 physical restore. The baseline
+   demo/summary remains separately planned.
 
 The demo, charts, API, queue, UI and release tooling already exist. This order
 does not require recreating that foundation. M5–M8 remain separate extensions;

@@ -133,11 +133,11 @@ flowchart TB
         end
 
         subgraph System["Namespace: kube-system"]
-            SystemComponents["Traefik: restricted private / public entrypoints<br/>CoreDNS, local-path provisioner, other K3s add-ons"]
+            SystemComponents["CoreDNS, local-path provisioner, metrics-server<br/>Other selected K3s add-ons"]
         end
 
         subgraph PlatformNS["Namespace: platform-system"]
-            PlatformComponents["Private Service + platform Deployment: 1 pod<br/>Go UI/API, worker, observer, Helm SDK<br/>Platform PVC: SQLite configuration and history"]
+            PlatformComponents["Private Service + platform Deployment: 1 pod<br/>Go UI/API, worker, observer, Helm SDK<br/>Private gateway; planned independent public gateway/connector<br/>Platform PVC: SQLite configuration and history"]
         end
 
         subgraph AppsNS["Namespace: platform-apps"]
@@ -165,8 +165,8 @@ data initially shares the host's physical storage even though the claims are sep
 | Location | What belongs there | Managed by |
 | --- | --- | --- |
 | Host, outside workload namespaces | Linux services, K3s control plane/datastore, kubelet, container runtime, host configuration. | Administrator through installer and maintenance tooling. |
-| `kube-system` | K3s-packaged ingress, cluster DNS, storage provisioner, and other system add-ons. | K3s and installer-controlled configuration. |
-| `platform-system` | Platform Deployment/Service, service account, metadata PVC, platform settings; optional tunnel connector when selected. | Platform installation/upgrade chart. |
+| `kube-system` | Cluster DNS, local-path provisioner, metrics-server and selected system add-ons. Packaged Traefik/ServiceLB are disabled by the published installer. | K3s and installer-controlled configuration. |
+| `platform-system` | Platform Deployment/Service, metadata PVC, scoped accounts/settings, existing private gateway; planned independent public gateway and selected optional tunnel connector. | Platform installation/upgrade chart. |
 | `platform-apps` | One Helm release per managed app: Deployment, Service, configuration references, permitted route; separately owned Secrets and retained PVCs. | Go broker through Helm and its Kubernetes client. |
 | `observability` | Optional monitoring/logging stack and its data volumes. | Installer-selected observability chart/profile. |
 | `cert-manager` | Optional certificate controller workloads for direct HTTPS. Application Certificate objects and TLS Secrets remain with the relevant application/route. | Installer-selected certificate component. |
@@ -198,10 +198,12 @@ flowchart TB
     Internet["Public app visitor"]
 
     subgraph Cluster["Same K3s cluster"]
-        subgraph Edge["Traefik — explicitly selected, restricted entrypoints"]
+        subgraph Edge["Ingress layer — separate private and planned public controllers"]
+          subgraph PrivateGateway["Existing private gateway"]
             Management["Private management access"]
             PrivateApps["Private app access"]
-            PublicApps["Public app access — enabled later"]
+          end
+            PublicApps["Independent public gateway — planned M6"]
         end
         Platform["platform-system<br/>Service → Go UI/API"]
         KAPI["Kubernetes API"]
@@ -222,7 +224,10 @@ flowchart TB
 The Linux installer implements the private paths when explicit LAN configuration
 is supplied. Published v0.1.12 routes the dedicated private controller through
 Service ClusterIPs, so Kubernetes endpoint selection handles Pod replacement.
-The public path remains M6 scope. The local launcher defaults to loopback
+The public path remains M6 scope. The [M6 plan](m6-implementation-plan.md) selects
+a separate controller/configuration boundary and retains home LAN companion
+routes when an app becomes public. It does not expose the private gateway as a
+tunnel origin. The local launcher defaults to loopback
 management and Internal application forwarding. Published/source acceptance
 boundaries are recorded in the [LAN guide](private-lan.md#rollout-routing).
 
@@ -289,8 +294,9 @@ upgrade/recovery remain pending.
 ## Meaning of a managed platform on administrator-owned hardware
 
 The table defines target product responsibilities. The current development
-launcher implements local build/install/access; the Linux installer adds dedicated Linux host setup. Native Pi core installation and reboot have been verified. Native AMD64,
-backup/restore and public networking remain pending.
+launcher implements local build/install/access; the Linux installer adds dedicated Linux host setup. Native Pi core installation and reboot have been verified.
+Published v0.1.19 also verifies coordinated backup and interruption recovery;
+physical restore is deferred. Native AMD64 and public networking remain pending.
 
 | Responsibility | Target product responsibility | Administrator responsibility |
 | --- | --- | --- |
@@ -348,15 +354,17 @@ The browser communicates only with this service, never directly with Kubernetes.
 | SQLite | Persist platform users, specifications, operations, settings, and audit records. | Platform PVC; one writer process. |
 | Helm adapter | Install and change a versioned first-party application chart. | Go Helm SDK, called by the worker. |
 | Application chart | Produce standard workload, service, health, resource, and route manifests. | Versioned source shipped with the platform. |
-| Traefik | Route HTTP traffic to the correct application. | K3s-provided ingress controller. |
+| Traefik | Route HTTP traffic to the correct application. | Chart-owned private controller; an independent optional public controller is planned in M6. |
 | Certificate component | Issue and renew certificates for the selected direct HTTPS mode. | cert-manager when that mode is implemented. |
 | Local storage provisioner | Supply node-local persistent volumes. | K3s storage component. |
 | Registry | Public/private image inspection with registry-scoped Kubernetes credentials and pull Secrets. Release bundles use direct OCI import; registry publishing of platform images is optional. | Local Docker registry in development; reachable registry for external application images. |
 | Observability profile | Historical metrics/logs, dashboards, and selected alerts. | Optional services sized to the host. |
 
-K3s supplies Traefik and ServiceLB; its default ingress setup uses host ports
-80/443. The bundled controller shall be configured through supported K3s
-mechanisms; the initial design does not require a second ingress controller.
+The published installer disables K3s-packaged Traefik and ServiceLB. The private
+controller is owned by the platform chart. M6 plans a separate public controller
+and explicitly selected transport attachment; the packaged default 80/443 setup
+is not assumed. This separates public route/provider configuration from private
+management and local certificate ownership.
 [K3s networking services](https://docs.k3s.io/networking/networking-services)
 
 The implemented UI uses Svelte 5, SvelteKit static SPA output, TypeScript and

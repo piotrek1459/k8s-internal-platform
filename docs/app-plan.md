@@ -30,7 +30,8 @@ This file is the **index**. The detailed plan is split across focused documents:
 
 | Document | Covers |
 | --- | --- |
-| [m5-implementation-plan.md](m5-implementation-plan.md) | Accepted A/B application volumes and retained-data lifecycle; C source backup/restore and pending published native recovery, tracked in issue #31. |
+| [m5-implementation-plan.md](m5-implementation-plan.md) | Accepted A/B storage and C native backup evidence; physical restore and final acceptance deferred, tracked in issue #31. |
+| [m6-implementation-plan.md](m6-implementation-plan.md) | Active public-hosting plan, separate gateway, retained LAN access, mode prerequisites and serial acceptance in issue #40. |
 | [lan-onboarding-plan.md](lan-onboarding-plan.md) | Installer-managed home HTTP/HTTPS contracts, accepted evidence and future public boundary. |
 | [home-network.md](home-network.md) | Implemented profile/agent/PKI ownership, addressing, policies, failure behavior and API boundaries. |
 | [status.md](status.md) | Current implementation, known limitations, verification boundaries and immediate next work. |
@@ -95,9 +96,13 @@ background jobs and traffic requirements remain separate decisions. The
 [M5 implementation plan](m5-implementation-plan.md) defines storage/backup and
 three sequential implementation/release/validation increments; live status is in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
-Increment A implements persistent deployment in source; published native acceptance
-is pending. Retained-volume reuse/erasure and backup/restore remain subsequent
-increments. The baseline demo/summary remains a
+M5 A/B are accepted; published v0.1.19 verifies C backup/off-device copying and
+interruption recovery. Physical restore and final acceptance remain deferred to
+final project validation. M6 public hosting is the selected next implementation;
+its [plan](m6-implementation-plan.md) and
+[issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40) separate
+local gateway work from the still-unselected internet adapter.
+The baseline demo/summary remains a
 separate planned deliverable. Application data is separate from platform metadata.
 
 ## Scope at a glance
