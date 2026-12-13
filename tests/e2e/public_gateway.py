@@ -203,7 +203,7 @@ def verify_public_gateway(case):
             while time.monotonic()<deadline:
                 endpoints=json.loads(e.kubectl('-n','platform-system','get','endpointslices',
                     '-l','kubernetes.io/service-name=platform-public','-o','json').stdout)['items']
-                if not any(point.get('conditions',{}).get('ready') for item in endpoints for point in item.get('endpoints',[])):break
+                if not any(point.get('conditions',{}).get('ready') for item in endpoints for point in (item.get('endpoints') or [])):break
                 time.sleep(.5)
             else:raise AssertionError('Missing public TLS retained a ready public backend')
             pending=json.loads(e.kubectl('-n','platform-system','get','pods',

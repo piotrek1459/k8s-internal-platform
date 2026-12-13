@@ -75,11 +75,15 @@ browser trust setup. [cert-manager private certificate guidance](https://cert-ma
 
 ### Public mode decision
 
-M6 planning is active in [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
+M6 work is tracked in [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
 and the [implementation plan](m6-implementation-plan.md). The reference Pi has
 private IPv4 and global IPv6 addresses; inbound connectivity/CGNAT remain
 unverified. No domain or Cloudflare account is currently available, and no public
-mode has been selected. Local gateway/isolation work may proceed first.
+mode has been selected. Increment A adds a disabled-by-default ClusterIP public
+gateway with separate TLS, routing class and service account; its local isolation
+checks do not establish internet reachability. Standard provider access includes
+app-namespace Secrets, but excludes management/private/provider Secrets in
+`platform-system`. Public application publication remains a later increment.
 
 The public access mode is selected after successful validation of the LAN
 workflow. Selection depends on the deployment environment:
