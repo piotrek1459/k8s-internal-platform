@@ -129,7 +129,7 @@
     "serviceBoundary": "modeled; native acceptance required",
     "backupDestination": "separate sandbox directory; physical off-device validation pending"
   },
-  "nativeValidation": "pending administrator archive/reset approval; current Pi remains on 0.1.19",
+  "nativeValidation": "Scoped reference-Pi A validation passed; see 2026-12-14-v0.2.1-native.md. No native restore/internet acceptance.",
   "physicalM5Restore": "deferred; not run",
   "internetAcceptance": false
 }

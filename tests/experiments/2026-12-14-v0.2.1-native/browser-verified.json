@@ -1,0 +1,9 @@
+{
+  "normalBrowserTLSVerified": true,
+  "ignoreHTTPSErrors": false,
+  "resolverOverride": false,
+  "managementLoginPassed": true,
+  "bothAppsVisible": true,
+  "privateAppRecordVisible": true,
+  "secureHTTPOnlyCookies": true
+}

@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "ownedRouteWithdrawnAndHTTP404Verified": true,
+  "privateTrafficAndDataRetained": true,
+  "fixturesDeletedByPinnedUID": true,
+  "optionalGatewayDisabledAgain": true,
+  "gatewayClassServiceAccountRolesAndBindingsRemoved": true,
+  "separatePublicLeafSecretRemovedByUID": true,
+  "privateSessionCARetained": true,
+  "metadataAndApplicationVolumesRetained": true,
+  "ordinaryMaintenanceInventoryAccepted": true,
+  "twoDemoApplicationsRetained": true
+}

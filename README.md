@@ -67,8 +67,10 @@ M6 public hosting is the current implementation milestone. The
 [implementation plan](docs/m6-implementation-plan.md) and
 [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
 define an optional separate public gateway, guarded publication retaining home
-LAN access, then one selected internet adapter and external acceptance. Increment A adds an optional internal public gateway and isolation tests; it is
-disabled by default. Public application creation and internet attachment remain
+LAN access, then one selected internet adapter and external acceptance. Increment A
+passed [v0.2.1 publication and native Pi validation](tests/experiments/2026-12-14-v0.2.1-native.md),
+including isolation and coordinated backup/reboot checks. Its optional gateway
+is disabled by default. Public application creation and internet attachment remain
 unavailable until the subsequent increments.
 
 ## Local startup
@@ -141,13 +143,16 @@ for controlled failure experiments.
 - [Persistent applications](docs/user/persistent-applications.md): bundled
   SQLite/upload images, deployment and data-retention limits in published M5 A.
 - [Retained volumes](docs/user/volumes.md): list/history, exclusive reuse and
-  confirmed deletion in published v0.1.17; administrator B manual acceptance remains open.
+  confirmed deletion in published v0.1.17; administrator B manual acceptance was reported on 2026-12-12.
 - [Contributor guide](docs/contributor/README.md): build targets, checks, local
   configuration and script responsibilities.
 - [Script inventory](scripts/README.md): local operations, thesis building and test/release entry points.
 
 The [backup/restore guide](docs/user/backup-restore.md) describes the M5 C host
-maintenance command in source; published native acceptance remains pending.
+published maintenance command. Native backup/off-device copying and interruption
+recovery passed in v0.1.19; [v0.2.1](tests/experiments/2026-12-14-v0.2.1-native.md)
+also passed enabled-gateway backup/resume and reboot. Physical restoration and
+final M5 manual acceptance remain deferred.
 
 ## Verification
 

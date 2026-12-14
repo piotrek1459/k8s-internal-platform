@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "actualChangedKernelBootID": true,
+  "microSDSourceUnchanged": true,
+  "servicesRecovered": true,
+  "maintenancePhase": "complete",
+  "sessionRetainedWithoutLogin": true,
+  "privateSQLiteUploadStateRetained": true,
+  "privateCARetained": true,
+  "publicV2TrafficRecovered": true,
+  "allGatewayResourceUIDsAndTLSHashRetained": true,
+  "claimAndPVUIDsRetained": true,
+  "observedRecoverySeconds": 94.301,
+  "SSHProbeExceptions": 3,
+  "physicalStorageSwitchPerformed": false
+}

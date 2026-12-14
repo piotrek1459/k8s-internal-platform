@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-14",
+  "version": "0.2.1",
+  "sourceCommit": "63f0652a1841fad13f39c22a6491d6536362892d",
+  "reference": "Raspberry Pi 5, 8 GB RAM, 32 GB microSD; 64-bit Raspberry Pi OS; original microSD retained",
+  "scope": "M6 A published ARM64 foundation; B/C and complete M6 acceptance remain pending",
+  "publicationReport": "2026-12-14-v0.2.1-publication.md",
+  "administratorArchiveResetApproved": true,
+  "priorV019Archive": {
+    "ciphertextSHA256": "7c203c9b8bf334838f58be7ddd6038b17a50ce74f9db9fa1e51e5f646bc9d116",
+    "ciphertextBytes": 19788696,
+    "offDeviceEncryptedCopyVerified": true,
+    "actualDecryptionVerified": true,
+    "payloadHashesPathsAndDatabasesVerified": true,
+    "threeVolumesCaptured": true,
+    "restorationTested": false
+  },
+  "reset": {
+    "onlyOwnedInstallationReset": true,
+    "oldVersion": "0.1.19",
+    "offDeviceArchiveVerified": true,
+    "archiveRestorationTested": false,
+    "OSPreserved": true,
+    "sharedAvahiPreserved": true,
+    "ownedCNIConfigurationRemoved": true,
+    "physicalUSBWorkPerformed": false
+  },
+  "installation": {
+    "exit": 0,
+    "commandSeconds": 130.754,
+    "firstFreshAttempt": true,
+    "publishedInstallerUnmodified": true,
+    "freshPreflightCreatedPrerequisites": false,
+    "OSPackagesPreviouslyPresent": true,
+    "noCleanOSOrColdNetworkBenchmarkClaimed": true,
+    "publishedHelperOutputsMatch": true,
+    "installedHelperSHA256": {
+      "home": "f94f13f3bdc7ef17f26a9182f414f74cb5a084eac6d9f7c07217d5224b600e30",
+      "maintenance": "aa641ec7270a8a7f62c71c9551ca6101e7967aac73a3e0136c50107ffa08def8",
+      "recovery": "0619e52d0da4cebd4cdcbab9043d8992f1d357233573e2e27faa8c14a2182aed"
+    },
+    "homeHelperEncodingNote": "Published home_source uses Bash command substitution and removes terminal newlines; installed bytes match that published helper output."
+  },
+  "macTrust": {
+    "approved": true,
+    "CA": "Platform 0205a17edcf1 CA",
+    "fingerprint": "34:9F:55:AD:24:FA:55:92:2F:B6:E7:72:7F:85:08:15:7D:B4:9B:F5:D4:D3:36:66:5F:AF:CF:AF:05:F6:BC:2E",
+    "SSLOnly": true,
+    "loginKeychain": true,
+    "commandExit": 0
+  },
+  "checks": {
+    "default-reinstall-verified": {
+      "exit": 0,
+      "elapsedSeconds": 17.154,
+      "sessionRetained": true,
+      "privateDataRetained": true,
+      "privateCARetained": true,
+      "publicGatewayRemainedDisabled": true
+    },
+    "isolation": {
+      "passed": true,
+      "wrongCARefused": true,
+      "privateAndUnknownSNIRefused": true,
+      "forgedHostAndForwardingHeadersRefused": true,
+      "managementAndDashboardPathsAbsent": true,
+      "classNamespaceLabelExternalNameIsolation": true,
+      "privateDatasetRetained": true,
+      "publicInternetAcceptance": false
+    },
+    "gateway-checks": {
+      "passed": true,
+      "realRBACChecked": true,
+      "appNamespaceSecretReadScopeConfirmed": true,
+      "managementSecretReadRefused": true,
+      "installedInventoryAcceptedOwnedGateway": true,
+      "backendImageUpdated": true,
+      "gatewayRestartRecovered": true,
+      "missingTLSNoReadyBackends": true,
+      "changedTLSMountRefusedByMaintenance": true,
+      "TLSRecoveryPassed": true,
+      "privateDatasetRetained": true,
+      "publicAPIStillUnsupported": true,
+      "noHostNetworkOrHostPorts": true,
+      "publicInternetAcceptance": false
+    },
+    "backup-verified": {
+      "passed": true,
+      "commandExit": 0,
+      "commandSeconds": 58.036,
+      "gatewayCapturedAndResumed": true,
+      "allTenGatewayResourceUIDsRetained": true,
+      "publicTLSCertificateHashRetained": true,
+      "privateSessionAndDataRetained": true,
+      "claimsAndPVsRetained": true,
+      "offDeviceEncryptedCopyVerified": true,
+      "actualDecryptionAndPayloadVerificationPassed": true,
+      "publicDescriptorCaptured": true,
+      "exactPublicTLSSecretAndConfigMapKineRowsCaptured": true,
+      "publicTLSSecretEncryptedAtRest": true,
+      "K3sEncryptionConfigCaptured": true,
+      "ciphertextSHA256": "66c7e005a246ad4e047ba8621dfc0d977fee8782723c7d9406a4ac7f0b640c01",
+      "ciphertextBytes": 12014648,
+      "maintenancePhase": "complete",
+      "physicalRestorePerformed": false,
+      "nativeRestorePerformed": false
+    },
+    "reboot-verified": {
+      "passed": true,
+      "actualChangedKernelBootID": true,
+      "microSDSourceUnchanged": true,
+      "servicesRecovered": true,
+      "maintenancePhase": "complete",
+      "sessionRetainedWithoutLogin": true,
+      "privateSQLiteUploadStateRetained": true,
+      "privateCARetained": true,
+      "publicV2TrafficRecovered": true,
+      "allGatewayResourceUIDsAndTLSHashRetained": true,
+      "claimAndPVUIDsRetained": true,
+      "observedRecoverySeconds": 94.301,
+      "SSHProbeExceptions": 3,
+      "physicalStorageSwitchPerformed": false
+    },
+    "cleanup-verified": {
+      "passed": true,
+      "ownedRouteWithdrawnAndHTTP404Verified": true,
+      "privateTrafficAndDataRetained": true,
+      "fixturesDeletedByPinnedUID": true,
+      "optionalGatewayDisabledAgain": true,
+      "gatewayClassServiceAccountRolesAndBindingsRemoved": true,
+      "separatePublicLeafSecretRemovedByUID": true,
+      "privateSessionCARetained": true,
+      "metadataAndApplicationVolumesRetained": true,
+      "ordinaryMaintenanceInventoryAccepted": true,
+      "twoDemoApplicationsRetained": true
+    },
+    "browser-verified": {
+      "normalBrowserTLSVerified": true,
+      "ignoreHTTPSErrors": false,
+      "resolverOverride": false,
+      "managementLoginPassed": true,
+      "bothAppsVisible": true,
+      "privateAppRecordVisible": true,
+      "secureHTTPOnlyCookies": true
+    },
+    "browser-retained": {
+      "passed": true,
+      "normalBrowserTLSVerified": true,
+      "priorBrowserSessionRetainedWithoutLogin": true,
+      "privateAppRecordVisible": true,
+      "twoAppsVisible": true,
+      "gatewayReturnedToDefaultDisabled": true,
+      "ignoreHTTPSErrors": false,
+      "resolverOverride": false
+    }
+  },
+  "fixtureDataset": {
+    "privateSQLiteRecords": 1,
+    "privateUploadSHA256": "b90b85a5c9b0b161e6928ac761eedb950e227ed440c2dcbf0c7f8b5ebff1e978",
+    "privateStorage": "64Mi requested at /data",
+    "publicBackend": "Internal HTTP demo updated from v1 to v2; temporary lab Ingress only",
+    "publicCreationAPIRemainsUnsupported": true
+  },
+  "finalState": {
+    "profile": "home-https",
+    "url": "https://platform-kip-0205a17edcf1.local:8443",
+    "version": "0.2.1",
+    "activeServices": {
+      "k3s": "active",
+      "platform-network": "active",
+      "avahi-daemon": "active"
+    },
+    "publicGatewayDisabled": true,
+    "nativeTestIngressesAndExternalNameServiceRemoved": true,
+    "publicLeafSecretRemoved": true,
+    "privateCARetainedThroughGatewayChanges": true,
+    "privateDataAndTwoAppsRetained": true,
+    "ordinaryMaintenanceInventoryAccepted": true,
+    "physicalUSBWorkPerformed": false
+  },
+  "observations": [
+    {
+      "type": "local-harness",
+      "description": "The local harness was corrected for published home helper newline handling, Python module-name shadowing, kubectl streamed JSON/API-added Service defaults, browser-specific session expiration, and a positive route convergence barrier. No published installer/runtime file was patched or first-install retry used."
+    },
+    {
+      "type": "Mac-mDNS-precheck",
+      "description": "One Mac name lookup failed before backup submission. Pi services remained active, both names subsequently resolved through ordinary AF_UNSPEC and AF_INET system lookup, and bounded readiness prechecks passed. The backup was submitted once. Root cause of the transient lookup is unconfirmed."
+    }
+  ],
+  "limits": {
+    "sourceIPv6": "Source/release E2E uses an actual ::1 client over an owned port-forward. Native foundation traffic used IPv4 ClusterIP; native internet IPv6/firewall acceptance is not established.",
+    "publicDNSDomainRouterTunnel": "Not configured; no external internet acceptance.",
+    "backup": "Exact encrypted public Secret/ConfigMap Kine rows and encryption config captured; native restoration has not been performed.",
+    "physicalM5Restore": "Deferred to final project validation in issue 31; not run.",
+    "measurements": "Command durations and sampled reboot recovery are single reference-host observations, not availability SLAs or clean-OS benchmarks.",
+    "appPublication": "B remains unimplemented; lab routes are pinned operator-owned test fixtures."
+  },
+  "artifacts": {
+    "default-reinstall-verified.json": {
+      "SHA256": "75d8bb5c24302396a398a489c30b4d4e859d0654476aca8c321e17f59f053823",
+      "bytes": 172
+    },
+    "cleanup-verified.json": {
+      "SHA256": "e290dfaff89f0b5018e6057119c7d7240bd462519963144a81633182fa8ee611",
+      "bytes": 470
+    },
+    "gateway-checks.json": {
+      "SHA256": "9ccf138be5a6e74ea8c7aeb9913ba016aaecda071a5b095e3d708a60481c59fa",
+      "bytes": 508
+    },
+    "reboot-verified.json": {
+      "SHA256": "20b29249b5127089f0d62b1c5428cf506312745b585dd2f3510e8817e45b8e95",
+      "bytes": 496
+    },
+    "normal-browser.png": {
+      "SHA256": "e18d05a89fc8480471240ccdacbc5ce30b25bad4f583b5dfc62c1d964dac6315",
+      "bytes": 32719
+    },
+    "browser-verified.json": {
+      "SHA256": "387f94d27f54b14f5a448b8653f73df19261c83952ad04450525e9bfda4d7d05",
+      "bytes": 226
+    },
+    "isolation.json": {
+      "SHA256": "baef18366f81e024bd5ecff39bde5cb5f429f66a80ac40e98eb645a259f70e8b",
+      "bytes": 303
+    },
+    "backup-verified.json": {
+      "SHA256": "449cb776f5141c76a84b1baf70741eef0fd6a7c3dee5a9492b23dbb164729803",
+      "bytes": 770
+    },
+    "browser-retained.json": {
+      "SHA256": "fc6ade7909476f7f1edaa4ba626c4bfc6cdaccf3ce134596ddb070bcd8f7e08b",
+      "bytes": 272
+    }
+  },
+  "dataHandling": "Only sanitized check summaries and a masked ordinary-browser screenshot retained. Credentials, cookies, setup code, key material, raw backup and private host inventory remain outside public evidence."
+}

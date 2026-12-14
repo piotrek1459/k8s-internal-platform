@@ -1,7 +1,7 @@
 # M6 — Public application hosting
 
-Updated: 2026-12-13. Status: increment A source and v0.2.1 publication verified; native A
-installation and complete M6 acceptance remain pending. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
+Updated: 2026-12-14. Status: increment A source, v0.2.1 publication and reference-Pi
+validation complete; B/C and complete M6 acceptance remain pending. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
 owns delivery and M6-AC01–12 evidence; this document owns the design and sequence.
 
 M0–M4 and additional LAN onboarding are accepted. M5 is implemented through
@@ -30,7 +30,7 @@ management console are outside this milestone.
 
 | Item | Observed state / required decision |
 | --- | --- |
-| Reference installation | Pi 5, 8 GB RAM, 32 GB microSD; published v0.1.19, `home-https`. |
+| Reference installation | Pi 5, 8 GB RAM, 32 GB microSD; published v0.2.1, `home-https`; scoped A native validation passed. |
 | Read-only host assessment | K3s and network agent active; completed maintenance journal; source still on microSD. Private IPv4 and global IPv6 addresses and both default routes observed on 2026-12-13. |
 | Domain | No owned domain was reported. A controlled zone and public hostname are required before final publication. |
 | Provider account | No Cloudflare account was reported. Acceptance of that dependency is unconfirmed; its absence is not a provider rejection. |
@@ -179,8 +179,12 @@ workload egress policies retain their separate scope.
 [39 source E2E cases](../tests/experiments/2026-12-13-m6-a-source.md), zero failures,
 errors or skips, and all five fast checks. PRs #41/#42 are merged. Published
 [v0.2.1 assets and 39-case release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md)
-pass verification. The Pi remains on v0.1.19; native A validation awaits approved
-archive/reset because cross-version upgrades are unsupported.
+pass verification. [Native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md)
+passed the approved archive/reset, fresh installation, retention, normal browser,
+isolation, enabled-gateway backup and actual reboot. The Pi remains on v0.2.1
+with the optional gateway disabled again. Cross-version upgrades are unsupported.
+B is the next implementation; publication mode/domain and outside-LAN acceptance
+remain C prerequisites.
 
 The optional root-chart `publicGateway` installs a separate `platform-public`
 Deployment, ClusterIP Service, service account, class and read-only RBAC. It is

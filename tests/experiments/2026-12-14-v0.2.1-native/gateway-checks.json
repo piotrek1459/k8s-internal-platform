@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "realRBACChecked": true,
+  "appNamespaceSecretReadScopeConfirmed": true,
+  "managementSecretReadRefused": true,
+  "installedInventoryAcceptedOwnedGateway": true,
+  "backendImageUpdated": true,
+  "gatewayRestartRecovered": true,
+  "missingTLSNoReadyBackends": true,
+  "changedTLSMountRefusedByMaintenance": true,
+  "TLSRecoveryPassed": true,
+  "privateDatasetRetained": true,
+  "publicAPIStillUnsupported": true,
+  "noHostNetworkOrHostPorts": true,
+  "publicInternetAcceptance": false
+}
