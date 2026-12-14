@@ -58,6 +58,15 @@ contract. These checks do not execute an upgrade or establish state-restoring
 rollback; that transaction has separate A2 acceptance in
 [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44).
 
+The v0.2.2 native assessment exposed a missing permissions case: the original
+fixture modeled `0700`, while the real home profile creates root:kip-network
+`0750` state and `0640` home configuration. The regression now runs the actual
+home credential/permission producer for both home profiles and checks read-only
+compatibility. Negative cases retain rejection of group writes, public access,
+foreign groups, unsupported profiles and symlinks. Native source-candidate success
+does not establish corrected published-asset acceptance; see the
+[validation record](experiments/2026-12-14-v0.2.2-upgrade-assessment.md).
+
 ## Fast regression checks on every pull request
 
 Prerequisites: Go matching the module files, Node.js 22/npm, Python 3.10+, Bash,

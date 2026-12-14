@@ -10,6 +10,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'installer'))
@@ -136,6 +138,70 @@ class InstalledAssessmentTests(unittest.TestCase):
         self.assertEqual(result['assessment'], 'compatible-inputs')
         self.assertEqual(before, self.snapshot())
         self.assertFalse(self.work.exists())
+
+    def home_layout(self, profile='home-https'):
+        self.state.chmod(0o750)
+        home = self.state / 'home.json'
+        home.write_text(json.dumps({'profile': profile})); home.chmod(0o640)
+        return SimpleNamespace(gr_gid=self.state.stat().st_gid)
+
+    def test_actual_home_credentials_layout_is_accepted_without_file_changes(self):
+        import home
+        for profile in ('home-http', 'home-https'):
+            with self.subTest(profile=profile):
+                config = {'profile': profile}
+                (self.state / 'home.json').write_text(json.dumps(config))
+                group = SimpleNamespace(gr_gid=self.state.stat().st_gid)
+                kube = SimpleNamespace(base=['fixture-kubectl'], get=lambda *a: {'data': {'token': 'Zml4dHVyZS10b2tlbg=='}})
+                cluster = {'clusters': [{'cluster': {'server': 'https://127.0.0.1:6443'}}]}
+                with patch.object(home, 'owned'), patch.object(home, 'run', return_value=json.dumps(cluster)), \
+                        patch.object(home.os, 'chown'), patch.object(home.grp, 'getgrnam', return_value=group):
+                    # Run the real permission producer. Only host user ownership
+                    # and the Kubernetes credential request are modeled here.
+                    home.credentials(config, self.state, kube)
+                    before = self.snapshot()
+                    result = self.inspect()
+                    self.assertEqual(result['assessment'], 'compatible-inputs')
+                    self.assertFalse(result['upgradeAvailable'])
+                    self.assertEqual(before, self.snapshot())
+
+    def test_writable_or_public_state_directory_is_rejected(self):
+        group = self.home_layout()
+        for mode in (0o770, 0o755, 0o775, 0o707, 0o777, 0o2750):
+            with self.subTest(mode=oct(mode)), patch.object(u.grp, 'getgrnam', return_value=group):
+                self.state.chmod(mode)
+                with self.assertRaisesRegex(ValueError, 'unsafe installation state directory'): self.inspect()
+
+    def test_home_group_access_requires_the_owned_service_group(self):
+        group = self.home_layout()
+        with patch.object(u.grp, 'getgrnam', return_value=SimpleNamespace(gr_gid=group.gr_gid + 1)):
+            with self.assertRaisesRegex(ValueError, 'unexpected group'): self.inspect()
+        with patch.object(u.grp, 'getgrnam', side_effect=KeyError('missing')):
+            with self.assertRaisesRegex(ValueError, 'service group is missing'): self.inspect()
+
+    def test_home_group_access_requires_a_regular_private_home_configuration(self):
+        group = self.home_layout(); path = self.state / 'home.json'
+        with patch.object(u.grp, 'getgrnam', return_value=group):
+            for mode in (0o660, 0o644, 0o666, 0o604):
+                with self.subTest(mode=oct(mode)):
+                    path.chmod(mode)
+                    with self.assertRaisesRegex(ValueError, 'unsafe home configuration'): self.inspect()
+            path.unlink(); path.symlink_to(self.bundle / 'release.json')
+            with self.assertRaisesRegex(ValueError, 'unsafe home configuration'): self.inspect()
+            path.unlink()
+            with self.assertRaises(OSError): self.inspect()
+
+    def test_home_group_access_requires_a_managed_home_profile(self):
+        for profile in ('ssh-only', 'unknown', None):
+            with self.subTest(profile=profile):
+                group = self.home_layout(profile)
+                with patch.object(u.grp, 'getgrnam', return_value=group):
+                    with self.assertRaisesRegex(ValueError, 'managed home profile'): self.inspect()
+
+    def test_state_directory_symlink_is_rejected(self):
+        link = self.root / 'state-alias'; link.symlink_to(self.state, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'unsafe installation state directory'):
+            u.inspect_host(self.bundle, '0.2.2', 'arm64', BASELINES, self.host, link, self.work)
 
     def test_new_installed_metadata_is_preferred_and_its_identity_is_checked(self):
         path = self.state / 'release.json'; path.write_text(json.dumps(self.source)); path.chmod(0o600)

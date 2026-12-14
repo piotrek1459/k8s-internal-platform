@@ -327,6 +327,11 @@ installation or complete the upgrade task. Its
 176 regressions, five PR checks and 39 E2E cases without failures/errors/skips;
 publication and native assessment remain pending.
 
+Published v0.2.2 passes asset and release E2E verification, but its native checker
+rejects managed home permissions. The [native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
+retains the failure and passing source correction; A1 still requires corrected
+publication/native acceptance. The platform and data remain on v0.2.1.
+
 **Objective:** a published-release installer usable without a checkout, clean-install verification,
 platform upgrade and recovery, ARM64/AMD64 release artifacts, and GitHub release
 packaging. Scoped automation tokens and a sample CI deployment use an approved

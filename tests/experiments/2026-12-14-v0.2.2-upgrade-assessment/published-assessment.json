@@ -1,0 +1,12 @@
+{
+  "exitCode": 2,
+  "seconds": 0.899,
+  "assessment": {
+    "assessment": "blocked",
+    "blockers": [
+      "unsafe installation state directory"
+    ],
+    "formatVersion": 1,
+    "upgradeAvailable": false
+  }
+}
