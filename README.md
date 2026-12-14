@@ -71,6 +71,11 @@ private-path CI and native AMD64 acceptance. The first increment adds a
 [read-only upgrade assessment](docs/user/platform-upgrades.md); executable
 cross-version upgrades remain refused.
 
+Published v0.2.2 has a known home-profile assessment permission mismatch. The
+[validation record](tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
+retains the published failure and passing source correction. Corrected release
+validation is still required; the reference Pi continues to run v0.2.1.
+
 M6 B/C public publication and internet attachment are deferred to a subsequent
 iteration. The
 [implementation plan](docs/m6-implementation-plan.md) and

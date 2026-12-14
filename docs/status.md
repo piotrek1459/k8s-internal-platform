@@ -37,6 +37,12 @@ embedded first-party Helm chart.
 
 ## Known correctness and integration gaps
 
+Published v0.2.2's read-only upgrade checker rejects the managed home directory
+permissions created by its installer. The
+[native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
+retains the failure and passing source correction. Corrected publication/native
+acceptance remains open in issue #44; installed v0.2.1 and its data remain intact.
+
 Published [v0.1.18](../tests/experiments/2026-12-12-v0.1.18-publication.md) passed
 38-case release E2E, first fresh home-HTTPS Pi installation and normal trusted
 Mac browser access. Its [native backup](../tests/experiments/2026-12-12-v0.1.18-native.md)

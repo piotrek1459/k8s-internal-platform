@@ -199,7 +199,7 @@
   },
   "localRegressionTests": 182,
   "limitations": [
-    "Corrected source full E2E and publication/native validation are separate gates.",
+    "Corrected source full E2E passed; corrected publication/native validation remains a separate pending gate.",
     "No fresh v0.2.2 native installation or installed metadata-retention acceptance.",
     "No in-place upgrade, state-restoring rollback, reboot or physical restore was performed."
   ],
@@ -211,6 +211,14 @@
     "candidate-assessment.json": {
       "bytes": 1256,
       "sha256": "19e8341278ebbf926f9061771fc500a5ca3279fa451fe36a9072b665a4dd19dd"
+    },
+    "fix-junit.xml": {
+      "bytes": 3684,
+      "sha256": "35806d8fe342e7132267065023d4d9c503e19c2b4120fe74be6f0d2c55faf2e8"
+    },
+    "fix-step-messages.json.gz": {
+      "bytes": 2493,
+      "sha256": "9513804fed9712d849b3ecc413c5b32623993593477a551aab9197443192e07b"
     },
     "preservation.json": {
       "bytes": 546,
@@ -228,5 +236,48 @@
       "bytes": 2493,
       "sha256": "8d10246cc4b84f1fc07a53492f69d940f11bf583f70e2a6daf30e740a1659e46"
     }
+  },
+  "correctedSourceVerification": {
+    "sourceCommit": "242b430a0a667a5d13b5fd72221aed0c26ad1bc3",
+    "runID": 49382002747,
+    "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49382002747",
+    "conclusion": "success",
+    "artifactID": 16810625764,
+    "artifactSHA256": "d1b148e19badc7ebb65d312bc48e14659b0956efba7261040dc0467896397f4d",
+    "artifactBytes": 48948,
+    "junit": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "stepMessages": 44,
+    "fastChecks": [
+      {
+        "name": "Type-check / Lint / Build",
+        "conclusion": "success",
+        "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49382008524/job/151982905530"
+      },
+      {
+        "name": "Helm chart",
+        "conclusion": "success",
+        "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49382008120/job/151982905174"
+      },
+      {
+        "name": "Format / Vet / Test",
+        "conclusion": "success",
+        "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49382008066/job/151982904622"
+      },
+      {
+        "name": "OpenAPI spec",
+        "conclusion": "success",
+        "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49382008120/job/151982904335"
+      },
+      {
+        "name": "HTTP demo regression tests",
+        "conclusion": "success",
+        "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49382008066/job/151982903983"
+      }
+    ]
   }
 }
