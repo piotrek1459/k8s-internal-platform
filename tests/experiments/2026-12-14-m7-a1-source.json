@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "M7 A1 source compatibility assessment and release metadata; no native or executable-upgrade acceptance",
+  "sourceCommit": "64a767e87faa2771fc8889b2dae42e37aa5ad7e1",
+  "pullRequest": 45,
+  "tracker": 44,
+  "e2e": {
+    "runId": 49319442317,
+    "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49319442317",
+    "conclusion": "success",
+    "jobStartedAt": "2026-12-14T15:16:18Z",
+    "jobCompletedAt": "2026-12-14T16:12:23Z",
+    "junit": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "stepMessages": 44,
+    "bundleArchitecture": "amd64",
+    "developmentVersion": "0.1.2",
+    "artifactId": 16778980579,
+    "artifactDigest": "sha256:ab510f1c53b94a80825967b47119598de75b79476fc15366c77beec58f7d6e63",
+    "artifactBytes": 48773
+  },
+  "fastChecks": [
+    {
+      "name": "Helm chart",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49319454897/job/151758318374"
+    },
+    {
+      "name": "Format / Vet / Test",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49319455216/job/151758318265"
+    },
+    {
+      "name": "Type-check / Lint / Build",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49319454931/job/151758317728"
+    },
+    {
+      "name": "HTTP demo regression tests",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49319455216/job/151758317599"
+    },
+    {
+      "name": "OpenAPI spec",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49319454897/job/151758317140"
+    }
+  ],
+  "local": {
+    "pythonRegressions": 176,
+    "shellSyntax": "passed",
+    "openAPI": "passed",
+    "helmCharts": "passed"
+  },
+  "limitations": [
+    "Full E2E validates packaging on disposable K3s; installed-host assessment uses modeled host observations in regressions.",
+    "No published A1 assets or native installed-host assessment have been accepted.",
+    "Cross-version installation remains blocked; no upgrade transaction, state-restoring rollback or physical restore was executed."
+  ],
+  "retainedFiles": {
+    "baseline-proof.json": {
+      "sha256": "97ff9d345f137aa928defd4fd42159c4515812b89eec38eadfe5a2192eade2a7",
+      "bytes": 298
+    },
+    "junit.xml": {
+      "sha256": "d54431a109d46e45ab44750625e4b4938a7ed7bcb438cb70bad0fd352820ea20",
+      "bytes": 3684
+    },
+    "step-messages.json.gz": {
+      "sha256": "9513804fed9712d849b3ecc413c5b32623993593477a551aab9197443192e07b",
+      "bytes": 2493
+    }
+  }
+}

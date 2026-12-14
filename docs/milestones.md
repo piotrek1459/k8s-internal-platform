@@ -322,7 +322,10 @@ Selected implementation milestone on 2026-12-14, followed by M8. The
 [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44) track
 A1 read-only compatibility, A2 upgrade/recovery, B scoped machine credentials
 and C private CI/native AMD64 acceptance. A1 does not enable cross-version
-installation or complete the upgrade task.
+installation or complete the upgrade task. Its
+[source verification](../tests/experiments/2026-12-14-m7-a1-source.md) passes
+176 regressions, five PR checks and 39 E2E cases without failures/errors/skips;
+publication and native assessment remain pending.
 
 **Objective:** a published-release installer usable without a checkout, clean-install verification,
 platform upgrade and recovery, ARM64/AMD64 release artifacts, and GitHub release

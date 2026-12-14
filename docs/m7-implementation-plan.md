@@ -24,6 +24,9 @@ upgrade/recovery and scoped machine automation remain unaccepted.
 Each increment follows one implementation PR, administrator merge/manual release
 and published validation. A1 does not close the upgrade criterion. M7 completion
 requires all M7-AC01–10 in issue #44; existing accepted release work is retained.
+The [A1 source report](../tests/experiments/2026-12-14-m7-a1-source.md) records
+176 passing regressions, five passing PR checks and 39 passing E2E cases.
+Published/native A1 acceptance remains pending.
 
 ## A1 contract and assessment
 
@@ -67,9 +70,11 @@ profile/network migration, unmanaged workloads and multi-node clusters require
 separate support and evidence. Compatibility must be rechecked under an exclusive
 maintenance lock immediately before mutation; an earlier A1 report is insufficient.
 
-1. Validate owned host state, exact source/target identities, cached recovery
-   images/chart/helpers, snapshot headroom and the recovery destination. Reject
-   unsupported state before mutation.
+1. Validate owned host state, exact source/target identities, recovery
+   images/chart/helpers, snapshot headroom and the recovery destination. Retain
+   verified source OCI archives or an explicit containerd lease through recovery;
+   an unprotected cache entry may be garbage-collected after replacing a Pod.
+   Reject unsupported state before mutation.
 2. Persist an interruption journal and boot guard. Fence new mutations, acknowledge
    completion of admitted handlers, drain durable operations, stop ingress/network
    agents and prove that every relevant writer has stopped.
@@ -110,6 +115,11 @@ and independently revocable. Expiry/revocation is checked on every authorized
 request; app-A tokens cannot inspect or mutate app B or management/security state.
 The CI path remains private and polls the durable operation rather than treating
 HTTP acceptance as successful deployment.
+
+Token storage introduces a schema change. B must add a separately reviewed
+source/target migration path and exercise its success and state-restoring failure
+recovery before that transition can be enabled. A1's unchanged-migration check
+and an A2 same-schema success do not establish that later release's compatibility.
 
 Native AMD64 acceptance requires a separately selected clean rented server and
 documented access; existing AMD64 k3d E2E and image builds do not close this gate.

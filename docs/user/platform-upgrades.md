@@ -7,18 +7,36 @@ upgrade. Existing same-version reruns retain their documented behavior.
 
 ## Assess a target release
 
-Use the target release's installer, native bundle and `SHA256SUMS`, downloaded
-from its GitHub Release into a private directory on the installed host. Verify
-the installer checksum before running it, as in the
-[installation guide](../installation.md). The target must include M7 compatibility
+Use the target release's installer, native bundle and `SHA256SUMS`. The target
+must include M7 compatibility
 metadata; older assets do not gain it retroactively. A checkout is unnecessary.
 
-Replace the version and architecture below with the selected release and host
-architecture (`arm64` on the Pi, `amd64` on a 64-bit x86 server):
+On the installed Linux host, replace the version in the first command with the
+published target. Download into a private version-specific directory:
 
 ```bash
-sudo bash install.sh --version vMAJOR.MINOR.PATCH --check-upgrade \
-  --bundle platform-vMAJOR.MINOR.PATCH-linux-arm64.tar.gz \
+PLATFORM_RELEASE=vMAJOR.MINOR.PATCH
+case "$(uname -m)" in
+  aarch64|arm64) PLATFORM_ARCH=arm64 ;;
+  x86_64|amd64) PLATFORM_ARCH=amd64 ;;
+  *) printf 'Unsupported architecture\n' >&2; exit 1 ;;
+esac
+umask 077
+mkdir -p "$HOME/platform-upgrade/$PLATFORM_RELEASE"
+cd "$HOME/platform-upgrade/$PLATFORM_RELEASE"
+PLATFORM_RELEASE_URL="https://github.com/piotrek1459/k8s-internal-platform/releases/download/$PLATFORM_RELEASE"
+curl --proto '=https' --tlsv1.2 -fLO "$PLATFORM_RELEASE_URL/install.sh"
+curl --proto '=https' --tlsv1.2 -fLO "$PLATFORM_RELEASE_URL/SHA256SUMS"
+curl --proto '=https' --tlsv1.2 -fLO "$PLATFORM_RELEASE_URL/platform-$PLATFORM_RELEASE-linux-$PLATFORM_ARCH.tar.gz"
+awk '$2 == "install.sh"' SHA256SUMS | sha256sum -c -
+```
+
+After successful installer verification, run the assessment. Bundle checksum and
+member validation are performed by the installer before assessment:
+
+```bash
+sudo bash install.sh --version "$PLATFORM_RELEASE" --check-upgrade \
+  --bundle "platform-$PLATFORM_RELEASE-linux-$PLATFORM_ARCH.tar.gz" \
   --checksum SHA256SUMS
 ```
 
