@@ -37,7 +37,10 @@ and registry accounts are not required on the target. K3s/Helm are pinned and
 `release.json` records source, architecture, image digests and state/execution
 compatibility fingerprints. Successful installations retain that metadata
 privately. `--check-upgrade` assesses an already downloaded target bundle against
-an owned installation without changing it. A compatible report is not an upgrade:
+an owned installation without changing it. The checker recognizes the managed
+home profile's root:kip-network `0750` directory and `0640` configuration while
+retaining rejection of writable/public state and unexpected ownership.
+A compatible report is not an upgrade:
 cross-version installation remains refused until the M7 transaction and actual
 state-restoring recovery are implemented and accepted. M7 precedes M8; M6 B/C
 public publication and internet attachment remain deferred.

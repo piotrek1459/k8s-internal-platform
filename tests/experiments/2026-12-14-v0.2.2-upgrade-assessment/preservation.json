@@ -1,0 +1,21 @@
+{
+  "allPreservationChecksPassed": true,
+  "unchangedChecks": {
+    "sourceIdentity": true,
+    "bootID": true,
+    "configuration": true,
+    "installedTools": true,
+    "maintenanceJournalSHA256": true,
+    "temporaryInstallDirectories": true,
+    "pods": true,
+    "deployments": true,
+    "services": true,
+    "volumeIdentityFilesAndBusinessRows": true
+  },
+  "backgroundObservedStatusChanged": true,
+  "sourceVersionBefore": "0.2.1",
+  "sourceVersionAfter": "0.2.1",
+  "podsReady": 7,
+  "volumes": 2,
+  "allDatabaseIntegrityChecks": "ok"
+}

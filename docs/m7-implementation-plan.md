@@ -28,6 +28,15 @@ The [A1 source report](../tests/experiments/2026-12-14-m7-a1-source.md) records
 176 passing regressions, five passing PR checks and 39 passing E2E cases.
 Published/native A1 acceptance remains pending.
 
+Published v0.2.2 assets and its 39-case release E2E pass verification. Its native
+checker rejects the installer's intended `root:kip-network` `0750` home state.
+The focused correction recognizes that layout with a regular root-owned `0640`
+home configuration in the service group, while preserving rejection of writable,
+public, foreign-group and symlinked state. The
+[native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
+separates the published failure from the successful source candidate; another
+release/native check is required before accepting A1. The Pi remains on v0.2.1.
+
 ## A1 contract and assessment
 
 The target bundle's `release.json` includes `upgradeCompatibility`:

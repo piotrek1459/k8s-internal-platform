@@ -61,6 +61,20 @@ retain their private `release.json`; unknown historical sources are refused.
 The check also refuses same-version targets and downgrades; same-version
 installation has its existing separate command.
 
+## Managed state permissions
+
+Private state uses an owner-only `0700` directory. Home profiles deliberately use
+`root:kip-network` mode `0750`, allowing the restricted network agent to traverse
+and read its configuration. That layout requires a regular root-owned
+`home.json` in the same service group, mode `0640`, and a managed home profile.
+Group writes, public access, foreign ownership/groups and symlinks are refused.
+
+Published v0.2.2 incorrectly rejects the managed home directory as unsafe. The
+[native validation record](../../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
+retains that failure and the corrected source-candidate result. The correction
+requires a subsequent release and published-asset validation. Permissions on an
+existing installation shall not be changed to bypass the checker.
+
 The assessment is a point-in-time observation, without an exclusive maintenance
 reservation. State may change afterwards. A future upgrade must repeat checks
 under its own lock, verify frozen chart artifacts, capture a consistent snapshot

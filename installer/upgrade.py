@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only upgrade compatibility assessment; never executes an upgrade."""
 import argparse
+import grp
 import hashlib
 import json
 import os
@@ -76,6 +77,32 @@ def private_json(path):
             and info.st_nlink == 1 and not info.st_mode & 0o077 and info.st_size <= 1024 * 1024,
             'unsafe installed metadata or maintenance journal')
     return json.loads(path.read_text())
+
+
+def validate_state_directory(state):
+    info = state.lstat()
+    require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.geteuid(),
+            'unsafe installation state directory')
+    mode = stat.S_IMODE(info.st_mode)
+    if mode == 0o700:
+        return
+    # home.credentials deliberately grants its restricted account read/
+    # traversal access. It never grants group writes or access to other users.
+    require(mode == 0o750, 'unsafe installation state directory')
+    try:
+        gid = grp.getgrnam('kip-network').gr_gid
+    except KeyError:
+        raise AssessmentError('home network service group is missing') from None
+    require(info.st_gid == gid, 'home state directory has an unexpected group')
+    home = state / 'home.json'
+    file_info = home.lstat()
+    require(stat.S_ISREG(file_info.st_mode) and file_info.st_uid == os.geteuid()
+            and file_info.st_gid == gid and file_info.st_nlink == 1
+            and stat.S_IMODE(file_info.st_mode) == 0o640,
+            'unsafe home configuration ownership or permissions')
+    config = json.loads(home.read_text())
+    require(isinstance(config, dict) and config.get('profile') in ('home-http', 'home-https'),
+            'state directory group access requires a managed home profile')
 
 
 def validate_metadata(metadata, environment):
@@ -158,8 +185,7 @@ def assessment(source, target, plan):
 def inspect_host(bundle, requested_version, architecture, baselines, host, state, work):
     # Do not instantiate maintenance.Journal: its constructor creates a directory
     # and lock. Inspect existing state without creating host-owned files.
-    require(not state.is_symlink() and state.stat().st_uid == os.geteuid()
-            and not state.stat().st_mode & 0o077, 'unsafe installation state directory')
+    validate_state_directory(state)
     journal = work / 'journal.json'
     before = private_json(journal) if journal.exists() or journal.is_symlink() else None
     if before is not None:
