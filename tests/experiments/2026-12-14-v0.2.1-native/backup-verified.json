@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "commandExit": 0,
+  "commandSeconds": 58.036,
+  "gatewayCapturedAndResumed": true,
+  "allTenGatewayResourceUIDsRetained": true,
+  "publicTLSCertificateHashRetained": true,
+  "privateSessionAndDataRetained": true,
+  "claimsAndPVsRetained": true,
+  "offDeviceEncryptedCopyVerified": true,
+  "actualDecryptionAndPayloadVerificationPassed": true,
+  "publicDescriptorCaptured": true,
+  "exactPublicTLSSecretAndConfigMapKineRowsCaptured": true,
+  "publicTLSSecretEncryptedAtRest": true,
+  "K3sEncryptionConfigCaptured": true,
+  "ciphertextSHA256": "66c7e005a246ad4e047ba8621dfc0d977fee8782723c7d9406a4ac7f0b640c01",
+  "ciphertextBytes": 12014648,
+  "maintenancePhase": "complete",
+  "physicalRestorePerformed": false,
+  "nativeRestorePerformed": false
+}

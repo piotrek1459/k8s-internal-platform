@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "wrongCARefused": true,
+  "privateAndUnknownSNIRefused": true,
+  "forgedHostAndForwardingHeadersRefused": true,
+  "managementAndDashboardPathsAbsent": true,
+  "classNamespaceLabelExternalNameIsolation": true,
+  "privateDatasetRetained": true,
+  "publicInternetAcceptance": false
+}

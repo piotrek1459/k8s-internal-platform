@@ -1,6 +1,6 @@
 # Implementation status and next work
 
-Updated: 2026-12-13. This document distinguishes implemented behavior, executed
+Updated: 2026-12-14. This document distinguishes implemented behavior, executed
 verification and remaining scope. Plans and passing unit tests are not evidence
 of acceptance on every deployment target.
 
@@ -30,7 +30,7 @@ embedded first-party Helm chart.
 | Registry credentials | Immutable Kubernetes Docker configuration Secrets support inspection and kubelet pulls. SQLite contains metadata only. Credentials are registry-scoped and deletion is guarded by active/rollback references. | Password creation does not itself verify registry access. Credential rotation and external registry-provider variations require separate acceptance. |
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing, capacity and metrics remain open; controlled disclosure paths passed published native v0.1.10 acceptance. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
-| Public gateway foundation | Optional separate controller/class/ClusterIP Service, read-only RBAC and separate TLS; default absence and coordinated-maintenance support. Public app creation remains unsupported. | M6 A [source verification](../tests/experiments/2026-12-13-m6-a-source.md): 39 E2E cases and five fast checks pass. Published/native foundation checks, B publication and C internet/external acceptance remain pending. App-namespace Secret read scope is explicit; management Secret reads are denied. |
+| Public gateway foundation | Optional separate controller/class/ClusterIP Service, read-only RBAC and separate TLS; default absence and coordinated-maintenance support. Public app creation remains unsupported. | M6 A [source verification](../tests/experiments/2026-12-13-m6-a-source.md): 39 E2E cases and five fast checks pass. Published v0.2.1 [assets and 39-case release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md) pass verification. [Native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) passed fresh installation, retention, normal browser, isolation, enabled-gateway backup and actual reboot. The gateway is disabled again; B publication and C internet/external acceptance remain pending. App-namespace Secret read scope is explicit; management Secret reads are denied. |
 | Home onboarding | Installer profiles, protected expiring setup, generated local app URLs, device enrollment and independent network policies. Published v0.1.15 reserves CNI interfaces before K3s startup. | First-attempt published HTTP/HTTPS installation, normal Mac browser workflows, same-version/K3s restart and actual reboot retention passed. The administrator accepted the remaining manual checklist on 2026-12-08. The acceptance record identifies this as reported evidence; migration/upgrades remain refused. |
 | Persistence | A platform PVC retains SQLite, accounts, sessions, revisions and history. Increment A adds per-app SQLite/upload storage; published v0.1.17 adds volume list/history, exclusive reuse and confirmed durable deletion. | A is published in v0.1.16; published release CI/assets, automated Pi validation and administrator-reported manual acceptance passed. B passed release E2E (36 cases, zero failures/errors/skips) and [automated Pi validation](../tests/experiments/2026-12-11-v0.1.17-native.md). Administrator B manual acceptance was reported on 2026-12-12. The v0.1.18 native backup failure is corrected in published v0.1.19, which passed [native backup, interruption/reboot/resume and independently verified Mac copying](../tests/experiments/2026-12-13-v0.1.19-native.md). AC09 has native evidence; physical replacement-storage restore and final manual acceptance remain open in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31). |
 
@@ -338,8 +338,13 @@ Historical failures and unexecuted acceptance gates remain recorded separately.
    tests and coordinated-maintenance compatibility. It passed
    [39 source E2E cases](../tests/experiments/2026-12-13-m6-a-source.md), zero failures,
    errors or skips, and all five fast checks. It remains disabled by default;
-   published/native validation is pending. Next is B, guarded application
-   publication with retained home LAN access;
+   [v0.2.1 publication verification](../tests/experiments/2026-12-14-v0.2.1-publication.md)
+   passed both native bundles and all 39 release E2E cases. PRs #41/#42 are merged.
+   [Native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) passed
+   the approved archive/reset, fresh install, retention/browser/isolation, enabled
+   backup and actual reboot. The Pi now runs v0.2.1 with the optional gateway
+   disabled again. Cross-version upgrades remain refused. Next is **B**, guarded
+   application publication with retained home LAN access;
    then C, one selected internet adapter and real outside-LAN HTTPS/isolation
    acceptance. No domain/provider has been selected; their prerequisites do not
    block the provider-independent local foundation.

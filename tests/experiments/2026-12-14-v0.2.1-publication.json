@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-14",
+  "version": "0.2.1",
+  "commit": "63f0652a1841fad13f39c22a6491d6536362892d",
+  "releaseURL": "https://github.com/piotrek1459/k8s-internal-platform/releases/tag/v0.2.1",
+  "normalPublishedRelease": true,
+  "assets": {
+    "INSTALL.md": {
+      "bytes": 10180,
+      "SHA256": "28b1813a2f55aeb3ab4a2de356627e8d71ebaaf0a366ed4f99621717909be9db"
+    },
+    "install.sh": {
+      "bytes": 142184,
+      "SHA256": "edc3ab12d9c590f4833a06ddce74e1d4be49512b135b22f0fbc5ef538fa44c63"
+    },
+    "platform-v0.2.1-linux-amd64.tar.gz": {
+      "bytes": 37654128,
+      "SHA256": "786f1b2be0e5396edc455b787741b75fc2fedd4b3c5b3afdbc551379eca2e2a6"
+    },
+    "platform-v0.2.1-linux-arm64.tar.gz": {
+      "bytes": 34133581,
+      "SHA256": "d57ee7262be2e17a3a786275d16975a637903c8ea1635491b61acf1ac1a89838"
+    },
+    "release.json": {
+      "bytes": 2024,
+      "SHA256": "dffc766f282ec754c87c473683ba44d9c0abde0d8f3f2156639469e0bbdb6c5a"
+    },
+    "SHA256SUMS": {
+      "bytes": 435,
+      "SHA256": "7f1461b6622e4fdd0a05665aafa047319ea1751dc493e5562a5060262de2f9bd"
+    }
+  },
+  "nativeImageManifests": {
+    "arm64": {
+      "platform": "sha256:6effc35fe51a947d4c5a9b0c7fbe571b38cb6159a39a540abc7b946c3695d82c",
+      "v1": "sha256:4324858421b7a349c444c044ca535085d7506b392d908610cc9593e7ed08165a",
+      "v2": "sha256:1917904e6d687a4aff749c4f5cd62e264c1ac4b212b98eecbab51b0783474b18",
+      "v3": "sha256:bdad1208a85adc8b6ade703de3df765d08096cd24cadead2e39721f56185d707",
+      "persistence-v1": "sha256:ced3c27bf7bd1e5c11d48db27b5d26c30b91110d8d9e9c6a843c90a041f28382",
+      "persistence-v2": "sha256:768613a92252e325b31d7b5268855911afc2547aa2a5f85f996ec1833839fe39"
+    },
+    "amd64": {
+      "platform": "sha256:db032c7553b975f86113ebfffb42b7aebd997cfb987ada93b353cbbc607eda14",
+      "v1": "sha256:62e063c4fcfef596ca46a06cae44535b23750eaa627e57c7ec3163a9cab7eefc",
+      "v2": "sha256:2c6ac42fd8d738b263be4e6c25bc904b6f0d258b558ed7fb4b0c2eb2143f2e4a",
+      "v3": "sha256:1b7515d28d2581184386a61f5235348cf19473168db850066e54c2b155dcf75d",
+      "persistence-v1": "sha256:2e5af255d1744f64862cf24b6093ee3757d8a8a4df2548582c068429a26196fb",
+      "persistence-v2": "sha256:3d866094fc8f851382f8f1ddbf3a07e318a21809c605e5d4ce2379f8f7b12d80"
+    }
+  },
+  "charts": {
+    "arm64": {
+      "packagedVersion": "0.2.1",
+      "sourceFilesMatch": true,
+      "publicGatewayDisabledByDefault": true
+    },
+    "amd64": {
+      "packagedVersion": "0.2.1",
+      "sourceFilesMatch": true,
+      "publicGatewayDisabledByDefault": true
+    }
+  },
+  "embeddedHelpersSHA256": {
+    "maintenance": "aa641ec7270a8a7f62c71c9551ca6101e7967aac73a3e0136c50107ffa08def8",
+    "recovery": "0619e52d0da4cebd4cdcbab9043d8992f1d357233573e2e27faa8c14a2182aed",
+    "home": "c5288c4349d47c3ddb0b8d3422bdfde7df7d5ce98de5d431e270f632d84a632e"
+  },
+  "sourceRuntimeTrees": {
+    "api": "23d9293993bb37e467095ef9dda7ab6de4bae13e",
+    "broker": "ce7761f9d19cf8d5b8625e0279ad781ce8f4384d",
+    "deploy": "320c02e8ac9372328561530691747beaa337d1ec",
+    "web": "2356c93288ae6b80ddfe48c9a25bb79042750673",
+    "scripts": "90e2e8af2a08c73a373217de0b5d8c7896539c48",
+    "installer": "dd6d83bc7ef983b827e8bd668aebef9eb3e96511",
+    "release": "cb18ab6ff4a4776db84038fb838e01be716b3c86",
+    "dev": "df2b9cc40ef6e7cd03ebd1e732736024022ccbae",
+    ".github/workflows": "59767334243aee9d1f3db09d41f564f1591cbbed",
+    "tests/checks": "cc9db2358d1d8701f464357351437b13649dce29",
+    "tests/regression": "97bf7eb1477fab3cadb0f1b0353da20a44255752",
+    "tests/e2e": "ed7c1e696c6f05d68eaf3e9124e31859a4526e40",
+    "tests/run.py": "bbf6287d18f10bd899c42f432e1c41944a56e2f3",
+    "examples": "dcea0bfcfb4a41c37481ed9a2c72c8cf2e0f1c91"
+  },
+  "sourceRuntimeTreeParity": true,
+  "releaseRunID": 49166284920,
+  "releaseE2E": {
+    "tests": 39,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "stepRecords": 44,
+    "artifactID": 16700860973,
+    "artifactSHA256": "0c2f0aad2cb4831c6dda9bf773c6df39a6f8ee2f4582c723d1ddff36ec43c8a0"
+  },
+  "publicGatewayChecks": {
+    "passed": true,
+    "clusterIPOnly": true,
+    "publicAPIStillUnsupported": true,
+    "privateRouteRetained": true,
+    "metadataClaimRetained": true,
+    "originalSessionRetained": true,
+    "maintenanceOwnedResourcesVerified": true,
+    "appNamespaceSecretReadScopeConfirmed": true,
+    "managementSecretAccessRefused": true,
+    "publicGatewayRestartRecovered": true,
+    "missingTLSNoReadyBackends": true,
+    "removedRouteRefused": true,
+    "IPv6Scope": "actual IPv6 client over owned loopback port-forward; not native IPv6 internet ingress",
+    "publicInternetAcceptance": false
+  },
+  "sandboxChecks": {
+    "passed": true,
+    "actualAgeEncryption": true,
+    "wrongKeyRefused": true,
+    "sourceRemoved": true,
+    "occupiedTargetRefused": true,
+    "corruptPayloadRefusedBeforeMutation": true,
+    "interruptedBackupUnpublished": true,
+    "actualSIGKILLResumed": true,
+    "sessionsRevoked": true,
+    "postBackupWritesAbsent": true,
+    "fileHashesRetained": true,
+    "privateStagingCleaned": true,
+    "kineRuntimeSocketExcluded": true,
+    "directoryGroupInheritanceRetained": true,
+    "runtimeSocketRestoreRefused": true,
+    "publicGatewaySnapshotRestored": true,
+    "serviceBoundary": "modeled; native acceptance required",
+    "backupDestination": "separate sandbox directory; physical off-device validation pending"
+  },
+  "nativeValidation": "Scoped reference-Pi A validation passed; see 2026-12-14-v0.2.1-native.md. No native restore/internet acceptance.",
+  "physicalM5Restore": "deferred; not run",
+  "internetAcceptance": false
+}

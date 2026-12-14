@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "normalBrowserTLSVerified": true,
+  "priorBrowserSessionRetainedWithoutLogin": true,
+  "privateAppRecordVisible": true,
+  "twoAppsVisible": true,
+  "gatewayReturnedToDefaultDisabled": true,
+  "ignoreHTTPSErrors": false,
+  "resolverOverride": false
+}
