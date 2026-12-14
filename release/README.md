@@ -76,7 +76,9 @@ containerd's `--local` import retain the exact recorded native digest references
 The six published assets are both native bundles, `install.sh`, `INSTALL.md`,
 `release.json` and `SHA256SUMS`. The downloaded guide uses the selected version
 and links to documentation at its release tag. `release.json` records the source
-SHA and component pins. One final `SHA256SUMS` is assembled after both native
+SHA, component pins and per-architecture `upgradeCompatibility` fingerprints.
+Those fingerprints are preliminary compatibility observations, not authorization
+to execute an upgrade. See the [upgrade assessment](../docs/user/platform-upgrades.md). One final `SHA256SUMS` is assembled after both native
 bundles are available and covers the bundles, installer, guide and metadata.
 
 GitHub hosts the OCI bundles; GHCR credentials are not required. Initial K3s,
@@ -92,7 +94,8 @@ the updated branch HEAD. **Re-run failed jobs** retains the earlier prepared
 commit. Preparation checks version/tag conflicts again on each new dispatch.
 
 The standalone installer embeds the reviewed `installer/home.py`,
-`installer/maintenance.py` and `installer/recovery.py` before asset checksums are
+`installer/maintenance.py`, `installer/recovery.py`, `installer/upgrade.py` and
+the reviewed `release/upgrade-baselines.json` before asset checksums are
 calculated; no extra mutable helper download is required. Bundle metadata also
 records `PLATFORM_COMMIT` for exact same-source recovery identity. Age is installed
 from the supported OS repository; only its public recipient is needed for backup.

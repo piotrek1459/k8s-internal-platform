@@ -116,6 +116,9 @@ def verify_bundle_installation(environment):
                     import shutil
                     shutil.copyfileobj(archive.extractfile(member), file)
         metadata = dict(line.split("=", 1) for line in (extracted / "release.env").read_text().splitlines())
+        release_metadata = json.loads((extracted / 'release.json').read_text())
+        packaging._upgrade.validate_metadata(release_metadata, metadata)
+        assert release_metadata['upgradeCompatibility'] == packaging._upgrade.build_contract(ROOT)
         name = e.name + "-bundle"; port, ui = free_ports(2)
         config = ROOT / ".local" / (name + ".kubeconfig")
         e.additional.append((name, config))

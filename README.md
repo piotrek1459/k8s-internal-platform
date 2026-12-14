@@ -63,7 +63,16 @@ the physical rehearsal was deferred to final project validation on 2026-12-13.
 Subsequent work may proceed; M5 acceptance remains open. See the
 [backup/restore guide](docs/user/backup-restore.md).
 
-M6 public hosting is the current implementation milestone. The
+M7 repeatable distribution is the current implementation milestone, followed by
+M8 bounded observability and extension evaluation. The [M7 plan](docs/m7-implementation-plan.md)
+and [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
+track compatibility assessment, safe upgrade/recovery, scoped machine tokens,
+private-path CI and native AMD64 acceptance. The first increment adds a
+[read-only upgrade assessment](docs/user/platform-upgrades.md); executable
+cross-version upgrades remain refused.
+
+M6 B/C public publication and internet attachment are deferred to a subsequent
+iteration. The
 [implementation plan](docs/m6-implementation-plan.md) and
 [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
 define an optional separate public gateway, guarded publication retaining home
@@ -71,7 +80,9 @@ LAN access, then one selected internet adapter and external acceptance. Incremen
 passed [v0.2.1 publication and native Pi validation](tests/experiments/2026-12-14-v0.2.1-native.md),
 including isolation and coordinated backup/reboot checks. Its optional gateway
 is disabled by default. Public application creation and internet attachment remain
-unavailable until the subsequent increments.
+unavailable until those deferred increments. M5 remains implemented with its
+physical restore/final acceptance deferred; the sequencing change does not mark
+either milestone complete.
 
 ## Local startup
 

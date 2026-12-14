@@ -98,8 +98,11 @@ three sequential implementation/release/validation increments; live status is in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
 M5 A/B are accepted; published v0.1.19 verifies C backup/off-device copying and
 interruption recovery. Physical restore and final acceptance remain deferred to
-final project validation. M6 public hosting is the selected next implementation;
-its [plan](m6-implementation-plan.md) and
+final project validation. The selected implementation order is M7 → M8, tracked
+by the [M7 plan](m7-implementation-plan.md) and
+[issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44). M6 A
+remains validated and disabled by default; B/C public publication and internet
+attachment are deferred to a subsequent iteration. Its [plan](m6-implementation-plan.md) and
 [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40) separate
 local gateway work from the still-unselected internet adapter.
 The baseline demo/summary remains a

@@ -1,7 +1,9 @@
 # M6 — Public application hosting
 
 Updated: 2026-12-14. Status: increment A source, v0.2.1 publication and reference-Pi
-validation complete; B/C and complete M6 acceptance remain pending. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
+validation complete; B/C and complete M6 acceptance are deferred to a subsequent
+iteration. M7 → M8 is the selected delivery order; see the
+[M7 plan](m7-implementation-plan.md). [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
 owns delivery and M6-AC01–12 evidence; this document owns the design and sequence.
 
 M0–M4 and additional LAN onboarding are accepted. M5 is implemented through
@@ -9,7 +11,8 @@ v0.1.19; AC01–09 are accepted in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
 Physical replacement-storage restore and final AC10–12 acceptance are deferred
 to final project validation. This scheduling decision permits M6 work and does
-not establish a physical restore result. Full M7 remains partial; M8 is planned.
+not establish a physical restore result. M7 remains partial and is now the active
+implementation milestone; M8 follows with bounded observability and evaluation.
 
 ## Goal and scope
 
@@ -183,7 +186,7 @@ pass verification. [Native A validation](../tests/experiments/2026-12-14-v0.2.1-
 passed the approved archive/reset, fresh installation, retention, normal browser,
 isolation, enabled-gateway backup and actual reboot. The Pi remains on v0.2.1
 with the optional gateway disabled again. Cross-version upgrades are unsupported.
-B is the next implementation; publication mode/domain and outside-LAN acceptance
+B/C are deferred after the selected M7 → M8 work; publication mode/domain and outside-LAN acceptance
 remain C prerequisites.
 
 The optional root-chart `publicGateway` installs a separate `platform-public`

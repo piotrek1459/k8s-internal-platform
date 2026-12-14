@@ -50,6 +50,14 @@ unsupported. The Linux encrypted recovery fixture additionally restores modeled
 public configuration and leaf-key state from its encrypted server component;
 real systemd/Kine encoding and replacement-media recovery remain separate gates.
 
+M7 A1 adds `tests/regression/test_upgrade.py` to the existing PR runner:
+source provenance, component/schema/execution drift, actual ledger/runtime
+observations, maintenance refusal, read-only host-file invariance and embedded
+standalone-helper coverage. Bundle E2E validates the packaged compatibility
+contract. These checks do not execute an upgrade or establish state-restoring
+rollback; that transaction has separate A2 acceptance in
+[issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44).
+
 ## Fast regression checks on every pull request
 
 Prerequisites: Go matching the module files, Node.js 22/npm, Python 3.10+, Bash,

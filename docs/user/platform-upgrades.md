@@ -1,0 +1,54 @@
+# Platform upgrade assessment
+
+Cross-version installation remains unavailable. M7 A1 supplies a read-only
+compatibility assessment; the executable upgrade and state-restoring recovery
+transaction are the next increment. A compatible report does not authorize an
+upgrade. Existing same-version reruns retain their documented behavior.
+
+## Assess a target release
+
+Use the target release's installer, native bundle and `SHA256SUMS`, downloaded
+from its GitHub Release into a private directory on the installed host. Verify
+the installer checksum before running it, as in the
+[installation guide](../installation.md). The target must include M7 compatibility
+metadata; older assets do not gain it retroactively. A checkout is unnecessary.
+
+Replace the version and architecture below with the selected release and host
+architecture (`arm64` on the Pi, `amd64` on a 64-bit x86 server):
+
+```bash
+sudo bash install.sh --version vMAJOR.MINOR.PATCH --check-upgrade \
+  --bundle platform-vMAJOR.MINOR.PATCH-linux-arm64.tar.gz \
+  --checksum SHA256SUMS
+```
+
+This command uses the files already downloaded. It does not fetch another helper
+or bundle, install software, change network settings, stop services or create a
+backup. Verified bundle extraction uses a temporary private directory that is
+removed on exit. Installation/profile options cannot be combined with this mode.
+
+Standard output contains the JSON assessment. Host-check diagnostics use standard
+error. Exit status `0` means the checked inputs are compatible, `2` means the
+installed-state/compatibility assessment is blocked, and `1` means the CLI, host
+prerequisites or bundle verification failed before assessment.
+
+| Result | Meaning | Next action |
+| --- | --- | --- |
+| `assessment: compatible-inputs` | The observed identities, pins, migration ledger and execution fingerprints match the bounded contract. | Retain the report for planning; wait for the supported upgrade transaction. |
+| `assessment: blocked` | Source provenance, maintenance state, runtime inventory or compatibility could not be established. | Resolve the documented condition and repeat the read-only check. Never edit installed version markers to bypass it. |
+| `upgradeAvailable: false` | No upgrade transaction is available, even when inputs match. | Continue using the installed release. |
+
+The first reviewed legacy source is exact published v0.2.1. Newer installations
+retain their private `release.json`; unknown historical sources are refused.
+The check also refuses same-version targets and downgrades; same-version
+installation has its existing separate command.
+
+The assessment is a point-in-time observation, without an exclusive maintenance
+reservation. State may change afterwards. A future upgrade must repeat checks
+under its own lock, verify frozen chart artifacts, capture a consistent snapshot
+and prove recovery before acceptance. The existing M5 restore command accepts a
+fresh same-version target and must not be used as an in-place downgrade.
+
+[Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44) and the
+[M7 plan](../m7-implementation-plan.md) track implementation and separate
+source/release/native acceptance.

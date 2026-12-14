@@ -34,7 +34,13 @@ human timing or comparative usability result is claimed. Full M7 remains partial
 Download `install.sh`, `SHA256SUMS` and `INSTALL.md` to begin. Native OCI bundles
 are provided for dedicated ARM64/AMD64 Linux/systemd hosts. Docker, Go, Node.js
 and registry accounts are not required on the target. K3s/Helm are pinned and
-`release.json` records source, architecture and image digests.
+`release.json` records source, architecture, image digests and state/execution
+compatibility fingerprints. Successful installations retain that metadata
+privately. `--check-upgrade` assesses an already downloaded target bundle against
+an owned installation without changing it. A compatible report is not an upgrade:
+cross-version installation remains refused until the M7 transaction and actual
+state-restoring recovery are implemented and accepted. M7 precedes M8; M6 B/C
+public publication and internet attachment remain deferred.
 
 Raspberry Pi memory-cgroup preparation is available through the explicit
 `--prepare-host` option. The boot configuration is backed up and a manual reboot

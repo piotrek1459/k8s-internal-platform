@@ -15,10 +15,13 @@ MANAGEMENT_CIDRS=
 APPLICATION_CIDRS=
 HOME_JSON=
 RENEW_SETUP=false
+UPGRADE_CHECK=false
 
 # The release assembler embeds the reviewed Python source before checksumming.
 MAINTENANCE_PY_SOURCE=''
 RECOVERY_PY_SOURCE=''
+UPGRADE_PY_SOURCE=''
+UPGRADE_BASELINES_SOURCE=''
 HOME_PY_SOURCE=''
 home_source() {
     # Published installers use only the helper covered by their own checksum.
@@ -34,6 +37,12 @@ maintenance_source() {
 }
 recovery_source() {
     if [[ -n "$RECOVERY_PY_SOURCE" ]]; then printf '%s' "$RECOVERY_PY_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/recovery.py"; fi
+}
+upgrade_source() {
+    if [[ -n "$UPGRADE_PY_SOURCE" ]]; then printf '%s' "$UPGRADE_PY_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/upgrade.py"; fi
+}
+upgrade_baselines_source() {
+    if [[ -n "$UPGRADE_BASELINES_SOURCE" ]]; then printf '%s' "$UPGRADE_BASELINES_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/../release/upgrade-baselines.json"; fi
 }
 maintenance_install() {
     if [[ ! -x /usr/bin/age ]]; then
@@ -224,12 +233,17 @@ fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 usage() {
     cat <<'HELP'
 Usage: sudo bash install.sh --version vMAJOR.MINOR.PATCH --profile home-http|home-https|ssh-only [--check] [--prepare-host]
+       sudo bash install.sh --version vMAJOR.MINOR.PATCH --check-upgrade --bundle FILE --checksum FILE
        sudo bash install.sh --version v0.1.2 --bundle FILE --checksum FILE
        sudo bash install.sh --version v0.1.2 --lan-config FILE
 
 Installs the pinned K3s release and imports the platform/demo OCI images.
 Requires 64-bit Linux, systemd, memory cgroups, 2 GiB RAM and 6 GiB free disk.
 --check performs read-only host checks without downloading or installing.
+--check-upgrade assesses an already downloaded target bundle against an owned
+installation, without downloading, installing, stopping services or creating a backup.
+It prints JSON; exit 0 means compatible inputs, 2 means a blocked assessment.
+An assessment never enables or performs an upgrade; cross-version installs remain refused.
 --prepare-host may enable Raspberry Pi memory cgroups in the boot command line;
 a manual reboot is required (exit status 20). No reboot is performed automatically.
 An unrelated K3s installation is never replaced. Same-version reruns retain data;
@@ -390,7 +404,7 @@ preflight() {
         if [[ -f "$STATE_ROOT/release.env" ]]; then
             local installed
             installed="$(awk -F= '$1=="PLATFORM_VERSION" {print $2}' "$STATE_ROOT/release.env")"
-            [[ "$installed" == "$REQUESTED_VERSION" ]] || fail "Installed version $installed differs; cross-version upgrades require a verified backup/upgrade procedure."
+            [[ "$installed" == "$REQUESTED_VERSION" || "$UPGRADE_CHECK" == true ]] || fail "Installed version $installed differs; cross-version upgrades require a verified backup/upgrade procedure."
         fi
     elif [[ -e /usr/local/bin/k3s || -e /etc/rancher/k3s || -e /var/lib/rancher/k3s || -e /etc/systemd/system/k3s.service || -e "$STATE_ROOT" || -e "$TOOL_ROOT" ]]; then
         fail 'Existing K3s/platform state is not owned by this installer; no files were changed.'
@@ -402,6 +416,21 @@ preflight() {
     fi
     home_tool host-network-check
     printf 'Host checks passed: linux/%s.\n' "$ARCH"
+}
+check_upgrade() {
+    local bundle="$1" checksum="$2"
+    preflight >&2
+    WORK="$(mktemp -d /tmp/platform-install.XXXXXX)"
+    trap cleanup EXIT
+    verify_bundle "$bundle" "$checksum"
+    load_metadata
+    mkdir "$WORK/helpers"
+    maintenance_source > "$WORK/helpers/maintenance.py"
+    recovery_source > "$WORK/helpers/recovery.py"
+    upgrade_source > "$WORK/helpers/upgrade.py"
+    upgrade_baselines_source > "$WORK/helpers/baselines.json"
+    PYTHONDONTWRITEBYTECODE=1 python3 "$WORK/helpers/upgrade.py" --bundle "$WORK/bundle" \
+        --version "$REQUESTED_VERSION" --arch "$ARCH" --baselines "$WORK/helpers/baselines.json"
 }
 download() {
     curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --connect-timeout 15 --max-time 900 --max-filesize 1073741824 "$1" -o "$2"
@@ -417,6 +446,16 @@ verify_bundle() {
     while IFS= read -r name; do
         case "$name" in release.env|release.json|platform-chart.tgz|namespace.yaml|platform-image.oci.tar|demo-v1.oci.tar|demo-v2.oci.tar|demo-v3.oci.tar|persistence-v1.oci.tar|persistence-v2.oci.tar) ;; *) fail "Unexpected bundle member: $name" ;; esac
     done < "$WORK/members"
+    # Validate types before root extracts anything: a listed, expected filename
+    # must not be a link or device. Assessment must never modify host paths.
+    python3 - "$bundle" <<'PY'
+import sys,tarfile
+with tarfile.open(sys.argv[1], 'r:gz') as archive:
+    for member in archive:
+        limit = 1024*1024 if member.name in ('release.env','release.json') else 1024*1024*1024
+        if not member.isfile() or member.size > limit:
+            sys.exit('Error: Bundle members must be bounded regular files; nothing was extracted.')
+PY
     mkdir "$WORK/bundle"
     tar --no-same-owner --no-same-permissions -xzf "$bundle" -C "$WORK/bundle"
     for name in release.env release.json platform-chart.tgz namespace.yaml platform-image.oci.tar demo-v1.oci.tar demo-v2.oci.tar demo-v3.oci.tar persistence-v1.oci.tar persistence-v2.oci.tar; do
@@ -508,6 +547,7 @@ install_platform() {
         response="$("$TOOL_ROOT/kubectl" --kubeconfig "$KUBECONFIG_PATH" --request-timeout=10s get --raw /api/v1/namespaces/platform-system/services/platform:80/proxy/readyz 2>/dev/null)" || response='{}'
         if grep -Eq '"status":[[:space:]]*"ready"' <<< "$response" && grep -Eq '"cluster":[[:space:]]*"available"' <<< "$response"; then
             install -m 0600 "$WORK/bundle/release.env" "$STATE_ROOT/release.env"
+            install -m 0600 "$WORK/bundle/release.json" "$STATE_ROOT/release.json"
             maintenance_install
             if [[ -n "$LAN_CONFIG" ]]; then
                 python3 - "$WORK/lan-values.json" "$WORK/lan-config.json" <<'PY'
@@ -539,6 +579,7 @@ main() {
         case "$1" in
             -h|--help) usage; return ;;
             --check) check=true; shift ;;
+            --check-upgrade) UPGRADE_CHECK=true; shift ;;
             --renew-setup) RENEW_SETUP=true; shift ;;
             --prepare-host) PREPARE_HOST=true; shift ;;
             --version|--bundle|--checksum|--lan-config|--profile|--interface|--bind-address|--port|--management-cidrs|--application-cidrs)
@@ -550,6 +591,11 @@ main() {
     done
     [[ "$REQUESTED_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail 'Supply --version vMAJOR.MINOR.PATCH.'
     [[ ( -z "$bundle" && -z "$checksum" ) || ( -n "$bundle" && -n "$checksum" ) ]] || fail '--bundle and --checksum must be supplied together.'
+    if [[ "$UPGRADE_CHECK" == true ]]; then
+        [[ -n "$bundle" && "$check" == false && "$PREPARE_HOST" == false && "$RENEW_SETUP" == false && -z "$LAN_CONFIG$HOME_PROFILE$HOME_INTERFACE$HOME_ADDRESS$HOME_PORT$MANAGEMENT_CIDRS$APPLICATION_CIDRS" ]] || fail '--check-upgrade requires --bundle and --checksum and cannot be combined with installation/network options.'
+        check_upgrade "$bundle" "$checksum"
+        return
+    fi
     [[ "$check" != true || "$PREPARE_HOST" != true ]] || fail '--check is read-only and cannot be combined with --prepare-host.'
     if [[ -z "$LAN_CONFIG" && -f "$STATE_ROOT/private-lan.json" ]]; then LAN_CONFIG="$STATE_ROOT/private-lan.json"; fi
     if [[ -n "$LAN_CONFIG" ]]; then

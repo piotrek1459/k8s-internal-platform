@@ -50,8 +50,8 @@ Older dated reports remain evidence only for their recorded source and scope.
 | M4 | Healthy lifecycle, verified unhealthy-update restoration, blocked first-deployment removal, drift/repair and source interruption/failed-compensation matrix. | Complete for the original core scope through v0.1.12; additional onboarding/native acceptance and administrator-reported manual review are complete below. |
 | Additional LAN UX | Published v0.1.15 first fresh profiles, native browser/retention evidence and 2026-12-08 administrator-reported manual acceptance. | Complete for the recorded reference scope; issue #16 accepted. |
 | M5 | Accepted A/B persistent deployment and retained-volume lifecycle; published v0.1.19 native backup/off-device copy and interruption/reboot/resume evidence. | AC01–09 accepted in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31); physical restore and final AC10–12 acceptance deferred to final project validation. |
-| M6 | Increment A source: optional isolated public gateway and maintenance compatibility, disabled by default; [39-case source verification](../tests/experiments/2026-12-13-m6-a-source.md), [published v0.2.1 assets/release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md), [native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) and [implementation plan](m6-implementation-plan.md). | [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40): optional public gateway, guarded app publication, one selected internet mode, public TLS and external isolation. No M6 acceptance criterion is yet complete. |
-| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance. | Partial: native AMD64, supported upgrade/recovery, machine tokens and private-path CI example remain. |
+| M6 | Increment A source: optional isolated public gateway and maintenance compatibility, disabled by default; [39-case source verification](../tests/experiments/2026-12-13-m6-a-source.md), [published v0.2.1 assets/release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md), [native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) and [implementation plan](m6-implementation-plan.md). | [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40): A validated; B/C guarded app publication, internet mode, public TLS and external isolation deferred to a subsequent iteration. No complete M6 acceptance criterion is yet accepted. |
+| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment source implementation. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): A1 publication/native acceptance, executable upgrade/recovery, native AMD64, machine tokens and private-path CI remain. |
 | M8 | The core M4 resource/system evaluation is complete. | Planned: the full observability profile and evaluation of the extensions. |
 
 The two former status/restart E2E skips are removed: both are required assertions.
@@ -285,11 +285,13 @@ after application deletion, explicit volume reuse, and successful restoration.
 
 ## M6 — Public application (extension)
 
-Selected next milestone on 2026-12-13. The [implementation plan](m6-implementation-plan.md)
+Selected on 2026-12-13; increment A is validated through v0.2.1. On 2026-12-14,
+B/C publication and internet attachment were deferred to a subsequent iteration
+in favor of M7 → M8. The [implementation plan](m6-implementation-plan.md)
 and [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
 track increments A/B/C and M6-AC01–12. No domain or Cloudflare account is currently
-available; provider choice and inbound connectivity remain unconfirmed. Local
-routing/isolation work proceeds before the selected internet adapter. The
+available; provider choice and inbound connectivity remain unconfirmed. The validated local
+routing/isolation foundation is retained with the optional gateway disabled. The
 reference host has global IPv6, so isolation cannot rely on private IPv4/NAT.
 
 **Objective:** configuration of one public ingress mode, domain and TLS, and
@@ -314,6 +316,13 @@ management and private application routes.
 verified rejection of private and management traffic.
 
 ## M7 — Repeatable distribution (extension)
+
+Selected implementation milestone on 2026-12-14, followed by M8. The
+[implementation plan](m7-implementation-plan.md) and
+[issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44) track
+A1 read-only compatibility, A2 upgrade/recovery, B scoped machine credentials
+and C private CI/native AMD64 acceptance. A1 does not enable cross-version
+installation or complete the upgrade task.
 
 **Objective:** a published-release installer usable without a checkout, clean-install verification,
 platform upgrade and recovery, ARM64/AMD64 release artifacts, and GitHub release
