@@ -19,6 +19,7 @@ embedded first-party Helm chart.
 | --- | --- | --- |
 | Distribution | Manually dispatched releases pin a selected branch HEAD, run regression/E2E gates and publish ARM64/AMD64 OCI bundles, installer, guide and checksums. Normal publication is the default. | Native Raspberry Pi results are recorded separately; native AMD64 host acceptance and cross-version upgrades remain outstanding. |
 | Installation | Published v0.1.15 passed both first fresh home profiles, browser setup, same-version retention and reboot on the reference Pi. The installer provisions pinned K3s/Helm, native OCI digests and CNI ownership. | Prior failed attempts remain retained. Only verified owned test state was archived/reset; cross-version upgrades and archive restoration remain unsupported/unverified. |
+| Upgrade compatibility | A1 source adds state/execution fingerprints, privately retained release metadata and an offline read-only host assessment; [176 regressions and 39 E2E cases pass](../tests/experiments/2026-12-14-m7-a1-source.md). | [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): publication/native assessment remain pending. A compatible-inputs report never enables an upgrade; A2 transaction/state-restoring recovery is still required. |
 | Authentication | Single-administrator setup, expiring bootstrap token, Argon2id password hashing, hashed sessions, logout and mutation-header checks. Root navigation selects setup on a fresh installation. | Published v0.1.8–v0.1.12 LAN browser/cookie acceptance passed; login throttling/password recovery remain outstanding. |
 | UI/API | CamelCase workload status, nested error messages, object-shaped Secret versions, Secret-reference submission, lifecycle/history screens and recovery retry. | Released diagnostics include bounded application logs/events and drift inspection; the complete configuration editor remains planned. Home profiles preselect LAN exposure and allocate app names; the local development profile uses Internal exposure. |
 | Application lifecycle | Digest-pinned deployment, update, scale 2/0/1, restart, reapply, rollback and deletion with retained history. | Replicas on one node do not provide host availability. Published v0.1.16–v0.1.17 add application volumes; coordinated recovery has separate C acceptance. |
@@ -326,47 +327,42 @@ reliability. Measurements must record release/source, host, pins and conditions.
 
 M0–M4 and additional LAN onboarding are accepted. M5 A/B and C native backup,
 independently verified off-device copying and interruption/reboot/resume have
-published evidence through v0.1.19. PR #39 is merged. Physical restoration and
+published evidence through v0.1.19. Physical replacement-storage restoration and
 final AC10–12 acceptance remain deferred in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
-Historical failures and unexecuted acceptance gates remain recorded separately.
+M6 A is source/release/native validated through v0.2.1; the optional public gateway
+is disabled again. B/C publication and internet attachment are deferred to a
+subsequent iteration in [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40).
+These scheduling decisions do not close either milestone or establish unexecuted tests.
 
-1. Implement **M6 public hosting** using the
-   [implementation plan](m6-implementation-plan.md) and
-   [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40).
-   A source work adds the optional separate public gateway, actual local isolation
-   tests and coordinated-maintenance compatibility. It passed
-   [39 source E2E cases](../tests/experiments/2026-12-13-m6-a-source.md), zero failures,
-   errors or skips, and all five fast checks. It remains disabled by default;
-   [v0.2.1 publication verification](../tests/experiments/2026-12-14-v0.2.1-publication.md)
-   passed both native bundles and all 39 release E2E cases. PRs #41/#42 are merged.
-   [Native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) passed
-   the approved archive/reset, fresh install, retention/browser/isolation, enabled
-   backup and actual reboot. The Pi now runs v0.2.1 with the optional gateway
-   disabled again. Cross-version upgrades remain refused. Next is **B**, guarded
-   application publication with retained home LAN access;
-   then C, one selected internet adapter and real outside-LAN HTTPS/isolation
-   acceptance. No domain/provider has been selected; their prerequisites do not
-   block the provider-independent local foundation.
-2. Retain one implementation PR, administrator merge/manual release and published
-   validation per increment. Planning documentation requires no release. Source
-   or local TLS checks do not substitute for external public-access acceptance.
-   No public ports, DNS records, provider accounts or credentials are configured
-   by the planning PR. The read-only Pi assessment observed private IPv4 and global
-   IPv6; router inbound reachability and CGNAT remain undetermined.
-3. Complete remaining **M7** distribution work: native AMD64 installation,
-   supported upgrade/recovery, scoped machine tokens and a private-path CI
-   deployment example. Existing release/installer work remains accepted for its
-   recorded scope; cross-version upgrades remain refused until implemented.
-4. Implement **M8** bounded observability and evaluate the completed extensions.
-   The baseline demo/project summary remains a separately planned deliverable.
+1. Complete **M7 repeatable distribution**, following the
+   [implementation plan](m7-implementation-plan.md) and
+   [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44).
+   A1 adds release compatibility metadata and a
+   [read-only installed-host assessment](user/platform-upgrades.md).
+   Cross-version installation remains refused. A2 implements the bounded upgrade
+   transaction and actual state-restoring recovery; B adds scoped machine tokens;
+   C validates private-path CI and a clean rented AMD64 installation. Logical
+   upgrade recovery must be exercised during M7 and is separate from the deferred
+   M5 physical boot-media switch.
+2. Retain one implementation PR → administrator merge/manual release → published
+   validation per increment. Planning and documentation do not publish a release.
+   Source tests, artifact checks and native/manual acceptance remain distinct.
+3. Implement **M8 bounded observability and extension evaluation**: the full
+   Prometheus/Grafana/Loki/Alloy profile, bounded retention, dashboards, exercised
+   alerts, measured Pi CPU/RAM/disk overhead and repeatable extension experiments.
+   Maintenance must support the added owned controllers/storage before enabling
+   the stack. The existing core M4 evaluation remains accepted.
+4. Return to the deferred **M6 B/C** public publication and selected internet mode
+   when scheduled. Domain/provider choice, connectivity and outside-LAN HTTPS/
+   IPv4/IPv6 isolation remain required; M6 A alone does not provide public hosting.
 5. Perform **final project validation**, including the deferred M5 physical
-   source-unavailable restore, remaining recovery evidence, browser walkthroughs
-   and administrator acceptance. A new same-version backup of the relevant final
+   source-unavailable restore, remaining browser/manual acceptance and a baseline
+   demo/project summary. A new same-version backup of the relevant final
    installation is required; the earlier v0.1.19 archive is not a cross-version
    recovery path.
 
-The [milestone checklists](milestones.md) retain the complete project plan. The
-M6 mode decision requires connectivity evidence and administrator choice before
-internet activation; M6-AC01–12 remain unaccepted until their required release and external evidence
-is recorded; increment A alone does not complete M6.
+The [milestone checklists](milestones.md) retain the full M0–M8 project target.
+The current delivered platform supports private LAN applications and persistence;
+public hosting and fully accepted recovery/portability/observability remain
+bounded by the open milestones above.

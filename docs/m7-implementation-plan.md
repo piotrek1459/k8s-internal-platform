@@ -1,0 +1,133 @@
+# M7 — Repeatable distribution and safe upgrades
+
+Updated: 2026-12-14. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
+tracks acceptance. M7 precedes M8; M6 B/C publication and internet attachment are
+deferred. M5 persistence and backup remain implemented; physical replacement-media
+restore and final acceptance remain deferred in issue #31. Neither deferral
+establishes a successful test result.
+
+## Existing capabilities and remaining work
+
+Published releases include native ARM64/AMD64 OCI bundles, a standalone Linux
+installer, checksums and installation instructions. Pi fresh installation,
+same-version reruns, LAN onboarding and the recorded backup/reboot workflows have
+native evidence through v0.2.1. Clean native AMD64 installation, cross-version
+upgrade/recovery and scoped machine automation remain unaccepted.
+
+| Increment | Deliverable | Acceptance boundary |
+| --- | --- | --- |
+| A1 — Compatibility foundation | Release state/execution fingerprints, retained source metadata and an offline, read-only installed-host assessment. | Source regressions and full E2E; published metadata and native read-only assessment after release. No executable upgrade. |
+| A2 — Upgrade transaction | Explicit supported source/target pair, consistent protected snapshot, durable write fencing and journal, target installation, verification and state-restoring recovery. | Successful published native upgrade, injected target failure with verified state restoration, process-loss/reboot recovery and preserved TLS/data/identity. |
+| B — Machine credentials | Hashed machine tokens with app/action scope, expiry and revocation; explicit API authentication and audit attribution. | Positive and negative API/worker tests, browser/token management, real-cluster deployment and disclosure checks. |
+| C — Private automation and portability | CI example using an approved private path, deployment polling and clean rented AMD64 installation. | Actual image publication → authorized deployment; private administration, native AMD64 installation and documented operation. |
+
+Each increment follows one implementation PR, administrator merge/manual release
+and published validation. A1 does not close the upgrade criterion. M7 completion
+requires all M7-AC01–10 in issue #44; existing accepted release work is retained.
+The [A1 source report](../tests/experiments/2026-12-14-m7-a1-source.md) records
+176 passing regressions, five passing PR checks and 39 passing E2E cases.
+Published/native A1 acceptance remains pending.
+
+## A1 contract and assessment
+
+The target bundle's `release.json` includes `upgradeCompatibility`:
+
+- `formatVersion`: the compatibility metadata format.
+- `migrations`: ordered SQLite migration names and SHA-256 content hashes.
+- `applicationExecution`: a conservative fingerprint of application chart files,
+  Helm execution code, domain types and pinned Go dependencies.
+
+The installed release metadata is retained privately beside `release.env` after
+successful installation. Published v0.2.1 predates this retention. Its exact source
+commit, architecture and component pins have an explicit reviewed baseline in
+`release/upgrade-baselines.json`; version ranges are not inferred. Unknown older
+sources are refused. The baseline was derived from the unchanged broker inputs
+at published commit `63f0652a1841fad13f39c22a6491d6536362892d`.
+
+`install.sh --check-upgrade` requires an already downloaded target bundle and
+checksum list. It validates bundle identity, source provenance, component pins,
+owned-host maintenance inventory, live broker image/readiness and the actual
+SQLite migration ledger. It rejects unfinished maintenance and a residual write
+fence. The result contains only release identities, counts and compatibility
+diagnostics; configuration, Secrets, sessions and volume paths are omitted.
+
+`compatible-inputs` is an observation, not an upgrade authorization. Every result
+sets `upgradeAvailable: false`. The assessment creates no backup, stops no writer,
+reserves no maintenance window and performs no install. Temporary verified bundle
+extraction is removed on exit. Normal installation still refuses a different
+installed version. Frozen chart identities are inventoried, but the fingerprint
+is not the serialized Helm chart artifact digest: A2 must verify the live frozen
+artifacts before allowing execution.
+
+See the [operator guide](user/platform-upgrades.md) for invocation and exit codes.
+
+## A2 transaction design and review gates
+
+The initial upgrade shall change only the platform release while retaining the
+same architecture, K3s/Helm pins, SQLite migration set and application execution
+contract. K3s upgrades, schema migration, frozen chart replacement, downgrade,
+profile/network migration, unmanaged workloads and multi-node clusters require
+separate support and evidence. Compatibility must be rechecked under an exclusive
+maintenance lock immediately before mutation; an earlier A1 report is insufficient.
+
+1. Validate owned host state, exact source/target identities, recovery
+   images/chart/helpers, snapshot headroom and the recovery destination. Retain
+   verified source OCI archives or an explicit containerd lease through recovery;
+   an unprotected cache entry may be garbage-collected after replacing a Pod.
+   Reject unsupported state before mutation.
+2. Persist an interruption journal and boot guard. Fence new mutations, acknowledge
+   completion of admitted handlers, drain durable operations, stop ingress/network
+   agents and prove that every relevant writer has stopped.
+3. Capture and verify platform SQLite, K3s datastore, application volumes, host
+   identity/configuration and installed tools/chart/release metadata. Keep a
+   protected local recovery copy through the transaction and independently verify
+   the encrypted off-device copy. The private decryption identity stays off the Pi.
+4. Import target images, preserve existing Helm values and install the target.
+   Keep mutation fencing active while verifying readiness, exact target identity,
+   TLS identity, applications and data. A release must not accept new writes before
+   the durable commit point.
+5. Commit durably, remove the fence and resume external/private traffic. After
+   commit, recovery must not silently rewind newly accepted writes.
+6. On pre-commit failure, stop writers and restore the original state snapshot,
+   chart, images and host helpers. Verify source identity and actual data before
+   resuming traffic. If recovery is interrupted, the boot guard keeps writers
+   stopped until explicit resume succeeds.
+
+The current M5 backup resumes writers after completing its archive. M5 restore
+requires a fresh same-version target. Neither directly implements this transaction.
+Its reusable inventory/archive/validation primitives require explicit upgrade
+orchestration. The current broker's normal maintenance fence also makes readiness
+fail; A2 needs a narrowly scoped readiness/verification design that preserves the
+write barrier. Relabeling `helm rollback` as recovery is insufficient.
+
+Fault injection covers snapshot failure, target Helm/readiness failure, state
+replacement failure, recovery failure, process death and controlled reboot at
+journal boundaries. Assertions compare administrator/session identity, history,
+Secrets/credentials, CA, routes, PVC identity, SQLite rows and uploaded file hashes.
+This logical recovery must be exercised during M7; it does not depend on deferring
+the distinct M5 physical boot-media switch.
+
+## B/C and M8 boundaries
+
+Machine tokens grant explicit application/action permissions, not administrator
+sessions. Their raw values are shown once, stored as hashes, redacted from logs
+and independently revocable. Expiry/revocation is checked on every authorized
+request; app-A tokens cannot inspect or mutate app B or management/security state.
+The CI path remains private and polls the durable operation rather than treating
+HTTP acceptance as successful deployment.
+
+Token storage introduces a schema change. B must add a separately reviewed
+source/target migration path and exercise its success and state-restoring failure
+recovery before that transition can be enabled. A1's unchanged-migration check
+and an A2 same-schema success do not establish that later release's compatibility.
+
+Native AMD64 acceptance requires a separately selected clean rented server and
+documented access; existing AMD64 k3d E2E and image builds do not close this gate.
+No server purchase, public administration exposure or native reset is implied.
+
+M8 follows M7 with the full bounded Prometheus/Grafana/Loki/Alloy profile,
+dashboards and exercised alerts, measured Pi CPU/RAM/disk overhead and extension
+evaluation. Maintenance must recognize its owned controllers, namespaces and
+storage before enabling that profile. Installing an unmeasured stack would not
+complete M8. Public-app evaluation remains deferred with M6 rather than being
+reported as executed.

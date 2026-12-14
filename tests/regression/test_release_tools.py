@@ -139,6 +139,8 @@ class ReleaseIntegrityTests(unittest.TestCase):
             with tarfile.open(bundle) as archive:
                 self.assertEqual(set(archive.getnames()), {"release.env", "release.json", "namespace.yaml", "platform-chart.tgz", "platform-image.oci.tar", "demo-v1.oci.tar", "demo-v2.oci.tar", "demo-v3.oci.tar", "persistence-v1.oci.tar", "persistence-v2.oci.tar"})
                 metadata = archive.extractfile("release.env").read().decode()
+                compatibility = json.load(archive.extractfile('release.json'))['upgradeCompatibility']
+                self.assertEqual(compatibility, packaging._upgrade.build_contract(ROOT))
                 self.assertIn("PLATFORM_VERSION=0.0.1", metadata)
                 self.assertIn("PLATFORM_IMAGE=platform.local/platform-broker@sha256:", metadata)
                 self.assertIn("PERSISTENCE_V1_IMAGE=platform.local/persistence-demo@sha256:", metadata)
@@ -212,6 +214,22 @@ class InstallerGuards(unittest.TestCase):
             (folder/"bundle/release.env").write_text('PLATFORM_VERSION=$(touch '+str(probe)+')\n')
             result=self.helper("load_metadata",folder)
             self.assertNotEqual(result.returncode,0);self.assertFalse(probe.exists())
+
+    def test_links_and_special_bundle_members_are_refused_before_extraction(self):
+        for kind in (tarfile.SYMTYPE, tarfile.LNKTYPE, tarfile.FIFOTYPE):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory); probe = folder / 'keep'; probe.write_bytes(b'original')
+                bundle = folder / 'bundle.tar.gz'
+                with tarfile.open(bundle, 'w:gz') as archive:
+                    member = tarfile.TarInfo('release.env'); member.type = kind; member.linkname = str(probe)
+                    archive.addfile(member)
+                checksum = folder / 'SHA256SUMS'
+                checksum.write_text(hashlib.sha256(bundle.read_bytes()).hexdigest() + '  platform-v0.0.1-linux-arm64.tar.gz\n')
+                result = self.helper('verify_bundle "$3" "$4"', folder, bundle, checksum)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('bounded regular files', result.stderr)
+                self.assertFalse((folder / 'bundle').exists())
+                self.assertEqual(probe.read_bytes(), b'original')
 
 
 if __name__ == "__main__": unittest.main()

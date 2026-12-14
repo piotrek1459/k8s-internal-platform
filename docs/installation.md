@@ -40,6 +40,11 @@ and the chart. Home access also pulls the pinned Traefik image and installs
 `avahi-daemon`/`python3-dbus` from the OS repositories if missing. Internet access
 is required for these dependencies; a predownloaded bundle is not an air-gap mode.
 
+For an existing installation, the target release also provides a
+[read-only upgrade assessment](user/platform-upgrades.md) using an already
+downloaded bundle. This is separate from `--check`; cross-version installation
+remains refused until the M7 upgrade/recovery transaction is implemented.
+
 ## Choose access and install
 
 | Profile | Browser address | Device preparation |

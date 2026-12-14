@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "63f0652a1841fad13f39c22a6491d6536362892d",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "executionFiles": 23,
+  "migrationFiles": 6,
+  "executionFingerprint": "sha256:ec9e5b2e6a3fff0498396418e4e93fc60322107fba03ee7a7cbe86e238a086c5",
+  "verifiedFromGitObjects": true
+}

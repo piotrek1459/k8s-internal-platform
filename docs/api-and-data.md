@@ -25,7 +25,8 @@ with native backup/off-device copying and interruption recovery verified.
 Physical restore/final acceptance are deferred. Backup/restore has no management API endpoint.
 Production public routing, automation tokens and a durable searchable log archive
 remain unavailable.
-M6 is the selected next implementation. Its proposed public capability, exposure
+M7 → M8 is the selected implementation order. M6 B/C public publication and
+internet attachment are deferred. The proposed public capability, exposure
 and companion LAN contract is in [the M6 plan](m6-implementation-plan.md#planned-api-and-revision-contract);
 those proposed interfaces are not part of the current executable OpenAPI contract.
 The endpoint table identifies the implemented subset; executable current commands

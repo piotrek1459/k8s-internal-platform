@@ -1,0 +1,82 @@
+[
+  {
+    "version": "0.2.1",
+    "commit": "63f0652a1841fad13f39c22a6491d6536362892d",
+    "architecture": "amd64",
+    "k3s": "v1.36.5+k3s1",
+    "helm": "v3.22.0",
+    "upgradeCompatibility": {
+      "formatVersion": 1,
+      "migrations": [
+        {
+          "name": "0001_initial.sql",
+          "sha256": "63701c27b7c076495ef863cb2248d5c2cf64cc05dd6b35e75ed0ea7970aa5237"
+        },
+        {
+          "name": "0002_registry_credentials_username.sql",
+          "sha256": "051408db84c9e2a3b914798dcf437b91eaeaab135fa0d5d570f98bdb588d9e5c"
+        },
+        {
+          "name": "0003_restart_token.sql",
+          "sha256": "aacf5704c041acab0c3fa0e7e6681467e2d1fe14f0337127fae0c611fcec0ada"
+        },
+        {
+          "name": "0004_secret_deletion.sql",
+          "sha256": "a361e29f4bb3c3f80480460f307e262079ae8c337cee27b8a05962666b9ab663"
+        },
+        {
+          "name": "0005_application_storage.sql",
+          "sha256": "4e3c1f0caea59057dedf2581e4ee6f03924d79dd3ee9cc3a5ba32cd00d35d83d"
+        },
+        {
+          "name": "0006_volume_lifecycle.sql",
+          "sha256": "d5555bec5953a2f26da9e53fd2b623a6d8fb9bc89b1b367a59f674073dd3dd21"
+        }
+      ],
+      "applicationExecution": "sha256:ec9e5b2e6a3fff0498396418e4e93fc60322107fba03ee7a7cbe86e238a086c5"
+    },
+    "images": {
+      "platform": "platform.local/platform-broker@sha256:db032c7553b975f86113ebfffb42b7aebd997cfb987ada93b353cbbc607eda14"
+    }
+  },
+  {
+    "version": "0.2.1",
+    "commit": "63f0652a1841fad13f39c22a6491d6536362892d",
+    "architecture": "arm64",
+    "k3s": "v1.36.5+k3s1",
+    "helm": "v3.22.0",
+    "upgradeCompatibility": {
+      "formatVersion": 1,
+      "migrations": [
+        {
+          "name": "0001_initial.sql",
+          "sha256": "63701c27b7c076495ef863cb2248d5c2cf64cc05dd6b35e75ed0ea7970aa5237"
+        },
+        {
+          "name": "0002_registry_credentials_username.sql",
+          "sha256": "051408db84c9e2a3b914798dcf437b91eaeaab135fa0d5d570f98bdb588d9e5c"
+        },
+        {
+          "name": "0003_restart_token.sql",
+          "sha256": "aacf5704c041acab0c3fa0e7e6681467e2d1fe14f0337127fae0c611fcec0ada"
+        },
+        {
+          "name": "0004_secret_deletion.sql",
+          "sha256": "a361e29f4bb3c3f80480460f307e262079ae8c337cee27b8a05962666b9ab663"
+        },
+        {
+          "name": "0005_application_storage.sql",
+          "sha256": "4e3c1f0caea59057dedf2581e4ee6f03924d79dd3ee9cc3a5ba32cd00d35d83d"
+        },
+        {
+          "name": "0006_volume_lifecycle.sql",
+          "sha256": "d5555bec5953a2f26da9e53fd2b623a6d8fb9bc89b1b367a59f674073dd3dd21"
+        }
+      ],
+      "applicationExecution": "sha256:ec9e5b2e6a3fff0498396418e4e93fc60322107fba03ee7a7cbe86e238a086c5"
+    },
+    "images": {
+      "platform": "platform.local/platform-broker@sha256:6effc35fe51a947d4c5a9b0c7fbe571b38cb6159a39a540abc7b946c3695d82c"
+    }
+  }
+]
