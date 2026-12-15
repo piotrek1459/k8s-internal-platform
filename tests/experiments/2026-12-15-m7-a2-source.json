@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "M7 A2 source verification; published/native upgrade acceptance remains pending",
+  "sourceCommit": "389340e4b72e4a80330c5f1bda4cde1873d3fa68",
+  "pullRequest": 47,
+  "tracker": 44,
+  "e2e": {
+    "runId": 49621072581,
+    "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49621072581",
+    "conclusion": "success",
+    "jobStartedAt": "2026-12-15T18:56:43Z",
+    "jobCompletedAt": "2026-12-15T19:52:00Z",
+    "junit": {
+      "tests": 41,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "stepMessages": 47,
+    "artifactId": 16924130793,
+    "artifactDigest": "sha256:f33ea625fc3749a715d12d6c9119b2a13df317b7c2aa1fd8fb4e3b83c9f78029",
+    "artifactBytes": 49864,
+    "bundleArchitecture": "amd64",
+    "developmentVersion": "0.1.2"
+  },
+  "fastChecks": [
+    {
+      "name": "HTTP demo regression tests",
+      "conclusion": "success",
+      "html_url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49620966933/job/152815810794"
+    },
+    {
+      "name": "Format / Vet / Test",
+      "conclusion": "success",
+      "html_url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49620966933/job/152815810210"
+    },
+    {
+      "name": "Type-check / Lint / Build",
+      "conclusion": "success",
+      "html_url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49620967036/job/152815809314"
+    },
+    {
+      "name": "Helm chart",
+      "conclusion": "success",
+      "html_url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49620967174/job/152815809259"
+    },
+    {
+      "name": "OpenAPI spec",
+      "conclusion": "success",
+      "html_url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49620967174/job/152815808934"
+    }
+  ],
+  "local": {
+    "pythonRegressions": 212,
+    "shellSyntax": "passed",
+    "brokerTestsAndVet": "passed",
+    "openAPI": "passed",
+    "helmCharts": "passed",
+    "targetedRealClusterCases": 2
+  },
+  "linuxSandbox": {
+    "passed": true,
+    "checks": [
+      "successful-commit-preservation",
+      "target-failure-full-state-restore",
+      "SIGKILL-resume-quiescing",
+      "SIGKILL-resume-snapshotting",
+      "SIGKILL-resume-applying",
+      "SIGKILL-resume-verifying",
+      "SIGKILL-resume-recovering",
+      "SIGKILL-resume-recovery-verifying",
+      "SIGKILL-resume-committed",
+      "SIGKILL-resume-resuming",
+      "SIGKILL-resume-unfencing"
+    ],
+    "cases": 11,
+    "actualAgeAndCopiedArchiveVerifier": true,
+    "actualColdSQLiteAndFileRestore": true,
+    "actualSIGKILL": true,
+    "modeledSystemdAndKubernetes": true,
+    "physicalReboot": false
+  },
+  "systemdSupervision": {
+    "passed": true,
+    "realSystemd": true,
+    "coordinatorSIGKILL": true,
+    "detachedChildKilled": true,
+    "staleStartupPermitRefused": true,
+    "nativeK3sInstallationTested": false
+  },
+  "upgradeCompatibility": {
+    "formatVersion": 1,
+    "migrations": [
+      {
+        "name": "0001_initial.sql",
+        "sha256": "63701c27b7c076495ef863cb2248d5c2cf64cc05dd6b35e75ed0ea7970aa5237"
+      },
+      {
+        "name": "0002_registry_credentials_username.sql",
+        "sha256": "051408db84c9e2a3b914798dcf437b91eaeaab135fa0d5d570f98bdb588d9e5c"
+      },
+      {
+        "name": "0003_restart_token.sql",
+        "sha256": "aacf5704c041acab0c3fa0e7e6681467e2d1fe14f0337127fae0c611fcec0ada"
+      },
+      {
+        "name": "0004_secret_deletion.sql",
+        "sha256": "a361e29f4bb3c3f80480460f307e262079ae8c337cee27b8a05962666b9ab663"
+      },
+      {
+        "name": "0005_application_storage.sql",
+        "sha256": "4e3c1f0caea59057dedf2581e4ee6f03924d79dd3ee9cc3a5ba32cd00d35d83d"
+      },
+      {
+        "name": "0006_volume_lifecycle.sql",
+        "sha256": "d5555bec5953a2f26da9e53fd2b623a6d8fb9bc89b1b367a59f674073dd3dd21"
+      }
+    ],
+    "applicationExecution": "sha256:ec9e5b2e6a3fff0498396418e4e93fc60322107fba03ee7a7cbe86e238a086c5"
+  },
+  "sourceRuntimeTrees": {
+    ".github/workflows": "9f7b0efbfc2133038160430ae51edc4e010520e7",
+    "api": "23d9293993bb37e467095ef9dda7ab6de4bae13e",
+    "broker": "1df1ed7f842fbf86a22f08c59355b882e36fb6e9",
+    "deploy": "884e29b650c63ab2be0318ef9d2da2b1cfecf81b",
+    "dev": "865dd8ce95feec965901c469dcaa5b9454a54ad1",
+    "examples": "dcea0bfcfb4a41c37481ed9a2c72c8cf2e0f1c91",
+    "installer": "bc0903c26518115f96a0afb346236af65ad4c7a3",
+    "release": "a4b4dcf9c72d255487896b8f98e8dbc4b85e1cee",
+    "scripts": "38e3c47baa1ba8a98b422e68aec5ff6632693346",
+    "tests/checks": "af638490ee2a17b99528cada9b960308b81d50e5",
+    "tests/e2e": "4f13547b7361a35ca39cf8bcd0de100bdd66ce75",
+    "tests/integration": "9a44149404b9aa70d135374002aa48eb400df8f0",
+    "tests/regression": "8518dcbd2fabc71fc101765865c78ee80c00ce4a",
+    "tests/run.py": "4dc8d3fc982fa82dea8e8b26862a4a8ba5544ee2",
+    "web": "2356c93288ae6b80ddfe48c9a25bb79042750673"
+  },
+  "publishedNativeUpgradeTested": false,
+  "nativeKineRestoreTested": false,
+  "nativeRebootTested": false,
+  "limitations": [
+    "Service/Kubernetes effects are modeled in the Linux cold-state/SIGKILL sandbox.",
+    "Real k3d holds/Helm replacement and broker restart do not exercise the native installer transaction.",
+    "Hosted systemd supervision does not establish native K3s/Kine restoration or physical reboot acceptance.",
+    "No release was dispatched, Pi reset performed or installed v0.2.1 source replaced.",
+    "M7-AC02\u201305 remain open until published native validation; B/C and M5/M6 deferred gates remain separate."
+  ],
+  "retainedFiles": {
+    "junit.xml": {
+      "sha256": "e0af4fe4842b5ad5bb5b7729e217d79f5b656eb0e94029ab00e0dab41bfcc090",
+      "bytes": 3860
+    },
+    "local-targeted-junit.xml": {
+      "sha256": "7f209db6037e95778988b959ccfb677f3404a11c47d5e0b1af44a03b3f46789a",
+      "bytes": 265
+    },
+    "step-messages.json.gz": {
+      "sha256": "1f2c13d07632ba6f5986dc2e09587190b1915c8154b87c5c8506b1c4e5166f0b",
+      "bytes": 2708
+    },
+    "systemd-supervision.json": {
+      "sha256": "ca5e1c5ab8ae70f1540e10e39180e676233ef49b4c74585578b76c5f45160ba8",
+      "bytes": 182
+    },
+    "upgrade-sandbox.json": {
+      "sha256": "8b0b02aa02b11f22444389bd42c25dcdb31e4bf269449614efb9f6d1882102f2",
+      "bytes": 610
+    }
+  },
+  "sourceRuntimeParity": true
+}

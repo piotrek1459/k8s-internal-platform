@@ -77,8 +77,10 @@ Published v0.2.3 passes [asset, release E2E and native read-only assessment
 validation](tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md), accepting
 M7 A1 for the recorded reference scope. It corrects the v0.2.2 home-permission
 mismatch. The reference Pi continues to run v0.2.1 with its identity and data
-preserved. A2 source implements executable upgrade and state-restoring recovery;
-its own release/native validation remains required.
+preserved. A2 [source verification](tests/experiments/2026-12-15-m7-a2-source.md)
+passes 212 Python regressions, five PR checks and 41 E2E cases with zero
+failures/errors/skips, including real systemd process supervision. Its own
+release/native upgrade and state-restoring recovery validation remains required.
 
 M6 B/C public publication and internet attachment are deferred to a subsequent
 iteration. The

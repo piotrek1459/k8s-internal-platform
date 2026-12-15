@@ -38,9 +38,11 @@ embedded first-party Helm chart.
 ## Known correctness and integration gaps
 
 M7 A1 is accepted. A2 source implements the explicit upgrade and state-restoring
-recovery transaction; source/full-E2E verification, publication and native
-acceptance are tracked separately in issue #44. Compatibility is a point-in-time observation and never
-authorizes replacement. The installed reference platform remains v0.2.1.
+recovery transaction. Its [source verification](../tests/experiments/2026-12-15-m7-a2-source.md)
+passes 212 Python regressions, all five PR checks, 41 E2E cases with zero
+failures/errors/skips and actual systemd supervision. Publication and native
+AC02–05 remain pending in issue #44. Compatibility is a point-in-time observation
+and never authorizes replacement. The installed reference platform remains v0.2.1.
 
 Two preceding failures remain historical evidence: the first v0.2.3 release
 attempt stopped at Docker Hub registry bootstrap before any E2E case, and the
@@ -356,8 +358,8 @@ These scheduling decisions do not close either milestone or establish unexecuted
    [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44).
    A1 release compatibility metadata and the
    [read-only installed-host assessment](user/platform-upgrades.md) are accepted
-   through v0.2.3. Cross-version installation remains refused. A2 source adds
-   the bounded upgrade transaction and actual state-restoring recovery; publish
+   through v0.2.3. Ordinary cross-version installation remains refused. A2 source
+   passes its bounded transaction, state-restoring recovery and interruption checks; publish
    and validate it before accepting AC02–05. B adds scoped machine tokens;
    C validates private-path CI and a clean rented AMD64 installation. Logical
    upgrade recovery must be exercised during M7 and is separate from the deferred

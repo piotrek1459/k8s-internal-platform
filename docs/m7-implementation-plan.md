@@ -30,7 +30,10 @@ The [v0.2.3 publication/native report](../tests/experiments/2026-12-15-v0.2.3-up
 accepts A1 for the recorded reference scope: all six assets, both native bundles,
 39 release E2E cases with zero failures/errors/skips, five native assessment/guard
 cases and preserved reference state. M7-AC01 is accepted. A2 is implemented in source in one PR, with separate
-publication/native acceptance still required.
+publication/native acceptance still required. Its
+[source verification](../tests/experiments/2026-12-15-m7-a2-source.md) passes
+212 Python regressions, five PR checks and 41 E2E cases with zero failures,
+errors or skips, plus actual systemd process supervision.
 
 The [v0.2.2 native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
 retains the original rejection of the installer's intended `root:kip-network`
@@ -157,6 +160,27 @@ Assertions compare administrator/session identity, history,
 Secrets/credentials, CA, routes, PVC identity, SQLite rows and uploaded file hashes.
 This logical recovery must be exercised during M7; it does not depend on deferring
 the distinct M5 physical boot-media switch.
+
+### Published native acceptance handoff
+
+The following checks use the checksummed published installer and verifier, with
+the original installation retained as the upgrade source. They are pending until
+a separate native report records observed outcomes.
+
+| Check | Required evidence |
+| --- | --- |
+| Source baseline | Administrator/session, application history and exact image/Secret references; SQLite rows/upload hashes; CA/configuration, routes and PVC/PV identities. |
+| Prepared cancellation | A verified cold archive and an independently decrypted off-device copy; invalid receipts leave the target unapplied; cancellation resumes the unchanged source. |
+| Failed target | A controlled target failure before commit restores actual platform/Kine/application state, source image/chart/helpers and normal trusted browser access. Merely refusing a bad bundle checksum is insufficient. |
+| Process loss and reboot | Actual coordinator loss and controlled reboot at selected pre-decision boundaries preserve the fence/startup refusal; explicit resume restores the source or finishes the durable decision. |
+| Successful target | The published target runs with the original administrator/session, history, credentials, data, CA, routes and volume identities. No installation reset or new administrator substitutes for preservation. |
+| Post-decision interruption | Writes accepted after the decision survive resume. Old replica intent is not replayed after unfencing. |
+| Maintenance compatibility | Completed decisions remain readable; subsequent supported backup/same-version checks work, including after legacy-source recovery. Local staging cleanup retains the separately verified encrypted copy. |
+
+Destructive fault injection is limited to the owned validation installation and
+requires a recoverable baseline. Commands, fault boundaries and actual outcomes
+belong in the native report. Native failure/recovery and reboot results shall not
+be inferred from the Linux sandbox, the hosted systemd test or k3d.
 
 ## B/C and M8 boundaries
 
