@@ -42,7 +42,7 @@ The workflow performs the following sequence:
 2. Run all fast regression checks through `tests/run.py unit`.
 3. Run the real-cluster API/browser/bundle E2E suite and build ARM64/AMD64 bundles.
 4. Assemble and validate installer assets, compatibility/source metadata and checksums.
-5. Create the tag at the tested SHA, create a draft, upload all six assets and
+5. Create the tag at the tested SHA, create a draft, upload all seven assets and
    publish the release. Failed tests/builds never reach tag creation or publication.
 
 A failed upload can leave an unpublished draft and its tested tag. Rerun the
@@ -94,13 +94,19 @@ published release manifest, and as `PERSISTENCE_V1_IMAGE`/`PERSISTENCE_V2_IMAGE`
 in the installed release metadata. Normalized OCI archives and
 containerd's `--local` import retain the exact recorded native digest references.
 
-The six published assets are both native bundles, `install.sh`, `INSTALL.md`,
-`release.json` and `SHA256SUMS`. The downloaded guide uses the selected version
+Protocol-capable releases publish seven assets: both native bundles, `install.sh`,
+`INSTALL.md`, `release.json`, `SHA256SUMS` and the self-contained `upgrade-verify.py`.
+Earlier releases retain their original six assets. The downloaded guide uses the selected version
 and links to documentation at its release tag. `release.json` records the source
 SHA, component pins and per-architecture `upgradeCompatibility` fingerprints.
 Those fingerprints are preliminary compatibility observations, not authorization
 to execute an upgrade. See the [upgrade assessment](../docs/user/platform-upgrades.md). One final `SHA256SUMS` is assembled after both native
-bundles are available and covers the bundles, installer, guide and metadata.
+bundles are available and covers the bundles, installer, guide, metadata and
+off-device verifier. Targets declare `upgradeProtocol: 1` for the explicit
+transaction; the read-only assessment alone never executes replacement.
+The target broker also supplies the native contract/image-export commands used
+by preparation. Their executable is extracted from the verified OCI image;
+no separately downloaded binary or Docker installation is required on the host.
 
 GitHub hosts the OCI bundles; GHCR credentials are not required. Initial K3s,
 Helm and system-image downloads still require network access. The
@@ -115,7 +121,8 @@ the updated branch HEAD. **Re-run failed jobs** retains the earlier prepared
 commit. Preparation checks version/tag conflicts again on each new dispatch.
 
 The standalone installer embeds the reviewed `installer/home.py`,
-`installer/maintenance.py`, `installer/recovery.py`, `installer/upgrade.py` and
+`installer/maintenance.py`, `installer/recovery.py`, `installer/upgrade.py`, the
+three `upgrade_transaction`/`upgrade_host`/`upgrade_payload` modules and
 the reviewed `release/upgrade-baselines.json` before asset checksums are
 calculated; no extra mutable helper download is required. Bundle metadata also
 records `PLATFORM_COMMIT` for exact same-source recovery identity. Age is installed

@@ -1,9 +1,10 @@
-# Platform upgrade assessment
+# Platform upgrade assessment and transaction
 
-Cross-version installation remains unavailable. M7 A1 supplies a read-only
-compatibility assessment; the executable upgrade and state-restoring recovery
-transaction are the next increment. A compatible report does not authorize an
-upgrade. Existing same-version reruns retain their documented behavior.
+M7 A1's published v0.2.3 read-only assessment is accepted. A2 adds an explicit
+upgrade/recovery transaction in source; publication and native acceptance remain
+separate gates in issue #44. Ordinary installation still refuses a different
+installed version. A compatible assessment never starts the transaction.
+Existing same-version reruns retain their documented behavior.
 
 ## Assess a target release
 
@@ -52,9 +53,9 @@ prerequisites or bundle verification failed before assessment.
 
 | Result | Meaning | Next action |
 | --- | --- | --- |
-| `assessment: compatible-inputs` | The observed identities, pins, migration ledger and execution fingerprints match the bounded contract. | Retain the report for planning; wait for the supported upgrade transaction. |
+| `assessment: compatible-inputs` | The observed identities, pins, migration ledger and execution fingerprints match the bounded contract. | Check the transaction's supported-source matrix and prepare recovery material separately. |
 | `assessment: blocked` | Source provenance, maintenance state, runtime inventory or compatibility could not be established. | Resolve the documented condition and repeat the read-only check. Never edit installed version markers to bypass it. |
-| `upgradeAvailable: false` | No upgrade transaction is available, even when inputs match. | Continue using the installed release. |
+| `upgradeAvailable: false` | This read-only command never authorizes or executes replacement. | Use the separate explicit transaction only with a protocol-capable published target. |
 
 The first reviewed legacy source is exact published v0.2.1. Newer installations
 retain their private `release.json`; unknown historical sources are refused.
@@ -77,7 +78,7 @@ retains the original failure. Permissions on an existing installation shall not
 be changed to bypass the checker.
 
 The assessment is a point-in-time observation, without an exclusive maintenance
-reservation. State may change afterwards. A future upgrade must repeat checks
+reservation. State may change afterwards. The transaction repeats checks
 under its own lock, verify frozen chart artifacts, capture a consistent snapshot
 and prove recovery before acceptance. The existing M5 restore command accepts a
 fresh same-version target and must not be used as an in-place downgrade.
@@ -85,3 +86,174 @@ fresh same-version target and must not be used as an in-place downgrade.
 [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44) and the
 [M7 plan](../m7-implementation-plan.md) track implementation and separate
 source/release/native acceptance.
+
+## Supported transaction boundary
+
+The first protocol supports the exact reviewed v0.2.1 source commit and installed
+releases which retain `upgradeProtocol: 1` metadata. The target must also declare
+protocol 1 and be newer, with identical architecture, K3s/Helm pins, ordered
+SQLite migrations and application execution fingerprint. Both source and target
+bundles must match their checksums and metadata. The target's actual embedded
+chart identity must match every frozen application revision.
+
+Published v0.2.2/v0.2.3 provide assessment, without the executable protocol; they
+are not inferred to be executable source/target pairs. A future schema-changing
+release requires separate support. Profile/network changes, downgrades, K3s/Helm
+changes, unmanaged controllers/storage and multi-node clusters remain refused.
+Healthy workloads, bound storage claims, a configured administrator and enough space for cold state,
+images, encryption and verification staging are required. Pending provisioning
+must finish before preparation and is checked again after draining operations.
+
+Image recovery uses verified source bundles where available and otherwise fetches
+the exact frozen/cached digest from the registry. Referenced registry content and
+valid private credentials must remain available during preparation. Credentials
+are passed through stdin, not command arguments or the journal. Native CPU
+variants and root index identities are retained; index leaves must declare their
+platform. Every blob is hashed, and the archive is imported before writers stop.
+Recovery after preparation uses the retained archives without registry access.
+
+Preparation causes downtime until commit or recovery. SSH and the host OS remain
+available. New API writes/login are fenced; admitted work drains; app writers,
+gateways, the host network agent and K3s stop. Recovery includes platform SQLite,
+K3s state, application volumes, original helpers, source OCI bundle and an archive
+of workload/system/gateway images. It does not depend on an unprotected image cache.
+
+## Prepare a protected recovery point
+
+On a separate trusted workstation, install `age` if necessary and generate a
+private identity. Keep it off the Pi. Record the public recipient printed by the
+second command:
+
+```bash
+umask 077
+mkdir -p "$HOME/platform-upgrade-recovery"
+cd "$HOME/platform-upgrade-recovery"
+age-keygen -o identity.txt
+age-keygen -y identity.txt
+```
+
+On the installed Linux host, download and verify the protocol-capable target as
+in the assessment section. Set `PLATFORM_RELEASE` to that published target.
+Download the actual source into a different directory; the reference source is
+v0.2.1:
+
+```bash
+PLATFORM_SOURCE=v0.2.1
+PLATFORM_SOURCE_DIR="$HOME/platform-upgrade/$PLATFORM_SOURCE"
+umask 077
+mkdir -p "$PLATFORM_SOURCE_DIR"
+PLATFORM_SOURCE_URL="https://github.com/piotrek1459/k8s-internal-platform/releases/download/$PLATFORM_SOURCE"
+curl --proto '=https' --tlsv1.2 -fL "$PLATFORM_SOURCE_URL/SHA256SUMS" -o "$PLATFORM_SOURCE_DIR/SHA256SUMS"
+curl --proto '=https' --tlsv1.2 -fL "$PLATFORM_SOURCE_URL/platform-$PLATFORM_SOURCE-linux-$PLATFORM_ARCH.tar.gz" \
+  -o "$PLATFORM_SOURCE_DIR/platform-$PLATFORM_SOURCE-linux-$PLATFORM_ARCH.tar.gz"
+```
+
+In the verified target directory, replace `age1PUBLIC_RECIPIENT` with the public
+recipient. The private key is never supplied to this command:
+
+```bash
+sudo bash install.sh --version "$PLATFORM_RELEASE" --upgrade-prepare \
+  --bundle "platform-$PLATFORM_RELEASE-linux-$PLATFORM_ARCH.tar.gz" --checksum SHA256SUMS \
+  --source-bundle "$PLATFORM_SOURCE_DIR/platform-$PLATFORM_SOURCE-linux-$PLATFORM_ARCH.tar.gz" \
+  --source-checksum "$PLATFORM_SOURCE_DIR/SHA256SUMS" \
+  --recovery-output "$HOME/platform-upgrade/recovery-upgrade.age" \
+  --recovery-recipient age1PUBLIC_RECIPIENT
+sudo platform-upgrade status
+```
+
+The output must show `state: awaiting-copy`, the transaction identity and encrypted
+archive SHA-256. The recovery output must be new; choose another filename for a
+later transaction. Local recovery material remains root-private. Do not start
+K3s manually or edit the journal, release markers or maintenance fence.
+
+## Independently verify the copied archive
+
+On the trusted workstation, use the same target version and the Pi SSH address.
+Copy the encrypted archive, download the target's standalone verifier and check
+its checksum. `shasum` is available on macOS; Linux can use `sha256sum` instead:
+
+```bash
+PLATFORM_RELEASE=vMAJOR.MINOR.PATCH
+PLATFORM_SSH=user@host
+cd "$HOME/platform-upgrade-recovery"
+scp "$PLATFORM_SSH:platform-upgrade/recovery-upgrade.age" recovery-upgrade.age
+PLATFORM_RELEASE_URL="https://github.com/piotrek1459/k8s-internal-platform/releases/download/$PLATFORM_RELEASE"
+curl --proto '=https' --tlsv1.2 -fLO "$PLATFORM_RELEASE_URL/upgrade-verify.py"
+curl --proto '=https' --tlsv1.2 -fLO "$PLATFORM_RELEASE_URL/SHA256SUMS"
+awk '$2 == "upgrade-verify.py"' SHA256SUMS | shasum -a 256 -c -
+python3 upgrade-verify.py --archive recovery-upgrade.age --identity identity.txt \
+  --expected-sha256 ARCHIVE_SHA256_FROM_TRUSTED_HOST_OUTPUT --receipt receipt.json
+scp receipt.json "$PLATFORM_SSH:platform-upgrade/receipt.json"
+```
+
+The verifier decrypts into temporary private staging, checks every component,
+source identity and both actual SQLite database copies, then exclusively creates
+a private receipt bound to this transaction, target and encrypted archive. Wrong
+keys, checksums and existing receipt destinations are refused. Temporary
+plaintext is removed. Retain the encrypted copy and identity separately; the
+receipt does not contain the decryption key. Its proof binds the verified archive;
+physical device separation remains an operator responsibility, not remote attestation.
+
+## Apply, resume and recover
+
+On the Linux host:
+
+```bash
+sudo platform-upgrade apply --receipt "$HOME/platform-upgrade/receipt.json"
+sudo platform-upgrade status
+```
+
+The original Helm values, network identity, CA and sessions are retained. The
+target runs behind the write fence, with app and gateway writers held stopped.
+Readiness works only for the upgrade marker; ordinary backup fencing remains
+unready. Identity, chart/runtime inputs, PVCs, configuration and business data are
+verified before a durable commit. After commit, traffic and workloads resume.
+Normal observer-cache updates are excluded from business-data comparison.
+User Secrets, Services, routes and bound PVC/PV mappings have separate content
+and identity comparisons. Replica intent is restored while API writes remain
+fenced. A durable `unfencing` phase then permits opening writes; resume from that
+phase does not replay old replica settings or overwrite newly accepted updates.
+
+On target failure before commit, the tool stops writers and restores the actual
+source state, chart and helpers from the verified cold recovery point. Session
+revocation belongs to fresh M5 disaster recovery; this in-place recovery preserves
+the original session rows. Normal expiry still applies.
+
+A failed target returns a nonzero command exit even when source recovery succeeds.
+Run the following status/resume sequence to confirm the recorded source outcome
+and finish any remaining journal archival before starting another maintenance task.
+
+```bash
+sudo platform-upgrade status
+sudo platform-upgrade resume
+```
+
+Resume waits at `awaiting-copy`, cancels preparation if no target replacement
+started, or restores source state after interrupted replacement/recovery. After a
+durable target/source decision, it only finishes that decision. An explicit
+pre-commit cancellation/recovery uses `sudo platform-upgrade recover`.
+**Recovery is refused after commit**, so newly accepted writes cannot be rewound.
+A Helm rollback alone is not the supported recovery procedure.
+
+The startup guard checks the journal. During an uncommitted transaction, only a
+live coordinator with the matching boot ID and process-start identity may start
+K3s; the network agent remains blocked. A reboot or dead/reused PID invalidates
+that permit. Existing running processes retain the persistent write fence; an
+operator resumes over SSH. Corrupt state fails closed.
+
+Mutating commands run in the transient `platform-upgrade.service` with
+`KillMode=control-group` and no automatic restart. Coordinator loss therefore
+terminates its Helm/age/export children before another transaction can use that
+unit. An SSH client disconnect does not abandon the supervised coordinator.
+`platform-upgrade status` reads the durable state without taking the writer lock.
+
+Completion archives the upgrade decision and releases the shared maintenance
+journal. Source recovery restores legacy startup guards when needed, so the
+original source maintenance tool and same-version installer remain usable. The
+separate stable coordinator remains available for status and later transactions.
+M5 and M7 commands refuse each other's unfinished work.
+
+After successful validation, `sudo platform-upgrade cleanup` removes only the
+completed transaction's local staging. Keep the independently verified encrypted
+archive according to the backup policy. Published native success/failure/reboot
+acceptance remains required before M7-AC02–05 can be closed.

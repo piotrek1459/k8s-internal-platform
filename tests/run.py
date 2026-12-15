@@ -42,7 +42,7 @@ def main():
     checks = commands.add_parser("unit", help="Run fast suites; defaults to all.")
     checks.add_argument("--suite", choices=SUITES, action="append")
     integration = commands.add_parser("integration", help="Use a prepared disposable cluster.")
-    integration.add_argument("--suite", choices=("broker", "helm"), default="broker")
+    integration.add_argument("--suite", choices=("broker", "helm", "upgrade-supervision"), default="broker")
     end = commands.add_parser("e2e", help="Build and test an isolated platform, then clean up.")
     end.add_argument("--artifacts", type=Path, default=ROOT / ".local/e2e")
     args = parser.parse_args()
@@ -50,7 +50,9 @@ def main():
     if args.command == "unit":
         unit(args.suite or SUITES)
     elif args.command == "integration":
-        if args.suite == "helm":
+        if args.suite == "upgrade-supervision":
+            run(sys.executable, ROOT / "tests/integration/upgrade_supervision.py")
+        elif args.suite == "helm":
             run(ROOT / "tests/integration/helm-lifecycle.sh")
         else:
             run("go", "-C", ROOT / "broker", "test", "-count=1", "-tags", "integration", "./integration/...", "-v")

@@ -9,12 +9,14 @@ same-version/reboot retention on the reference Pi/Mac. The published installer
 creates CNI ownership configuration before K3s starts. No pre-created snippet,
 source helper or retry was used. The remaining manual checklist was accepted in
 [the 2026-12-08 administrator record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
-Cross-version upgrades remain unsupported.
+A2 source adds a separate [upgrade/recovery transaction](user/platform-upgrades.md);
+published native acceptance remains pending. Ordinary installation still refuses
+a different installed version.
 
 A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and
 64-bit Raspberry Pi OS, or a supported systemd Linux server. The platform and
 applications share one K3s cluster. Docker, Go and Node.js are not needed on the
-host. Existing unrelated K3s installations and cross-version upgrades are refused.
+host. Existing unrelated K3s installations and implicit cross-version replacement are refused.
 
 ## Prepare and download — on the Pi/server
 

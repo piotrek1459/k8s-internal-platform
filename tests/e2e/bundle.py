@@ -119,6 +119,17 @@ def verify_bundle_installation(environment):
         release_metadata = json.loads((extracted / 'release.json').read_text())
         packaging._upgrade.validate_metadata(release_metadata, metadata)
         assert release_metadata['upgradeCompatibility'] == packaging._upgrade.build_contract(ROOT)
+        assert release_metadata['upgradeProtocol'] == 1
+        import sys
+        sys.path.insert(0, str(ROOT / 'installer'))
+        import upgrade_host
+        upgrade_host.verify_images(extracted, release_metadata)
+        upgrade_host.extract_broker(extracted / 'platform-image.oci.tar', folder / 'native-broker')
+        assert (folder / 'native-broker').read_bytes()[:4] == b'\x7fELF'
+        checksums = folder / 'bundle.sha256'
+        checksums.write_text(hashlib.sha256(bundle.read_bytes()).hexdigest() + '  ' + bundle.name + '\n')
+        recovered_source = upgrade_host.unpack_bundle(bundle, checksums, folder / 'source-verified', release_metadata)
+        assert recovered_source == release_metadata
         name = e.name + "-bundle"; port, ui = free_ports(2)
         config = ROOT / ".local" / (name + ".kubeconfig")
         e.additional.append((name, config))
@@ -126,6 +137,9 @@ def verify_bundle_installation(environment):
         e.run("k3d", "cluster", "create", name, "--servers", "1", "--agents", "0", "--image", pins["K3S_IMAGE"], "--api-port", "127.0.0.1:" + str(port), "--kubeconfig-update-default=false", "--kubeconfig-switch-context=false", "--k3s-arg", "--secrets-encryption@server:0", "--k3s-arg", "--disable=traefik,servicelb@server:0", "--wait", "--timeout", "180s", timeout=240)
         config.write_text(e.run("k3d", "kubeconfig", "get", name, private=True).stdout);config.chmod(0o600)
         secondary_node = "k3d-" + name + "-server-0"
+        e.run('docker', 'cp', folder / 'native-broker', secondary_node + ':/tmp/upgrade-broker')
+        contract = json.loads(e.run('docker', 'exec', secondary_node, '/tmp/upgrade-broker', '--upgrade-contract', private=True).stdout)
+        assert contract['version'] == version and contract['formatVersion'] == 1
         for key in ("platform", "v1", "v2", "v3", "persistence-v1", "persistence-v2"):
             filename = "platform-image.oci.tar" if key == "platform" else (key if key.startswith("persistence-") else "demo-"+key) + ".oci.tar"
             e.run("docker", "cp", extracted / filename, secondary_node + ":/tmp/" + filename)

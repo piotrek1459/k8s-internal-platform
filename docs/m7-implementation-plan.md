@@ -1,6 +1,6 @@
 # M7 — Repeatable distribution and safe upgrades
 
-Updated: 2026-12-14. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
+Updated: 2026-12-15. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 tracks acceptance. M7 precedes M8; M6 B/C publication and internet attachment are
 deferred. M5 persistence and backup remain implemented; physical replacement-media
 restore and final acceptance remain deferred in issue #31. Neither deferral
@@ -29,7 +29,11 @@ The [A1 source report](../tests/experiments/2026-12-14-m7-a1-source.md) records
 The [v0.2.3 publication/native report](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md)
 accepts A1 for the recorded reference scope: all six assets, both native bundles,
 39 release E2E cases with zero failures/errors/skips, five native assessment/guard
-cases and preserved reference state. M7-AC01 is accepted; A2 remains next.
+cases and preserved reference state. M7-AC01 is accepted. A2 is implemented in source in one PR, with separate
+publication/native acceptance still required. Its
+[source verification](../tests/experiments/2026-12-15-m7-a2-source.md) passes
+212 Python regressions, five PR checks and 41 E2E cases with zero failures,
+errors or skips, plus actual systemd process supervision.
 
 The [v0.2.2 native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
 retains the original rejection of the installer's intended `root:kip-network`
@@ -72,9 +76,9 @@ artifacts before allowing execution.
 
 See the [operator guide](user/platform-upgrades.md) for invocation and exit codes.
 
-## A2 transaction design and review gates
+## A2 transaction implementation and review gates
 
-The initial upgrade shall change only the platform release while retaining the
+The initial upgrade changes only the platform release while retaining the
 same architecture, K3s/Helm pins, SQLite migration set and application execution
 contract. K3s upgrades, schema migration, frozen chart replacement, downgrade,
 profile/network migration, unmanaged workloads and multi-node clusters require
@@ -83,8 +87,8 @@ maintenance lock immediately before mutation; an earlier A1 report is insufficie
 
 1. Validate owned host state, exact source/target identities, recovery
    images/chart/helpers, snapshot headroom and the recovery destination. Retain
-   verified source OCI archives or an explicit containerd lease through recovery;
-   an unprotected cache entry may be garbage-collected after replacing a Pod.
+   verified source bundles and exact-digest workload OCI archives through recovery;
+   cached metadata alone does not establish that every compressed layer is present.
    Reject unsupported state before mutation.
 2. Persist an interruption journal and boot guard. Fence new mutations, acknowledge
    completion of admitted handlers, drain durable operations, stop ingress/network
@@ -104,19 +108,79 @@ maintenance lock immediately before mutation; an earlier A1 report is insufficie
    resuming traffic. If recovery is interrupted, the boot guard keeps writers
    stopped until explicit resume succeeds.
 
+A2 is split into internal payload-verification, host-effects and transaction
+modules, exposed through the installer and one `platform-upgrade` command. The
+[operator guide](user/platform-upgrades.md#supported-transaction-boundary) records
+prepare → independent encrypted-copy verification → apply, source recovery,
+post-commit resume and staging cleanup. The boot guard validates a live
+coordinator/boot identity; workload images are archived rather than relying on
+cache retention. Source acceptance does not close native AC02–05.
+
+```mermaid
+flowchart TD
+  F[Fence and drain] --> I[Protect exact recovery images]
+  I --> S[Stop writers and verify cold snapshot]
+  S --> C[Verify copied encrypted archive off device]
+  C --> A[Apply target behind write fence]
+  A --> V[Verify target and preserved state]
+  V --> D[Durable target decision]
+  A -->|failure or process loss| R[Restore and verify source state]
+  V -->|failure or process loss| R
+  R --> SD[Durable source decision]
+  D --> H[Restore replica intent while API stays fenced]
+  SD --> H
+  H --> U[Durable unfencing phase]
+  U --> O[Open API writes and finish traffic startup]
+  O --> E[Archive decision and complete]
+  O -->|interruption| U
+```
+
+Image collection uses the checked source bundles or exact registry digests,
+including native CPU variants and original index identities. Private credentials
+pass through stdin; the consumer import is exercised before writers stop. The
+read-only status command observes durable state while the writer lock is held.
+Systemd supervises the coordinator and descendants, including detached process
+groups. After the `unfencing` boundary, resume never replays old replica intent.
+Completed journals are archived so restored legacy maintenance helpers remain
+usable. The separate stable coordinator is retained for later operations.
+
 The current M5 backup resumes writers after completing its archive. M5 restore
 requires a fresh same-version target. Neither directly implements this transaction.
 Its reusable inventory/archive/validation primitives require explicit upgrade
-orchestration. The current broker's normal maintenance fence also makes readiness
-fail; A2 needs a narrowly scoped readiness/verification design that preserves the
+orchestration. The broker's ordinary maintenance fence makes readiness fail; A2
+uses a separate upgrade marker that permits readiness checks while preserving the
 write barrier. Relabeling `helm rollback` as recovery is insufficient.
 
-Fault injection covers snapshot failure, target Helm/readiness failure, state
-replacement failure, recovery failure, process death and controlled reboot at
-journal boundaries. Assertions compare administrator/session identity, history,
+Source fault injection covers snapshot/target failure, partial recovery, process
+death, post-commit write preservation and metadata-finalization interruption.
+The hosted Linux integration exercises actual systemd child cleanup and stale
+startup permits. Published native gates additionally require real Kine encoding,
+target failure/recovery and controlled Pi reboot at journal boundaries.
+Assertions compare administrator/session identity, history,
 Secrets/credentials, CA, routes, PVC identity, SQLite rows and uploaded file hashes.
 This logical recovery must be exercised during M7; it does not depend on deferring
 the distinct M5 physical boot-media switch.
+
+### Published native acceptance handoff
+
+The following checks use the checksummed published installer and verifier, with
+the original installation retained as the upgrade source. They are pending until
+a separate native report records observed outcomes.
+
+| Check | Required evidence |
+| --- | --- |
+| Source baseline | Administrator/session, application history and exact image/Secret references; SQLite rows/upload hashes; CA/configuration, routes and PVC/PV identities. |
+| Prepared cancellation | A verified cold archive and an independently decrypted off-device copy; invalid receipts leave the target unapplied; cancellation resumes the unchanged source. |
+| Failed target | A controlled target failure before commit restores actual platform/Kine/application state, source image/chart/helpers and normal trusted browser access. Merely refusing a bad bundle checksum is insufficient. |
+| Process loss and reboot | Actual coordinator loss and controlled reboot at selected pre-decision boundaries preserve the fence/startup refusal; explicit resume restores the source or finishes the durable decision. |
+| Successful target | The published target runs with the original administrator/session, history, credentials, data, CA, routes and volume identities. No installation reset or new administrator substitutes for preservation. |
+| Post-decision interruption | Writes accepted after the decision survive resume. Old replica intent is not replayed after unfencing. |
+| Maintenance compatibility | Completed decisions remain readable; subsequent supported backup/same-version checks work, including after legacy-source recovery. Local staging cleanup retains the separately verified encrypted copy. |
+
+Destructive fault injection is limited to the owned validation installation and
+requires a recoverable baseline. Commands, fault boundaries and actual outcomes
+belong in the native report. Native failure/recovery and reboot results shall not
+be inferred from the Linux sandbox, the hosted systemd test or k3d.
 
 ## B/C and M8 boundaries
 

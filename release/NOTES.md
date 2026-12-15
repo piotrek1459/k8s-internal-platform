@@ -41,8 +41,12 @@ an owned installation without changing it. The checker recognizes the managed
 home profile's root:kip-network `0750` directory and `0640` configuration while
 retaining rejection of writable/public state and unexpected ownership.
 A compatible report is not an upgrade:
-cross-version installation remains refused until the M7 transaction and actual
-state-restoring recovery are implemented and accepted. M7 precedes M8; M6 B/C
+ordinary cross-version installation remains refused. Protocol-capable targets
+provide a separate explicit transaction with writer fencing, a verified cold
+snapshot, an independently verified encrypted off-device copy, held target
+verification and actual state-restoring recovery. `upgrade-verify.py` is a
+checksummed standalone release asset. Native success/failure/reboot acceptance
+remains required; source tests do not establish it. M7 precedes M8; M6 B/C
 public publication and internet attachment remain deferred.
 
 Raspberry Pi memory-cgroup preparation is available through the explicit

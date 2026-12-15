@@ -99,9 +99,9 @@ def publish(directory, version, sha, prerelease=False):
     version = normalize_version(version)
     sha = validate_sha(sha)
     assets = [directory / f"platform-{version}-linux-{arch}.tar.gz" for arch in ("arm64", "amd64")]
-    assets += [directory / name for name in ("install.sh", "INSTALL.md", "release.json", "SHA256SUMS")]
+    assets += [directory / name for name in ("install.sh", "INSTALL.md", "release.json", "SHA256SUMS", "upgrade-verify.py")]
     if any(not path.is_file() for path in assets):
-        raise ValueError("All six release assets are required before creating a tag.")
+        raise ValueError("All seven release assets are required before creating a tag.")
     metadata = json.loads((directory / "release.json").read_text())
     if metadata["version"] != version[1:] or metadata["commit"] != sha:
         raise ValueError("Release assets differ from the tested version/source commit.")

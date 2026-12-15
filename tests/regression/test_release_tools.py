@@ -56,7 +56,14 @@ class ReleaseIntegrityTests(unittest.TestCase):
             self.assertEqual(metadata["commit"], "a" * 40)
             self.assertEqual(set(metadata["targets"]), {"amd64", "arm64"})
             records = (folder / "SHA256SUMS").read_text().splitlines()
-            self.assertEqual(len(records), 5)
+            self.assertEqual(len(records), 6)
+            self.assertTrue((folder / 'upgrade-verify.py').is_file())
+            # The downloaded verifier is self-contained and does not require the
+            # checkout, root, Linux service control or an adjacent recovery.py.
+            result = subprocess.run([sys.executable, str(folder / 'upgrade-verify.py'), '--help'],
+                                    cwd=folder, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('--expected-sha256', result.stdout)
             for record in records:
                 digest, name = record.split()
                 self.assertEqual(digest, hashlib.sha256((folder / name).read_bytes()).hexdigest())

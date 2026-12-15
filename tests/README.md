@@ -73,6 +73,27 @@ business data and the assessment-baseline browser session remain unchanged.
 Fresh native v0.2.3 installation, native AMD64 installation and actual
 upgrade/state-restoring recovery are not established by this read-only check.
 
+The [M7 A2 source report](experiments/2026-12-15-m7-a2-source.md) records
+212 Python regressions, five passing PR checks, 41 E2E cases with zero
+failures/errors/skips and independently retained systemd supervision results.
+Published native upgrade/recovery/reboot acceptance remains pending.
+
+M7 A2 adds `test_upgrade_transaction.py`: durable decisions, receipt refusal,
+SQLite/file preservation, partial-recovery retry, process-loss boundaries and
+startup permit checks. Two additional full-E2E cases exercise a Linux sandbox
+with actual age/archive verification, cold SQLite/file restoration and SIGKILL,
+and real K3s held Helm replacement/broker loss with continuing write refusal.
+The sandbox models systemd/Kubernetes. A separate hosted-Linux integration runs
+the actual supervised wrapper, kills its coordinator and checks that a detached
+child is killed and its startup permit becomes invalid. It runs on every PR and
+in full E2E/release CI using `sudo python3 tests/run.py integration --suite
+upgrade-supervision`; only its unique transient unit and private temporary tree
+are affected. Native Kine/platform/systemd/reboot acceptance remains a published
+release gate. Bundle E2E validates protocol metadata, extracts/executes the native
+diagnostic binary and uses the same OCI/source-bundle checks as the adapter.
+Go regressions cover authenticated image export, nested/multiarch/native-variant
+identity, blob hashes and partial/over-budget archive removal.
+
 ## Fast regression checks on every pull request
 
 Local registry bootstrap uses the shared digest-pinned `REGISTRY_IMAGE` from

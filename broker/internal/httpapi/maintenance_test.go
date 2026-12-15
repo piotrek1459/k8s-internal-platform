@@ -86,3 +86,35 @@ func TestMalformedMaintenanceRequestFailsClosedWithoutAck(t *testing.T) {
 		t.Fatal("invalid ack")
 	}
 }
+
+func TestUpgradeReadinessRetainsMutationFence(t *testing.T) {
+	for _, marker := range []struct {
+		id    string
+		ready int
+	}{
+		{"upgrade-" + strings.Repeat("a", 24), 200},
+		{strings.Repeat("a", 32), 503},
+		{"upgrade-" + strings.Repeat("z", 24), 503},
+		{"upgrade-" + strings.Repeat("a", 23), 503},
+	} {
+		t.Run(marker.id, func(t *testing.T) {
+			dir := t.TempDir()
+			raw, _ := json.Marshal(marker.id)
+			if err := os.WriteFile(filepath.Join(dir, "request"), raw, 0644); err != nil {
+				t.Fatal(err)
+			}
+			r := NewRouter(Config{MaintenanceDirectory: dir, Logger: discardLogger()})
+			for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
+				rec := httptest.NewRecorder()
+				r.Handler().ServeHTTP(rec, httptest.NewRequest(method, "/readyz", nil))
+				want := 503
+				if method == "GET" {
+					want = marker.ready
+				}
+				if rec.Code != want {
+					t.Fatalf("%s: %d; expected %d", method, rec.Code, want)
+				}
+			}
+		})
+	}
+}
