@@ -45,7 +45,52 @@
     "manualPublicationRemainsAdministratorOwned": true
   },
   "scope": "Only the owned local test registry bootstrap source changes; other build/K3s dependencies retain their existing registries. No native Pi change or publication was performed.",
-  "sourceE2E": "pending manual dispatch after the quick fix is pushed",
+  "sourceE2E": {
+    "sourceCommit": "ddb3959c9816c7acf1591c197cc6bc4216d1028a",
+    "runID": 49493383791,
+    "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49493383791",
+    "conclusion": "success",
+    "artifactID": 16860266910,
+    "artifactSHA256": "dfeca29e7860a6fdc1694dbf5d817ab13e5c7824ae43b74911f1f588184c1a49",
+    "artifactBytes": 48890,
+    "junit": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "stepMessages": 45,
+    "actualBootstrapImage": "public.ecr.aws/docker/library/registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373",
+    "bundleArchitecture": "amd64",
+    "developmentVersion": "0.1.2",
+    "fastChecks": [
+      {
+        "name": "OpenAPI spec",
+        "conclusion": "success",
+        "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49493350927/job/152365150859"
+      },
+      {
+        "name": "Format / Vet / Test",
+        "conclusion": "success",
+        "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49493350908/job/152365150455"
+      },
+      {
+        "name": "Type-check / Lint / Build",
+        "conclusion": "success",
+        "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49493350941/job/152365150360"
+      },
+      {
+        "name": "Helm chart",
+        "conclusion": "success",
+        "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49493350927/job/152365150233"
+      },
+      {
+        "name": "HTTP demo regression tests",
+        "conclusion": "success",
+        "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49493350908/job/152365150110"
+      }
+    ]
+  },
   "retainedFiles": {
     "failed-bootstrap.log.gz": {
       "bytes": 411,
@@ -55,9 +100,17 @@
       "bytes": 301,
       "sha256": "5b22793f007f710ed443fe74b49e038deb16562dc2025a9ec6c6a4db55fb7460"
     },
+    "source-junit.xml": {
+      "bytes": 3683,
+      "sha256": "a0227793b358444b1cbc5adfc8c28a05206b69720878bf67016c80e78c10cc60"
+    },
     "registry-index.json": {
       "bytes": 7713,
       "sha256": "a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
+    },
+    "source-step-messages.json.gz": {
+      "bytes": 2636,
+      "sha256": "614f4db305e907d78a110e61b9c07d5e6409eea354f2b3ea21832f6ebbacd5d7"
     }
   }
 }

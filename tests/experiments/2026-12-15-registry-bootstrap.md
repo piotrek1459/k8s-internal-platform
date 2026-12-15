@@ -48,6 +48,21 @@ dependencies retain their existing image sources. The Pi, native installer,
 platform data and public/private routing are unchanged. Strict non-empty,
 zero-failure/zero-skip E2E acceptance remains enforced.
 
+## Source CI result
+
+The [full corrected-source run](https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49493383791)
+passed at `ddb3959c9816c7acf1591c197cc6bc4216d1028a`: **39 cases, zero
+failures/errors/skips**, with 45 step messages. The first registry observation
+confirms the actual fresh container uses the configured ECR manifest. The real
+bundle workflow uses AMD64 and development version `0.1.2`; this is not a
+published v0.2.3 release. All five fast CI checks pass on the same implementation.
+
+The independently verified source artifact identity/digest and check URLs are
+recorded in the machine-readable result. [JUnit](2026-12-15-registry-bootstrap/source-junit.xml)
+and [step messages](2026-12-15-registry-bootstrap/source-step-messages.json.gz)
+are retained with hashes. Subsequent documentation/evidence changes preserve
+the tested implementation and test-code trees.
+
 ## Publication retry
 
 After the corrected source passes its gates, start a new **Release → Run

@@ -43,7 +43,9 @@ native builds passed; publication was skipped and no v0.2.3 tag/draft was create
 The [bootstrap record](../tests/experiments/2026-12-15-registry-bootstrap.md)
 documents the explicit digest-pinned public ECR image correction, matching
 Docker Hub content and local smoke/regression evidence. Corrected source E2E
-and a fresh manual release dispatch remain required before native A1 acceptance.
+passes all 39 cases with zero failures/errors/skips and 45 step messages, including
+the actual registry-image assertion; all five fast CI checks pass. A fresh manual
+release dispatch and published/native validation remain required for A1 acceptance.
 
 Published v0.2.2's read-only upgrade checker rejects the managed home directory
 permissions created by its installer. The
