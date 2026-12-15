@@ -135,10 +135,10 @@ class Journal:
         self.data.update(fields)
         atomic(self.path, (json.dumps(self.data, sort_keys=True)+'\n').encode())
 
-    def begin(self, kind, plan):
+    def begin(self, kind, plan, untouched=False):
         require(not self.data or self.data['phase'] == 'complete', 'interrupted maintenance requires resume')
         self.data = {'formatVersion': 1, 'kind': kind, 'phase': 'fencing',
-                     'id': secrets.token_hex(16), 'plan': plan, 'startedAt': time.time()}
+                     'id': secrets.token_hex(16), 'plan': plan, 'startedAt': time.time(), 'untouched': untouched}
         self.save()
 
     def close(self): os.close(self.fd)
@@ -413,11 +413,12 @@ class Host:
                  {'op':'replace','path':'/spec/replicas','value':replicas}]
         self.kube('-n',d['namespace'],'patch','deployment',d['name'],'--type=json','-p',json.dumps(patch))
 
-    def quiesce(self, plan):
+    def quiesce(self, plan, before_stop=None):
         if plan['home']: self.service('stop','platform-network')
         for d in plan['deployments']: self.scale(d, 0)
         for ns in ('platform-system','platform-apps'):
             self.kube('-n',ns,'wait','--for=delete','pod','--all','--timeout=180s')
+        if before_stop is not None: before_stop()
         self.service('stop','k3s')
         run(['/bin/bash','/usr/local/bin/k3s-killall.sh'])
         self.assert_stopped()
@@ -476,6 +477,7 @@ def fence(plan, operation):
     require(not path.is_symlink(), 'maintenance fence is a link')
     path.mkdir(exist_ok=True, mode=0o770)
     os.chown(path, 0, 65532); path.chmod(0o770)
+    syncdir(path.parent)
     (path/'ack').unlink(missing_ok=True)
     atomic(path/'request', json.dumps(operation).encode(), 0o644)
     deadline = time.monotonic()+120
@@ -504,6 +506,7 @@ def unfence(plan):
         for n in ('request','ack'): (path/n).unlink(missing_ok=True)
         for f in path.glob('ack-*'): f.unlink()
         path.rmdir()
+    syncdir(path.parent)
 
 
 def walk(path, boundary):
@@ -733,8 +736,7 @@ class Engine:
         check_space(paths,[self.journal.directory,parent])
         # Validate age/recipient before interrupting the installation.
         run(['/usr/bin/age','--encrypt','--recipient',recipient],input=b'preflight')
-        self.journal.begin('backup',plan)
-        self.journal.save(untouched=True)
+        self.journal.begin('backup',plan,untouched=True)
         directory=Path(tempfile.mkdtemp(prefix='staging-',dir=self.journal.directory));self.journal.save(work=str(directory))
         try:
             fence(plan,self.journal.data['id'])

@@ -64,6 +64,8 @@ jobs:
         env:
           PLATFORM_RELEASE_VERSION: ${{ inputs.release_version }}
         run: python3 -B tests/run.py e2e --artifacts .local/e2e/run
+      - name: Verify real systemd upgrade process supervision
+        run: sudo python3 -B tests/run.py integration --suite upgrade-supervision > .local/e2e/run/upgrade-supervision.log
       - name: Summarize acceptance (zero skips required)
         if: always()
         run: python3 tests/e2e/acceptance.py --junit .local/e2e/run/junit.xml --summary "$GITHUB_STEP_SUMMARY"

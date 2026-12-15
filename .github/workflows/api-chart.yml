@@ -18,6 +18,8 @@ jobs:
         run: openssl version
       - name: Syntax, Python regressions and full API validation
         run: python3 -B tests/run.py unit --suite syntax --suite python --suite api
+      - name: Verify upgrade process supervision on the disposable runner
+        run: sudo python3 -B tests/run.py integration --suite upgrade-supervision
   chart:
     name: Helm chart
     runs-on: ubuntu-latest

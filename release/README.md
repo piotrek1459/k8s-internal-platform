@@ -104,6 +104,9 @@ to execute an upgrade. See the [upgrade assessment](../docs/user/platform-upgrad
 bundles are available and covers the bundles, installer, guide, metadata and
 off-device verifier. Targets declare `upgradeProtocol: 1` for the explicit
 transaction; the read-only assessment alone never executes replacement.
+The target broker also supplies the native contract/image-export commands used
+by preparation. Their executable is extracted from the verified OCI image;
+no separately downloaded binary or Docker installation is required on the host.
 
 GitHub hosts the OCI bundles; GHCR credentials are not required. Initial K3s,
 Helm and system-image downloads still require network access. The

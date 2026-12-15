@@ -84,8 +84,8 @@ maintenance lock immediately before mutation; an earlier A1 report is insufficie
 
 1. Validate owned host state, exact source/target identities, recovery
    images/chart/helpers, snapshot headroom and the recovery destination. Retain
-   verified source OCI archives or an explicit containerd lease through recovery;
-   an unprotected cache entry may be garbage-collected after replacing a Pod.
+   verified source bundles and exact-digest workload OCI archives through recovery;
+   cached metadata alone does not establish that every compressed layer is present.
    Reject unsupported state before mutation.
 2. Persist an interruption journal and boot guard. Fence new mutations, acknowledge
    completion of admitted handlers, drain durable operations, stop ingress/network
@@ -113,16 +113,47 @@ post-commit resume and staging cleanup. The boot guard validates a live
 coordinator/boot identity; workload images are archived rather than relying on
 cache retention. Source acceptance does not close native AC02–05.
 
+```mermaid
+flowchart TD
+  F[Fence and drain] --> I[Protect exact recovery images]
+  I --> S[Stop writers and verify cold snapshot]
+  S --> C[Verify copied encrypted archive off device]
+  C --> A[Apply target behind write fence]
+  A --> V[Verify target and preserved state]
+  V --> D[Durable target decision]
+  A -->|failure or process loss| R[Restore and verify source state]
+  V -->|failure or process loss| R
+  R --> SD[Durable source decision]
+  D --> H[Restore replica intent while API stays fenced]
+  SD --> H
+  H --> U[Durable unfencing phase]
+  U --> O[Open API writes and finish traffic startup]
+  O --> E[Archive decision and complete]
+  O -->|interruption| U
+```
+
+Image collection uses the checked source bundles or exact registry digests,
+including native CPU variants and original index identities. Private credentials
+pass through stdin; the consumer import is exercised before writers stop. The
+read-only status command observes durable state while the writer lock is held.
+Systemd supervises the coordinator and descendants, including detached process
+groups. After the `unfencing` boundary, resume never replays old replica intent.
+Completed journals are archived so restored legacy maintenance helpers remain
+usable. The separate stable coordinator is retained for later operations.
+
 The current M5 backup resumes writers after completing its archive. M5 restore
 requires a fresh same-version target. Neither directly implements this transaction.
 Its reusable inventory/archive/validation primitives require explicit upgrade
-orchestration. The current broker's normal maintenance fence also makes readiness
-fail; A2 needs a narrowly scoped readiness/verification design that preserves the
+orchestration. The broker's ordinary maintenance fence makes readiness fail; A2
+uses a separate upgrade marker that permits readiness checks while preserving the
 write barrier. Relabeling `helm rollback` as recovery is insufficient.
 
-Fault injection covers snapshot failure, target Helm/readiness failure, state
-replacement failure, recovery failure, process death and controlled reboot at
-journal boundaries. Assertions compare administrator/session identity, history,
+Source fault injection covers snapshot/target failure, partial recovery, process
+death, post-commit write preservation and metadata-finalization interruption.
+The hosted Linux integration exercises actual systemd child cleanup and stale
+startup permits. Published native gates additionally require real Kine encoding,
+target failure/recovery and controlled Pi reboot at journal boundaries.
+Assertions compare administrator/session identity, history,
 Secrets/credentials, CA, routes, PVC identity, SQLite rows and uploaded file hashes.
 This logical recovery must be exercised during M7; it does not depend on deferring
 the distinct M5 physical boot-media switch.

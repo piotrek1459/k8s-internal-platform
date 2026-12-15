@@ -71,10 +71,10 @@ def source_metadata(state, baselines, environment):
     return matches[0], 'reviewed-legacy-source'
 
 
-def private_json(path):
+def private_json(path, max_bytes=1024 * 1024):
     info = path.lstat()
     require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
-            and info.st_nlink == 1 and not info.st_mode & 0o077 and info.st_size <= 1024 * 1024,
+            and info.st_nlink == 1 and not info.st_mode & 0o077 and info.st_size <= max_bytes,
             'unsafe installed metadata or maintenance journal')
     return json.loads(path.read_text())
 

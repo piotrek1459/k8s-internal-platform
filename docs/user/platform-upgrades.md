@@ -100,8 +100,17 @@ Published v0.2.2/v0.2.3 provide assessment, without the executable protocol; the
 are not inferred to be executable source/target pairs. A future schema-changing
 release requires separate support. Profile/network changes, downgrades, K3s/Helm
 changes, unmanaged controllers/storage and multi-node clusters remain refused.
-Healthy workloads, a configured administrator and enough space for cold state,
-images, encryption and verification staging are required.
+Healthy workloads, bound storage claims, a configured administrator and enough space for cold state,
+images, encryption and verification staging are required. Pending provisioning
+must finish before preparation and is checked again after draining operations.
+
+Image recovery uses verified source bundles where available and otherwise fetches
+the exact frozen/cached digest from the registry. Referenced registry content and
+valid private credentials must remain available during preparation. Credentials
+are passed through stdin, not command arguments or the journal. Native CPU
+variants and root index identities are retained; index leaves must declare their
+platform. Every blob is hashed, and the archive is imported before writers stop.
+Recovery after preparation uses the retained archives without registry access.
 
 Preparation causes downtime until commit or recovery. SSH and the host OS remain
 available. New API writes/login are fenced; admitted work drains; app writers,
@@ -200,11 +209,19 @@ Readiness works only for the upgrade marker; ordinary backup fencing remains
 unready. Identity, chart/runtime inputs, PVCs, configuration and business data are
 verified before a durable commit. After commit, traffic and workloads resume.
 Normal observer-cache updates are excluded from business-data comparison.
+User Secrets, Services, routes and bound PVC/PV mappings have separate content
+and identity comparisons. Replica intent is restored while API writes remain
+fenced. A durable `unfencing` phase then permits opening writes; resume from that
+phase does not replay old replica settings or overwrite newly accepted updates.
 
 On target failure before commit, the tool stops writers and restores the actual
 source state, chart and helpers from the verified cold recovery point. Session
 revocation belongs to fresh M5 disaster recovery; this in-place recovery preserves
 the original session rows. Normal expiry still applies.
+
+A failed target returns a nonzero command exit even when source recovery succeeds.
+Run the following status/resume sequence to confirm the recorded source outcome
+and finish any remaining journal archival before starting another maintenance task.
 
 ```bash
 sudo platform-upgrade status
@@ -223,6 +240,18 @@ live coordinator with the matching boot ID and process-start identity may start
 K3s; the network agent remains blocked. A reboot or dead/reused PID invalidates
 that permit. Existing running processes retain the persistent write fence; an
 operator resumes over SSH. Corrupt state fails closed.
+
+Mutating commands run in the transient `platform-upgrade.service` with
+`KillMode=control-group` and no automatic restart. Coordinator loss therefore
+terminates its Helm/age/export children before another transaction can use that
+unit. An SSH client disconnect does not abandon the supervised coordinator.
+`platform-upgrade status` reads the durable state without taking the writer lock.
+
+Completion archives the upgrade decision and releases the shared maintenance
+journal. Source recovery restores legacy startup guards when needed, so the
+original source maintenance tool and same-version installer remain usable. The
+separate stable coordinator remains available for status and later transactions.
+M5 and M7 commands refuse each other's unfinished work.
 
 After successful validation, `sudo platform-upgrade cleanup` removes only the
 completed transaction's local staging. Keep the independently verified encrypted

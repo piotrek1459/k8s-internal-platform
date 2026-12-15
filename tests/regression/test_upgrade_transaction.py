@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'installer'))
 import maintenance as m
 import upgrade_transaction as t
+import upgrade_host as host
 
 
 class ProcessLost(BaseException):
@@ -81,8 +82,12 @@ class FileHost:
     def verify_source(self, data): assert self.fenced and self.read() == self.snapshot_state
     def cancel(self, data): pass
 
-    def finish(self, data):
+    def resume_held(self, data):
         assert data['outcome'] in ('source', 'target') and data['phase'] == 'resuming'
+        self.running = True
+
+    def release(self, data):
+        assert data['phase'] == 'unfencing'
         self.finish_calls += 1; self.fenced = False; self.running = True
 
 
@@ -105,6 +110,26 @@ class UpgradeDecisionTests(unittest.TestCase):
         self.assertTrue(self.host.fenced); self.assertFalse(self.host.running)
         self.assertEqual(self.host.read(), original)
         self.assertEqual(self.engine.resume()['state'], 'awaiting-copy')
+
+    def test_readonly_status_observes_durable_phase_while_lock_is_held(self):
+        self.prepared()
+        before = self.j.path.read_bytes()
+        result = t.read_status(self.j.directory)
+        self.assertEqual(result['state'], 'awaiting-copy')
+        self.assertEqual(result['archiveSHA256'], 'a' * 64)
+        self.assertNotIn('proof', json.dumps(result))
+        self.assertEqual(self.j.path.read_bytes(), before)
+
+    def test_loss_after_first_journal_write_retains_untouched_source_intent(self):
+        save = self.j.save
+        def lost(**fields):
+            save(**fields)
+            raise ProcessLost()
+        with patch.object(self.j, 'save', side_effect=lost), self.assertRaises(ProcessLost):
+            self.engine.prepare(None)
+        persisted = json.loads(self.j.path.read_text())
+        self.assertEqual(persisted['phase'], 'fencing')
+        self.assertIs(persisted['untouched'], True)
 
     def test_wrong_public_missing_or_foreign_receipt_cannot_start_replacement(self):
         receipt = self.prepared()
@@ -171,6 +196,22 @@ class UpgradeDecisionTests(unittest.TestCase):
         with self.assertRaises(m.MaintenanceError): self.engine.recover()
         self.engine.resume(); self.assertEqual(self.host.read(), latest); self.assertEqual(self.host.restores, 0)
 
+    def test_loss_after_opening_writes_cannot_replay_old_replica_intent(self):
+        receipt = self.prepared(); calls = []
+        def resume_held(data): calls.append('restore-original-replicas')
+        original_release = self.host.release
+        def release(data):
+            original_release(data)
+            with sqlite3.connect(self.host.plan['database']) as db:
+                db.execute("UPDATE state SET value='new-scale-and-revision' WHERE kind='app'")
+            raise ProcessLost()
+        self.host.resume_held = resume_held; self.host.release = release
+        with self.assertRaises(ProcessLost): self.engine.apply(receipt)
+        self.assertEqual(self.j.data['phase'], 'unfencing'); latest = self.host.read()
+        self.host.release = original_release; self.engine.resume()
+        self.assertEqual(calls, ['restore-original-replicas'])
+        self.assertEqual(self.host.read(), latest)
+
     def test_completed_source_decision_also_refuses_a_second_restore(self):
         self.prepared(); self.engine.recover()
         with self.assertRaises(m.MaintenanceError): self.engine.recover()
@@ -178,8 +219,54 @@ class UpgradeDecisionTests(unittest.TestCase):
     def test_second_transaction_cannot_take_the_shared_maintenance_lock(self):
         with self.assertRaises(m.MaintenanceError): m.Journal(self.j.directory)
 
+    def test_upgrade_commands_cannot_resume_or_relabel_m5_maintenance(self):
+        self.j.begin('backup', self.host.plan); self.j.save(phase='quiescing')
+        for operation in (self.engine.recover, self.engine.resume, lambda: self.engine.apply(self.root / 'absent-receipt')):
+            with self.assertRaises(m.MaintenanceError): operation()
+            self.assertEqual(self.j.data['kind'], 'backup'); self.assertEqual(self.j.data['phase'], 'quiescing')
+        self.assertEqual(self.host.restores, 0)
+
+    def test_completed_upgrade_is_archived_without_blocking_legacy_backup(self):
+        self.engine.apply(self.prepared())
+        t.finalize(self.j)
+        self.assertFalse(self.j.path.exists()); self.assertIsNone(self.j.data)
+        self.assertEqual(t.completed(self.j)['outcome'], 'target')
+        self.j.begin('backup', self.host.plan)
+        self.assertEqual(self.j.data['kind'], 'backup')
+
+    def test_interrupted_legacy_finalization_never_rewinds_new_source_writes(self):
+        self.prepared(); self.engine.recover()
+        base = self.root / 'systemd'; original = Path
+        def paths(value): return base if value == '/etc/systemd/system' else original(value)
+        for service in ('k3s', 'platform-network'):
+            directory = base / (service + '.service.d'); directory.mkdir(parents=True)
+            current = '[Service]\nExecCondition=+/usr/bin/python3 ' + str(t.UPGRADE_TOOLS / 'upgrade_transaction.py') + ' boot-check --service ' + service + '\n'
+            (directory / '90-platform-maintenance.conf').write_text(current)
+        with patch.object(t, 'Path', side_effect=paths), patch.object(m, 'run', side_effect=RuntimeError('lost before metadata cleanup')):
+            with self.assertRaises(RuntimeError): t.finalize(self.j)
+        self.assertTrue(self.j.path.exists()); self.assertEqual(self.j.data['phase'], 'complete')
+        with sqlite3.connect(self.host.plan['database']) as db: db.execute("UPDATE state SET value='new-source-write' WHERE kind='app'")
+        latest = self.host.read(); self.engine.resume()
+        with patch.object(t, 'Path', side_effect=paths), patch.object(m, 'run'):
+            t.finalize(self.j)
+        self.assertEqual(self.host.read(), latest); self.assertFalse(self.j.path.exists())
+        for file in base.rglob('90-platform-maintenance.conf'):
+            self.assertIn('maintenance.py boot-check', file.read_text())
+
 
 class UpgradeBootTests(unittest.TestCase):
+    def test_zombie_coordinator_is_not_a_valid_startup_permit_owner(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name); process = root / '42'; process.mkdir()
+            path = process / 'stat'; original = Path
+            def paths(value): return root if value == '/proc' else original(value)
+            for state in ('Z', 'X', 'S'):
+                path.write_text('42 (worker with spaces) ' + state + ' ' + ' '.join(['0'] * 18 + ['123']) + '\n')
+                with patch.object(t, 'Path', side_effect=paths):
+                    if state == 'S': self.assertEqual(t.process_identity(42), '123')
+                    else:
+                        with self.assertRaises(ProcessLookupError): t.process_identity(42)
+
     def test_dead_or_reused_coordinator_and_reboot_cannot_start_writers(self):
         with tempfile.TemporaryDirectory() as name:
             root = Path(name); j = m.Journal(root / 'work')
@@ -207,6 +294,61 @@ class UpgradeBootTests(unittest.TestCase):
 
 
 class UpgradeCLITests(unittest.TestCase):
+    def test_pending_storage_cannot_race_the_cold_snapshot(self):
+        host.bound_storage({'volumes': [{'path': '/owned/pvc', 'pvUID': 'owned-pv'}]})
+        for volumes in ([], [{'path': None, 'pvUID': None}],
+                        [{'path': '/owned/pvc', 'pvUID': 'owned-pv'}, {'path': None, 'pvUID': None}]):
+            with self.assertRaises(m.MaintenanceError): host.bound_storage({'volumes': volumes})
+
+    def test_writable_linked_or_foreign_helper_cannot_be_executed_as_root(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / 'helper'; path.write_text('fixture'); path.chmod(0o644)
+            host.owned_tool(path)
+            path.chmod(0o664)
+            with self.assertRaises(m.MaintenanceError): host.owned_tool(path)
+            path.chmod(0o644)
+            alias = Path(name) / 'alias'; alias.symlink_to(path)
+            with self.assertRaises(m.MaintenanceError): host.owned_tool(alias)
+            with patch.object(host.os, 'geteuid', return_value=path.stat().st_uid + 1):
+                with self.assertRaises(m.MaintenanceError): host.owned_tool(path)
+
+    def test_missing_qualified_image_cannot_fall_back_to_another_registry(self):
+        self.assertEqual(host.image_candidates('private.example/app@sha256:abc'), ['private.example/app@sha256:abc'])
+        self.assertEqual(host.image_candidates('localhost:5000/app:v1'), ['localhost:5000/app:v1'])
+        self.assertIn('docker.io/library/alpine:3', host.image_candidates('alpine:3'))
+        self.assertIn('docker.io/rancher/coredns:v1', host.image_candidates('rancher/coredns:v1'))
+        self.assertIn('docker.io/private/app@sha256:abc', host.image_candidates('index.docker.io/private/app@sha256:abc'))
+        self.assertEqual(host.credential_host('https://index.docker.io/v1/'), 'docker.io')
+        self.assertEqual(host.credential_host('https://private.example:5000'), 'private.example:5000')
+
+    def test_scale_zero_image_can_be_recovered_by_its_uncached_frozen_digest(self):
+        reference = 'private.example/app@sha256:' + 'a' * 64
+        self.assertEqual(host.recovery_reference(reference, {}), (reference, 'sha256:' + 'a' * 64))
+        with self.assertRaises(m.MaintenanceError): host.recovery_reference('private.example/app:mutable', {})
+        with self.assertRaises(m.MaintenanceError): host.recovery_reference(reference, {reference: 'sha256:' + 'b' * 64})
+        self.assertEqual(host.canonical_image('rancher/coredns:v1'), 'docker.io/rancher/coredns:v1')
+        self.assertEqual(host.canonical_image('platform.local/demo@sha256:abc'), 'platform.local/demo@sha256:abc')
+
+    def test_service_wrapper_preserves_arguments_and_owns_child_lifetime(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name); working = root / 'working with spaces'; working.mkdir()
+            capture = root / 'capture.json'
+            runner = root / 'systemd-run'
+            runner.write_text('#!' + sys.executable + '\nimport json,os,sys\nfrom pathlib import Path\nPath(os.environ["CAPTURE"]).write_text(json.dumps(sys.argv[1:]))\n')
+            runner.chmod(0o700)
+            wrapper = root / 'platform-upgrade'
+            wrapper.write_bytes(t.WRAPPER.replace(b'/usr/bin/systemd-run', str(runner).encode())); wrapper.chmod(0o700)
+            result = subprocess.run([str(wrapper), 'apply', '--receipt', 'private receipt.json'], cwd=working,
+                                    env={**os.environ, 'CAPTURE': str(capture), 'SUDO_UID': '1001', 'SUDO_GID': '1002'}, capture_output=True)
+            self.assertEqual(result.returncode, 0)
+            arguments = json.loads(capture.read_text())
+            self.assertIn('--unit=platform-upgrade', arguments)
+            self.assertIn('--property=KillMode=control-group', arguments)
+            self.assertIn('--property=Restart=no', arguments)
+            self.assertIn('--property=WorkingDirectory=' + str(working.resolve()), arguments)
+            self.assertIn('--setenv=SUDO_UID=1001', arguments)
+            self.assertEqual(arguments[-3:], ['apply', '--receipt', 'private receipt.json'])
+
     def test_prepare_requires_complete_recovery_inputs_before_host_checks(self):
         for options in (['--upgrade-prepare'], ['--upgrade-prepare', '--check'],
                         ['--source-bundle', 'source.tar.gz'],

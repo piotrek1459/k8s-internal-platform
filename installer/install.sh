@@ -420,7 +420,7 @@ prepare_memory_cgroup() {
 preflight() {
     [[ "$(uname -s)" == Linux ]] || fail 'The host installer requires Linux.'
     [[ "$(id -u)" == 0 ]] || fail 'Run the installer with sudo.'
-    for command in curl tar sha256sum awk grep systemctl install df sort uniq ln python3; do
+    for command in curl tar sha256sum awk grep systemctl systemd-run install df sort uniq ln python3; do
         command -v "$command" >/dev/null || fail "Missing required host tool: $command"
     done
     [[ "$(cat /proc/1/comm)" == systemd ]] || fail 'A systemd-based host is required.'

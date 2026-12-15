@@ -78,9 +78,16 @@ SQLite/file preservation, partial-recovery retry, process-loss boundaries and
 startup permit checks. Two additional full-E2E cases exercise a Linux sandbox
 with actual age/archive verification, cold SQLite/file restoration and SIGKILL,
 and real K3s held Helm replacement/broker loss with continuing write refusal.
-The sandbox models systemd/Kubernetes; native Kine/systemd/reboot acceptance
-remains a published-release gate. Bundle E2E validates protocol metadata and the
-same OCI/source-bundle checks used by the upgrade adapter.
+The sandbox models systemd/Kubernetes. A separate hosted-Linux integration runs
+the actual supervised wrapper, kills its coordinator and checks that a detached
+child is killed and its startup permit becomes invalid. It runs on every PR and
+in full E2E/release CI using `sudo python3 tests/run.py integration --suite
+upgrade-supervision`; only its unique transient unit and private temporary tree
+are affected. Native Kine/platform/systemd/reboot acceptance remains a published
+release gate. Bundle E2E validates protocol metadata, extracts/executes the native
+diagnostic binary and uses the same OCI/source-bundle checks as the adapter.
+Go regressions cover authenticated image export, nested/multiarch/native-variant
+identity, blob hashes and partial/over-budget archive removal.
 
 ## Fast regression checks on every pull request
 

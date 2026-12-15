@@ -4,6 +4,7 @@ The coordinator owns phase decisions. This adapter performs bounded effects and
 never treats Helm rollback as recovery or removes a mutation fence before commit.
 """
 import contextlib
+import base64
 import hashlib
 import io
 import json
@@ -27,6 +28,59 @@ IMAGE_FILES = {'platform': 'platform-image.oci.tar', 'v1': 'demo-v1.oci.tar',
                'persistence-v1': 'persistence-v1.oci.tar', 'persistence-v2': 'persistence-v2.oci.tar'}
 BUNDLE_MEMBERS = {'release.env', 'release.json', 'namespace.yaml', 'platform-chart.tgz'} | set(IMAGE_FILES.values())
 REVIEWED_LEGACY = '63f0652a1841fad13f39c22a6491d6536362892d'
+
+
+def owned_tool(path, alias=False):
+    info = path.lstat()
+    m.require(info.st_uid == os.geteuid(), 'installed tool has a foreign owner')
+    if path.is_symlink():
+        m.require(alias and path.readlink() == Path('/usr/local/bin/k3s'), 'unexpected installed tool alias')
+        info = path.resolve(strict=True).stat()
+    m.require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
+              and not info.st_mode & 0o022 and info.st_nlink == 1, 'unsafe installed tool permissions')
+
+
+def image_candidates(reference):
+    for prefix in ('index.docker.io/', 'registry-1.docker.io/'):
+        if reference.startswith(prefix): return [reference, 'docker.io/' + reference[len(prefix):]]
+    repository = reference.split('@', 1)[0]
+    first = repository.split('/', 1)[0]
+    if '/' not in repository:
+        return [reference, 'docker.io/library/' + reference]
+    if '.' in first or ':' in first or first == 'localhost':
+        return [reference]
+    return [reference, 'docker.io/' + reference]
+
+
+def credential_host(value):
+    value = value.removeprefix('https://').removeprefix('http://').split('/')[0]
+    return 'docker.io' if value in ('index.docker.io', 'registry-1.docker.io') else value
+
+
+def canonical_image(reference):
+    for prefix in ('index.docker.io/', 'registry-1.docker.io/'):
+        if reference.startswith(prefix): return 'docker.io/' + reference[len(prefix):]
+    if '/' not in reference: return 'docker.io/library/' + reference
+    first = reference.split('/', 1)[0]
+    if '.' not in first and ':' not in first and first != 'localhost': return 'docker.io/' + reference
+    return reference
+
+
+def recovery_reference(reference, available):
+    chosen = next((name for name in image_candidates(reference) if name in available), None)
+    if chosen is None:
+        # A stopped/new app may never have populated the cache. Its already
+        # frozen digest still identifies exact registry or bundled recovery data.
+        m.require(re.fullmatch(r'.+@sha256:[0-9a-f]{64}', reference), 'an uncached workload lacks a frozen digest')
+        return canonical_image(reference), reference.split('@')[1]
+    root = available[chosen]
+    m.require('@' not in chosen or chosen.split('@')[1] == root, 'cached workload digest differs from its reference')
+    return chosen, root
+
+
+def bound_storage(plan):
+    m.require(plan['volumes'] and all(volume['path'] and volume['pvUID'] for volume in plan['volumes']),
+              'finish pending storage provisioning before upgrade')
 
 
 def copy_private(source, destination):
@@ -121,6 +175,39 @@ def business_state(plan):
     return {'tables': result, 'files': files, 'config': config}
 
 
+def cluster_state(host):
+    """Stable user Secret, Service and route content; exclude controller caches."""
+    result = {}
+    for namespace in ('platform-system', 'platform-apps'):
+        for kind in ('secret', 'service', 'ingress'):
+            for obj in host.kube('-n', namespace, 'get', kind, '-o', 'json')['items']:
+                if kind == 'secret' and obj.get('type') in ('helm.sh/release.v1', 'kubernetes.io/service-account-token'):
+                    continue
+                fields = {'uid': obj['metadata']['uid']}
+                if kind == 'secret': fields.update(type=obj.get('type'), data=obj.get('data', {}))
+                else: fields['spec'] = obj['spec']
+                key = namespace + '/' + kind + '/' + obj['metadata']['name']
+                result[key] = hashlib.sha256(json.dumps(fields, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    return result
+
+
+def extract_broker(image_archive, destination):
+    with tarfile.open(image_archive) as archive:
+        index = json.load(archive.extractfile('index.json'))
+        manifest = json.load(archive.extractfile('blobs/sha256/' + index['manifests'][0]['digest'].split(':')[1]))
+        for layer in reversed(manifest['layers']):
+            with archive.extractfile('blobs/sha256/' + layer['digest'].split(':')[1]) as stream, tarfile.open(fileobj=stream, mode='r|*') as files:
+                for entry in files:
+                    m.require(entry.name not in ('.wh.platform', './.wh.platform'), 'target broker was removed from its image')
+                    if entry.name not in ('platform', './platform'): continue
+                    m.require(entry.isfile() and not entry.issparse() and 0 < entry.size <= 256 * 1024**2, 'invalid target broker executable')
+                    with files.extractfile(entry) as source, destination.open('xb') as output:
+                        shutil.copyfileobj(source, output, 1024 * 1024)
+                        os.fchmod(output.fileno(), 0o700); output.flush(); os.fsync(output.fileno())
+                    return
+    raise m.MaintenanceError('target broker executable is missing')
+
+
 class UpgradeHost(m.Host):
     def __init__(self, journal): self.journal = journal
 
@@ -135,7 +222,18 @@ class UpgradeHost(m.Host):
 
     def preflight(self, inputs):
         u.validate_state_directory(m.STATE)
+        tools = m.TOOLS.lstat()
+        m.require(stat.S_ISDIR(tools.st_mode) and tools.st_uid == os.geteuid()
+                  and not tools.st_mode & 0o022, 'unsafe installed tool directory')
+        for name in ('kubectl', 'ctr', 'helm', 'maintenance.py', 'recovery.py'):
+            owned_tool(m.TOOLS / name, alias=name in ('kubectl', 'ctr'))
+        if (m.TOOLS / 'home.py').exists(): owned_tool(m.TOOLS / 'home.py')
+        info = (m.STATE / 'release.env').lstat()
+        m.require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
+                  and info.st_nlink == 1 and not info.st_mode & 0o077, 'unsafe installed release identity')
         installed = u.environment(m.STATE / 'release.env')
+        actual_helm = m.run([m.TOOLS / 'helm', 'version', '--template', '{{.Version}}']).decode().strip()
+        m.require(actual_helm == installed['HELM_VERSION'], 'installed Helm executable differs from its pin')
         baselines = json.loads((Path(__file__).parent / 'baselines.json').read_text())
         source, _ = u.source_metadata(m.STATE, baselines, installed)
         m.require(source.get('upgradeProtocol') == 1 or source['commit'] == REVIEWED_LEGACY,
@@ -151,6 +249,7 @@ class UpgradeHost(m.Host):
         m.require(output.parent.is_dir() and not output.parent.is_symlink() and not output.parent.stat().st_mode & 0o077
                   and not output.exists() and not output.is_symlink(), 'encrypted recovery destination must be new and private')
         plan = self.inventory()
+        bound_storage(plan)
         with contextlib.closing(sqlite3.connect(Path(plan['database']).as_uri() + '?mode=ro', uri=True)) as db:
             m.require(db.execute('SELECT count(*) FROM administrators').fetchone()[0] == 1, 'upgrade requires a configured administrator')
         for deployment in self.kube('get', 'deployments', '-A', '-o', 'json')['items']:
@@ -190,13 +289,11 @@ class UpgradeHost(m.Host):
         m.require(source['upgradeCompatibility'] == source_identity['upgradeCompatibility'], 'staged source compatibility differs')
         verify_images(source_dir, source)
         target_metadata = json.loads((target / 'release.json').read_text())
-        self.import_images(target, target_metadata)
-        # Execute only a read-only diagnostic process, with no host mounts or
-        # Kubernetes credentials. All temporary container/task resources are removed.
-        name = 'platform-upgrade-contract-' + journal.data['id']
-        contract = json.loads(m.run([m.TOOLS / 'ctr', '--namespace', 'k8s.io', 'run', '--rm', '--read-only',
-                                    '--user', '65532:65532', target_metadata['images']['platform'], name,
-                                    '/platform', '--upgrade-contract']))
+        # The checksummed native static executable supplies read-only diagnostic
+        # and image-export commands. Neither starts the API/worker or opens SQLite.
+        binary = work / 'target-broker'
+        extract_broker(target / IMAGE_FILES['platform'], binary)
+        contract = json.loads(m.run([binary, '--upgrade-contract']))
         m.require(contract.get('formatVersion') == 1 and contract.get('version') == target_metadata['version']
                   and all(row == [contract['chartVersion'], contract['chartArtifactDigest']]
                           for row in journal.data['plan']['charts']), 'target cannot execute a frozen chart artifact')
@@ -205,6 +302,7 @@ class UpgradeHost(m.Host):
         m.atomic(work / 'source-values.json', json.dumps(values).encode())
         return {'work': str(work), 'source': source, 'target': target_metadata,
                 'sourceBundleSHA256': m.sha256(work / 'source-bundle.tar.gz'),
+                'exportBinarySHA256': m.sha256(binary),
                 'targetFiles': {name: m.sha256(target / name) for name in BUNDLE_MEMBERS},
                 'output': str(inputs.output.absolute()), 'recipient': inputs.recipient}
 
@@ -218,6 +316,7 @@ class UpgradeHost(m.Host):
 
     def recheck(self, data):
         plan = self.inventory()
+        bound_storage(plan)
         m.require(plan['identity'] == data['plan']['identity'] and plan['database'] == data['plan']['database'], 'installation changed while fencing')
         report = u.assessment(data['source'], data['target'], plan)
         m.require(report['assessment'] == 'compatible-inputs' and plan['charts'] == data['plan']['charts'], 'execution contract changed while fencing')
@@ -227,22 +326,73 @@ class UpgradeHost(m.Host):
         # Preserve running application, gateway and system images independently
         # of containerd/kubelet cache GC. This archive is part of both local and
         # encrypted off-device recovery material, including private app images.
-        available = set(m.run([m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'ls', '-q']).decode().splitlines())
-        images = set()
+        rows = [line.split() for line in m.run([m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'ls']).decode().splitlines()]
+        available = {row[0]: row[2] for row in rows if len(row) >= 3 and re.fullmatch(r'sha256:[0-9a-f]{64}', row[2])}
+        work = self.work(self.journal.data)
+        values = json.loads((work / 'source-values.json').read_text())
+        insecure = {item.strip() for item in values.get('insecureRegistries', '').split(',') if item.strip()}
+        aliases = {key.strip(): value.strip() for key, value in
+                   (item.split('=', 1) for item in values.get('registryAliases', '').split(',') if '=' in item)}
+        bundled = {reference: key for key, reference in self.journal.data['source']['images'].items()}
+        images = {}
         for deployment in self.kube('get', 'deployments', '-A', '-o', 'json')['items']:
             spec = deployment['spec']['template']['spec']
             for container in spec.get('containers', []) + spec.get('initContainers', []):
                 reference = container['image']
-                candidates = [reference, 'docker.io/' + reference, 'docker.io/library/' + reference]
-                chosen = next((name for name in candidates if name in available), None)
-                m.require(chosen is not None, 'a workload image is unavailable for protected recovery')
-                images.add(chosen)
+                chosen, root = recovery_reference(reference, available)
+                repository = chosen.split('@')[0]
+                if repository.rfind(':') > repository.rfind('/'): repository = repository.rsplit(':', 1)[0]
+                if '/' not in repository: repository = 'docker.io/library/' + repository
+                elif not any(mark in repository.split('/')[0] for mark in ('.', ':')) and repository.split('/')[0] != 'localhost':
+                    repository = 'docker.io/' + repository
+                host = repository.split('/')[0]
+                pull_host = aliases.get(host, host)
+                source_hosts = {host, pull_host} | {key for key, value in aliases.items() if value == host}
+                pull_repository = pull_host + '/' + repository.split('/', 1)[1]
+                reference = canonical_image(chosen)
+                item = {'reference': reference, 'digestReference': pull_repository + '@' + root,
+                        'insecure': bool(insecure & source_hosts)}
+                if chosen in bundled:
+                    key = bundled[chosen]; directory = work / ('layout-' + key)
+                    if not directory.exists():
+                        directory.mkdir(mode=0o700)
+                        with tarfile.open(work / 'source' / IMAGE_FILES[key]) as archive:
+                            for entry in archive:
+                                m.require(entry.isfile() and (entry.name in ('index.json', 'oci-layout')
+                                          or re.fullmatch(r'blobs/sha256/[0-9a-f]{64}', entry.name)), 'invalid protected source OCI layout')
+                                path = directory / entry.name; path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                                with archive.extractfile(entry) as stream, path.open('xb') as output:
+                                    shutil.copyfileobj(stream, output, 1024 * 1024)
+                    item['layout'] = str(directory)
+                else:
+                    for credential in spec.get('imagePullSecrets', []):
+                        secret = self.kube('-n', deployment['metadata']['namespace'], 'get', 'secret', credential['name'], '-o', 'json')
+                        m.require(secret.get('type') == 'kubernetes.io/dockerconfigjson', 'unsupported image credential type')
+                        auths = json.loads(base64.b64decode(secret['data']['.dockerconfigjson'], validate=True))['auths']
+                        for registry, auth in auths.items():
+                            if credential_host(registry) in {credential_host(host) for host in source_hosts}: item['auth'] = auth
+                if reference in images:
+                    m.require(images[reference]['digestReference'].split('@')[1] == root, 'workload aliases refer to different cached images')
+                if reference not in images or item.get('auth'): images[reference] = item
         m.require(images, 'no recoverable workload images found')
-        archive = self.work(self.journal.data) / 'workloads.oci.tar'
-        m.run([m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'export', '--platform',
-               'linux/' + self.journal.data['source']['architecture'], archive, *sorted(images)], timeout=3600)
+        binary = work / 'target-broker'
+        m.require(m.sha256(binary) == self.journal.data['exportBinarySHA256'], 'image exporter changed after verification')
+        archive = work / 'workloads.oci.tar'
+        request = {'architecture': self.journal.data['source']['architecture'],
+                   'maxBytes': shutil.disk_usage(work).free // 4,
+                   'images': [images[key] for key in sorted(images)]}
+        # Credentials stay out of argv, environment, journal and logs. A missing
+        # cached blob is fetched by exact digest before any workload is stopped.
+        m.run([binary, '--export-upgrade-images', archive], input=json.dumps(request).encode(), timeout=3600)
         with archive.open('rb') as stream: os.fsync(stream.fileno())
-        super().quiesce(plan)
+        # Exercise the actual consumer before stopping source workloads. Named
+        # roots avoid creating ctr's unqualified synthetic digest aliases.
+        m.run([m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'import', '--local', archive], timeout=3600)
+        def capture_cluster():
+            path = self.work(self.journal.data) / 'cluster-state.json'
+            m.atomic(path, json.dumps(cluster_state(self), sort_keys=True).encode())
+            self.journal.save(clusterStateSHA256=m.sha256(path))
+        super().quiesce(plan, before_stop=capture_cluster)
 
     def snapshot(self, data):
         work = self.work(data); plan = data['plan']; plan['capturedAt'] = time.time()
@@ -286,6 +436,7 @@ class UpgradeHost(m.Host):
         work = self.work(data)
         m.require(m.sha256(work / 'recovery.tar') == data['recoverySHA256']
                   and m.sha256(work / 'state.json') == data['stateSHA256'], 'local recovery state changed')
+        m.require(m.sha256(work / 'cluster-state.json') == data['clusterStateSHA256'], 'cluster preservation baseline changed')
         with tempfile.TemporaryDirectory(prefix='verify-', dir=work) as directory:
             manifest, manifest_hash = payload.verify(work / 'recovery.tar', Path(directory))
         m.require(payload.receipt(manifest, manifest_hash, data['receipt']['archiveSHA256']) == data['receipt'], 'recovery envelope differs from copied archive')
@@ -330,6 +481,8 @@ class UpgradeHost(m.Host):
     def verify_held(self, data, target):
         plan = data['plan']; expected = data['target'] if target else data['source']
         m.require(business_state(plan) == json.loads((self.work(data) / 'state.json').read_text()), 'business data or TLS/configuration identity changed')
+        m.require(cluster_state(self) == json.loads((self.work(data) / 'cluster-state.json').read_text()),
+                  'user Secret, Service or route state changed')
         for d in plan['deployments']:
             current = self.kube('-n', d['namespace'], 'get', 'deployment', d['name'], '-o', 'json')
             m.require(current['metadata']['uid'] == d['uid'], 'Deployment identity changed during upgrade')
@@ -340,6 +493,10 @@ class UpgradeHost(m.Host):
         for v in plan['volumes']:
             claim = self.kube('-n', v['namespace'], 'get', 'pvc', v['name'], '-o', 'json')
             m.require(claim['metadata']['uid'] == v['uid'], 'PVC identity changed')
+            pv = self.kube('get', 'pv', claim['spec']['volumeName'], '-o', 'json')
+            path = pv['spec'].get('local', pv['spec'].get('hostPath', {})).get('path')
+            m.require(pv['metadata']['uid'] == v['pvUID'] and pv['spec']['claimRef']['uid'] == v['uid']
+                      and path == v['path'], 'PV identity or storage mapping changed')
         self.probe_broker(data, target)
 
     def probe_broker(self, data, target):
@@ -378,6 +535,8 @@ class UpgradeHost(m.Host):
         # creation excludes runtime .maintenance files by design.
         self.write_fence(plan, data['id'])
         m.require(business_state(plan) == json.loads((work / 'state.json').read_text()), 'restored state differs from recovery point')
+        if Path('/etc/NetworkManager/conf.d/90-k8s-internal-platform.conf').exists():
+            m.run(['/usr/bin/nmcli', 'general', 'reload', 'conf'])
         self.start_cluster()
         self.import_workloads(data)
         self.import_images(work / 'source', data['source'])
@@ -392,6 +551,7 @@ class UpgradeHost(m.Host):
     def write_fence(self, plan, operation):
         path = Path(plan['database']).parent / '.maintenance'
         path.mkdir(mode=0o770, exist_ok=True); os.chown(path, 0, 65532); path.chmod(0o770)
+        m.syncdir(path.parent)
         m.atomic(path / 'request', json.dumps('upgrade-' + operation[:24]).encode(), 0o644)
 
     def cancel(self, data):
@@ -401,19 +561,31 @@ class UpgradeHost(m.Host):
 
     def import_workloads(self, data):
         archive = self.work(data) / 'workloads.oci.tar'
-        m.run([m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'import', '--local', '--digests', archive], timeout=3600)
+        # Every root already carries its original fully qualified name/digest.
+        # Anonymous --digests aliases use ctr's unqualified import-date basename,
+        # which CRI normalizes differently and can make a cached image unstartable.
+        m.run([m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'import', '--local', archive], timeout=3600)
 
-    def finish(self, data):
+    def resume_held(self, data):
         self.start_cluster()
+        if data.get('untouched'): return
         if data.get('recoverySHA256'):
             self.import_workloads(data)
         if data['outcome'] == 'target':
             self.helm('upgrade', 'platform', self.work(data) / 'target/platform-chart.tgz', '-n', 'platform-system',
                       '--reuse-values', '--set', 'upgradeHold=false', '--wait', '--timeout', '180s')
-        if data.get('untouched'):
-            self.resume_unmodified(data['plan'])
-        else:
-            self.resume(data['plan'])
+        ordered = sorted(data['plan']['deployments'], key=lambda d: (d['namespace'] == 'platform-system',
+                         {'platform': 0, 'platform-private': 1, 'platform-public': 2}.get(d['name'], 0)))
+        for deployment in ordered:
+            self.scale(deployment, deployment['replicas'])
+            if deployment['replicas'] and not (deployment['namespace'] == 'platform-system' and deployment['name'] == 'platform'):
+                self.kube('-n', deployment['namespace'], 'rollout', 'status', 'deployment/' + deployment['name'], '--timeout=180s')
+
+    def release(self, data):
+        self.start_cluster()
+        m.unfence(data['plan'])
+        self.kube('-n', 'platform-system', 'rollout', 'status', 'deployment/platform', '--timeout=180s')
+        if data['plan']['home']: self.service('start', 'platform-network')
 
     def cleanup(self, data):
         if data.get('work'): shutil.rmtree(self.work(data))

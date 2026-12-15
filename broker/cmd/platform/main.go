@@ -40,12 +40,23 @@ import (
 var buildVersion = "dev"
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "--export-upgrade-images" {
+		if err := exportUpgradeImages(os.Stdin, os.Args[2]); err != nil {
+			fmt.Fprintln(os.Stderr, "recovery image export failed")
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "--upgrade-contract" {
 		if err := writeUpgradeContract(os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, "upgrade contract unavailable")
 			os.Exit(1)
 		}
 		return
+	}
+	if len(os.Args) > 1 {
+		fmt.Fprintln(os.Stderr, "unknown platform command")
+		os.Exit(2)
 	}
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

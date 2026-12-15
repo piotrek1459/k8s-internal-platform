@@ -58,8 +58,11 @@ class Sandbox(host.UpgradeHost):
     def quiesce(self, plan):
         work = self.work(self.journal.data)
         (work / 'workloads.oci.tar').write_bytes(b'protected workload OCI fixture')
+        path = work / 'cluster-state.json'
+        m.atomic(path, json.dumps(host.cluster_state(self), sort_keys=True).encode())
+        self.journal.save(clusterStateSHA256=m.sha256(path))
         (BASE / 'running').write_text('no')
-    def stop_all(self, plan): self.quiesce(plan)
+    def stop_all(self, plan): (BASE / 'running').write_text('no')
     def assert_stopped(self): assert (BASE / 'running').read_text() == 'no'
     def start_cluster(self): (BASE / 'running').write_text('yes')
     def import_images(self, directory, metadata): pass
@@ -83,7 +86,15 @@ class Sandbox(host.UpgradeHost):
         assert json.loads((Path(data['plan']['database']).parent / '.maintenance/request').read_text()) == 'upgrade-' + data['id'][:24]
 
     def kube(self, *args):
+        if args[:2] == ('get', 'pv'):
+            v = next(v for v in self.plan['volumes'] if v['uid'] == args[2])
+            return {'metadata': {'uid': v['pvUID']}, 'spec': {'claimRef': {'uid': v['uid']}, 'hostPath': {'path': v['path']}}}
         kind = args[3]; name = args[4]; namespace = args[1]
+        if name == '-o':
+            if kind == 'secret':
+                with sqlite3.connect(m.SERVER / 'db/state.db') as db: value = db.execute('SELECT value FROM cluster').fetchone()[0]
+                return {'items': [{'metadata': {'uid': 'source-secret', 'name': 'owned-secret'}, 'type': 'Opaque', 'data': {'value': value}}]}
+            return {'items': []}
         if kind == 'deployment':
             d = next(d for d in self.plan['deployments'] if d['name'] == name and d['namespace'] == namespace)
             image = self.journal.data['target' if (BASE / 'target-running').exists() else 'source']['images']['platform']
@@ -91,7 +102,7 @@ class Sandbox(host.UpgradeHost):
                     'template': {'spec': {'containers': [{'image': image}]}}}}
         if kind == 'pvc':
             v = next(v for v in self.plan['volumes'] if v['namespace'] == namespace and v['name'] == name)
-            return {'metadata': {'uid': v['uid']}}
+            return {'metadata': {'uid': v['uid']}, 'spec': {'volumeName': v['uid']}}
         raise AssertionError('unexpected Kubernetes fixture request')
 
     def verify_target(self, data):
@@ -102,8 +113,12 @@ class Sandbox(host.UpgradeHost):
         (BASE / 'target-running').unlink(missing_ok=True)
         super().restore(data)
 
-    def finish(self, data):
+    def resume_held(self, data):
         assert data['phase'] == 'resuming' and data['outcome'] in ('source', 'target')
+        self.start_cluster()
+
+    def release(self, data):
+        assert data['phase'] == 'unfencing'
         self.start_cluster(); m.unfence(data['plan'])
 
 
@@ -161,10 +176,21 @@ def copied_receipt():
     copied = BASE / 'independent-copy.age'; shutil.copyfile(BASE / 'backup.age', copied)
     # Invoke the actual verifier as another process, with a copied archive and
     # private key outside the platform STATE/tools/staging tree.
-    subprocess.run([sys.executable, '/installer/upgrade_payload.py', '--archive', str(copied),
-                    '--identity', str(BASE / 'identity'), '--expected-sha256', data['receipt']['archiveSHA256'],
-                    '--receipt', str(BASE / 'receipt.json')], capture_output=True, check=True)
+    command = [sys.executable, '/installer/upgrade_payload.py', '--archive', str(copied),
+               '--identity', str(BASE / 'identity'), '--expected-sha256', data['receipt']['archiveSHA256'],
+               '--receipt', str(BASE / 'receipt.json')]
+    wrong_sha = list(command); wrong_sha[wrong_sha.index('--expected-sha256') + 1] = '0' * 64
+    assert subprocess.run(wrong_sha, capture_output=True).returncode != 0
+    assert not (BASE / 'receipt.json').exists()
+    subprocess.run(['age-keygen', '-o', str(BASE / 'wrong-identity')], capture_output=True, check=True)
+    wrong_key = list(command); wrong_key[wrong_key.index('--identity') + 1] = str(BASE / 'wrong-identity')
+    assert subprocess.run(wrong_key, capture_output=True).returncode != 0
+    assert not (BASE / 'receipt.json').exists()
+    subprocess.run(command, capture_output=True, check=True)
     assert json.loads((BASE / 'receipt.json').read_text()) == data['receipt']
+    original = (BASE / 'receipt.json').read_bytes()
+    assert subprocess.run(command, capture_output=True).returncode != 0
+    assert (BASE / 'receipt.json').read_bytes() == original
 
 
 def main():
@@ -182,7 +208,7 @@ def main():
         assert host.business_state(plan) == before
         assert (m.TOOLS / 'maintenance.py').read_text().startswith('# original source helper')
         observations.append('target-failure-full-state-restore' if failure else 'successful-commit-preservation')
-    for phase in ('quiescing', 'snapshotting', 'applying', 'verifying', 'recovering', 'recovery-verifying', 'committed', 'resuming'):
+    for phase in ('quiescing', 'snapshotting', 'applying', 'verifying', 'recovering', 'recovery-verifying', 'committed', 'resuming', 'unfencing'):
         plan = setup(); before = host.business_state(plan)
         command = 'prepare' if phase in ('quiescing', 'snapshotting') else 'apply'
         if command == 'apply': child('prepare'); copied_receipt()
