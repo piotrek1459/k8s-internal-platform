@@ -1,0 +1,254 @@
+{
+  "version": "0.2.3",
+  "commit": "570614b7b6caa28e796ed9348deb5e4e09338abb",
+  "releaseURL": "https://github.com/piotrek1459/k8s-internal-platform/releases/tag/v0.2.3",
+  "normalPublishedRelease": true,
+  "assets": {
+    "INSTALL.md": {
+      "bytes": 10544,
+      "sha256": "081d4da461c75e98cb732910aa7c49d78d8a5a274350596d99228d4186ffdaa8"
+    },
+    "install.sh": {
+      "bytes": 163030,
+      "sha256": "5190337b630ba8cb48853998361c1230bc66ced76204e327c0f224dcec7ef321"
+    },
+    "platform-v0.2.3-linux-amd64.tar.gz": {
+      "bytes": 37654695,
+      "sha256": "eb4e263203d5241b05a68a844ee45d8d08e8e882ae306999e8227f4154a4be04"
+    },
+    "platform-v0.2.3-linux-arm64.tar.gz": {
+      "bytes": 34134631,
+      "sha256": "dabf72456d256e63f3669a56722ed2c5d104cd16bfb7b9a7811c28420acaec66"
+    },
+    "release.json": {
+      "bytes": 4404,
+      "sha256": "c0f68d99662c53c95fbfc21b36ba88ba268f06bf798af801998b65b39dc60504"
+    },
+    "SHA256SUMS": {
+      "bytes": 435,
+      "sha256": "95bc55c9ded450c2be95da9a93d57a21382c1e2cdb14f36afef4d320fa1ba927"
+    }
+  },
+  "nativeImageManifests": {
+    "arm64": {
+      "platform": "sha256:e2c87ebce875a0faf98815320e92042f117df2a1ee4584baf230d1a8fcdc8b3d",
+      "v1": "sha256:c3ad9677331d6a6252bead9899cd2dca3103d7ba42eebf0d35d04f00a2e38722",
+      "v2": "sha256:3a6824ef4d6576f53f4e4f73e1546cf7b23eb086cd72604120ed2afd436cfa64",
+      "v3": "sha256:edc809ca18e723c03b5e8f7dd01c688e81b88addde460120f89a310710afe6c7",
+      "persistence-v1": "sha256:5fd18ec1e12d245801ce1258cfca32f243a7b4652145321b4d3d3d3decb84940",
+      "persistence-v2": "sha256:cd85d7cff1f04ab8e9b005dcd500378313c750da34bc00139859ee7bf027ec26"
+    },
+    "amd64": {
+      "platform": "sha256:9bec7688af34d2bfd7a8584f5f2fc4be098fab4a9279b5a0026b4aee70a67d4c",
+      "v1": "sha256:cc5bca66d9eddad439abd4796894aa9f88a8e258dac00de52e5edba164e38227",
+      "v2": "sha256:f23e4a6e54046d6726a1f43162a5ef128505900c7a12a7386295bfb0893f42ea",
+      "v3": "sha256:ad3b6bc018f9854494b0f946a0b9779a7d376996d20e8f786005a0b2cc2f6f36",
+      "persistence-v1": "sha256:b09602b8bc2791ed96e83c2208d9f5c98fd37b8211e9340dd44a58eb731f1c84",
+      "persistence-v2": "sha256:db1f66b1a4f4389400cf24f0f51761ed217721efc8482bdeddcd6aea2d8af71d"
+    }
+  },
+  "charts": {
+    "arm64": {
+      "packagedVersion": "0.2.3",
+      "sourceFilesMatch": true
+    },
+    "amd64": {
+      "packagedVersion": "0.2.3",
+      "sourceFilesMatch": true
+    }
+  },
+  "embeddedHelperSHA256": {
+    "maintenance": "aa641ec7270a8a7f62c71c9551ca6101e7967aac73a3e0136c50107ffa08def8",
+    "recovery": "0619e52d0da4cebd4cdcbab9043d8992f1d357233573e2e27faa8c14a2182aed",
+    "upgrade": "ff3f2f9ab1cc5d327319d450310fb1f2fd93b67bbc389098cb43dec4fc92c2b4",
+    "upgrade_baselines": "cf281016d9dac619528d33506415f55642d93c3775cbdfcbcf7cb5724fcda866",
+    "home": "f94f13f3bdc7ef17f26a9182f414f74cb5a084eac6d9f7c07217d5224b600e30"
+  },
+  "upgradeCompatibility": {
+    "formatVersion": 1,
+    "migrations": [
+      {
+        "name": "0001_initial.sql",
+        "sha256": "63701c27b7c076495ef863cb2248d5c2cf64cc05dd6b35e75ed0ea7970aa5237"
+      },
+      {
+        "name": "0002_registry_credentials_username.sql",
+        "sha256": "051408db84c9e2a3b914798dcf437b91eaeaab135fa0d5d570f98bdb588d9e5c"
+      },
+      {
+        "name": "0003_restart_token.sql",
+        "sha256": "aacf5704c041acab0c3fa0e7e6681467e2d1fe14f0337127fae0c611fcec0ada"
+      },
+      {
+        "name": "0004_secret_deletion.sql",
+        "sha256": "a361e29f4bb3c3f80480460f307e262079ae8c337cee27b8a05962666b9ab663"
+      },
+      {
+        "name": "0005_application_storage.sql",
+        "sha256": "4e3c1f0caea59057dedf2581e4ee6f03924d79dd3ee9cc3a5ba32cd00d35d83d"
+      },
+      {
+        "name": "0006_volume_lifecycle.sql",
+        "sha256": "d5555bec5953a2f26da9e53fd2b623a6d8fb9bc89b1b367a59f674073dd3dd21"
+      }
+    ],
+    "applicationExecution": "sha256:ec9e5b2e6a3fff0498396418e4e93fc60322107fba03ee7a7cbe86e238a086c5"
+  },
+  "sourceRuntimeTrees": {
+    "api": "23d9293993bb37e467095ef9dda7ab6de4bae13e",
+    "broker": "ce7761f9d19cf8d5b8625e0279ad781ce8f4384d",
+    "deploy": "320c02e8ac9372328561530691747beaa337d1ec",
+    "dev": "865dd8ce95feec965901c469dcaa5b9454a54ad1",
+    "examples": "dcea0bfcfb4a41c37481ed9a2c72c8cf2e0f1c91",
+    "installer": "8466716afd3cefd0cb6f379838d384c94264db09",
+    "release": "c9b70fc011455fcb995b402fd7034b10188ab8f0",
+    "scripts": "38e3c47baa1ba8a98b422e68aec5ff6632693346",
+    "tests/checks": "cc9db2358d1d8701f464357351437b13649dce29",
+    "tests/e2e": "389f1ac1a0c42da98ba015053e8275e56f1e9e85",
+    "tests/integration": "2300bacbbea2880ecf843b0d309094a83654b5d0",
+    "tests/regression": "465aad7a68ec012fe63b3e48bea77e2606eaa285",
+    "tests/run.py": "bbf6287d18f10bd899c42f432e1c41944a56e2f3",
+    "web": "2356c93288ae6b80ddfe48c9a25bb79042750673"
+  },
+  "sourceRuntimeParity": true,
+  "releaseRunID": 49514003222,
+  "releaseE2E": {
+    "tests": 39,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "stepRecords": 45,
+    "artifactID": 16869888269,
+    "artifactSHA256": "52d092f6f1b81dfa1f9106116998ae5677eef4007fa7cce357bce35e122a031e"
+  },
+  "nativeAssessment": {
+    "passed": true,
+    "host": "reference Raspberry Pi 5, ARM64, home-https",
+    "installedVersionBefore": "0.2.1",
+    "installedVersionAfter": "0.2.1",
+    "targetVersion": "0.2.3",
+    "assessment": "compatible-inputs",
+    "sourceProvenance": "reviewed-legacy-source",
+    "upgradeAvailable": false,
+    "caseCount": 5,
+    "caseFailures": 0,
+    "curlAttempted": false,
+    "assessmentSecondsSingleObservation": 2.153
+  },
+  "freshNativeInstall": false,
+  "executableUpgrade": false,
+  "recorded": "2026-12-15",
+  "milestone": "M7 A1",
+  "acceptanceCriterion": "M7-AC01",
+  "accepted": true,
+  "releaseJobs": [
+    {
+      "name": "prepare",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49514003222/job/152435793812"
+    },
+    {
+      "name": "verify",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49514003222/job/152435945654"
+    },
+    {
+      "name": "bundles (amd64)",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49514003222/job/152437206814"
+    },
+    {
+      "name": "bundles (arm64)",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49514003222/job/152437206869"
+    },
+    {
+      "name": "e2e / Build / API / Browser / Bundle",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49514003222/job/152437207893"
+    },
+    {
+      "name": "publish",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49514003222/job/152473869365"
+    }
+  ],
+  "preservation": {
+    "allPreservationChecksPassed": true,
+    "unchangedChecks": {
+      "sourceIdentity": true,
+      "bootID": true,
+      "configuration": true,
+      "installedTools": true,
+      "maintenanceJournalSHA256": true,
+      "temporaryInstallDirectories": true,
+      "pods": true,
+      "deployments": true,
+      "services": true,
+      "volumeIdentityFilesAndBusinessRows": true
+    },
+    "backgroundObservedStatusChanged": true,
+    "sourceVersionBefore": "0.2.1",
+    "sourceVersionAfter": "0.2.1",
+    "podsReady": 7,
+    "volumes": 2,
+    "allDatabaseIntegrityChecks": "ok"
+  },
+  "browser": {
+    "passed": true,
+    "normalBrowserTLSVerified": true,
+    "sameAdministrator": true,
+    "assessmentBaselineSessionRetainedWithoutLogin": true,
+    "originalSavedSessionRefreshedBeforeSnapshot": true,
+    "twoAppsVisible": true,
+    "privateAppRecordsAndFilesRetained": true,
+    "referenceSQLiteIntegrity": "ok",
+    "referenceRecords": 1,
+    "referenceFiles": 1,
+    "installedVersion": "0.2.1",
+    "ignoreHTTPSErrors": false,
+    "resolverOverride": false
+  },
+  "cleanup": {
+    "validationOnlyRemoteFilesRemoved": true,
+    "threeOfficialInputsRetainedPrivately": true,
+    "temporarySSHCredentialRemoved": true,
+    "sshControlConnectionClosed": true
+  },
+  "limitations": [
+    "Read-only point-in-time assessment, without an exclusive maintenance reservation.",
+    "Installed platform remains v0.2.1; no installation, reset, upgrade, backup, service restart or reboot performed.",
+    "Legacy v0.2.1 fallback assessed natively; retained-release metadata path has source fixture coverage, not fresh v0.2.3 native installation acceptance.",
+    "No native AMD64 installation, state-restoring recovery, schema-changing upgrade or physical replacement-storage restore performed.",
+    "The prior saved browser session was invalid; a normal sign-in refreshed it before the state baseline. The assessment-baseline session was then retained without login.",
+    "Background observed_status cache changed; the live K3s datastore and OS authentication logs are not claimed byte-static.",
+    "Curl was guarded and not invoked; general egress isolation is not claimed.",
+    "Single assessment duration is not a benchmark of performance or operator usability."
+  ],
+  "retainedEvidence": {
+    "browser-retention.json": {
+      "bytes": 443,
+      "sha256": "c167fff99b38d15817ffd63bc27d44889cddc5c9e1466902f62576d029c6c0a9"
+    },
+    "native-cases.json": {
+      "bytes": 996,
+      "sha256": "b37ea49f3e4d19efefc2d39ec4ce2c80c373a22f20fff106586bcd4120c3f78e"
+    },
+    "preservation.json": {
+      "bytes": 546,
+      "sha256": "6443e60a8701b3749d36df2be0713d74136cc4aa5c34d6e21891921089957084"
+    },
+    "published-assessment.json": {
+      "bytes": 867,
+      "sha256": "4e359a0ffc8a532063b03aaccd62517afd746f8dded78f4471033c78c5919132"
+    },
+    "release-junit.xml": {
+      "bytes": 3686,
+      "sha256": "20d293e08fcd84064276802e0f9f1734f6918c24287c9662583d11e6fc332657"
+    },
+    "release-step-messages.json.gz": {
+      "bytes": 2531,
+      "sha256": "dae0a106741e34d3948a0bb35285a03940c93855f39d34124bdc2c2e472c0fca"
+    }
+  }
+}

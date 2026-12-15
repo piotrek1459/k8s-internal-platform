@@ -16,7 +16,7 @@ upgrade/recovery and scoped machine automation remain unaccepted.
 
 | Increment | Deliverable | Acceptance boundary |
 | --- | --- | --- |
-| A1 — Compatibility foundation | Release state/execution fingerprints, retained source metadata and an offline, read-only installed-host assessment. | Source regressions and full E2E; published metadata and native read-only assessment after release. No executable upgrade. |
+| A1 — Compatibility foundation | Release state/execution fingerprints, retained source metadata and an offline, read-only installed-host assessment. | Accepted through v0.2.3: source regressions, full release E2E, both native bundles and read-only assessment against the reference v0.2.1 Pi. No executable upgrade. |
 | A2 — Upgrade transaction | Explicit supported source/target pair, consistent protected snapshot, durable write fencing and journal, target installation, verification and state-restoring recovery. | Successful published native upgrade, injected target failure with verified state restoration, process-loss/reboot recovery and preserved TLS/data/identity. |
 | B — Machine credentials | Hashed machine tokens with app/action scope, expiry and revocation; explicit API authentication and audit attribution. | Positive and negative API/worker tests, browser/token management, real-cluster deployment and disclosure checks. |
 | C — Private automation and portability | CI example using an approved private path, deployment polling and clean rented AMD64 installation. | Actual image publication → authorized deployment; private administration, native AMD64 installation and documented operation. |
@@ -26,16 +26,18 @@ and published validation. A1 does not close the upgrade criterion. M7 completion
 requires all M7-AC01–10 in issue #44; existing accepted release work is retained.
 The [A1 source report](../tests/experiments/2026-12-14-m7-a1-source.md) records
 176 passing regressions, five passing PR checks and 39 passing E2E cases.
-Published/native A1 acceptance remains pending.
+The [v0.2.3 publication/native report](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md)
+accepts A1 for the recorded reference scope: all six assets, both native bundles,
+39 release E2E cases with zero failures/errors/skips, five native assessment/guard
+cases and preserved reference state. M7-AC01 is accepted; A2 remains next.
 
-Published v0.2.2 assets and its 39-case release E2E pass verification. Its native
-checker rejects the installer's intended `root:kip-network` `0750` home state.
-The focused correction recognizes that layout with a regular root-owned `0640`
-home configuration in the service group, while preserving rejection of writable,
-public, foreign-group and symlinked state. The
-[native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
-separates the published failure from the successful source candidate; another
-release/native check is required before accepting A1. The Pi remains on v0.2.1.
+The [v0.2.2 native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
+retains the original rejection of the installer's intended `root:kip-network`
+`0750` home state and the passing source correction. Published v0.2.3 accepts that
+layout with a regular root-owned `0640` home configuration in the service group;
+source regressions retain rejection of writable, public, foreign-group and
+symlinked state. The Pi remains on v0.2.1. No fresh native v0.2.3 installation,
+cross-version upgrade or state restoration was performed during A1 acceptance.
 
 ## A1 contract and assessment
 

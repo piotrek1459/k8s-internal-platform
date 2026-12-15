@@ -69,11 +69,12 @@ and read its configuration. That layout requires a regular root-owned
 `home.json` in the same service group, mode `0640`, and a managed home profile.
 Group writes, public access, foreign ownership/groups and symlinks are refused.
 
-Published v0.2.2 incorrectly rejects the managed home directory as unsafe. The
-[native validation record](../../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
-retains that failure and the corrected source-candidate result. The correction
-requires a subsequent release and published-asset validation. Permissions on an
-existing installation shall not be changed to bypass the checker.
+Published v0.2.3 corrects v0.2.2's rejection of the managed home directory and
+passes [published-asset and native assessment validation](../../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md)
+against the reference v0.2.1 home-HTTPS installation. The
+[earlier native record](../../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
+retains the original failure. Permissions on an existing installation shall not
+be changed to bypass the checker.
 
 The assessment is a point-in-time observation, without an exclusive maintenance
 reservation. State may change afterwards. A future upgrade must repeat checks

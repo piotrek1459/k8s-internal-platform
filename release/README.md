@@ -56,8 +56,12 @@ If the source changed to fix a failure, start a new **Run workflow** from the
 updated branch. **Re-run failed jobs** retains the original prepared source SHA.
 For example, the failed v0.2.3 attempt in
 [run 49397565020](https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49397565020)
-stopped at E2E registry bootstrap before any test case. It created no tag or draft,
-so v0.2.3 remains available for a fresh dispatch from the corrected `main` HEAD.
+stopped at E2E registry bootstrap before any test case and created no tag or draft.
+A fresh dispatch from corrected `main` succeeded in
+[run 49514003222](https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49514003222)
+and published v0.2.3. That version is now occupied; subsequent publications require
+a new version. [Published/native verification](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md)
+records the accepted A1 assessment and its remaining upgrade boundary.
 
 The disposable local test registry uses the digest-pinned Docker Official Image
 from [Docker's public ECR repository](https://gallery.ecr.aws/docker/library/registry),

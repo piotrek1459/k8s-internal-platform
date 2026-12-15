@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "case": "published-assessment",
+      "exitCode": 0,
+      "seconds": 2.153,
+      "expectedSignal": "compatible-inputs",
+      "passed": true
+    },
+    {
+      "case": "normal-cross-version-guard",
+      "exitCode": 1,
+      "seconds": 0.058,
+      "expectedSignal": "cross-version upgrades require",
+      "passed": true
+    },
+    {
+      "case": "normal-same-version-check",
+      "exitCode": 0,
+      "seconds": 0.281,
+      "expectedSignal": "Host checks passed",
+      "passed": true
+    },
+    {
+      "case": "corrupt-checksum-guard",
+      "exitCode": 1,
+      "seconds": 0.202,
+      "expectedSignal": "Bundle SHA-256 does not match",
+      "passed": true
+    },
+    {
+      "case": "conflicting-options-guard",
+      "exitCode": 1,
+      "seconds": 0.018,
+      "expectedSignal": "cannot be combined with installation/network options",
+      "passed": true
+    }
+  ],
+  "curlAttempted": false,
+  "curlGuardUsed": true,
+  "networkIsolationClaimed": false
+}

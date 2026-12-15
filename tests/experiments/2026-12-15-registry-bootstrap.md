@@ -65,10 +65,13 @@ the tested implementation and test-code trees.
 
 ## Publication retry
 
-After the corrected source passes its gates, start a new **Release → Run
-workflow** using branch `main`. The same v0.2.3 is available while it has no tag or
-draft; preparation checks this again. **Re-run failed jobs** keeps the previous
-prepared commit and therefore does not select a source fix pushed later.
-Publication remains manual. Corrected-release asset and read-only native
-assessment validation still precede M7 A1 acceptance in
-[issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44).
+At the failed attempt, v0.2.3 had no tag or draft and was available for a new
+**Release → Run workflow** from corrected `main`. **Re-run failed jobs** keeps
+the previous prepared commit and does not select a later source fix.
+
+The subsequent administrator dispatch succeeded in
+[run 49514003222](https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49514003222)
+and published v0.2.3. Its [asset and native read-only assessment report](2026-12-15-v0.2.3-upgrade-assessment.md)
+accepts A1 in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44).
+The version is now occupied. This resolution does not change the failed attempt
+or count its absent tests as executed.

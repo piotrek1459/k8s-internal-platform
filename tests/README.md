@@ -63,9 +63,15 @@ fixture modeled `0700`, while the real home profile creates root:kip-network
 `0750` state and `0640` home configuration. The regression now runs the actual
 home credential/permission producer for both home profiles and checks read-only
 compatibility. Negative cases retain rejection of group writes, public access,
-foreign groups, unsupported profiles and symlinks. Native source-candidate success
-does not establish corrected published-asset acceptance; see the
-[validation record](experiments/2026-12-14-v0.2.2-upgrade-assessment.md).
+foreign groups, unsupported profiles and symlinks. The
+[v0.2.2 validation record](experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
+retains the original failure and source-candidate result. The corrected
+[v0.2.3 publication/native record](experiments/2026-12-15-v0.2.3-upgrade-assessment.md)
+accepts A1: both native bundles, 39 strict release E2E cases and the published
+checker against the v0.2.1 Pi pass. Configuration/CA, pod/process identities,
+business data and the assessment-baseline browser session remain unchanged.
+Fresh native v0.2.3 installation, native AMD64 installation and actual
+upgrade/state-restoring recovery are not established by this read-only check.
 
 ## Fast regression checks on every pull request
 
