@@ -37,6 +37,14 @@ embedded first-party Helm chart.
 
 ## Known correctness and integration gaps
 
+The v0.2.3 release attempt after merged PR #46 failed before E2E cases started:
+Docker Hub refused the disposable registry image pull. Verification and both
+native builds passed; publication was skipped and no v0.2.3 tag/draft was created.
+The [bootstrap record](../tests/experiments/2026-12-15-registry-bootstrap.md)
+documents the explicit digest-pinned public ECR image correction, matching
+Docker Hub content and local smoke/regression evidence. Corrected source E2E
+and a fresh manual release dispatch remain required before native A1 acceptance.
+
 Published v0.2.2's read-only upgrade checker rejects the managed home directory
 permissions created by its installer. The
 [native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)

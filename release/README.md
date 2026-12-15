@@ -46,8 +46,25 @@ The workflow performs the following sequence:
    publish the release. Failed tests/builds never reach tag creation or publication.
 
 A failed upload can leave an unpublished draft and its tested tag. Rerun the
-original workflow to retry that same commit. A fresh dispatch from a branch that
-has since moved must use a new version. Existing published releases are refused.
+original workflow to retry that same commit. If a tag or draft already binds the
+version to that commit, a fresh dispatch from a different branch HEAD requires a
+new version. A failure before publication that creates neither tag nor draft
+leaves the version available for a new dispatch. Existing published releases are
+refused.
+
+If the source changed to fix a failure, start a new **Run workflow** from the
+updated branch. **Re-run failed jobs** retains the original prepared source SHA.
+For example, the failed v0.2.3 attempt in
+[run 49397565020](https://github.com/piotrek1459/k8s-internal-platform/actions/runs/49397565020)
+stopped at E2E registry bootstrap before any test case. It created no tag or draft,
+so v0.2.3 remains available for a fresh dispatch from the corrected `main` HEAD.
+
+The disposable local test registry uses the digest-pinned Docker Official Image
+from [Docker's public ECR repository](https://gallery.ecr.aws/docker/library/registry),
+configured as `REGISTRY_IMAGE` in `dev/versions.env`. Both local launchers pass it
+explicitly to k3d instead of using k3d's anonymous Docker Hub default. The native
+platform installer needs no local test registry. Other build/cluster dependencies
+still use their documented image sources and require network availability.
 
 `release/version.txt` is the development/test fallback version. The form input
 supplies the released broker version, packaged chart version/appVersion, E2E

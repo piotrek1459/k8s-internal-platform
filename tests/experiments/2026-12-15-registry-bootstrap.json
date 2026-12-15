@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "failedReleaseRun": 49397565020,
+  "failedJob": 152040321592,
+  "sourceCommit": "b2d47ecede4e9f2575e6b21adc613d73333b8275",
+  "requestedVersion": "0.2.3",
+  "failure": {
+    "stage": "disposable registry bootstrap",
+    "image": "docker.io/library/registry:2",
+    "reason": "Docker Hub unauthenticated pull rate limit",
+    "testCasesStarted": 0,
+    "junitProduced": false,
+    "publication": "skipped",
+    "artifactID": 16813066091,
+    "artifactSHA256": "25ad04717e2b1e001e2b5355b5aebc03c0174b7739068dbde1d8840ac3d4bba0"
+  },
+  "correction": {
+    "image": "public.ecr.aws/docker/library/registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373",
+    "sameManifestAsDockerHubRegistry283": true,
+    "nativeArchitecturesVerified": [
+      "amd64",
+      "arm64"
+    ],
+    "centralPin": "dev/versions.env:REGISTRY_IMAGE",
+    "ecrGallery": "https://gallery.ecr.aws/docker/library/registry"
+  },
+  "local": {
+    "pythonRegressions": 187,
+    "shellSyntax": "passed",
+    "openAPI": "passed",
+    "arm64RegistrySmoke": {
+      "passed": true,
+      "image": "public.ecr.aws/docker/library/registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373",
+      "architecture": "arm64",
+      "loopbackBinding": true,
+      "registryV2Status": 200,
+      "binaryVersion": "registry github.com/docker/distribution 2.8.3"
+    }
+  },
+  "retry": {
+    "v023TagOrDraftCreated": false,
+    "versionMayBeReusedWhenStillUnused": true,
+    "newDispatchRequiredForSourceFix": true,
+    "manualPublicationRemainsAdministratorOwned": true
+  },
+  "scope": "Only the owned local test registry bootstrap source changes; other build/K3s dependencies retain their existing registries. No native Pi change or publication was performed.",
+  "sourceE2E": "pending manual dispatch after the quick fix is pushed",
+  "retainedFiles": {
+    "failed-bootstrap.log.gz": {
+      "bytes": 411,
+      "sha256": "8c1cd6d4d8af5d236998fb652d20aed1323c61c02f1210ea2bab7e713fc02785"
+    },
+    "arm64-smoke.json": {
+      "bytes": 301,
+      "sha256": "5b22793f007f710ed443fe74b49e038deb16562dc2025a9ec6c6a4db55fb7460"
+    },
+    "registry-index.json": {
+      "bytes": 7713,
+      "sha256": "a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
+    }
+  }
+}

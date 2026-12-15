@@ -69,6 +69,15 @@ does not establish corrected published-asset acceptance; see the
 
 ## Fast regression checks on every pull request
 
+Local registry bootstrap uses the shared digest-pinned `REGISTRY_IMAGE` from
+`dev/versions.env`, fetched from Docker's public ECR repository. Regression tests
+execute both launcher paths to check the selected image, loopback binding,
+owned-container reuse, foreign-container refusal and failure propagation. Full
+E2E verifies the actual fresh registry's configured image against that pin.
+This avoids Docker Hub's anonymous quota for this bootstrap image; other
+dependencies retain their existing sources. See the
+[release retry rules](../release/README.md#validation-and-publication).
+
 Prerequisites: Go matching the module files, Node.js 22/npm, Python 3.10+, Bash,
 curl and tar. Docker and a cluster are not required. Helm is installed under
 `.local/bin/` using `dev/versions.env`.

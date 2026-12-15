@@ -185,6 +185,13 @@ class Environment:
         if any(c["name"] == self.name for c in names): raise RuntimeError("Refusing to reuse an E2E cluster")
         self.owns_cluster = True
         self.cli("up", "--no-ui", timeout=1500)
+        pins = dict(line.split('=', 1) for line in (ROOT / 'dev/versions.env').read_text().splitlines()
+                    if line and not line.startswith('#'))
+        image = self.run('docker', 'inspect', '--format', '{{.Config.Image}}',
+                         'k3d-' + self.name + '-registry').stdout.strip()
+        if image != pins['REGISTRY_IMAGE']:
+            raise RuntimeError('Owned test registry does not use the pinned bootstrap image')
+        self.record('Owned test registry uses the pinned Docker Official ECR manifest', image=image)
         self.start_management()
         self.token = self.cli("token", private=True)
         self.secret_values.append(self.token)

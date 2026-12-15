@@ -178,7 +178,7 @@ assert any(x["HostIp"]=="127.0.0.1" and x["HostPort"]==sys.argv[1] for x in p), 
 ' "$LOCAL_REGISTRY_PORT"
         docker start "$LOCAL_REGISTRY_CONTAINER" >/dev/null
     else
-        k3d registry create "$LOCAL_REGISTRY_NAME" --port "127.0.0.1:$LOCAL_REGISTRY_PORT"
+        k3d registry create "$LOCAL_REGISTRY_NAME" --image "$REGISTRY_IMAGE" --port "127.0.0.1:$LOCAL_REGISTRY_PORT"
     fi
 }
 

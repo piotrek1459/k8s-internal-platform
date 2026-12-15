@@ -15,7 +15,7 @@ case "$action" in
         mkdir -p "$PLATFORM_LOCAL"
         # Create the local registry if it doesn't exist yet.
         if ! k3d registry list -o json | python3 -c 'import json,sys; sys.exit(0 if any(x["name"] == "k3d-'"$PLATFORM_REGISTRY_NAME"'" for x in json.load(sys.stdin)) else 1)' 2>/dev/null; then
-            k3d registry create "$PLATFORM_REGISTRY_NAME" --port 5001
+            k3d registry create "$PLATFORM_REGISTRY_NAME" --image "$REGISTRY_IMAGE" --port 5001
         fi
         if k3d cluster list -o json | python3 -c 'import json,sys; sys.exit(0 if any(x["name"] == "platform-dev" for x in json.load(sys.stdin)) else 1)'; then
             [[ -f "$PLATFORM_LOCAL/cluster-owned" ]] || { printf 'Refusing to reuse an unrecognized platform-dev cluster.\n' >&2; exit 1; }
