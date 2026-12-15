@@ -16,11 +16,15 @@ APPLICATION_CIDRS=
 HOME_JSON=
 RENEW_SETUP=false
 UPGRADE_CHECK=false
+UPGRADE_PREPARE=false
 
 # The release assembler embeds the reviewed Python source before checksumming.
 MAINTENANCE_PY_SOURCE=''
 RECOVERY_PY_SOURCE=''
 UPGRADE_PY_SOURCE=''
+UPGRADE_TRANSACTION_PY_SOURCE=''
+UPGRADE_HOST_PY_SOURCE=''
+UPGRADE_PAYLOAD_PY_SOURCE=''
 UPGRADE_BASELINES_SOURCE=''
 HOME_PY_SOURCE=''
 home_source() {
@@ -43,6 +47,23 @@ upgrade_source() {
 }
 upgrade_baselines_source() {
     if [[ -n "$UPGRADE_BASELINES_SOURCE" ]]; then printf '%s' "$UPGRADE_BASELINES_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/../release/upgrade-baselines.json"; fi
+}
+upgrade_transaction_source() {
+    if [[ -n "$UPGRADE_TRANSACTION_PY_SOURCE" ]]; then printf '%s' "$UPGRADE_TRANSACTION_PY_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/upgrade_transaction.py"; fi
+}
+upgrade_host_source() {
+    if [[ -n "$UPGRADE_HOST_PY_SOURCE" ]]; then printf '%s' "$UPGRADE_HOST_PY_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/upgrade_host.py"; fi
+}
+upgrade_payload_source() {
+    if [[ -n "$UPGRADE_PAYLOAD_PY_SOURCE" ]]; then printf '%s' "$UPGRADE_PAYLOAD_PY_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/upgrade_payload.py"; fi
+}
+upgrade_helpers() {
+    local directory="$1" name
+    mkdir -p "$directory"
+    for name in maintenance recovery upgrade upgrade_transaction upgrade_host upgrade_payload home; do
+        "${name}_source" > "$directory/$name.py"
+    done
+    upgrade_baselines_source > "$directory/baselines.json"
 }
 maintenance_install() {
     if [[ ! -x /usr/bin/age ]]; then
@@ -68,6 +89,9 @@ MAINT_WRAPPER
         directory="/etc/systemd/system/$service.service.d"
         content=$'[Service]\nExecCondition=+/usr/bin/python3 /usr/local/lib/k8s-internal-platform/maintenance.py boot-check'
         if [[ -e "$directory/90-platform-maintenance.conf" ]]; then
+            local upgrade_guard
+            upgrade_guard=$'[Service]\nExecCondition=+/usr/bin/python3 /usr/local/lib/k8s-internal-platform-upgrade/upgrade_transaction.py boot-check --service '"$service"
+            if [[ ! -L "$directory/90-platform-maintenance.conf" && "$(cat "$directory/90-platform-maintenance.conf")" == "$upgrade_guard" ]]; then continue; fi
             [[ ! -L "$directory/90-platform-maintenance.conf" && "$(cat "$directory/90-platform-maintenance.conf")" == "$content" ]] || fail 'Foreign maintenance startup guard.'
         fi
         install -d -m 0755 "$directory"
@@ -75,6 +99,11 @@ MAINT_WRAPPER
         chmod 0644 "$directory/90-platform-maintenance.conf"
     done
     systemctl daemon-reload
+    local helpers
+    helpers="$(mktemp -d /tmp/platform-upgrade-tools.XXXXXX)"
+    upgrade_helpers "$helpers"
+    PYTHONDONTWRITEBYTECODE=1 python3 "$helpers/upgrade_transaction.py" install-tools
+    rm -rf "$helpers"
 }
 home_tool() { python3 -c "$(home_source)" "$@"; }
 home_configuration() {
@@ -234,6 +263,7 @@ usage() {
     cat <<'HELP'
 Usage: sudo bash install.sh --version vMAJOR.MINOR.PATCH --profile home-http|home-https|ssh-only [--check] [--prepare-host]
        sudo bash install.sh --version vMAJOR.MINOR.PATCH --check-upgrade --bundle FILE --checksum FILE
+       sudo bash install.sh --version vMAJOR.MINOR.PATCH --upgrade-prepare --bundle FILE --checksum FILE --source-bundle FILE --source-checksum FILE --recovery-output FILE --recovery-recipient age1...
        sudo bash install.sh --version v0.1.2 --bundle FILE --checksum FILE
        sudo bash install.sh --version v0.1.2 --lan-config FILE
 
@@ -242,6 +272,10 @@ Requires 64-bit Linux, systemd, memory cgroups, 2 GiB RAM and 6 GiB free disk.
 --check performs read-only host checks without downloading or installing.
 --check-upgrade assesses an already downloaded target bundle against an owned
 installation, without downloading, installing, stopping services or creating a backup.
+--upgrade-prepare fences and stops the owned source, creates protected recovery
+material and waits for independent off-device archive verification. Then use
+platform-upgrade apply --receipt FILE. Interrupted work uses platform-upgrade
+status/resume/recover. Ordinary installation never bypasses the version guard.
 It prints JSON; exit 0 means compatible inputs, 2 means a blocked assessment.
 An assessment never enables or performs an upgrade; cross-version installs remain refused.
 --prepare-host may enable Raspberry Pi memory cgroups in the boot command line;
@@ -404,7 +438,7 @@ preflight() {
         if [[ -f "$STATE_ROOT/release.env" ]]; then
             local installed
             installed="$(awk -F= '$1=="PLATFORM_VERSION" {print $2}' "$STATE_ROOT/release.env")"
-            [[ "$installed" == "$REQUESTED_VERSION" || "$UPGRADE_CHECK" == true ]] || fail "Installed version $installed differs; cross-version upgrades require a verified backup/upgrade procedure."
+            [[ "$installed" == "$REQUESTED_VERSION" || "$UPGRADE_CHECK" == true || "$UPGRADE_PREPARE" == true ]] || fail "Installed version $installed differs; cross-version upgrades require a verified backup/upgrade procedure."
         fi
     elif [[ -e /usr/local/bin/k3s || -e /etc/rancher/k3s || -e /var/lib/rancher/k3s || -e /etc/systemd/system/k3s.service || -e "$STATE_ROOT" || -e "$TOOL_ROOT" ]]; then
         fail 'Existing K3s/platform state is not owned by this installer; no files were changed.'
@@ -431,6 +465,18 @@ check_upgrade() {
     upgrade_baselines_source > "$WORK/helpers/baselines.json"
     PYTHONDONTWRITEBYTECODE=1 python3 "$WORK/helpers/upgrade.py" --bundle "$WORK/bundle" \
         --version "$REQUESTED_VERSION" --arch "$ARCH" --baselines "$WORK/helpers/baselines.json"
+}
+prepare_upgrade() {
+    local bundle="$1" checksum="$2" source_bundle="$3" source_checksum="$4" output="$5" recipient="$6"
+    preflight >&2
+    WORK="$(mktemp -d /tmp/platform-install.XXXXXX)"
+    trap cleanup EXIT
+    verify_bundle "$bundle" "$checksum"
+    load_metadata
+    upgrade_helpers "$WORK/helpers"
+    PYTHONDONTWRITEBYTECODE=1 python3 "$WORK/helpers/upgrade_transaction.py" prepare \
+        --bundle "$WORK/bundle" --source-bundle "$source_bundle" --source-checksum "$source_checksum" \
+        --output "$output" --recipient "$recipient"
 }
 download() {
     curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --connect-timeout 15 --max-time 900 --max-filesize 1073741824 "$1" -o "$2"
@@ -574,23 +620,30 @@ PY
     fail 'Platform readiness was not established. Inspect broker logs with the installer-owned kubectl documented in INSTALL.md.'
 }
 main() {
-    REQUESTED_VERSION=; PREPARE_HOST=false; local bundle= checksum= check=false
+    REQUESTED_VERSION=; PREPARE_HOST=false; local bundle= checksum= check=false source_bundle= source_checksum= recovery_output= recovery_recipient=
     while [[ $# -gt 0 ]]; do
         case "$1" in
             -h|--help) usage; return ;;
             --check) check=true; shift ;;
             --check-upgrade) UPGRADE_CHECK=true; shift ;;
+            --upgrade-prepare) UPGRADE_PREPARE=true; shift ;;
             --renew-setup) RENEW_SETUP=true; shift ;;
             --prepare-host) PREPARE_HOST=true; shift ;;
-            --version|--bundle|--checksum|--lan-config|--profile|--interface|--bind-address|--port|--management-cidrs|--application-cidrs)
+            --version|--bundle|--checksum|--lan-config|--profile|--interface|--bind-address|--port|--management-cidrs|--application-cidrs|--source-bundle|--source-checksum|--recovery-output|--recovery-recipient)
                 [[ $# -ge 2 ]] || fail "Missing value for $1"
-                case "$1" in --version) REQUESTED_VERSION="${2#v}" ;; --bundle) bundle="$2" ;; --checksum) checksum="$2" ;; --lan-config) LAN_CONFIG="$2" ;; --profile) HOME_PROFILE="$2" ;; --interface) HOME_INTERFACE="$2" ;; --bind-address) HOME_ADDRESS="$2" ;; --port) HOME_PORT="$2" ;; --management-cidrs) MANAGEMENT_CIDRS="$2" ;; --application-cidrs) APPLICATION_CIDRS="$2" ;; esac
+                case "$1" in --version) REQUESTED_VERSION="${2#v}" ;; --bundle) bundle="$2" ;; --checksum) checksum="$2" ;; --source-bundle) source_bundle="$2" ;; --source-checksum) source_checksum="$2" ;; --recovery-output) recovery_output="$2" ;; --recovery-recipient) recovery_recipient="$2" ;; --lan-config) LAN_CONFIG="$2" ;; --profile) HOME_PROFILE="$2" ;; --interface) HOME_INTERFACE="$2" ;; --bind-address) HOME_ADDRESS="$2" ;; --port) HOME_PORT="$2" ;; --management-cidrs) MANAGEMENT_CIDRS="$2" ;; --application-cidrs) APPLICATION_CIDRS="$2" ;; esac
                 shift 2 ;;
             *) fail "Unknown argument: $1" ;;
         esac
     done
     [[ "$REQUESTED_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail 'Supply --version vMAJOR.MINOR.PATCH.'
     [[ ( -z "$bundle" && -z "$checksum" ) || ( -n "$bundle" && -n "$checksum" ) ]] || fail '--bundle and --checksum must be supplied together.'
+    if [[ "$UPGRADE_PREPARE" == true ]]; then
+        [[ "$UPGRADE_CHECK" == false && "$check" == false && "$PREPARE_HOST" == false && "$RENEW_SETUP" == false && -n "$bundle" && -n "$source_bundle" && -n "$source_checksum" && -n "$recovery_output" && -n "$recovery_recipient" && -z "$LAN_CONFIG$HOME_PROFILE$HOME_INTERFACE$HOME_ADDRESS$HOME_PORT$MANAGEMENT_CIDRS$APPLICATION_CIDRS" ]] || fail '--upgrade-prepare requires target/source bundles, checksums and recovery output/recipient; installation/network options cannot be combined.'
+        prepare_upgrade "$bundle" "$checksum" "$source_bundle" "$source_checksum" "$recovery_output" "$recovery_recipient"
+        return
+    fi
+    [[ -z "$source_bundle$source_checksum$recovery_output$recovery_recipient" ]] || fail 'Recovery/source options require --upgrade-prepare.'
     if [[ "$UPGRADE_CHECK" == true ]]; then
         [[ -n "$bundle" && "$check" == false && "$PREPARE_HOST" == false && "$RENEW_SETUP" == false && -z "$LAN_CONFIG$HOME_PROFILE$HOME_INTERFACE$HOME_ADDRESS$HOME_PORT$MANAGEMENT_CIDRS$APPLICATION_CIDRS" ]] || fail '--check-upgrade requires --bundle and --checksum and cannot be combined with installation/network options.'
         check_upgrade "$bundle" "$checksum"

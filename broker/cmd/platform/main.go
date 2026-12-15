@@ -40,6 +40,13 @@ import (
 var buildVersion = "dev"
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--upgrade-contract" {
+		if err := writeUpgradeContract(os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, "upgrade contract unavailable")
+			os.Exit(1)
+		}
+		return
+	}
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

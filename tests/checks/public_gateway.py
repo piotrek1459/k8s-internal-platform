@@ -23,6 +23,8 @@ assert not any(o['metadata']['name'].startswith('platform-public') for o in rend
 options = ['--set', 'publicGateway.enabled=true', '--set-string', 'publicGateway.installationID='+identity['installationID']]
 objects = [o for o in render(options) if o['metadata']['name'].startswith('platform-public')]
 assert len(objects) == 9
+held = [o for o in render(options + ['--set', 'upgradeHold=true']) if o['kind'] == 'Deployment']
+assert {o['metadata']['name']: o['spec']['replicas'] for o in held} == {'platform': 1, 'platform-public': 0}
 for o in objects:
     o['metadata']['uid'] = str(uuid.uuid4())
     o['metadata'].setdefault('annotations', {}).update({

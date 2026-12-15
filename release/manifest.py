@@ -33,7 +33,7 @@ def assemble(directory, version, commit, prerelease=False):
             raise ValueError("Invalid embedded helper delimiter")
         embedded = 'HOME_PY_SOURCE="$(cat <<\'' + marker + "'\n" + home_source + "\n" + marker + '\n)"'
         installer_text = installer_text.replace("HOME_PY_SOURCE=''", embedded, 1)
-    for name in ('maintenance', 'recovery', 'upgrade'):
+    for name in ('maintenance', 'recovery', 'upgrade', 'upgrade_transaction', 'upgrade_host', 'upgrade_payload'):
         variable = name.upper() + "_PY_SOURCE"
         source = (Path(__file__).resolve().parents[1] / 'installer' / (name + '.py')).read_text()
         marker = '__PLATFORM_' + name.upper() + '_SOURCE__'
@@ -43,6 +43,12 @@ def assemble(directory, version, commit, prerelease=False):
     baselines = (Path(__file__).resolve().parent / 'upgrade-baselines.json').read_text()
     installer_text = installer_text.replace("UPGRADE_BASELINES_SOURCE=''", 'UPGRADE_BASELINES_SOURCE=' + shlex.quote(baselines), 1)
     installer.write_text(installer_text)
+    verifier = ('#!/usr/bin/env python3\nimport sys, types\n'
+                '_recovery = types.ModuleType("recovery")\n'
+                'exec(' + repr((Path(__file__).resolve().parents[1] / 'installer/recovery.py').read_text()) + ', _recovery.__dict__)\n'
+                'sys.modules["recovery"] = _recovery\n' +
+                (Path(__file__).resolve().parents[1] / 'installer/upgrade_payload.py').read_text())
+    (directory / 'upgrade-verify.py').write_text(verifier)
     guide = directory / "INSTALL.md"
     guide_text = guide.read_text()
     # Documentation examples may advance independently of the source build's
@@ -64,7 +70,7 @@ def assemble(directory, version, commit, prerelease=False):
                            lambda match: "](" + prefix + match.group(1) + ")", guide.read_text()))
     (directory / "release.json").write_text(json.dumps({"version": version, "commit": commit, "preview": prerelease, "targets": targets}, indent=2) + "\n")
     files = [directory / f"platform-v{version}-linux-{arch}.tar.gz" for arch in targets]
-    files += [directory / name for name in ("install.sh", "INSTALL.md", "release.json")]
+    files += [directory / name for name in ("install.sh", "INSTALL.md", "release.json", "upgrade-verify.py")]
     records = []
     for path in files:
         digest = hashlib.sha256()

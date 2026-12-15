@@ -179,7 +179,7 @@ def assessment(source, target, plan):
                          'frozenChartIdentities': len(plan['charts'])},
             'limitations': ['Read-only point-in-time assessment; no maintenance reservation or backup was created.',
                             'Frozen chart artifacts still require live verification.',
-                            'The upgrade transaction and state-restoring recovery are not implemented.']}
+                            'This assessment never executes an upgrade; use the separate explicit transaction when supported.']}
 
 
 def inspect_host(bundle, requested_version, architecture, baselines, host, state, work):

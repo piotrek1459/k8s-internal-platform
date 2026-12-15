@@ -89,3 +89,4 @@ home:
   gatewayConfiguration: ""
   gatewaySourceAddress: ""
   setupRevision: ""
+upgradeHold: false

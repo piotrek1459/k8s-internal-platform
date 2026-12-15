@@ -326,6 +326,10 @@
           }
         }
       ]
+    },
+    "upgradeHold": {
+      "type": "boolean",
+      "description": "Root upgrade coordinator only: stop gateway controllers until durable commit."
     }
   }
 }

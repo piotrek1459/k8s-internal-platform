@@ -94,6 +94,12 @@ def run(args, timeout=180, **kw):
 
 def validate_journal(data):
     require(isinstance(data,dict) and {'formatVersion','kind','phase','id','plan','startedAt'} <= set(data), 'invalid maintenance journal')
+    if data['kind'] == 'upgrade':
+        # Older source helpers may be restored during recovery; the stable
+        # coordinator and startup guard live outside that restored tool set.
+        sys.path.append('/usr/local/lib/k8s-internal-platform-upgrade')
+        from upgrade_transaction import validate_upgrade_journal
+        return validate_upgrade_journal(data)
     require(data['formatVersion']==1 and data['kind'] in ('backup','restore') and
             data['phase'] in ('fencing','quiescing','copying','encrypting','restoring','resuming','complete') and
             isinstance(data['id'],str) and re.fullmatch(r'[0-9a-f]{32}',data['id']) and isinstance(data['plan'],dict), 'invalid maintenance state')
@@ -652,7 +658,7 @@ def inspect_payload(payload, identity, budget):
     return plan
 
 
-def extract_payload(payload, plan):
+def extract_payload(payload, plan, revoke_sessions=True):
     # Only called with verified payload, stopped writers and persistent startup
     # fence. No tarfile.extract/extractall or user-controlled target root exists.
     paths=[Path(v['path']) for v in plan['volumes'] if v['path']]
@@ -677,7 +683,8 @@ def extract_payload(payload, plan):
                     os.chown(dest,entry.uid,entry.gid);dest.chmod(entry.mode & 0o3777);syncdir(dest)
     with contextlib.closing(sqlite3.connect(plan['database'])) as db:
         require(db.execute('PRAGMA integrity_check').fetchone()[0]=='ok','restored database integrity failure')
-        db.execute('DELETE FROM sessions');db.commit()
+        if revoke_sessions:
+            db.execute('DELETE FROM sessions');db.commit()
         db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
 
 
@@ -845,6 +852,8 @@ def main():
     if args.command=='boot-check':require(boot_allowed(),'maintenance recovery must finish before startup');return
     j=Journal(WORK)
     try:
+        require(not j.data or j.data['kind'] != 'upgrade' or j.data['phase'] == 'complete',
+                'use platform-upgrade to finish the interrupted upgrade')
         host=Host();engine=Engine(host,j)
         if args.command=='status':
             try:identity=host.identity()

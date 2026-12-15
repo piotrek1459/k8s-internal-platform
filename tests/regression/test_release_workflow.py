@@ -84,7 +84,7 @@ class ReleasePreparationTests(unittest.TestCase):
 
 class ReleasePublicationTests(unittest.TestCase):
     def assets(self, folder, commit=SHA, prerelease=False):
-        for name in ("platform-v0.0.2-linux-arm64.tar.gz", "platform-v0.0.2-linux-amd64.tar.gz", "install.sh", "INSTALL.md", "SHA256SUMS"):
+        for name in ("platform-v0.0.2-linux-arm64.tar.gz", "platform-v0.0.2-linux-amd64.tar.gz", "install.sh", "INSTALL.md", "SHA256SUMS", "upgrade-verify.py"):
             (folder / name).write_text("fixture")
         (folder / "release.json").write_text(json.dumps({"version": "0.0.2", "commit": commit, "preview": prerelease}))
 
@@ -153,7 +153,7 @@ class ReleasePublicationTests(unittest.TestCase):
 
     def test_missing_assets_prevent_tag_creation(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(workflow, "api") as api:
-            with self.assertRaisesRegex(ValueError, "six release assets"):
+            with self.assertRaisesRegex(ValueError, "seven release assets"):
                 workflow.publish(Path(directory), "v0.0.2", SHA)
         api.assert_not_called()
 

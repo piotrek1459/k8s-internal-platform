@@ -69,13 +69,16 @@ and [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 track compatibility assessment, safe upgrade/recovery, scoped machine tokens,
 private-path CI and native AMD64 acceptance. The first increment adds a
 [read-only upgrade assessment](docs/user/platform-upgrades.md); executable
-cross-version upgrades remain refused.
+cross-version installation through the ordinary installer remains refused. A2 adds
+an explicit [upgrade/recovery transaction](docs/user/platform-upgrades.md#supported-transaction-boundary)
+in source; published native acceptance remains pending.
 
 Published v0.2.3 passes [asset, release E2E and native read-only assessment
 validation](tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md), accepting
 M7 A1 for the recorded reference scope. It corrects the v0.2.2 home-permission
 mismatch. The reference Pi continues to run v0.2.1 with its identity and data
-preserved; A2 executable upgrade and state-restoring recovery remain next.
+preserved. A2 source implements executable upgrade and state-restoring recovery;
+its own release/native validation remains required.
 
 M6 B/C public publication and internet attachment are deferred to a subsequent
 iteration. The

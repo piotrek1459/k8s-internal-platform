@@ -73,6 +73,15 @@ business data and the assessment-baseline browser session remain unchanged.
 Fresh native v0.2.3 installation, native AMD64 installation and actual
 upgrade/state-restoring recovery are not established by this read-only check.
 
+M7 A2 adds `test_upgrade_transaction.py`: durable decisions, receipt refusal,
+SQLite/file preservation, partial-recovery retry, process-loss boundaries and
+startup permit checks. Two additional full-E2E cases exercise a Linux sandbox
+with actual age/archive verification, cold SQLite/file restoration and SIGKILL,
+and real K3s held Helm replacement/broker loss with continuing write refusal.
+The sandbox models systemd/Kubernetes; native Kine/systemd/reboot acceptance
+remains a published-release gate. Bundle E2E validates protocol metadata and the
+same OCI/source-bundle checks used by the upgrade adapter.
+
 ## Fast regression checks on every pull request
 
 Local registry bootstrap uses the shared digest-pinned `REGISTRY_IMAGE` from

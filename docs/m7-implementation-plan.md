@@ -1,6 +1,6 @@
 # M7 — Repeatable distribution and safe upgrades
 
-Updated: 2026-12-14. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
+Updated: 2026-12-15. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 tracks acceptance. M7 precedes M8; M6 B/C publication and internet attachment are
 deferred. M5 persistence and backup remain implemented; physical replacement-media
 restore and final acceptance remain deferred in issue #31. Neither deferral
@@ -29,7 +29,8 @@ The [A1 source report](../tests/experiments/2026-12-14-m7-a1-source.md) records
 The [v0.2.3 publication/native report](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md)
 accepts A1 for the recorded reference scope: all six assets, both native bundles,
 39 release E2E cases with zero failures/errors/skips, five native assessment/guard
-cases and preserved reference state. M7-AC01 is accepted; A2 remains next.
+cases and preserved reference state. M7-AC01 is accepted. A2 is implemented in source in one PR, with separate
+publication/native acceptance still required.
 
 The [v0.2.2 native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
 retains the original rejection of the installer's intended `root:kip-network`
@@ -72,9 +73,9 @@ artifacts before allowing execution.
 
 See the [operator guide](user/platform-upgrades.md) for invocation and exit codes.
 
-## A2 transaction design and review gates
+## A2 transaction implementation and review gates
 
-The initial upgrade shall change only the platform release while retaining the
+The initial upgrade changes only the platform release while retaining the
 same architecture, K3s/Helm pins, SQLite migration set and application execution
 contract. K3s upgrades, schema migration, frozen chart replacement, downgrade,
 profile/network migration, unmanaged workloads and multi-node clusters require
@@ -103,6 +104,14 @@ maintenance lock immediately before mutation; an earlier A1 report is insufficie
    chart, images and host helpers. Verify source identity and actual data before
    resuming traffic. If recovery is interrupted, the boot guard keeps writers
    stopped until explicit resume succeeds.
+
+A2 is split into internal payload-verification, host-effects and transaction
+modules, exposed through the installer and one `platform-upgrade` command. The
+[operator guide](user/platform-upgrades.md#supported-transaction-boundary) records
+prepare → independent encrypted-copy verification → apply, source recovery,
+post-commit resume and staging cleanup. The boot guard validates a live
+coordinator/boot identity; workload images are archived rather than relying on
+cache retention. Source acceptance does not close native AC02–05.
 
 The current M5 backup resumes writers after completing its archive. M5 restore
 requires a fresh same-version target. Neither directly implements this transaction.

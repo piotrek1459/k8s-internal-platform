@@ -6,7 +6,10 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 )
+
+var upgradeMarker = regexp.MustCompile(`^upgrade-[0-9a-f]{24}$`)
 
 // The root maintenance tool writes a request into the existing metadata PVC.
 // A readiness probe acknowledges it only after every admitted mutation handler
@@ -50,6 +53,13 @@ func (r *Router) maintenanceBoundary(next http.Handler) http.Handler {
 						if e != nil {
 							_ = os.Remove(name)
 						}
+					}
+					// Only the root upgrade coordinator creates this marker. It
+					// allows readiness verification while every mutation remains
+					// fenced above. Ordinary backup markers still return 503.
+					if upgradeMarker.MatchString(id) {
+						next.ServeHTTP(w, req)
+						return
 					}
 				}
 				writeError(w, r.cfg.Logger, requestID(req), platform.Errorf(platform.CodeDependencyUnavailable, "platform maintenance is active"))

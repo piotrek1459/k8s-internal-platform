@@ -749,6 +749,14 @@ class Workflows(unittest.TestCase):
         from maintenance_workflows import encrypted_recovery
         encrypted_recovery(self.e)
 
+    def test_69a_upgrade_state_recovery(self):
+        from maintenance_workflows import upgrade_recovery
+        upgrade_recovery(self.e)
+
+    def test_69b_upgrade_held_helm_replacement(self):
+        from maintenance_workflows import upgrade_hold
+        upgrade_hold(self.e)
+
     def test_70_unhealthy_update_restores_previous_snapshot(self):
         self.e.record("Testing unhealthy rollout: the intentional Helm timeout can take five minutes")
         app = self.e.create("failed", "v2")

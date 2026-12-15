@@ -119,6 +119,15 @@ def verify_bundle_installation(environment):
         release_metadata = json.loads((extracted / 'release.json').read_text())
         packaging._upgrade.validate_metadata(release_metadata, metadata)
         assert release_metadata['upgradeCompatibility'] == packaging._upgrade.build_contract(ROOT)
+        assert release_metadata['upgradeProtocol'] == 1
+        import sys
+        sys.path.insert(0, str(ROOT / 'installer'))
+        import upgrade_host
+        upgrade_host.verify_images(extracted, release_metadata)
+        checksums = folder / 'bundle.sha256'
+        checksums.write_text(hashlib.sha256(bundle.read_bytes()).hexdigest() + '  ' + bundle.name + '\n')
+        recovered_source = upgrade_host.unpack_bundle(bundle, checksums, folder / 'source-verified', release_metadata)
+        assert recovered_source == release_metadata
         name = e.name + "-bundle"; port, ui = free_ports(2)
         config = ROOT / ".local" / (name + ".kubeconfig")
         e.additional.append((name, config))

@@ -334,7 +334,8 @@ The [v0.2.2 native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assess
 retains its published home-permission failure and passing source correction.
 Published v0.2.3 resolves that checker defect. The reference platform, CA,
 application data and assessment-baseline session remain on v0.2.1; actual upgrade
-and recovery have separate A2 acceptance.
+and recovery have separate A2 acceptance. A2 source now provides the transaction,
+with publication and native success/failure/interruption validation still pending.
 
 **Objective:** a published-release installer usable without a checkout, clean-install verification,
 platform upgrade and recovery, ARM64/AMD64 release artifacts, and GitHub release

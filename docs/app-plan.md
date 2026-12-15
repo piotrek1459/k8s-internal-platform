@@ -5,7 +5,8 @@ recovery/security and system/resource evidence through v0.1.12. Published v0.1.1
 passed additional LAN onboarding native acceptance; the remaining manual checklist
 was accepted by administrator report on 2026-12-08. M7 A1 compatibility assessment
 is [accepted through v0.2.3](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md);
-A2 executable upgrade/recovery is next, followed by machine tokens and private
+A2 executable upgrade/recovery is implemented in source with published native
+acceptance pending, followed by machine tokens and private
 CI/native AMD64 acceptance. Full M7 remains partial.
 The original M0–M4 core baseline is complete. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
