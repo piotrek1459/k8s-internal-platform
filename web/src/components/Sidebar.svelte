@@ -7,7 +7,8 @@
 		{ href: '/volumes', label: 'Volumes', icon: '▤' },
 		{ href: '/secrets', label: 'Secrets', icon: '🔑' },
 		{ href: '/credentials', label: 'Registries', icon: '📦' },
- { href: '/settings/network', label: 'Network', icon: '⌁' }
+		{ href: '/tokens', label: 'Machine tokens', icon: '⌘' },
+		{ href: '/settings/network', label: 'Network', icon: '⌁' }
 	];
 </script>
 

@@ -148,17 +148,38 @@ def verify_images(directory, metadata):
                       and config['config']['Labels']['org.opencontainers.image.version'] == (metadata['version'] if key == 'platform' else key), 'OCI version differs')
 
 
-def business_state(plan):
+def business_state(plan, *, migrated_tokens=False):
+    """Fingerprint durable state, projecting only the reviewed target delta.
+
+    Recovery always compares the full source. Even for a migration, the old
+    ledger rows, existing schemas, indices, triggers and business rows must be
+    identical. The new table must have the exact reviewed DDL and be empty.
+    """
     result = {}
     with contextlib.closing(sqlite3.connect(Path(plan['database']).as_uri() + '?mode=ro', uri=True)) as db:
         db.execute('BEGIN')
         m.require(db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', 'platform database integrity failure')
         tables = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+        if migrated_tokens:
+            m.require('machine_tokens' in tables and 'schema_migrations' in tables, 'token migration missing')
+        objects = db.execute("SELECT type, name, sql FROM sqlite_master WHERE type != 'table' "
+                             "AND sql IS NOT NULL ORDER BY type, name").fetchall()
+        result['@schema'] = hashlib.sha256(repr(objects).encode()).hexdigest()
         for table in tables:
             if table == 'observed_status': continue
             m.require(re.fullmatch(r'[a-z_]+', table), 'unsupported database table')
             rows = db.execute('SELECT * FROM "' + table + '"').fetchall()
             schema = db.execute('SELECT sql FROM sqlite_master WHERE name=?', (table,)).fetchone()[0]
+            if migrated_tokens and table == 'machine_tokens':
+                ddl = hashlib.sha256((schema + ';\n').encode()).hexdigest()
+                m.require(not rows and ddl == u.TOKEN_MIGRATION['sha256'], 'unexpected machine token schema or rows')
+                continue
+            if migrated_tokens and table == 'schema_migrations':
+                added = [row for row in rows if row[0] == u.TOKEN_MIGRATION['name']]
+                m.require(len(added) == 1 and len(added[0]) == 2 and isinstance(added[0][1], str)
+                          and re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z', added[0][1]),
+                          'unexpected token migration ledger entry')
+                rows.remove(added[0])
             canonical = sorted(repr(row) for row in rows)
             result[table] = hashlib.sha256((schema + repr(canonical)).encode()).hexdigest()
     files = {}
@@ -252,6 +273,9 @@ class UpgradeHost(m.Host):
         bound_storage(plan)
         with contextlib.closing(sqlite3.connect(Path(plan['database']).as_uri() + '?mode=ro', uri=True)) as db:
             m.require(db.execute('SELECT count(*) FROM administrators').fetchone()[0] == 1, 'upgrade requires a configured administrator')
+            if u.token_transition(source, target):
+                m.require(not db.execute("SELECT 1 FROM sqlite_master WHERE name='machine_tokens'").fetchone(),
+                          'source already contains an unrecorded token schema')
         for deployment in self.kube('get', 'deployments', '-A', '-o', 'json')['items']:
             m.require(deployment.get('status', {}).get('availableReplicas', 0) >= deployment['spec'].get('replicas', 1), 'resolve unhealthy workloads before upgrade')
         with tempfile.TemporaryDirectory(prefix='upgrade-preflight-', dir=self.journal.directory) as name:
@@ -480,7 +504,9 @@ class UpgradeHost(m.Host):
 
     def verify_held(self, data, target):
         plan = data['plan']; expected = data['target'] if target else data['source']
-        m.require(business_state(plan) == json.loads((self.work(data) / 'state.json').read_text()), 'business data or TLS/configuration identity changed')
+        migrating = target and u.token_transition(data['source'], data['target'])
+        m.require(business_state(plan, migrated_tokens=migrating) == json.loads((self.work(data) / 'state.json').read_text()),
+                  'business data or TLS/configuration identity changed')
         m.require(cluster_state(self) == json.loads((self.work(data) / 'cluster-state.json').read_text()),
                   'user Secret, Service or route state changed')
         for d in plan['deployments']:

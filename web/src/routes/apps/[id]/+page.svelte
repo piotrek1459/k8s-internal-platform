@@ -263,6 +263,7 @@
 						<th class="pb-2 pr-4">Result</th>
 						<th class="pb-2 pr-4">Image</th>
 						<th class="pb-2 pr-4">Replicas</th>
+						<th class="pb-2 pr-4">Initiated by</th>
 						<th class="pb-2 pr-4">Created</th>
 						<th class="pb-2"></th>
 					</tr>
@@ -282,6 +283,7 @@
 								{/if}
 							</td>
 							<td class="py-2 pr-4">{rev.spec.replicas}</td>
+							<td class="py-2 pr-4 text-xs text-gray-500">{rev.actor?.startsWith('machine:') ? rev.actor : 'Administrator'}</td>
 							<td class="py-2 pr-4 text-xs text-gray-500">{new Date(rev.createdAt).toLocaleString()}</td>
 							<td class="py-2">
 								{#if rev.result === 'succeeded' && rev.id !== app.desiredRevision}

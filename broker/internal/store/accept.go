@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 
+	"k8s-internal-platform/broker/internal/machine"
 	"k8s-internal-platform/broker/internal/platform"
 )
 
@@ -27,6 +28,10 @@ import (
 // active operation. Any failure rolls the whole transaction back, so no partial
 // state is observable.
 func (s *Store) AcceptOperation(ctx context.Context, req platform.AcceptRequest) (platform.AcceptResult, error) {
+	return s.acceptOperation(ctx, req, nil)
+}
+
+func (s *Store) acceptOperation(ctx context.Context, req platform.AcceptRequest, deployment *machine.Deployment) (platform.AcceptResult, error) {
 	tx, err := s.db.sql.BeginTx(ctx, nil)
 	if err != nil {
 		return platform.AcceptResult{}, fmt.Errorf("begin: %w", err)
@@ -38,6 +43,12 @@ func (s *Store) AcceptOperation(ctx context.Context, req platform.AcceptRequest)
 			_ = tx.Rollback()
 		}
 	}()
+
+	if deployment != nil {
+		if err := s.authorizeDeployment(ctx, tx, *deployment, &req); err != nil {
+			return platform.AcceptResult{}, err
+		}
+	}
 
 	// Idempotency replay: a prior operation with the same key returns the original
 	// result. This runs for creates too — a retried create mints a fresh candidate
@@ -53,6 +64,11 @@ func (s *Store) AcceptOperation(ctx context.Context, req platform.AcceptRequest)
 		}
 	}
 
+	// A caller may retry an older accepted intent, but a newly admitted
+	// update must be based on the version the factory actually read.
+	if deployment != nil && req.Application.Version != req.ExpectVersion {
+		return platform.AcceptResult{}, platform.Errorf(platform.CodeVersionConflict, "application version has changed")
+	}
 	now := s.nowString()
 
 	if req.IsNewApp {

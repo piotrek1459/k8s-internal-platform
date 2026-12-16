@@ -2,14 +2,14 @@
 #
 # This schema documents the implemented core/lifecycle API and credential
 # metadata, private network settings, application volumes and bounded diagnostics.
-# Automation tokens and observability endpoints remain planned. Backup/restore
+# Scoped machine tokens have dedicated routes. Backup/restore
 # is a root host command, with no management endpoint. During maintenance all
 # mutations return 503 with Retry-After: 30; /readyz also returns 503. Current
 # remaining boundaries are recorded in docs/status.md; fixed contracts
 # are distinguished from planned features and host-specific acceptance.
 #
-# Management routes use session cookies except setup/login and health probes.
-# State-changing requests require X-Requested-With. Application lifecycle
+# Administrator routes use session cookies. Automation routes require a bearer alone.
+# Browser mutations require X-Requested-With. Application lifecycle
 # mutations also require Idempotency-Key; existing applications require the
 # current integer version in the JSON body. If-Match is not enforced.
 # Accepted application mutations return 202 and an operation Location.
@@ -21,7 +21,7 @@ info:
     Management API for a single administrator operating one Kubernetes cluster.
     Includes authentication, applications and lifecycle operations, image
     inspection, operations, configuration Secrets and registry credential metadata.
-    State-changing requests require X-Requested-With. Execution snapshots,
+    Browser mutations require X-Requested-With. Execution snapshots,
     restart tokens, private registry credentials and verified restoration are
     implemented. Ambiguous recovery retains a mutation lock; see docs/status.md.
   license:
@@ -41,8 +41,161 @@ tags:
   - name: diagnostics
   - name: network
   - name: volumes
+  - name: automation
 
 paths:
+  /api/v1/tokens:
+    get:
+      tags: [automation]
+      summary: List machine credentials as an administrator
+      responses:
+        "200":
+          description: Metadata only. Enabled is false on home HTTP.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, items]
+                properties:
+                  enabled: { type: boolean }
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/MachineToken" }
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [automation]
+      summary: Issue a token for one successfully deployed application
+      description: Requires the administrator cookie and X-Requested-With. Disabled on home HTTP.
+      parameters:
+        - $ref: "#/components/parameters/RequestedWith"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [label, applicationId, scope, lifetimeHours]
+              properties:
+                label: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$', description: 'The credential prefix kip_mt_ is reserved.' }
+                applicationId: { type: string, minLength: 1 }
+                scope: { $ref: "#/components/schemas/MachineScope" }
+                lifetimeHours: { type: integer, minimum: 1, maximum: 2160 }
+      responses:
+        "201":
+          description: One-time secret. Cache-Control is no-store. Revoke and replace a lost credential.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, value]
+                properties:
+                  token: { $ref: "#/components/schemas/MachineToken" }
+                  value: { type: string, pattern: '^kip_mt_[a-f0-9]{64}$', readOnly: true }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+
+  /api/v1/tokens/{id}:
+    delete:
+      tags: [automation]
+      summary: Revoke a machine credential as an administrator
+      description: Idempotent. Accepted operations continue. Metadata remains available.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - $ref: "#/components/parameters/RequestedWith"
+      responses:
+        "204": { description: Revoked or already revoked. }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+
+  /api/v1/automation/apps/{id}:
+    parameters:
+      - $ref: "#/components/parameters/AppID"
+    get:
+      tags: [automation]
+      security: [{ machineBearer: [] }]
+      summary: Read the application version and active operation with read or deploy scope
+      responses:
+        "200":
+          description: Minimal concurrency information for one application.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [applicationId, version, activeOperationId]
+                properties:
+                  applicationId: { type: string }
+                  version: { type: integer, format: int64 }
+                  activeOperationId: { type: string, description: Empty when no operation is active. }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /api/v1/automation/apps/{id}/deployments:
+    parameters:
+      - $ref: "#/components/parameters/AppID"
+    post:
+      tags: [automation]
+      security: [{ machineBearer: [] }]
+      summary: Deploy an immutable digest with deploy scope
+      description: >-
+        Copies the last successful specification and changes only the image digest
+        within the repository bound at issuance. The idempotency key is scoped to the token.
+        Accepted work runs under the existing durable worker even after revocation.
+        Poll the scoped Location until succeeded, failed or needs_attention.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [digest, version]
+              properties:
+                digest: { type: string, pattern: '^sha256:[0-9a-f]{64}$' }
+                version: { type: integer, minimum: 1, format: int64 }
+      responses:
+        "202": { $ref: "#/components/responses/Accepted" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+
+  /api/v1/automation/apps/{id}/operations/{operation}:
+    parameters:
+      - $ref: "#/components/parameters/AppID"
+      - { name: operation, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [automation]
+      security: [{ machineBearer: [] }]
+      summary: Poll an operation of the selected application with read or deploy scope
+      responses:
+        "200":
+          description: Progress without event messages, user configuration or credentials.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [applicationId, operationId, state, stage]
+                properties:
+                  applicationId: { type: string }
+                  operationId: { type: string }
+                  state: { $ref: "#/components/schemas/OperationState" }
+                  stage: { type: string }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /api/v1/volumes:
     get:
       tags: [volumes]
@@ -756,6 +909,10 @@ paths:
 
 components:
   securitySchemes:
+    machineBearer:
+      type: http
+      scheme: bearer
+      description: One private application. Supply exactly one Authorization header and no cookies. Disabled on home HTTP.
     homeSessionCookie:
       type: apiKey
       in: cookie
@@ -771,6 +928,11 @@ components:
       description: Single-use bootstrap token presented to the local administrator.
 
   parameters:
+    RequestedWith:
+      name: X-Requested-With
+      in: header
+      required: true
+      schema: { type: string, minLength: 1 }
     AppID:
       name: id
       in: path
@@ -800,6 +962,24 @@ components:
           schema: { $ref: "#/components/schemas/AcceptResult" }
 
   schemas:
+    MachineScope:
+      type: string
+      enum: [read, deploy]
+      description: Read permits version and operation polling. Deploy additionally permits digest updates.
+    MachineToken:
+      type: object
+      additionalProperties: false
+      required: [id, label, applicationId, repository, scope, issuedBy, createdAt, expiresAt]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        applicationId: { type: string }
+        repository: { type: string }
+        scope: { $ref: "#/components/schemas/MachineScope" }
+        issuedBy: { type: string }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        revokedAt: { type: string, format: date-time }
     HealthStatus:
       type: object
       required: [status]
@@ -1336,9 +1516,10 @@ components:
 
     RevisionSummary:
       type: object
-      required: [id, number, result, createdAt]
+      required: [id, number, actor, result, createdAt]
       properties:
         id: { type: string }
+        actor: { type: string, description: "Administrator identifier or machine:<token id>." }
         number: { type: integer, format: int64 }
         result: { type: string, enum: [pending, succeeded, failed] }
         frozenAt: { type: string, format: date-time }
@@ -1379,7 +1560,7 @@ components:
             requestId: { type: string }
 
 # All management endpoints require a session cookie unless they override security
-# locally (health and the credential-protected setup/session entry points).
+# locally (including bearer-only automation paths).
 security:
   - sessionCookie: []
   - homeSessionCookie: []

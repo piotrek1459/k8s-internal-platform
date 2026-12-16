@@ -107,6 +107,8 @@ func TestRedactorMergesOverlapsAndMasksTruncatedSuffix(t *testing.T) {
 		want      string
 	}{
 		{"alpha-bravo-charlie", false, "[REDACTED]"},
+		{"Bearer kip_mt_" + strings.Repeat("a", 64), false, "Bearer [REDACTED]"},
+		{"clipped kip_mt_abc123", true, "clipped [REDACTED]"},
 		{"safe alpha-bra", true, "safe [REDACTED]"},
 		{"safe alpha-bravo", true, "safe [REDACTED]"},
 	} {

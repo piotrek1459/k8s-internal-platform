@@ -7,6 +7,8 @@ import type {
 	ApplicationDrift,
 	CreateApplicationRequest,
 	ImageInspectResult,
+	MachineScope,
+	MachineToken,
 	Me,
 	Operation,
 	RegistryCredential,
@@ -275,4 +277,21 @@ export function getNetwork(): Promise<import('./types.js').NetworkState> {
 }
 export function updateNetwork(policy: import('./types.js').NetworkPolicy): Promise<import('./types.js').NetworkPolicy> {
  return request('PUT', '/api/v1/network', policy);
+}
+
+export function listMachineTokens(): Promise<{ enabled: boolean; items: MachineToken[] }> {
+	return request('GET', '/api/v1/tokens');
+}
+
+export function createMachineToken(body: {
+	applicationId: string;
+	label: string;
+	scope: MachineScope;
+	lifetimeHours: number;
+}): Promise<{ token: MachineToken; value: string }> {
+	return request('POST', '/api/v1/tokens', body);
+}
+
+export function revokeMachineToken(id: string): Promise<void> {
+	return request('DELETE', `/api/v1/tokens/${encodeURIComponent(id)}`);
 }

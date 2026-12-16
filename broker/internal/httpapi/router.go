@@ -34,7 +34,8 @@ type Config struct {
 	Cluster               ClusterPinger // optional; nil means cluster connectivity is reported unknown
 	Store                 platform.Store
 	Factory               applications.Factory
-	Enqueuer              Enqueuer                // optional
+	Enqueuer              Enqueuer // optional
+	Machines              MachineStore
 	Auth                  Authenticator           // required for authenticated routes
 	SecureCookies         bool                    // set Secure on session cookies (true behind HTTPS)
 	Inspector             platform.ImageInspector // optional; enables POST /images/inspect
@@ -67,6 +68,9 @@ func NewRouter(cfg Config) *Router {
 	r.registerHealth()
 	if cfg.Auth != nil {
 		r.registerAuth()
+		if cfg.Machines != nil && cfg.Store != nil {
+			r.registerMachines()
+		}
 	}
 	r.registerApplications()
 	r.registerApplicationMutations()

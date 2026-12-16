@@ -54,6 +54,12 @@ func (r *Router) requireCSRF(next http.HandlerFunc) http.HandlerFunc {
 				"missing CSRF header; include X-Requested-With on state-changing requests"))
 			return
 		}
+		// Only initial setup takes a bearer on the browser API. This also
+		// prevents a mixed request from silently using or revoking a session.
+		if req.URL.Path != "/api/v1/setup" && len(req.Header.Values("Authorization")) != 0 {
+			writeError(w, r.cfg.Logger, requestID(req), platform.Errorf(platform.CodeUnauthenticated, "use the administrator session alone"))
+			return
+		}
 		next(w, req)
 	}
 }

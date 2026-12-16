@@ -104,6 +104,12 @@ to execute an upgrade. See the [upgrade assessment](../docs/user/platform-upgrad
 bundles are available and covers the bundles, installer, guide, metadata and
 off-device verifier. Targets declare `upgradeProtocol: 1` for the explicit
 transaction; the read-only assessment alone never executes replacement.
+The [machine-token migration](../docs/user/platform-upgrades.md#supported-transaction-boundary)
+accepts only the exact published v0.2.5 source and the pinned additive SQL.
+The strict E2E gate includes browser issuance, scoped deployment, revocation
+and migration failure recovery. The job allows 75 minutes and still requires
+non-empty results with no failed, errored or skipped cases.
+
 The target broker also supplies the native contract/image-export commands used
 by preparation. Their executable is extracted from the verified OCI image;
 no separately downloaded binary or Docker installation is required on the host.

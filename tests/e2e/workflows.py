@@ -703,6 +703,10 @@ class Workflows(unittest.TestCase):
         finally: self.e.delete(app)
         self.e.record("Broker Pod replacement preserved sessions/history and application traffic")
 
+    def test_55_machine_token_deployment(self):
+        from machine_tokens import machine_tokens
+        machine_tokens(self)
+
     def test_60_persistent_application_data_and_recovery(self):
         from persistence import api_lifecycle
         api_lifecycle(self.e)

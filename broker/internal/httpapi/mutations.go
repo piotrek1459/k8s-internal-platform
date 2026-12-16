@@ -356,6 +356,7 @@ func (r *Router) handleListRevisions(w http.ResponseWriter, req *http.Request) {
 		item := map[string]any{
 			"id":        rev.ID,
 			"number":    rev.Number,
+			"actor":     rev.Actor,
 			"result":    rev.Result,
 			"createdAt": rev.Created,
 			"spec": map[string]any{
