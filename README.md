@@ -85,6 +85,9 @@ Published v0.2.4 passes asset/release-E2E verification, but
 [native preparation](tests/experiments/2026-12-16-v0.2.4-native.md) exposes a
 compatibility-platform image-import failure. Supported cancellation retains the
 healthy v0.2.1 source; native A2 acceptance remains open.
+The [import correction](tests/experiments/2026-12-16-m7-native-import-source.md)
+passes source regression and full E2E verification, with corrected publication
+and native transaction validation pending.
 
 M6 B/C public publication and internet attachment are deferred to a subsequent
 iteration. The

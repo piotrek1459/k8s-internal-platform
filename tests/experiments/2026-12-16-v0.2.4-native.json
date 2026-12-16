@@ -197,6 +197,10 @@
       "bytes": 155,
       "sha256": "dbbf8a26711a7c9af7335a333c0eab22ba6046f1d1660a2460bcf9f2820b3257"
     },
+    "published-guard-cases.json": {
+      "bytes": 388,
+      "sha256": "669ff932fdb12e83b4dbe3534b8994ae91107994a3efab1dfe8970949b895344"
+    },
     "release-junit.xml": {
       "bytes": 3860,
       "sha256": "64b3ce67c0bcb6ac2cb602621d7c04ab009dc1b8cfcd6d5dc32f131753b8d871"
@@ -205,5 +209,26 @@
       "bytes": 2709,
       "sha256": "abf814a3cbeb4f6b6dd93076befc3d99584ccc9ec5b68063dedb94efb4ce6983"
     }
+  },
+  "publishedGuardCases": {
+    "cases": [
+      {
+        "name": "ordinary-cross-version-readonly-guard",
+        "exit": 1,
+        "refused": true
+      },
+      {
+        "name": "mixed-upgrade-profile-guard",
+        "exit": 1,
+        "refused": true
+      },
+      {
+        "name": "bad-checksum-readonly-guard",
+        "exit": 1,
+        "refused": true
+      }
+    ],
+    "configurationUnchanged": true,
+    "maintenanceNotEntered": true
   }
 }

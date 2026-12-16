@@ -52,7 +52,10 @@ matcher requests an omitted ARM32 compatibility manifest from the ARM64 recovery
 archive. Supported resume/cancellation retains the original CA, session, business
 rows/uploads and all seven Ready Pod identities. A diagnostic explicit ARM64
 import passes; it does not establish a native upgrade or state restoration.
-The correction requires its own source and published native verification.
+The [correction's source verification](../tests/experiments/2026-12-16-m7-native-import-source.md)
+passes 212 Python regressions, five PR checks and 41 E2E cases without failures,
+errors or skips, including production import/Pod startup on local ARM64 and
+hosted AMD64. Corrected publication and native transaction acceptance remain pending.
 
 Two preceding failures remain historical evidence: the first v0.2.3 release
 attempt stopped at Docker Hub registry bootstrap before any E2E case, and the

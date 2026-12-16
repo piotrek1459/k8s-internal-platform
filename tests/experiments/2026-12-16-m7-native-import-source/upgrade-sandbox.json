@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "checks": [
+    "successful-commit-preservation",
+    "target-failure-full-state-restore",
+    "SIGKILL-resume-quiescing",
+    "SIGKILL-resume-snapshotting",
+    "SIGKILL-resume-applying",
+    "SIGKILL-resume-verifying",
+    "SIGKILL-resume-recovering",
+    "SIGKILL-resume-recovery-verifying",
+    "SIGKILL-resume-committed",
+    "SIGKILL-resume-resuming",
+    "SIGKILL-resume-unfencing"
+  ],
+  "cases": 11,
+  "actualAgeAndCopiedArchiveVerifier": true,
+  "actualColdSQLiteAndFileRestore": true,
+  "actualSIGKILL": true,
+  "modeledSystemdAndKubernetes": true,
+  "physicalReboot": false
+}

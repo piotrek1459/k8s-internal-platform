@@ -118,6 +118,8 @@ are passed through stdin, not command arguments or the journal. Native CPU
 variants and root index identities are retained; index leaves must declare their
 platform. Every blob is hashed, and the archive is imported before writers stop.
 Recovery after preparation uses the retained archives without registry access.
+Imports select the explicit native Linux platform and retain the original
+repository names and root index identities.
 
 Preparation causes downtime until commit or recovery. SSH and the host OS remain
 available. New API writes/login are fenced; admitted work drains; app writers,

@@ -38,6 +38,9 @@ Published [v0.2.4 validation](../tests/experiments/2026-12-16-v0.2.4-native.md)
 passes assets/release E2E, but native preparation exposes a compatibility-platform
 consumer mismatch before writers stop. Supported cancellation preserves the
 source. Corrected publication and the remaining native checks are still required.
+The [correction report](../tests/experiments/2026-12-16-m7-native-import-source.md)
+records passing production-consumer/Pod checks on ARM64 and AMD64, 212 Python
+regressions, five PR checks and 41 E2E cases with zero failures/errors/skips.
 
 The [v0.2.2 native record](../tests/experiments/2026-12-14-v0.2.2-upgrade-assessment.md)
 retains the original rejection of the installer's intended `root:kip-network`

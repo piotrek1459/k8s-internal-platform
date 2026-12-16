@@ -1,0 +1,21 @@
+{
+  "cases": [
+    {
+      "name": "ordinary-cross-version-readonly-guard",
+      "exit": 1,
+      "refused": true
+    },
+    {
+      "name": "mixed-upgrade-profile-guard",
+      "exit": 1,
+      "refused": true
+    },
+    {
+      "name": "bad-checksum-readonly-guard",
+      "exit": 1,
+      "refused": true
+    }
+  ],
+  "configurationUnchanged": true,
+  "maintenanceNotEntered": true
+}
