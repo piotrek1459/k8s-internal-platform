@@ -45,6 +45,12 @@ The workflow performs the following sequence:
 5. Create the tag at the tested SHA, create a draft, upload all seven assets and
    publish the release. Failed tests/builds never reach tag creation or publication.
 
+The release builders and the fresh-cluster bundle test use the same
+`BUILDKIT_IMAGE` index digest from `dev/versions.env`. The Google registry
+mirror serves the upstream multi-platform BuildKit image. When updating the
+pin, compare the index digests from both registries and verify Linux ARM64
+and AMD64 support. Other build inputs can still require Docker Hub.
+
 A failed upload can leave an unpublished draft and its tested tag. Rerun the
 original workflow to retry that same commit. If a tag or draft already binds the
 version to that commit, a fresh dispatch from a different branch HEAD requires a

@@ -12,6 +12,28 @@ PINS = dict(line.split('=', 1) for line in (ROOT / 'dev/versions.env').read_text
 
 
 class RegistryBootstrapTests(unittest.TestCase):
+    def test_buildkit_is_pinned_across_release_and_bundle_builders(self):
+        import importlib.util
+        import sys
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+
+        self.assertRegex(PINS['BUILDKIT_IMAGE'], r'^mirror\.gcr\.io/moby/buildkit@sha256:[0-9a-f]{64}$')
+        spec = importlib.util.spec_from_file_location('bundle', ROOT / 'tests/e2e/bundle.py')
+        bundle = importlib.util.module_from_spec(spec)
+        with patch('sys.path', [str(ROOT / 'tests/e2e'), *sys.path]):
+            spec.loader.exec_module(bundle)
+        env = SimpleNamespace(name='fixture', version='0.2.6', builders=[],
+                              run=Mock(side_effect=[SimpleNamespace(stdout='x86_64'), None, StopIteration]))
+        with self.assertRaises(StopIteration):
+            bundle.verify_bundle_installation(env)
+        args = env.run.call_args_list[1].args
+        self.assertEqual(args[args.index('--driver-opt') + 1], 'image=' + PINS['BUILDKIT_IMAGE'])
+        workflow = (ROOT / '.github/workflows/release.yml').read_text()
+        self.assertIn('source dev/versions.env', workflow)
+        self.assertIn('image=${BUILDKIT_IMAGE:?}', workflow)
+        self.assertIn('driver-opts: image=${{ steps.buildkit.outputs.image }}', workflow)
+
     def launcher(self, mode):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); log = root / 'calls'; inspect = root / 'inspect.json'

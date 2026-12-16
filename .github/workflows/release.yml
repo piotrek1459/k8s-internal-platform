@@ -88,7 +88,14 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - name: Select pinned BuildKit image
+        id: buildkit
+        run: |
+          source dev/versions.env
+          echo "image=${BUILDKIT_IMAGE:?}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=${{ steps.buildkit.outputs.image }}
       - name: Prepare UI and packaging tools
         run: |
           ./scripts/platform.sh build-ui
