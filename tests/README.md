@@ -94,6 +94,17 @@ diagnostic binary and uses the same OCI/source-bundle checks as the adapter.
 Go regressions cover authenticated image export, nested/multiarch/native-variant
 identity, blob hashes and partial/over-budget archive removal.
 
+The [v0.2.4 native record](experiments/2026-12-16-v0.2.4-native.md) retains a
+preparation failure on an omitted ARM32 compatibility manifest and successful
+source cancellation. The extended held-upgrade case publishes a synthetic
+native/compatibility index in the owned registry, verifies that the foreign
+manifest is omitted, reproduces default-import failure, calls the production
+strict-platform consumer and starts a `Never`-pull Pod. It retains the original
+repository and root digest, matching recovery and kubelet image authorization.
+The [correction report](experiments/2026-12-16-m7-native-import-source.md) records
+the passing ARM64/AMD64 consumer checks and all 41 full E2E cases passing with
+zero failures/errors/skips. Native transaction acceptance remains pending.
+
 ## Fast regression checks on every pull request
 
 Local registry bootstrap uses the shared digest-pinned `REGISTRY_IMAGE` from

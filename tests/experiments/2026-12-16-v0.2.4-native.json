@@ -1,0 +1,234 @@
+{
+  "version": "0.2.4",
+  "commit": "4a9212ed6c6c6f359324aab20b5f7682ecd4b84b",
+  "releaseURL": "https://github.com/piotrek1459/k8s-internal-platform/releases/tag/v0.2.4",
+  "normalPublishedRelease": true,
+  "assets": {
+    "INSTALL.md": {
+      "bytes": 10780,
+      "sha256": "989caa166e7126eab4b4a9ea1f5a2afcca634d36cd16abaf946365130295cc54"
+    },
+    "install.sh": {
+      "bytes": 242727,
+      "sha256": "88ba3329a699f293359f4519cde67aca622618d44f6e7c1c91ffe5a2aa30ce7b"
+    },
+    "platform-v0.2.4-linux-amd64.tar.gz": {
+      "bytes": 37710282,
+      "sha256": "3bd969a2ea083b097898c0a8f311768c6ae012908f0e9bdc144f2a2a12b84902"
+    },
+    "platform-v0.2.4-linux-arm64.tar.gz": {
+      "bytes": 34187620,
+      "sha256": "1485726f4bea600cd347b3cdb7535c0095bdb233f54f4402f5bf45c5f4050418"
+    },
+    "release.json": {
+      "bytes": 4460,
+      "sha256": "aa86711b55ac4f83815a209d7fcdc9c6fec4238971654cc8c79112fc23031cc3"
+    },
+    "SHA256SUMS": {
+      "bytes": 519,
+      "sha256": "b7146e2e563369351051fd084fb3aa6e226dfcf9a6dbc67afdfa2b1d44c21bc7"
+    },
+    "upgrade-verify.py": {
+      "bytes": 16361,
+      "sha256": "2860cc5bb4c2f0b8ec999cdb5e4e3b551ff4d933454fca43fd0b191c99f244df"
+    }
+  },
+  "nativeImageManifests": {
+    "arm64": {
+      "platform": "sha256:fc60422e449df73f33b60d32afed3e112b2659a27bee7c83d00eb59e0ad97971",
+      "v1": "sha256:64b8d445a6a93024f20d5f107fe195699fde57679912594844df267a22b8224b",
+      "v2": "sha256:3d6b6d37bd704ef8505bdaff5fc655c5576ca69ef8fb37b31ae3daee27438469",
+      "v3": "sha256:6a25e14f3ba3d6b40f8a33b4ed76727b03f0c57176b699e65808cbdd675e2117",
+      "persistence-v1": "sha256:6a2660ea80294ab8b2bcc97e51d5e73957143b8c81e6451ad6af4d8d1d122849",
+      "persistence-v2": "sha256:9a31262c387281325a504e7a1a7ffc9ae9eb69598384eb65df67ee4e1586599d"
+    },
+    "amd64": {
+      "platform": "sha256:08fec29f707bb17cf10bf694131c1d8f3736ef64b5e0073deacf7706b529b83a",
+      "v1": "sha256:aba3f61d0f5a90c40ec3ec1e9e2ccb26cd1b11f1d60bcb60fd7206de4b4abe05",
+      "v2": "sha256:8d612ffbc47f0d32bda82d2247af3b3939ee3ed8b81150771d95bfad24a93af4",
+      "v3": "sha256:a746bc65fb2d6e1b38ea715b0bc172110bd9b1bb588808c2e38e292854a0568c",
+      "persistence-v1": "sha256:f9fdf04baa9e139c568645f2c25150c605a9690942883c0313efc486a909123f",
+      "persistence-v2": "sha256:671ebd523ffff858c541b337fb3c0569054ea1b536ea28254f0e4013e10199e1"
+    }
+  },
+  "charts": {
+    "arm64": {
+      "packagedVersion": "0.2.4",
+      "sourceFilesMatch": true
+    },
+    "amd64": {
+      "packagedVersion": "0.2.4",
+      "sourceFilesMatch": true
+    }
+  },
+  "embeddedHelperSHA256": {
+    "maintenance": "b7bd75ecd7518d0cd35f72eedd6922ba490940be9d43cd55cd51a83af8076bac",
+    "recovery": "0619e52d0da4cebd4cdcbab9043d8992f1d357233573e2e27faa8c14a2182aed",
+    "upgrade": "66c8582690b4e5f83da4df305f05e63bbf54faf4494bf83c33d43567ecd76d5e",
+    "upgrade_transaction": "4edd924c586048b6df19bd381c9f1d9908dae97358f6469b5ca3f9e6224a34bd",
+    "upgrade_host": "5e85df881517fb819e7c779c2d1a2a8f4ccd1d299c36a29316c6441e0bee3b2b",
+    "upgrade_payload": "5432ae9684110191b8cde00efb3ec450657e1d2ad31d983aae492cc59a446a45",
+    "upgrade_baselines": "cf281016d9dac619528d33506415f55642d93c3775cbdfcbcf7cb5724fcda866",
+    "home": "f94f13f3bdc7ef17f26a9182f414f74cb5a084eac6d9f7c07217d5224b600e30"
+  },
+  "upgradeCompatibility": {
+    "formatVersion": 1,
+    "migrations": [
+      {
+        "name": "0001_initial.sql",
+        "sha256": "63701c27b7c076495ef863cb2248d5c2cf64cc05dd6b35e75ed0ea7970aa5237"
+      },
+      {
+        "name": "0002_registry_credentials_username.sql",
+        "sha256": "051408db84c9e2a3b914798dcf437b91eaeaab135fa0d5d570f98bdb588d9e5c"
+      },
+      {
+        "name": "0003_restart_token.sql",
+        "sha256": "aacf5704c041acab0c3fa0e7e6681467e2d1fe14f0337127fae0c611fcec0ada"
+      },
+      {
+        "name": "0004_secret_deletion.sql",
+        "sha256": "a361e29f4bb3c3f80480460f307e262079ae8c337cee27b8a05962666b9ab663"
+      },
+      {
+        "name": "0005_application_storage.sql",
+        "sha256": "4e3c1f0caea59057dedf2581e4ee6f03924d79dd3ee9cc3a5ba32cd00d35d83d"
+      },
+      {
+        "name": "0006_volume_lifecycle.sql",
+        "sha256": "d5555bec5953a2f26da9e53fd2b623a6d8fb9bc89b1b367a59f674073dd3dd21"
+      }
+    ],
+    "applicationExecution": "sha256:ec9e5b2e6a3fff0498396418e4e93fc60322107fba03ee7a7cbe86e238a086c5"
+  },
+  "sourceRuntimeTrees": {
+    "api": "23d9293993bb37e467095ef9dda7ab6de4bae13e",
+    "broker": "1df1ed7f842fbf86a22f08c59355b882e36fb6e9",
+    "deploy": "884e29b650c63ab2be0318ef9d2da2b1cfecf81b",
+    "dev": "865dd8ce95feec965901c469dcaa5b9454a54ad1",
+    "examples": "dcea0bfcfb4a41c37481ed9a2c72c8cf2e0f1c91",
+    "installer": "bc0903c26518115f96a0afb346236af65ad4c7a3",
+    "release": "a4b4dcf9c72d255487896b8f98e8dbc4b85e1cee",
+    "scripts": "38e3c47baa1ba8a98b422e68aec5ff6632693346",
+    "tests/checks": "af638490ee2a17b99528cada9b960308b81d50e5",
+    "tests/e2e": "4f13547b7361a35ca39cf8bcd0de100bdd66ce75",
+    "tests/integration": "9a44149404b9aa70d135374002aa48eb400df8f0",
+    "tests/regression": "8518dcbd2fabc71fc101765865c78ee80c00ce4a",
+    "tests/run.py": "4dc8d3fc982fa82dea8e8b26862a4a8ba5544ee2",
+    "web": "2356c93288ae6b80ddfe48c9a25bb79042750673"
+  },
+  "sourceRuntimeParity": true,
+  "releaseRunID": 49660916111,
+  "releaseE2E": {
+    "tests": 41,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "stepRecords": 47,
+    "artifactID": 16940203528,
+    "artifactSHA256": "4bbe75b6d0f38e797952d7e0000abe508d7f883c192ba63af540be145c433cd9"
+  },
+  "nativeAssessment": {
+    "passed": true,
+    "assessment": "compatible-inputs",
+    "upgradeAvailable": false
+  },
+  "freshNativeInstall": false,
+  "executableUpgrade": false,
+  "recorded": "2026-12-16",
+  "milestone": "M7 A2",
+  "accepted": false,
+  "publishedNativeUpgradeCompleted": false,
+  "nativeKineRestoreTested": false,
+  "nativeRebootTested": false,
+  "nativePreparation": {
+    "sourceVersion": "0.2.1",
+    "targetVersion": "0.2.4",
+    "assessment": "compatible-inputs",
+    "prepareExit": 1,
+    "failedPhase": "quiescing",
+    "writersStopped": false,
+    "targetApplied": false,
+    "coldRecoveryArchiveCreated": false,
+    "missingPlatform": {
+      "os": "linux",
+      "architecture": "arm",
+      "variant": "v6"
+    },
+    "missingManifest": "sha256:e94d2469757aad70b2a51ed07523536ac7c3540853e853f2412bb36dafd13d7f",
+    "defaultConsumerImportExit": 1,
+    "diagnosticExplicitARM64ImportExit": 0,
+    "resumeExit": 0,
+    "resumeOutcome": "source",
+    "cleanupExit": 0,
+    "installedCodePatched": false
+  },
+  "preservation": {
+    "sourceVersionUnchanged": true,
+    "configurationAndCAUnchanged": true,
+    "sourceToolsUnchanged": true,
+    "businessRowsUnchangedExceptObservedStatus": true,
+    "volumeIdentitiesAndFilesUnchanged": true,
+    "allOriginalReadyPodIdentitiesUnchanged": true,
+    "pods": 7,
+    "volumes": 2
+  },
+  "browser": {
+    "passed": true,
+    "normalBrowserTLSVerified": true,
+    "sameAdministrator": true,
+    "assessmentBaselineSessionRetainedWithoutLogin": true,
+    "originalSavedSessionRefreshedBeforeSnapshot": true,
+    "twoAppsVisible": true,
+    "privateAppRecordsAndFilesRetained": true,
+    "referenceSQLiteIntegrity": "ok",
+    "referenceRecords": 1,
+    "referenceFiles": 1,
+    "installedVersion": "0.2.1",
+    "ignoreHTTPSErrors": false,
+    "resolverOverride": false
+  },
+  "retainedFiles": {
+    "browser-retention.json": {
+      "bytes": 443,
+      "sha256": "c167fff99b38d15817ffd63bc27d44889cddc5c9e1466902f62576d029c6c0a9"
+    },
+    "failed-preparation-archive.json": {
+      "bytes": 155,
+      "sha256": "dbbf8a26711a7c9af7335a333c0eab22ba6046f1d1660a2460bcf9f2820b3257"
+    },
+    "published-guard-cases.json": {
+      "bytes": 388,
+      "sha256": "669ff932fdb12e83b4dbe3534b8994ae91107994a3efab1dfe8970949b895344"
+    },
+    "release-junit.xml": {
+      "bytes": 3860,
+      "sha256": "64b3ce67c0bcb6ac2cb602621d7c04ab009dc1b8cfcd6d5dc32f131753b8d871"
+    },
+    "release-step-messages.json.gz": {
+      "bytes": 2709,
+      "sha256": "abf814a3cbeb4f6b6dd93076befc3d99584ccc9ec5b68063dedb94efb4ce6983"
+    }
+  },
+  "publishedGuardCases": {
+    "cases": [
+      {
+        "name": "ordinary-cross-version-readonly-guard",
+        "exit": 1,
+        "refused": true
+      },
+      {
+        "name": "mixed-upgrade-profile-guard",
+        "exit": 1,
+        "refused": true
+      },
+      {
+        "name": "bad-checksum-readonly-guard",
+        "exit": 1,
+        "refused": true
+      }
+    ],
+    "configurationUnchanged": true,
+    "maintenanceNotEntered": true
+  }
+}

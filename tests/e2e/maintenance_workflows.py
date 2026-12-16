@@ -1,5 +1,6 @@
 """Real-cluster fence and isolated Linux encryption/recovery workflow."""
 import json
+import hashlib
 from pathlib import Path
 import secrets
 import os
@@ -7,6 +8,9 @@ import subprocess
 import tarfile
 import tempfile
 import time
+import urllib.parse
+import urllib.request
+from unittest.mock import patch
 from support import ROOT
 
 
@@ -73,6 +77,47 @@ def upgrade_recovery(e):
     e.record('Upgrade Linux sandbox: copied age archive verification, cold SQLite/uploads/CA/helpers/cluster restoration and SIGKILL/resume at nine boundaries; service/Kubernetes effects modeled, no physical reboot', checks=observed)
 
 
+def compatibility_index(e, reference, architecture):
+    """Publish an owned index with a deliberately uncached compatibility leaf.
+
+    containerd's default matcher accepts ARM32 on ARM64 and 386 on AMD64.
+    The producer correctly exports only the native architecture; the consumer
+    must use a strict platform rather than trying to read the omitted leaf.
+    """
+    repository, native_digest = reference.split('/', 1)[1].split('@')
+    base = 'http://127.0.0.1:' + e.env['PLATFORM_REGISTRY_PORT']
+    prefix = '/v2/' + repository
+    def request(method, path, body=None, media=None):
+        headers = {'Content-Type': media} if media else {}
+        headers['Accept'] = 'application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json'
+        with urllib.request.urlopen(urllib.request.Request(urllib.parse.urljoin(base, path), data=body,
+                                    method=method, headers=headers), timeout=30) as response:
+            return response.headers, response.read()
+    def encode(value): return json.dumps(value, separators=(',', ':')).encode()
+    def digest(raw): return 'sha256:' + hashlib.sha256(raw).hexdigest()
+    headers, raw = request('GET', prefix + '/manifests/' + native_digest)
+    assert digest(raw) == native_digest
+    native = json.loads(raw)
+    media = native.get('mediaType', headers['Content-Type'].split(';')[0])
+    _, raw_config = request('GET', prefix + '/blobs/' + native['config']['digest'])
+    config = json.loads(raw_config)
+    foreign = {'os': 'linux', 'architecture': 'arm', 'variant': 'v6'} if architecture == 'arm64' else {'os': 'linux', 'architecture': '386'}
+    config.update(foreign)
+    config.setdefault('config', {}).setdefault('Labels', {})['kip.upgrade.fixture'] = secrets.token_hex(16)
+    foreign_config = encode(config); config_digest = digest(foreign_config)
+    location = request('POST', prefix + '/blobs/uploads/', b'')[0]['Location']
+    request('PUT', location + ('&' if '?' in location else '?') + 'digest=' + config_digest,
+            foreign_config, 'application/octet-stream')
+    native['config'] = {**native['config'], 'digest': config_digest, 'size': len(foreign_config)}
+    foreign_manifest = encode(native); foreign_digest = digest(foreign_manifest)
+    request('PUT', prefix + '/manifests/upgrade-foreign-' + secrets.token_hex(8), foreign_manifest, media)
+    index = encode({'schemaVersion': 2, 'mediaType': 'application/vnd.oci.image.index.v1+json', 'manifests': [
+        {'mediaType': media, 'digest': foreign_digest, 'size': len(foreign_manifest), 'platform': foreign},
+        {'mediaType': media, 'digest': native_digest, 'size': len(raw), 'platform': {'os': 'linux', 'architecture': architecture}}]})
+    request('PUT', prefix + '/manifests/upgrade-index-' + secrets.token_hex(8), index, 'application/vnd.oci.image.index.v1+json')
+    return digest(index), foreign_digest
+
+
 def upgrade_hold(e):
     if not e.owns_cluster: raise RuntimeError('Upgrade injection requires the owned disposable cluster')
     node = 'k3d-' + e.name + '-server-0'
@@ -85,7 +130,7 @@ def upgrade_hold(e):
     identity = e.client.get('/auth/me')['administratorId']
     import sys
     sys.path.insert(0, str(ROOT / 'installer'))
-    from upgrade_host import cluster_state
+    from upgrade_host import cluster_state, UpgradeHost
     class API:
         def kube(self, *args): return json.loads(e.kubectl(*args).stdout)
     broker = json.loads(e.kubectl('-n', 'platform-system', 'get', 'deployment', 'platform', '-o', 'json').stdout)
@@ -97,7 +142,8 @@ def upgrade_hold(e):
     deployment = 'app-' + app.replace('_', '-')
     app_runtime = json.loads(e.kubectl('-n', 'platform-apps', 'get', 'deployment', deployment, '-o', 'json').stdout)
     before_cluster = cluster_state(API())
-    image_archive = '/tmp/upgrade-workloads-' + secrets.token_hex(8) + '.oci.tar'
+    image_directory = '/tmp/upgrade-workloads-' + secrets.token_hex(8)
+    image_archive = image_directory + '/workloads.oci.tar'
     arch = e.run('docker', 'info', '--format', '{{.Architecture}}', private=True).stdout.strip()
     arch = {'aarch64': 'arm64', 'x86_64': 'amd64'}.get(arch, arch)
     opened = True; created = False
@@ -115,6 +161,14 @@ def upgrade_hold(e):
                 for reference in references:
                     registry, rest = reference.split('/', 1)
                     images.append({'reference': reference, 'digestReference': aliases.get(registry, registry) + '/' + rest, 'insecure': True})
+                index_digest, foreign_digest = compatibility_index(e, references[1], arch)
+                # Recovery preserves the original repository as well as digest.
+                # A cross-repository alias would instead exercise kubelet's
+                # credential-verification policy for an already pulled config.
+                fixture_reference = references[1].split('@')[0] + '@' + index_digest
+                references.append(fixture_reference)
+                images.append({'reference': fixture_reference,
+                               'digestReference': images[1]['digestReference'].split('@')[0] + '@' + index_digest, 'insecure': True})
                 request = {'architecture': arch, 'maxBytes': 128 * 1024**2, 'images': images}
                 cid = values.parent / 'exporter.cid'
                 try:
@@ -134,10 +188,28 @@ def upgrade_hold(e):
                     index = json.load(content.extractfile('index.json'))
                     assert {r['annotations']['org.opencontainers.image.ref.name'] for r in index['manifests']} == set(references)
                     assert {r['digest'] for r in index['manifests']} == {r.split('@')[1] for r in references}
+                    assert 'blobs/sha256/' + foreign_digest.split(':')[1] not in content.getnames()
+                e.run('docker', 'exec', node, 'mkdir', '-m', '700', image_directory, private=True)
                 e.run('docker', 'cp', archive, node + ':' + image_archive, private=True)
-                e.run('docker', 'exec', node, 'ctr', '-n', 'k8s.io', 'images', 'import', '--local', image_archive, private=True)
+                failure = e.run('docker', 'exec', node, 'ctr', '-n', 'k8s.io', 'images', 'import', '--local', image_archive,
+                                private=True, check=False)
+                assert failure.returncode != 0 and foreign_digest in failure.stderr, 'Compatibility-platform negative control did not reproduce'
+                class Consumer(UpgradeHost):
+                    def work(self, data): return Path(image_directory)
+                def native_run(args, **kwargs):
+                    return e.run('docker', 'exec', node, 'ctr', *args[1:], private=True, timeout=kwargs.get('timeout', 240)).stdout.encode()
+                with patch('upgrade_host.m.run', side_effect=native_run):
+                    Consumer(None).import_workloads({'source': {'architecture': arch}})
+                fixture_pod = e.name + '-native-import'
+                try:
+                    e.kubectl('-n', 'default', 'run', fixture_pod, '--image=' + fixture_reference,
+                              '--image-pull-policy=Never', '--restart=Never')
+                    e.kubectl('-n', 'default', 'wait', '--for=condition=Ready', 'pod/' + fixture_pod, '--timeout=90s')
+                finally:
+                    e.kubectl('-n', 'default', 'delete', 'pod', fixture_pod, '--ignore-not-found', '--wait=true')
+                e.record('Native-only multiarch recovery archive: default compatibility matcher fails on omitted foreign manifest; production strict-platform import retains exact index and starts a Never-pull Pod', architecture=arch)
             finally:
-                e.run('docker', 'exec', node, 'rm', '-f', image_archive, private=True)
+                e.run('docker', 'exec', node, 'rm', '-rf', image_directory, private=True)
             marker = 'upgrade-' + secrets.token_hex(12)
             e.run('docker', 'exec', node, 'sh', '-ec',
                   'test ! -e "$1"; mkdir "$1"; chown 65532:65532 "$1"; chmod 0700 "$1"; printf "%s" "$2" > "$1/request"',

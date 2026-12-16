@@ -1,0 +1,1 @@
+<testsuite name="platform-real-workflows" tests="2" failures="0" skipped="0"><testcase name="workflows.Workflows.test_69a_upgrade_state_recovery" time="7.726" /><testcase name="workflows.Workflows.test_69b_upgrade_held_helm_replacement" time="37.557" /></testsuite>
