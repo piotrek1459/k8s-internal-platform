@@ -387,7 +387,7 @@ class UpgradeHost(m.Host):
         with archive.open('rb') as stream: os.fsync(stream.fileno())
         # Exercise the actual consumer before stopping source workloads. Named
         # roots avoid creating ctr's unqualified synthetic digest aliases.
-        m.run([m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'import', '--local', archive], timeout=3600)
+        self.import_workloads(self.journal.data)
         def capture_cluster():
             path = self.work(self.journal.data) / 'cluster-state.json'
             m.atomic(path, json.dumps(cluster_state(self), sort_keys=True).encode())
@@ -564,7 +564,12 @@ class UpgradeHost(m.Host):
         # Every root already carries its original fully qualified name/digest.
         # Anonymous --digests aliases use ctr's unqualified import-date basename,
         # which CRI normalizes differently and can make a cached image unstartable.
-        m.run([m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'import', '--local', archive], timeout=3600)
+        # containerd's default matcher accepts compatibility architectures (for
+        # example ARM32 on ARM64). Their manifests are deliberately absent from
+        # this native-only archive. An explicit platform uses its strict matcher.
+        platform = 'linux/' + data['source']['architecture']
+        m.run([m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'import', '--local',
+               '--platform', platform, archive], timeout=3600)
 
     def resume_held(self, data):
         self.start_cluster()

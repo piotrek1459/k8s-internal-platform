@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "normalBrowserTLSVerified": true,
+  "sameAdministrator": true,
+  "assessmentBaselineSessionRetainedWithoutLogin": true,
+  "originalSavedSessionRefreshedBeforeSnapshot": true,
+  "twoAppsVisible": true,
+  "privateAppRecordsAndFilesRetained": true,
+  "referenceSQLiteIntegrity": "ok",
+  "referenceRecords": 1,
+  "referenceFiles": 1,
+  "installedVersion": "0.2.1",
+  "ignoreHTTPSErrors": false,
+  "resolverOverride": false
+}

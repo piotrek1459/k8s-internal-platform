@@ -89,6 +89,13 @@ source/release/native acceptance.
 
 ## Supported transaction boundary
 
+Published v0.2.4 passes asset/release-E2E verification, but its first reference-Pi
+preparation fails while importing a native-only recovery image archive. The
+published resume command preserves the unchanged v0.2.1 source. The
+[native record](../../tests/experiments/2026-12-16-v0.2.4-native.md) retains the
+failure and diagnostic import result. Native A2 acceptance requires a corrected
+published target and the remaining success/recovery/reboot checks.
+
 The first protocol supports the exact reviewed v0.2.1 source commit and installed
 releases which retain `upgradeProtocol: 1` metadata. The target must also declare
 protocol 1 and be newer, with identical architecture, K3s/Helm pins, ordered

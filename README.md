@@ -81,6 +81,10 @@ preserved. A2 [source verification](tests/experiments/2026-12-15-m7-a2-source.md
 passes 212 Python regressions, five PR checks and 41 E2E cases with zero
 failures/errors/skips, including real systemd process supervision. Its own
 release/native upgrade and state-restoring recovery validation remains required.
+Published v0.2.4 passes asset/release-E2E verification, but
+[native preparation](tests/experiments/2026-12-16-v0.2.4-native.md) exposes a
+compatibility-platform image-import failure. Supported cancellation retains the
+healthy v0.2.1 source; native A2 acceptance remains open.
 
 M6 B/C public publication and internet attachment are deferred to a subsequent
 iteration. The

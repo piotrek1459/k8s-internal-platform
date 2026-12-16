@@ -338,6 +338,10 @@ and recovery have separate A2 acceptance. A2 [source verification](../tests/expe
 passes 212 Python regressions, five PR checks, 41 E2E cases without failures,
 errors or skips, and real systemd supervision. Publication and native
 success/failure/interruption validation remain pending.
+The [v0.2.4 native record](../tests/experiments/2026-12-16-v0.2.4-native.md)
+retains a preparation failure at recovery-image import and passing supported
+cancellation with original data/session/CA. No target upgrade, cold-state
+restoration or reboot acceptance is inferred from that result.
 
 **Objective:** a published-release installer usable without a checkout, clean-install verification,
 platform upgrade and recovery, ARM64/AMD64 release artifacts, and GitHub release
