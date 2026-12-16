@@ -22,7 +22,8 @@ jobs:
   workflows:
     name: Build / API / Browser / Bundle
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # The last two full runs exceeded 58 minutes before machine-token coverage.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:

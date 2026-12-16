@@ -9,9 +9,9 @@ same-version/reboot retention on the reference Pi/Mac. The published installer
 creates CNI ownership configuration before K3s starts. No pre-created snippet,
 source helper or retry was used. The remaining manual checklist was accepted in
 [the 2026-12-08 administrator record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
-A2 source adds a separate [upgrade/recovery transaction](user/platform-upgrades.md);
-published native acceptance remains pending. Ordinary installation still refuses
-a different installed version.
+The separate [upgrade/recovery transaction](user/platform-upgrades.md) includes
+the v0.2.5 import correction. Native acceptance remains pending. Ordinary
+installation still refuses a different installed version.
 
 A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and
 64-bit Raspberry Pi OS, or a supported systemd Linux server. The platform and
@@ -44,8 +44,14 @@ is required for these dependencies; a predownloaded bundle is not an air-gap mod
 
 For an existing installation, the target release also provides a
 [read-only upgrade assessment](user/platform-upgrades.md) using an already
-downloaded bundle. This is separate from `--check`; cross-version installation
-remains refused until the M7 upgrade/recovery transaction is implemented.
+downloaded bundle. This is separate from `--check`. The explicit upgrade
+transaction is the only supported way to replace a different installed version.
+The transition from six migrations to the token table requires the exact
+published v0.2.5 source. Earlier installations cannot skip that prerequisite.
+
+For [machine tokens](user/machine-tokens.md), use trusted `home-https` or
+`ssh-only` with a protected tunnel. The `home-http` profile disables token
+issuance and bearer access. The administrator can still list and revoke tokens.
 
 ## Choose access and install
 
@@ -142,7 +148,7 @@ client reachability are separate observations.
 | `/usr/local/lib/k8s-internal-platform/` | Reviewed host helper and pinned owned tools. |
 | `/etc/NetworkManager/conf.d/90-k8s-internal-platform.conf` | Installer-owned CNI interface exclusion on active NetworkManager hosts. |
 | `platform-network.service` | Unprivileged discovery/certificate reconciliation. |
-| Platform PVC | SQLite metadata, accounts, sessions, revisions and history. |
+| Platform PVC | SQLite metadata, accounts, sessions, machine-token hashes and scopes, revisions and history. |
 
 Existing home profile/interface/address migration and conversion from an installed
 SSH/supplied-certificate profile are refused. Independent access policies can be

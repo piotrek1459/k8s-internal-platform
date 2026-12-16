@@ -31,7 +31,7 @@ func TestMigrateCreatesSchema(t *testing.T) {
 		"administrators", "sessions", "applications", "revisions", "operations",
 		"operation_events", "audit_events", "registry_credentials", "secrets",
 		"secret_versions", "volumes", "settings", "observed_status",
-		"schema_migrations",
+		"schema_migrations", "machine_tokens",
 	}
 	for _, name := range wantTables {
 		var got string
@@ -64,8 +64,8 @@ func TestMigrateIsIdempotent(t *testing.T) {
 	if err := db2.sql.QueryRow(`SELECT COUNT(1) FROM schema_migrations`).Scan(&applied); err != nil {
 		t.Fatalf("count migrations: %v", err)
 	}
-	if applied != 6 {
-		t.Fatalf("applied migrations = %d, want 6", applied)
+	if applied != 7 {
+		t.Fatalf("applied migrations = %d, want 7", applied)
 	}
 }
 

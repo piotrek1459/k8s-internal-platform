@@ -1,9 +1,9 @@
 # Platform upgrade assessment and transaction
 
-M7 A1's published v0.2.3 read-only assessment is accepted. A2 adds an explicit
-upgrade/recovery transaction in source; publication and native acceptance remain
-separate gates in issue #44. Ordinary installation still refuses a different
-installed version. A compatible assessment never starts the transaction.
+M7 A1's published v0.2.3 read-only assessment is accepted. The explicit A2
+upgrade/recovery transaction includes an image-import correction in v0.2.5.
+Native acceptance remains open in issue #44. Ordinary installation refuses a
+different installed version. A compatible assessment never starts the transaction.
 Existing same-version reruns retain their documented behavior.
 
 ## Assess a target release
@@ -79,8 +79,8 @@ be changed to bypass the checker.
 
 The assessment is a point-in-time observation, without an exclusive maintenance
 reservation. State may change afterwards. The transaction repeats checks
-under its own lock, verify frozen chart artifacts, capture a consistent snapshot
-and prove recovery before acceptance. The existing M5 restore command accepts a
+under its own lock, verifies frozen chart artifacts and captures a consistent
+snapshot. Recovery must be demonstrated before acceptance. The existing M5 restore command accepts a
 fresh same-version target and must not be used as an in-place downgrade.
 
 [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44) and the
@@ -93,19 +93,36 @@ Published v0.2.4 passes asset/release-E2E verification, but its first reference-
 preparation fails while importing a native-only recovery image archive. The
 published resume command preserves the unchanged v0.2.1 source. The
 [native record](../../tests/experiments/2026-12-16-v0.2.4-native.md) retains the
-failure and diagnostic import result. Native A2 acceptance requires a corrected
-published target and the remaining success/recovery/reboot checks.
+failure and diagnostic import result. [v0.2.5 verification](../../tests/experiments/2026-12-16-v0.2.5-publication.md)
+covers the corrected publication. Native success, recovery and reboot checks
+remain pending.
+
+| Installed source | Target | Required checks |
+| --- | --- | --- |
+| Exact published v0.2.1 reference installation | Published v0.2.5 | Assess and prepare the same-schema A2 transaction. Verify recovery, interruption handling and the preserved installation before proceeding. |
+| Exact published v0.2.5 with its original six migrations | A verified release containing [machine tokens](machine-tokens.md) | Use the new release's installer, bundle and verifier. Check for `migration: 0007_machine_tokens.sql` and prepare a new recovery point. |
+| Other protocol-1 pairs | A newer compatible release with the same schema | Check every compatibility condition below. A matching version number alone proves nothing. |
+
+Do not skip the intermediate v0.2.5 installation on the retained v0.2.1 Pi.
+The second transition is implemented in source and awaits release validation.
+A fresh installation initializes the target schema directly.
 
 The first protocol supports the exact reviewed v0.2.1 source commit and installed
 releases which retain `upgradeProtocol: 1` metadata. The target must also declare
 protocol 1 and be newer, with identical architecture, K3s/Helm pins, ordered
-SQLite migrations and application execution fingerprint. Both source and target
+SQLite migrations and application execution fingerprint. The sole schema
+exception pins the v0.2.5 commit and old compatibility fingerprint, appends the
+reviewed seventh migration and preserves the execution fingerprint. In the B
+installer, `migration` is null for unchanged schemas. The held target must contain
+the exact empty token table and one additional migration record. Other business
+data must be preserved. Recovery before commit restores the source database
+including its original credential state. Both source and target
 bundles must match their checksums and metadata. The target's actual embedded
 chart identity must match every frozen application revision.
 
-Published v0.2.2/v0.2.3 provide assessment, without the executable protocol; they
-are not inferred to be executable source/target pairs. A future schema-changing
-release requires separate support. Profile/network changes, downgrades, K3s/Helm
+Published v0.2.2 and v0.2.3 support assessment only. They cannot serve as
+executable source/target pairs. Any other schema change
+requires separate support. Profile/network changes, downgrades, K3s/Helm
 changes, unmanaged controllers/storage and multi-node clusters remain refused.
 Healthy workloads, bound storage claims, a configured administrator and enough space for cold state,
 images, encryption and verification staging are required. Pending provisioning
@@ -143,8 +160,10 @@ age-keygen -y identity.txt
 
 On the installed Linux host, download and verify the protocol-capable target as
 in the assessment section. Set `PLATFORM_RELEASE` to that published target.
-Download the actual source into a different directory; the reference source is
-v0.2.1:
+Download the installed source into a different directory. The first example
+uses v0.2.1. For the later token transition set `PLATFORM_SOURCE=v0.2.5`,
+use a distinct archive filename on both hosts and keep the first verified
+recovery copy until the validation is complete.
 
 ```bash
 PLATFORM_SOURCE=v0.2.1

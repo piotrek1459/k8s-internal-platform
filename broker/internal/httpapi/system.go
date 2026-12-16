@@ -37,6 +37,9 @@ func (r *Router) handleSystem(w http.ResponseWriter, req *http.Request) {
 // client can adapt (for example, hide image inspection when it is unavailable).
 func capabilities(cfg Config) []string {
 	caps := []string{}
+	if cfg.Machines != nil && cfg.PrivateNetwork.Profile != "home-http" {
+		caps = append(caps, "machine-tokens")
+	}
 	if cfg.PrivateIngressEnabled {
 		caps = append(caps, "private-ingress")
 	}

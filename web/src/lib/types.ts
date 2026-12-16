@@ -134,6 +134,7 @@ export interface Volume {
 }
 
 export interface Revision {
+	actor: string;
 	id: string;
 	number: number;
 	result: 'pending' | 'succeeded' | 'failed';
@@ -205,4 +206,18 @@ export interface NetworkState {
   certificate?: { expiresAt: string; fingerprint: string };
   names?: Record<string, { applicationId: string; ingressUID: string; state: string }>;
  };
+}
+
+export type MachineScope = 'read' | 'deploy';
+
+export interface MachineToken {
+	id: string;
+	label: string;
+	applicationId: string;
+	repository: string;
+	scope: MachineScope;
+	issuedBy: string;
+	createdAt: string;
+	expiresAt: string;
+	revokedAt?: string;
 }

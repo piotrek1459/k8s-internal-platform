@@ -51,7 +51,7 @@ Older dated reports remain evidence only for their recorded source and scope.
 | Additional LAN UX | Published v0.1.15 first fresh profiles, native browser/retention evidence and 2026-12-08 administrator-reported manual acceptance. | Complete for the recorded reference scope; issue #16 accepted. |
 | M5 | Accepted A/B persistent deployment and retained-volume lifecycle; published v0.1.19 native backup/off-device copy and interruption/reboot/resume evidence. | AC01–09 accepted in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31); physical restore and final AC10–12 acceptance deferred to final project validation. |
 | M6 | Increment A source: optional isolated public gateway and maintenance compatibility, disabled by default; [39-case source verification](../tests/experiments/2026-12-13-m6-a-source.md), [published v0.2.1 assets/release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md), [native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) and [implementation plan](m6-implementation-plan.md). | [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40): A validated; B/C guarded app publication, internet mode, public TLS and external isolation deferred to a subsequent iteration. No complete M6 acceptance criterion is yet accepted. |
-| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): A2 executable upgrade/recovery, native AMD64, machine tokens and private-path CI remain. |
+| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): A2 correction published in v0.2.5. B machine tokens implemented in source. Native upgrade/recovery, B release and migration validation, native AMD64 and private-path CI remain. |
 | M8 | The core M4 resource/system evaluation is complete. | Planned: the full observability profile and evaluation of the extensions. |
 
 The two former status/restart E2E skips are removed: both are required assertions.
@@ -336,12 +336,17 @@ Published v0.2.3 resolves that checker defect. The reference platform, CA,
 application data and assessment-baseline session remain on v0.2.1; actual upgrade
 and recovery have separate A2 acceptance. A2 [source verification](../tests/experiments/2026-12-15-m7-a2-source.md)
 passes 212 Python regressions, five PR checks, 41 E2E cases without failures,
-errors or skips, and real systemd supervision. Publication and native
-success/failure/interruption validation remain pending.
+errors or skips, and real systemd supervision. Native success, recovery and
+interruption validation remain pending.
 The [v0.2.4 native record](../tests/experiments/2026-12-16-v0.2.4-native.md)
 retains a preparation failure at recovery-image import and passing supported
 cancellation with original data/session/CA. No target upgrade, cold-state
 restoration or reboot acceptance is inferred from that result.
+The [v0.2.5 publication report](../tests/experiments/2026-12-16-v0.2.5-publication.md)
+verifies the corrected release. Native A2 acceptance on the v0.2.1 installation
+must precede the separate v0.2.5 → B database transition.
+The [M7 B source report](../tests/experiments/2026-12-16-m7-b-source.md) records
+the token and migration tests. The checklist below tracks release acceptance.
 
 **Objective:** a published-release installer usable without a checkout, clean-install verification,
 platform upgrade and recovery, ARM64/AMD64 release artifacts, and GitHub release
@@ -362,7 +367,7 @@ host and networking mode differ from M6.
 - [x] Release compatibility metadata and read-only assessment identify supported inputs while refusing incompatible or unfinished state. **Acceptance:** source regressions, both v0.2.3 bundles, 39-case release E2E and the [published checker on the v0.2.1 reference Pi](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md). A compatible report keeps `upgradeAvailable: false`; actual upgrading remains below.
 - [ ] Platform upgrade includes backup, compatibility validation, chart upgrade, and failure recovery. **Acceptance:** both a successful upgrade and recovery through rollback with state restoration are exercised.
 - [x] Manually dispatched releases publish ARM64 and AMD64 images and installation assets. **Acceptance:** both native OCI image bundles, installer assets, recorded digests and published checksums are available on GitHub Releases. Distribution uses direct containerd import; registry publishing is optional.
-- [ ] Machine-token endpoints provide hashed storage, application/action scopes, expiry, and revocation. **Acceptance:** a token scoped to one application cannot access another.
+- [ ] Verify the [machine-token endpoints](user/machine-tokens.md) on the published release. **Acceptance** requires hashed storage, expiry, revocation and denial of cross-application and unauthorized actions. Source implementation and tests are complete.
 - [ ] A sample CI deployment invokes the API over a private path and polls the operation. **Acceptance:** an image publication followed by an authorized API call completes deployment without public exposure of administration.
 
 **Completion evidence:** reproducible installation on the supported targets,

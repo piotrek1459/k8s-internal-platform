@@ -148,6 +148,25 @@ def environment(path):
     return result
 
 
+# Only this published source has a reviewed schema-changing path. Bind the
+# entire old contract and the exact additive SQL, not just the file names.
+TOKEN_SOURCE_COMMIT = '9c332d4ca9f212609b15e49a558faba87402bc11'
+TOKEN_SOURCE_CONTRACT = '7ded56ff66fff1c1484608a4fdbaa925badda6fda5ffaf74836820b9f0cc015c'
+TOKEN_MIGRATION = {'name': '0007_machine_tokens.sql',
+                   'sha256': 'a20a7c2c40d381021d91ff4a3c368d2713d484e734542f84f3c914e73b47fc99'}
+
+
+def token_transition(source, target):
+    if (source.get('version') != '0.2.5' or source.get('commit') != TOKEN_SOURCE_COMMIT
+            or any(type(release.get('upgradeProtocol')) is not int or release['upgradeProtocol'] != 1
+                   for release in (source, target))):
+        return False
+    old = source['upgradeCompatibility']
+    fingerprint = hashlib.sha256(json.dumps(old, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    return (fingerprint == TOKEN_SOURCE_CONTRACT and
+            target['upgradeCompatibility'] == {**old, 'migrations': old['migrations'] + [TOKEN_MIGRATION]})
+
+
 def assessment(source, target, plan):
     """Return only non-secret observations. A pass is not upgrade authorization."""
     blockers = []
@@ -159,7 +178,9 @@ def assessment(source, target, plan):
           'target must be newer; same-version reruns and downgrades are not upgrades')
     for field in ('architecture', 'k3s', 'helm'):
         check(source[field] == target[field], field + ' changes are outside the first upgrade contract')
-    check(a['migrations'] == b['migrations'], 'SQLite migration changes require a separate migration/recovery design')
+    migrate_tokens = token_transition(source, target)
+    check(a['migrations'] == b['migrations'] or migrate_tokens,
+          'unreviewed SQLite migration change; token migration requires the exact published v0.2.5 source')
     check(a['applicationExecution'] == b['applicationExecution'],
           'application execution inputs changed; frozen revision compatibility is not established')
     identity = plan['identity']
@@ -173,6 +194,7 @@ def assessment(source, target, plan):
           'a frozen application revision lacks a valid chart identity')
     return {'formatVersion': 1, 'assessment': 'blocked' if blockers else 'compatible-inputs',
             'upgradeAvailable': False, 'blockers': blockers,
+            'migration': TOKEN_MIGRATION['name'] if migrate_tokens else None,
             'source': {key: source[key] for key in ENVIRONMENT},
             'target': {key: target[key] for key in ENVIRONMENT},
             'observed': {'deployments': len(plan['deployments']), 'volumes': len(plan['volumes']),

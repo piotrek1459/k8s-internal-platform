@@ -87,7 +87,8 @@ class CompatibilityTests(unittest.TestCase):
     def test_fingerprints_are_deterministic_and_include_real_migration_content(self):
         contract = u.build_contract(ROOT)
         self.assertEqual(contract, u.build_contract(ROOT))
-        self.assertEqual(contract, self.source['upgradeCompatibility'])
+        prior = self.source['upgradeCompatibility']
+        self.assertEqual(contract, {**prior, 'migrations': prior['migrations'] + [u.TOKEN_MIGRATION]})
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             import shutil

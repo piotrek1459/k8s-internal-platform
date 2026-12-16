@@ -98,6 +98,7 @@ class Environment:
         self.fixture_image_tags = []
 
     def redact(self, text):
+        text = re.sub(r"kip_mt_[a-fA-F0-9]{64}", "[REDACTED]", text)
         for value in sorted({value for value in self.secret_values if value}, key=len, reverse=True):
             text = text.replace(value, "[REDACTED]")
             text = text.replace(base64.b64encode(value.encode()).decode(), "[REDACTED]")

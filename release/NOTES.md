@@ -5,6 +5,14 @@ release includes a Go broker with an embedded Svelte UI, a durable SQLite queue,
 digest-pinned application deployment, update, scaling, restart, rollback,
 configuration Secrets and private registry authentication stored in Kubernetes.
 
+The **Machine tokens** page provides per-application read or deploy access through the
+private automation API. Administrator sessions issue expiring credentials and
+revoke them independently. A deploy token can replace code within the bound
+image repository, which gives that code access to the application's data and
+Secrets. The raw credential is shown once. Home HTTP disables issuance and
+bearer access. The release asset `INSTALL.md` links to the versioned machine-token
+guide, including a deployment and polling example.
+
 Home installation supports `home-http`, `home-https` and `ssh-only` profiles.
 Home apps receive automatic local addresses. HTTPS includes an installation CA,
 exact-name certificates/renewal and guided per-device trust. Protected expiring
@@ -40,14 +48,20 @@ privately. `--check-upgrade` assesses an already downloaded target bundle agains
 an owned installation without changing it. The checker recognizes the managed
 home profile's root:kip-network `0750` directory and `0640` configuration while
 retaining rejection of writable/public state and unexpected ownership.
-A compatible report is not an upgrade:
-ordinary cross-version installation remains refused. Protocol-capable targets
+Ordinary cross-version installation remains refused after a compatible report. Protocol-capable targets
 provide a separate explicit transaction with writer fencing, a verified cold
 snapshot, an independently verified encrypted off-device copy, held target
 verification and actual state-restoring recovery. `upgrade-verify.py` is a
 checksummed standalone release asset. Native success/failure/reboot acceptance
 remains required; source tests do not establish it. M7 precedes M8; M6 B/C
 public publication and internet attachment remain deferred.
+
+The token table requires the exact published v0.2.5 source for the six-to-seven
+migration transition. Older six-migration installations require a separately
+verified upgrade to v0.2.5 first. The held target must contain an empty token
+table with the reviewed schema and retain the prior data. A pre-commit failure
+restores the original database. The upgrade guide linked from `INSTALL.md`
+describes the supported release pairs and recovery steps.
 
 Raspberry Pi memory-cgroup preparation is available through the explicit
 `--prepare-host` option. The boot configuration is backed up and a manual reboot
@@ -114,15 +128,15 @@ The installed `platform-maintenance` host command fences new API mutations,
 drains accepted work, verifies stopped writers and encrypts host/K3s/volume state
 to an age public recipient. Decryption keys stay off the Pi. Same-version restore
 requires an unused matching target, verifies staged components before replacement
-and revokes imported sessions. A persistent journal blocks unsafe startup after
+and revokes imported sessions and machine tokens. A persistent journal blocks unsafe startup after
 interruption and provides explicit resume or pre-replacement abort. The restricted
 network agent retains its runtime account; no root API or broker host access is
 added. The release installer installs age and checksum-covered recovery helpers.
 The recovery guide documents the maintenance outage, private transfer and limits.
 Source sandbox coverage does not establish physical replacement-storage recovery.
 
-Public HTTPS, published native backup/restore acceptance and cross-version
-platform upgrades remain separate work. Home profiles provide installer-managed
+Public HTTPS, physical backup restoration and published native upgrade
+acceptance remain separate work. Home profiles provide installer-managed
 LAN administration and app addresses; SSH-only and supplied-certificate modes
 remain explicit options. Release publication requires
 fast regressions, real-cluster API/browser/private-pull/bundle checks and both
@@ -131,7 +145,7 @@ Nightly E2E is scheduled at 02:00 UTC and also supports manual dispatch.
 
 Optional private LAN HTTPS is implemented in this source: explicit private IPv4
 binding, source CIDRs, an existing certificate/key Secret, Secure cookies and
-configured app URLs. See [LAN configuration](../docs/private-lan.md) for DNS/trust,
+configured app URLs. The LAN guide linked from `INSTALL.md` covers DNS, trust,
 renewal and the TLS/SSH fallback. The gateway image is pinned and pulled on first
 use; it is not in the native OCI bundle. Published v0.1.8 passed reference-Pi
 LAN trust/browser/API routing, isolation and reinstall/reboot retention. Published
@@ -139,8 +153,8 @@ v0.1.9 additionally passed corrected installer checks and fresh installation,
 trusted LAN workflows, same-version retention and reboot. New
 release installers require their own native verification.
 Application chart 0.1.2 adds the dedicated private class. Existing frozen chart
-identities are preserved; historical-chart retrieval and cross-version upgrades
-remain unsupported.
+identities are preserved; historical-chart retrieval and changes to the execution
+fingerprint remain unsupported.
 
 Successful read-only installer `--check` now exits 0 while failed preflight retains
 its nonzero status. This corrects v0.1.8 returning 1 after printing a successful
@@ -160,8 +174,8 @@ volume directories before maintenance began. This source excludes only the owned
 Kine socket, forbids restoring its reserved path, and preserves setgid/sticky
 directory modes while retaining privileged-file and unexpected-special-file
 refusals. The expanded recovery sandbox covers these native filesystem conditions.
-Fixed published backup and physical replacement-storage acceptance remain pending;
-the original failed observation is retained in the v0.1.18 native report.
+Published v0.1.19 passed native backup and off-device copy verification. Physical
+replacement-storage acceptance remains pending.
 
 ## Optional M6 public gateway foundation
 
@@ -171,4 +185,4 @@ ClusterIP Service. It has no host ports, public listener or internet adapter.
 Public application creation remains unsupported; the normal installer does not
 enable this foundation. Maintenance verifies the owned resource chain before
 including it in a coordinated snapshot. This increment does not establish public
-internet acceptance or change the unsupported cross-version upgrade policy.
+internet acceptance or change the supported upgrade matrix.

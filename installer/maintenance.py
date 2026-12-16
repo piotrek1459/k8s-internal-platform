@@ -687,7 +687,13 @@ def extract_payload(payload, plan, revoke_sessions=True):
     with contextlib.closing(sqlite3.connect(plan['database'])) as db:
         require(db.execute('PRAGMA integrity_check').fetchone()[0]=='ok','restored database integrity failure')
         if revoke_sessions:
-            db.execute('DELETE FROM sessions');db.commit()
+            db.execute('DELETE FROM sessions')
+            # Disaster restore must not reactivate credentials revoked after
+            # backup. A fenced in-place upgrade recovery retains live identity.
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='machine_tokens'").fetchone():
+                db.execute("UPDATE machine_tokens SET revoked_at=strftime('%Y-%m-%dT%H:%M:%SZ','now') "
+                           "WHERE revoked_at IS NULL")
+            db.commit()
         db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
 
 

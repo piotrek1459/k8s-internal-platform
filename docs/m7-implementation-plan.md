@@ -1,6 +1,6 @@
 # M7 — Repeatable distribution and safe upgrades
 
-Updated: 2026-12-15. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
+Updated: 2026-12-16. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 tracks acceptance. M7 precedes M8; M6 B/C publication and internet attachment are
 deferred. M5 persistence and backup remain implemented; physical replacement-media
 restore and final acceptance remain deferred in issue #31. Neither deferral
@@ -18,7 +18,7 @@ upgrade/recovery and scoped machine automation remain unaccepted.
 | --- | --- | --- |
 | A1 — Compatibility foundation | Release state/execution fingerprints, retained source metadata and an offline, read-only installed-host assessment. | Accepted through v0.2.3: source regressions, full release E2E, both native bundles and read-only assessment against the reference v0.2.1 Pi. No executable upgrade. |
 | A2 — Upgrade transaction | Explicit supported source/target pair, consistent protected snapshot, durable write fencing and journal, target installation, verification and state-restoring recovery. | Successful published native upgrade, injected target failure with verified state restoration, process-loss/reboot recovery and preserved TLS/data/identity. |
-| B — Machine credentials | Hashed machine tokens with app/action scope, expiry and revocation; explicit API authentication and audit attribution. | Positive and negative API/worker tests, browser/token management, real-cluster deployment and disclosure checks. |
+| B — Machine credentials | Implemented in source. Hashed app-scoped read/deploy tokens, browser management, private API, audit attribution and reviewed schema transition. | Source checks cover authorization, real-cluster deployment and migration recovery. Publication and native migration/token verification remain open. |
 | C — Private automation and portability | CI example using an approved private path, deployment polling and clean rented AMD64 installation. | Actual image publication → authorized deployment; private administration, native AMD64 installation and documented operation. |
 
 Each increment follows one implementation PR, administrator merge/manual release
@@ -29,15 +29,17 @@ The [A1 source report](../tests/experiments/2026-12-14-m7-a1-source.md) records
 The [v0.2.3 publication/native report](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md)
 accepts A1 for the recorded reference scope: all six assets, both native bundles,
 39 release E2E cases with zero failures/errors/skips, five native assessment/guard
-cases and preserved reference state. M7-AC01 is accepted. A2 is implemented in source in one PR, with separate
-publication/native acceptance still required. Its
+cases and preserved reference state. M7-AC01 is accepted. Native A2 acceptance
+remains open. Its
 [source verification](../tests/experiments/2026-12-15-m7-a2-source.md) passes
 212 Python regressions, five PR checks and 41 E2E cases with zero failures,
 errors or skips, plus actual systemd process supervision.
 Published [v0.2.4 validation](../tests/experiments/2026-12-16-v0.2.4-native.md)
 passes assets/release E2E, but native preparation exposes a compatibility-platform
 consumer mismatch before writers stop. Supported cancellation preserves the
-source. Corrected publication and the remaining native checks are still required.
+source. The [v0.2.5 publication report](../tests/experiments/2026-12-16-v0.2.5-publication.md)
+verifies the corrected assets and 41 release E2E cases. The native transaction
+checks remain pending. B source work proceeded while the Pi was unavailable.
 The [correction report](../tests/experiments/2026-12-16-m7-native-import-source.md)
 records passing production-consumer/Pod checks on ARM64 and AMD64, 212 Python
 regressions, five PR checks and 41 E2E cases with zero failures/errors/skips.
@@ -189,19 +191,42 @@ requires a recoverable baseline. Commands, fault boundaries and actual outcomes
 belong in the native report. Native failure/recovery and reboot results shall not
 be inferred from the Linux sandbox, the hosted systemd test or k3d.
 
-## B/C and M8 boundaries
+## B — Application-scoped machine tokens
 
-Machine tokens grant explicit application/action permissions, not administrator
-sessions. Their raw values are shown once, stored as hashes, redacted from logs
-and independently revocable. Expiry/revocation is checked on every authorized
-request; app-A tokens cannot inspect or mutate app B or management/security state.
-The CI path remains private and polls the durable operation rather than treating
-HTTP acceptance as successful deployment.
+The [operator guide](user/machine-tokens.md) describes browser issuance,
+deployment and polling. The administrator chooses one existing app, a lifetime
+of 1–2160 hours and either read or deploy scope. The one-time value contains
+256 random bits. SQLite stores its SHA-256 hash and non-secret metadata. The
+private API rejects cookie/bearer mixing. Home HTTP blocks issuance and use.
 
-Token storage introduces a schema change. B must add a separately reviewed
-source/target migration path and exercise its success and state-restoring failure
-recovery before that transition can be enabled. A1's unchanged-migration check
-and an A2 same-schema success do not establish that later release's compatibility.
+Read scope exposes version, active operation ID and a minimal operation summary.
+Deploy adds an idempotent digest change in the repository bound at issuance.
+The broker checks the token again in the queue transaction, derives the spec
+from the latest successful frozen revision and records the token ID as actor.
+Revocation prevents new admission and retries. The worker completes previously
+accepted operations. Deploy permission is equivalent to permission to run code
+with the app's data and Secrets. Application deletion revokes its credentials.
+
+The only reviewed six-to-seven transition starts at the exact v0.2.5 commit,
+protocol and compatibility fingerprint. It appends the pinned
+`0007_machine_tokens.sql` without changing the execution contract. Held checks
+require the exact new empty table, one valid ledger entry and preserved prior
+business state. Pre-commit recovery restores the complete source database.
+A separate disaster restore revokes imported tokens to avoid reactivating a
+credential revoked after the backup.
+
+The [source evidence](../tests/experiments/2026-12-16-m7-b-source.md) covers
+positive and negative API paths, browser issuance, real K3s deployment, broker
+restart, migration and restoration. For the retained Pi, complete the published
+v0.2.1 → v0.2.5 A2 checks first. After B publication, verify the assets and
+repeat the transaction from v0.2.5 with a separate recovery copy. Inspect the
+ledger and existing state, then exercise issue → deploy → poll → revoke.
+
+## C and M8 boundaries
+
+C requires actual image publication and an approved private runner path. The
+client submits the digest to the selected app and polls the durable operation
+to a terminal state. HTTP 202 alone confirms admission only.
 
 Native AMD64 acceptance requires a separately selected clean rented server and
 documented access; existing AMD64 k3d E2E and image builds do not close this gate.

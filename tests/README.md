@@ -103,7 +103,23 @@ strict-platform consumer and starts a `Never`-pull Pod. It retains the original
 repository and root digest, matching recovery and kubelet image authorization.
 The [correction report](experiments/2026-12-16-m7-native-import-source.md) records
 the passing ARM64/AMD64 consumer checks and all 41 full E2E cases passing with
-zero failures/errors/skips. Native transaction acceptance remains pending.
+zero failures/errors/skips. The [v0.2.5 release verification](experiments/2026-12-16-v0.2.5-publication.md)
+covers the corrected publication. Native transaction acceptance remains pending.
+
+M7 B adds [scoped machine-token coverage](experiments/2026-12-16-m7-b-source.md).
+The Go suites exercise real SQLite and HTTP, including expiry, revocation at
+admission, request isolation and redaction. `test_machine_token_upgrade.py`
+checks release identity, compatibility and held-state comparisons. The browser
+case issues credentials, deploys a digest for one of two apps, polls to success,
+checks both live responses and verifies denial after revocation and broker
+replacement. The disaster-restore case checks imported token revocation.
+The upgrade sandbox includes 13 scenarios with additive migration success and
+forced recovery of the original database. Its service and Kubernetes effects
+are modeled. The separate hosted systemd test and real K3s tests remain required.
+
+The hosted E2E job has a 75-minute limit after two previous runs took more than
+58 minutes. The nightly 02:00 UTC schedule, manual dispatch, release invocation
+and zero-skip acceptance gate are unchanged.
 
 ## Fast regression checks on every pull request
 

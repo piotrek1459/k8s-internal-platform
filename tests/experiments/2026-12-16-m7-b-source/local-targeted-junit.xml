@@ -1,0 +1,1 @@
+<testsuite name="platform-real-workflows" tests="3" failures="0" skipped="0"><testcase name="workflows.Workflows.test_55_machine_token_deployment" time="23.741" /><testcase name="workflows.Workflows.test_69_encrypted_recovery_workflow" time="3.131" /><testcase name="workflows.Workflows.test_69a_upgrade_state_recovery" time="5.137" /></testsuite>

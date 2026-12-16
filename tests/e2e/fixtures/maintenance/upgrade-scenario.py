@@ -19,6 +19,7 @@ import uuid
 sys.path.insert(0, '/installer')
 import maintenance as m
 import upgrade_host as host
+import upgrade as u
 import upgrade_transaction as transaction
 import upgrade_payload as payload
 
@@ -47,8 +48,15 @@ class Sandbox(host.UpgradeHost):
         for name in host.BUNDLE_MEMBERS: (target / name).write_bytes(b'target package fixture')
         (work / 'source-bundle.tar.gz').write_bytes(b'protected original OCI bundle fixture')
         (work / 'source').mkdir()
-        return {'work': str(work), 'source': {'version': '0.2.1', 'images': {'platform': 'source-image'}},
-                'target': {'version': '0.2.4', 'commit': 'b' * 40, 'architecture': 'amd64', 'images': {'platform': 'target-image'}},
+        source = {'version': '0.2.1', 'images': {'platform': 'source-image'}}
+        target_info = {'version': '0.2.4', 'commit': 'b' * 40, 'architecture': 'amd64', 'images': {'platform': 'target-image'}}
+        if (BASE / 'migrate').exists():
+            old = json.loads(Path('/baselines.json').read_text())[0]['upgradeCompatibility']
+            source.update(version='0.2.5', commit=u.TOKEN_SOURCE_COMMIT, upgradeProtocol=1, upgradeCompatibility=old)
+            target_info.update(version='0.3.0', upgradeProtocol=1,
+                               upgradeCompatibility={**old, 'migrations': old['migrations'] + [u.TOKEN_MIGRATION]})
+            assert u.token_transition(source, target_info)
+        return {'work': str(work), 'source': source, 'target': target_info,
                 'sourceBundleSHA256': m.sha256(work / 'source-bundle.tar.gz'),
                 'targetFiles': {n: m.sha256(target / n) for n in host.BUNDLE_MEMBERS},
                 'output': str(BASE / 'backup.age'), 'recipient': (BASE / 'recipient').read_text()}
@@ -71,6 +79,9 @@ class Sandbox(host.UpgradeHost):
 
     def apply(self, data):
         self.start_cluster()
+        if (BASE / 'migrate').exists():
+            sql(Path(data['plan']['database']), (Path('/migrations') / u.TOKEN_MIGRATION['name']).read_text() +
+                "INSERT INTO schema_migrations VALUES('0007_machine_tokens.sql', '2026-12-16T10:00:00Z');")
         if (BASE / 'fail-target').exists():
             sql(Path(data['plan']['database']), "UPDATE sessions SET id='target-session';UPDATE history SET value='target-history';")
             app = Path(data['plan']['volumes'][1]['path'])
@@ -122,7 +133,7 @@ class Sandbox(host.UpgradeHost):
         self.start_cluster(); m.unfence(data['plan'])
 
 
-def setup():
+def setup(migrate=False):
     for path in (m.STATE, m.SERVER, m.STORAGE, m.TOOLS, m.WORK, Path('/etc/rancher/k3s'), BASE):
         if path.exists(): shutil.rmtree(path)
         path.mkdir(mode=0o700, parents=True)
@@ -139,18 +150,25 @@ def setup():
         uid = str(uuid.uuid4()); path = m.STORAGE / ('pvc-' + uid + '_' + ns + '_' + name); path.mkdir()
         volumes.append({'namespace': ns, 'name': name, 'uid': uid, 'path': str(path), 'pvUID': str(uuid.uuid4())})
     db = Path(volumes[0]['path']) / 'platform.db'
-    sql(db, "CREATE TABLE administrators(id);INSERT INTO administrators VALUES('original-admin');"
-        "CREATE TABLE sessions(id);INSERT INTO sessions VALUES('original-session');"
+    migrations = sorted(Path('/migrations').glob('*.sql'))[:-1]
+    sql(db, "CREATE TABLE schema_migrations(name TEXT PRIMARY KEY, applied_at TEXT NOT NULL);")
+    for path in migrations:
+        sql(db, path.read_text() + f"INSERT INTO schema_migrations VALUES('{path.name}','original');")
+    sql(db, "INSERT INTO administrators VALUES('original-admin','hash','now','now');"
+        "INSERT INTO sessions VALUES('original-session','original-admin','now','later',NULL);"
         "CREATE TABLE history(value);INSERT INTO history VALUES('original-history');"
-        "CREATE TABLE secrets(value);INSERT INTO secrets VALUES('original-secret');"
-        "CREATE TABLE registry_credentials(value);INSERT INTO registry_credentials VALUES('original-credential');"
-        "CREATE TABLE schema_migrations(name);INSERT INTO schema_migrations VALUES('0001');"
-        "CREATE TABLE operations(state);CREATE TABLE observed_status(value);")
+        "INSERT INTO secrets(id,owner,name,created_at) VALUES('secret','admin','original-secret','now');"
+        "INSERT INTO registry_credentials(id,registry,label,k8s_secret_name,created_at) "
+        "VALUES('credential','registry','test','original-credential','now');")
+    if migrate:
+        (BASE / 'migrate').touch()
+        IDENTITY.update(platformVersion='0.2.5', platformCommit=u.TOKEN_SOURCE_COMMIT)
+        (m.STATE / 'release.env').write_text('PLATFORM_VERSION=0.2.5\nPLATFORM_COMMIT=' + u.TOKEN_SOURCE_COMMIT + '\n')
     app = Path(volumes[1]['path']); (app / 'upload.bin').write_bytes(bytes(range(256)) * 100)
     sql(app / 'notes.db', "CREATE TABLE notes(value);INSERT INTO notes VALUES('source-database');")
     for name in payload.TOOL_NAMES: (m.TOOLS / name).write_text('# original source helper ' + name + '\n')
     plan = {'identity': IDENTITY, 'deployments': [{'namespace': 'platform-system', 'name': 'platform', 'uid': str(uuid.uuid4()), 'replicas': 1}],
-            'volumes': volumes, 'database': str(db), 'schemas': ['0001'], 'charts': [],
+            'volumes': volumes, 'database': str(db), 'schemas': [p.name for p in migrations], 'charts': [],
             'capturedAt': None, 'home': None, 'agent': None}
     (BASE / 'plan.json').write_text(json.dumps(plan))
     result = subprocess.run(['age-keygen', '-o', str(BASE / 'identity')], capture_output=True, check=True)
@@ -219,7 +237,25 @@ def main():
         data = json.loads((m.WORK / 'journal.json').read_text())
         assert data['phase'] == 'complete' and host.business_state(plan) == before
         observations.append('SIGKILL-resume-' + phase)
+    for failure in (False, True):
+        plan = setup(migrate=True)
+        before = host.business_state(plan)
+        child('prepare')
+        copied_receipt()
+        if failure:
+            (BASE / 'fail-target').touch()
+        try:
+            child('apply')
+        except m.MaintenanceError:
+            assert failure
+        data = json.loads((m.WORK / 'journal.json').read_text())
+        assert data['phase'] == 'complete' and data['outcome'] == ('source' if failure else 'target')
+        assert host.business_state(plan, migrated_tokens=not failure) == before
+        with sqlite3.connect(plan['database']) as db:
+            assert bool(db.execute("SELECT 1 FROM sqlite_master WHERE name='machine_tokens'").fetchone()) != failure
+        observations.append('migrated-target-failure-full-restore' if failure else 'migrated-target-commit')
     print(json.dumps({'passed': True, 'checks': observations, 'cases': len(observations),
+                      'tokenMigrationAndRecovery': True,
                       'actualAgeAndCopiedArchiveVerifier': True, 'actualColdSQLiteAndFileRestore': True,
                       'actualSIGKILL': True, 'modeledSystemdAndKubernetes': True, 'physicalReboot': False}))
 

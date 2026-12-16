@@ -124,6 +124,7 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		MaintenanceDirectory:  filepath.Join(filepath.Dir(dbPath), ".maintenance"),
 		Logger:                logger,
 		Store:                 st,
+		Machines:              st,
 		Factory:               applications.Factory{IDs: platform.RandomIDGenerator{}, Clock: platform.SystemClock{}},
 		Auth:                  authSvc,
 		PrivateIngressEnabled: os.Getenv("PLATFORM_PRIVATE_INGRESS_ENABLED") == "true",

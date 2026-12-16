@@ -201,8 +201,13 @@ rechecks that the target remains unused after fencing, stops its writers and
 replaces only the recorded host/K3s/volume roots. Imported image cache is retained;
 fresh agent credentials are regenerated against the restored K3s identity.
 Platform sessions are deleted before startup, so a fresh administrator login is
-required. The restored administrator password/Secrets belong to the backup's
-recovery point; review later credential revocations separately.
+required. On versions with [machine tokens](machine-tokens.md), disaster
+restore revokes all imported tokens and retains earlier revocation timestamps.
+Issue new credentials after checking each client. Otherwise a credential revoked
+after the backup could regain access. The restored administrator password and
+Secrets belong to the backup's recovery point. Review later changes separately.
+[In-place upgrade recovery](platform-upgrades.md) restores the fenced source
+with its original session and token state.
 
 The original management/app names, CA and access policies return. An already
 trusted client should retain HTTPS trust. Reinstalling the same release is not

@@ -2,11 +2,17 @@ package diagnostics
 
 import (
 	"context"
+	"regexp"
 	"sort"
 	"strings"
 
 	"k8s-internal-platform/broker/internal/platform"
 )
+
+// Only token hashes are persisted. Recognize the reserved wire format even
+// when a client accidentally prints a credential in an application log/event.
+// Matching a partial hexadecimal tail also protects clipped log reads.
+var machineCredential = regexp.MustCompile(`kip_mt_[a-fA-F0-9]{1,64}`)
 
 // mask merges overlapping matches before replacing them. This avoids exposing
 // a suffix of one secret when another overlapping match was replaced first.
@@ -22,6 +28,12 @@ func (r redactor) maskContext(ctx context.Context, text string, truncated bool) 
 	}
 	type span struct{ start, end int }
 	spans := []span{}
+	for _, loc := range machineCredential.FindAllStringIndex(text, 8193) {
+		spans = append(spans, span{loc[0], loc[1]})
+	}
+	if len(spans) > 8192 {
+		return "", platform.Errorf(platform.CodeDependencyUnavailable, "diagnostic redaction match limit reached")
+	}
 	for _, pattern := range r.patterns {
 		if ctx.Err() != nil {
 			return "", platform.Errorf(platform.CodeDependencyUnavailable, "diagnostic request timed out or was cancelled")

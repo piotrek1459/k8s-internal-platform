@@ -1,8 +1,10 @@
 # API walkthrough and endpoint reference
 
-The API uses JSON under `/api/v1`. Management requests require a session cookie;
-mutations additionally require `X-Requested-With`. Application mutations return
-202 and an operation ID. Completion must be checked through the operation API.
+The API uses JSON under `/api/v1`. Authenticated administrator requests require
+a session cookie. Mutations also require `X-Requested-With`. The separate
+[automation walkthrough](machine-tokens.md) uses one app-scoped bearer without
+cookies or the session helpers below. Home HTTP disables issuance and bearer
+use. Application mutations return 202 and an operation ID. Poll for completion.
 [Implementation status](../status.md) records known contract, recovery and
 credential gaps; this walkthrough uses the verified healthy Internal path.
 
@@ -266,6 +268,12 @@ The app disappears from the active list; stored revision history remains.
 | `POST /auth/session` | `{password}`; sets session cookie, returns 204. |
 | `DELETE /auth/session` | Revokes session and clears cookie. |
 | `GET /auth/me` | Administrator identity and session expiry. |
+| `GET /tokens` | Administrator only. Returns `enabled` and metadata in `items`. |
+| `POST /tokens` | Administrator only. Accepts `{label,applicationId,scope,lifetimeHours}` and returns metadata with the one-time value. |
+| `DELETE /tokens/{id}` | Administrator only. Revokes the token, returning 204. |
+| `GET /automation/apps/{id}` | Read or deploy bearer. Returns version and active operation ID for the scoped app. |
+| `POST /automation/apps/{id}/deployments` | Deploy bearer. Requires `Idempotency-Key` and `{version,digest}`. Returns 202 and a scoped polling URL. |
+| `GET /automation/apps/{id}/operations/{operation}` | Read or deploy bearer. Returns app and operation IDs, state and stage. |
 | `GET /system` | Version, architecture, cluster reachability and capabilities. |
 | `POST /images/inspect` | `{image, registryCredentialId?}`; digest, architectures and suggested port. |
 | `POST /apps` | Create specification; requires Idempotency-Key, returns 202. |
@@ -275,7 +283,7 @@ The app disappears from the active list; stored revision history remains.
 | `POST /apps/{id}/restart` | `{version}`; retain image digest and replace Pods. |
 | `POST /apps/{id}/reapply` | `{version}`; reapply the desired configuration. |
 | `POST /apps/{id}/rollback` | `{version, revisionId}`; target must be a successful revision of this app. |
-| `GET /apps/{id}/revisions` | Revision history, newest first. |
+| `GET /apps/{id}/revisions` | Revision history, newest first. The `actor` field identifies the administrator or `machine:<token ID>`. |
 | `GET /operations/{id}` | State, stages, events and recovery outcome. |
 | `GET /secrets` | Metadata, versions and deletion-pending state; no plaintext values. |
 | `POST /secrets` | `{name, data:{value:...}}`; create immutable version 1. |

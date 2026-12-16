@@ -55,7 +55,7 @@ def setup(host, target=False):
     (m.STATE/'maintenance-identity.json').write_text(json.dumps({'installationID':'fedcba654321' if target else '123456abcdef'}))
     uid=str(uuid.uuid4());vol=m.STORAGE/('pvc-'+uid+'_platform-system_platform-metadata');vol.mkdir(parents=True)
     db=vol/'platform.db'
-    database(db,'CREATE TABLE administrators(id); CREATE TABLE applications(id); CREATE TABLE secrets(id); CREATE TABLE registry_credentials(id); CREATE TABLE sessions(id); CREATE TABLE schema_migrations(name); INSERT INTO schema_migrations VALUES("0001"); CREATE TABLE operations(state);'+('' if target else "INSERT INTO administrators VALUES('admin');INSERT INTO sessions VALUES('old-session');"))
+    database(db,'CREATE TABLE administrators(id); CREATE TABLE applications(id); CREATE TABLE secrets(id); CREATE TABLE registry_credentials(id); CREATE TABLE sessions(id); CREATE TABLE machine_tokens(id,revoked_at); CREATE TABLE schema_migrations(name); INSERT INTO schema_migrations VALUES("0001"); CREATE TABLE operations(state);'+('' if target else "INSERT INTO administrators VALUES('admin');INSERT INTO sessions VALUES('old-session');INSERT INTO machine_tokens VALUES('active',NULL),('revoked','original-time');"))
     appuid=str(uuid.uuid4());app=m.STORAGE/('pvc-'+appuid+'_platform-apps_data');app.mkdir()
     database(app/'notes.db',"CREATE TABLE notes(value);INSERT INTO notes VALUES('before backup');")
     (app/'upload.bin').write_bytes(bytes(range(256))*100)
@@ -180,6 +180,8 @@ def scenario():
         assert host.identity()['installationID']=='123456abcdef'
         with contextlib.closing(sqlite3.connect(source_plan['database'])) as db:
             assert db.execute('SELECT count(*) FROM sessions').fetchone()[0]==0
+            assert db.execute('SELECT count(*) FROM machine_tokens WHERE revoked_at IS NULL').fetchone()[0]==0
+            assert db.execute("SELECT revoked_at FROM machine_tokens WHERE id='revoked'").fetchone()[0]=='original-time'
             assert db.execute('SELECT count(*) FROM administrators').fetchone()[0]==1
         with contextlib.closing(sqlite3.connect(app/'notes.db')) as db:assert db.execute('SELECT value FROM notes').fetchall()==[('before backup',)]
         assert hashlib.sha256((app/'upload.bin').read_bytes()).hexdigest()==old_upload
@@ -198,7 +200,7 @@ def scenario():
         assert not list((work/'journal').glob('staging-*'))
         journal.close()
         print(json.dumps({'passed':True,'actualAgeEncryption':True,'wrongKeyRefused':True,'sourceRemoved':True,
-              'occupiedTargetRefused':True,'corruptPayloadRefusedBeforeMutation':True,'interruptedBackupUnpublished':True,'actualSIGKILLResumed':True,'sessionsRevoked':True,'postBackupWritesAbsent':True,
+              'occupiedTargetRefused':True,'corruptPayloadRefusedBeforeMutation':True,'interruptedBackupUnpublished':True,'actualSIGKILLResumed':True,'sessionsRevoked':True,'machineTokensRevoked':True,'postBackupWritesAbsent':True,
               'fileHashesRetained':True,'privateStagingCleaned':True,'kineRuntimeSocketExcluded':True,'directoryGroupInheritanceRetained':True,'runtimeSocketRestoreRefused':True,'publicGatewaySnapshotRestored':True,'serviceBoundary':'modeled; native acceptance required','backupDestination':'separate sandbox directory; physical off-device validation pending'}))
 
 

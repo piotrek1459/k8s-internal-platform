@@ -32,7 +32,9 @@ func TestHomeHTTPSetupAuthenticationAndHostIsolation(t *testing.T) {
 		req.Host = host
 		req.Header.Set("Origin", origin)
 		req.Header.Set("X-Requested-With", "fetch")
-		req.Header.Set("Authorization", "Bearer test-bootstrap")
+		if path == "/api/v1/setup" {
+			req.Header.Set("Authorization", "Bearer test-bootstrap")
+		}
 		req.Header.Set("Idempotency-Key", "create-test")
 		if strings.Contains(body, `"name":"other"`) {
 			req.Header.Set("Idempotency-Key", "other-create")
