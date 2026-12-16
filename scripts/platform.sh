@@ -139,7 +139,7 @@ build_demos() {
         multi)
             mkdir -p "$PLATFORM_LOCAL/images"
             if ! docker buildx inspect platform-demo-builder >/dev/null 2>&1; then
-                docker buildx create --name platform-demo-builder --driver docker-container >/dev/null
+                docker buildx create --name platform-demo-builder --driver docker-container --driver-opt "image=$BUILDKIT_IMAGE" >/dev/null
             fi
             for version in v1 v2 v3 persistence-v1 persistence-v2; do
                 context="$PLATFORM_ROOT/examples/http-demo"

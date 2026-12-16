@@ -95,8 +95,10 @@ def verify_bundle_installation(environment):
     version = e.version
     with tempfile.TemporaryDirectory(prefix="platform-e2e-bundle-") as directory:
         folder = Path(directory); images = {}
+        pins = packaging.versions()
         builder = e.name + "-builder"
-        e.run("docker", "buildx", "create", "--name", builder, "--driver", "docker-container")
+        e.run("docker", "buildx", "create", "--name", builder, "--driver", "docker-container",
+              "--driver-opt", "image=" + pins["BUILDKIT_IMAGE"])
         e.builders.append(builder)
         for key in ("platform", "v1", "v2", "v3", "persistence-v1", "persistence-v2"):
             tag = "platform.local/platform-broker:" + version if key == "platform" else packaging.REPOSITORIES[key] + ":" + key
@@ -133,7 +135,6 @@ def verify_bundle_installation(environment):
         name = e.name + "-bundle"; port, ui = free_ports(2)
         config = ROOT / ".local" / (name + ".kubeconfig")
         e.additional.append((name, config))
-        pins = packaging.versions()
         e.run("k3d", "cluster", "create", name, "--servers", "1", "--agents", "0", "--image", pins["K3S_IMAGE"], "--api-port", "127.0.0.1:" + str(port), "--kubeconfig-update-default=false", "--kubeconfig-switch-context=false", "--k3s-arg", "--secrets-encryption@server:0", "--k3s-arg", "--disable=traefik,servicelb@server:0", "--wait", "--timeout", "180s", timeout=240)
         config.write_text(e.run("k3d", "kubeconfig", "get", name, private=True).stdout);config.chmod(0o600)
         secondary_node = "k3d-" + name + "-server-0"
