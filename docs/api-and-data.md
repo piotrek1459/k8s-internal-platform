@@ -19,12 +19,12 @@ distinguishes completed core validation from additional source/release/native ga
 The requirements below include planned behavior. New application storage is
 published in v0.1.16 with automated Pi and administrator-reported manual acceptance.
 Retained-volume management is published in v0.1.17 with automated Pi validation;
-administrator B manual acceptance was reported on 2026-12-12. C implements a
-[host backup/restore command](user/backup-restore.md) is published in v0.1.19,
+administrator B manual acceptance was reported on 2026-12-12. The M5 C
+[host backup/restore command](user/backup-restore.md) shipped in v0.1.19,
 with native backup/off-device copying and interruption recovery verified.
 Physical restore/final acceptance are deferred. Backup/restore has no management API endpoint.
-Production public routing, automation tokens and a durable searchable log archive
-remain unavailable.
+[Scoped automation](user/machine-tokens.md) is implemented in M7 B source.
+Production public routing and a durable searchable log archive remain unavailable.
 M7 → M8 is the selected implementation order. M6 B/C public publication and
 internet attachment are deferred. The proposed public capability, exposure
 and companion LAN contract is in [the M6 plan](m6-implementation-plan.md#planned-api-and-revision-contract);
@@ -194,7 +194,7 @@ building a general managed-database product.
 
 SQLite is the implemented metadata database because one broker instance serves
 one administrator. Migrations, transactions, foreign keys and a metadata PVC
-exist; a tested backup/restore procedure remains outstanding. The broker
+exist. Coordinated backups have native coverage. Physical restore remains pending. The broker
 is restricted to one replica; additional replicas require a revised coordination
 and storage design.
 
@@ -202,7 +202,7 @@ and storage design.
 | --- | --- |
 | Administrator | ID, password hash, creation/change timestamps. |
 | Session | Hashed session identifier, administrator ID, expiry/revocation data. |
-| Machine token (planned) | Hash, app/action scopes, issuer and expiry/revocation metadata. |
+| Machine token | Unique SHA-256 hash of a random credential, label, one app and repository, read/deploy scope, issuer, creation, expiry and revocation timestamps. Only the creation response includes the raw value. |
 | Application | Stable ID/name, optimistic version, effective desired revision, last successful revision, durable active operation reference, deletion state. |
 | Application revision | Requested candidate, frozen image/Secret references, chart version/content digest, canonical values hash, actor/time and result. Execution records the frozen identity before apply. |
 | Operation | Application/type, source and target revision, durable state/stage, idempotency key and request hash, timestamps/deadline, recovery outcome. |
@@ -255,9 +255,12 @@ explicit; planned rows are not callable interfaces.
 | `POST /api/v1/auth/session` | Authentication and session creation. | Implemented |
 | `DELETE /api/v1/auth/session` | Current session revocation. | Implemented |
 | `GET /api/v1/auth/me` | Current administrator/session summary. | Implemented |
-| `GET /api/v1/tokens` | Machine-token metadata and scopes; never token values. | Planned |
-| `POST /api/v1/tokens` | Creation of an application-scoped automation token; its value is displayed once. | Planned |
-| `DELETE /api/v1/tokens/{id}` | Automation token revocation. | Planned |
+| `GET /api/v1/tokens` | Machine-token availability and metadata. | Administrator |
+| `POST /api/v1/tokens` | Issue an app-scoped token and display the value once. | Administrator |
+| `DELETE /api/v1/tokens/{id}` | Revoke a token. | Administrator |
+| `GET /api/v1/automation/apps/{id}` | App version and active operation ID. | Read or deploy bearer |
+| `POST /api/v1/automation/apps/{id}/deployments` | Digest-only update within the bound repository. | Deploy bearer |
+| `GET /api/v1/automation/apps/{id}/operations/{operation}` | Scoped operation state and stage. | Read or deploy bearer |
 | `GET /api/v1/system` | Version, host architecture, configured capability names and cluster reachability. | Version, architecture, cluster reachability and capability names; capacity planned |
 | `GET /api/v1/connection` and `GET /ca.crt` | Public profile/URL and home HTTPS CA identity/download; no setup credential. | Implemented for device enrollment |
 | `GET /api/v1/network` | Home configuration, versioned policy and separate host observation. | Implemented; administrator session required |
@@ -303,11 +306,14 @@ endpoints are outside the first release.
 - All management endpoints require authentication except minimal health/setup
   status and the credential-protected setup/session entry points.
 - Server-side sessions use HttpOnly cookies, a SameSite policy, CSRF defenses,
-  expiry, and revocation. HTTPS requires Secure cookies. Plain HTTP management is
-  restricted to local development or authenticated loopback bootstrap; LAN login
-  requires HTTPS.
-- Later automation uses scoped bearer tokens, checked through the same authorization
-  rules; it must not reuse the administrator's browser password or session.
+  expiry and revocation. HTTPS requires Secure cookies. The optional `home-http`
+  profile permits unencrypted LAN management on a trusted network.
+- Automation accepts one bearer without cookies. Home HTTP disables issuance
+  and bearer authentication. The broker rechecks scope, expiry and revocation
+  inside the admission transaction before handling an idempotent retry.
+  Deployment changes only the digest on the most recent successful spec.
+  Revision history records `machine:<token ID>` as the actor. Revocation
+  prevents new requests while the worker completes already accepted work.
 - Lifecycle mutations require `Idempotency-Key`. The same key/body returns the
   original result; the same key with different input returns a conflict.
 - Application detail responses include an ETag. Current mutations of an existing

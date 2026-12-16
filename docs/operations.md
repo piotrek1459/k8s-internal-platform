@@ -196,18 +196,20 @@ separately. Published releases are immutable; draft uploads can be retried befor
 publication. Native Pi/AMD64 host acceptance is separate from cross-build and
 containerized K3s evidence. Upgrade/recovery acceptance remains pending.
 
-The separate application's pipeline builds, tests, and pushes its image. Initially
-the administrator selects that version in the UI. The automation phase includes
-an example deployment step that calls the same API with an application-scoped
-token and polls the operation until completion or a `NeedsAttention` state.
-A registry push alone must not implicitly update the running application.
+The application's pipeline builds, tests and pushes an image. The administrator
+can select the version in the UI. M7 B also provides a [private deployment API](user/machine-tokens.md).
+A client reads the application version, submits a digest with an idempotency
+key and polls the returned operation until `succeeded`, `failed` or
+`needs_attention`. A registry push alone leaves the running app unchanged.
 [GitHub image publishing](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images)
 
 The management endpoint remains private: automation requires an approved private-network
 path, such as a VPN-connected runner or a dedicated trusted deployment runner.
-Public administrative access is outside this integration. Machine tokens are
-introduced with this automation phase, stored hashed, revocable, and
-limited to the selected application's read/update/operation actions.
+The broker stores a hash and checks token expiry, revocation and scope.
+Deploy permission allows new code to access the selected application's data
+and Secrets. Use a protected repository and trusted publishers. M7 C still
+requires an actual CI publication, a private runner path and native AMD64
+acceptance. The administrator endpoint must remain private.
 [GitHub private runner networking](https://docs.github.com/en/enterprise-cloud%40latest/actions/concepts/runners/private-networking)
 
 ## Deployment execution, recovery, and reconciliation

@@ -10,7 +10,8 @@ private automation API. Administrator sessions issue expiring credentials and
 revoke them independently. A deploy token can replace code within the bound
 image repository, which gives that code access to the application's data and
 Secrets. The raw credential is shown once. Home HTTP disables issuance and
-bearer access. See the [operator guide](../docs/user/machine-tokens.md).
+bearer access. The release asset `INSTALL.md` links to the versioned machine-token
+guide, including a deployment and polling example.
 
 Home installation supports `home-http`, `home-https` and `ssh-only` profiles.
 Home apps receive automatic local addresses. HTTPS includes an installation CA,
@@ -59,7 +60,8 @@ The token table requires the exact published v0.2.5 source for the six-to-seven
 migration transition. Older six-migration installations require a separately
 verified upgrade to v0.2.5 first. The held target must contain an empty token
 table with the reviewed schema and retain the prior data. A pre-commit failure
-restores the original database. See [upgrade limits](../docs/user/platform-upgrades.md).
+restores the original database. The upgrade guide linked from `INSTALL.md`
+describes the supported release pairs and recovery steps.
 
 Raspberry Pi memory-cgroup preparation is available through the explicit
 `--prepare-host` option. The boot configuration is backed up and a manual reboot
@@ -143,7 +145,7 @@ Nightly E2E is scheduled at 02:00 UTC and also supports manual dispatch.
 
 Optional private LAN HTTPS is implemented in this source: explicit private IPv4
 binding, source CIDRs, an existing certificate/key Secret, Secure cookies and
-configured app URLs. See [LAN configuration](../docs/private-lan.md) for DNS/trust,
+configured app URLs. The LAN guide linked from `INSTALL.md` covers DNS, trust,
 renewal and the TLS/SSH fallback. The gateway image is pinned and pulled on first
 use; it is not in the native OCI bundle. Published v0.1.8 passed reference-Pi
 LAN trust/browser/API routing, isolation and reinstall/reboot retention. Published

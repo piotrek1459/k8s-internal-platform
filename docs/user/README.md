@@ -50,6 +50,7 @@ then sign in at **http://127.0.0.1:8080/login** using the chosen password.
 | Bootstrap token | One-time account creation through `/setup`; expires one hour after broker startup. |
 | Administrator password | Login after the account has been created. |
 | Session cookie | Browser authentication following login; expires after 12 hours or logout. |
+| [Machine token](machine-tokens.md) | An administrator can issue read or deploy access to one existing app for a private client. Home HTTP disables issuance and use. |
 
 The root route selects setup on a fresh installation and login after account
 creation. A consumed token is no longer needed. Home profiles use an installer
