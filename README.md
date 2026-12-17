@@ -72,8 +72,8 @@ to the Pi while it ran v0.2.7.
 cases and a reference Pi upgrade from v0.2.7. [M8 A](observability/README.md)
 provides administrator-only `GET /metrics` and an opt-in [Linux host sampler](tests/evaluation/README.md#lightweight-host-baseline).
 [v0.2.10](tests/experiments/2026-12-17-v0.2.10-native.md) passed 45 release
-cases and adds [maintenance safeguards](observability/README.md#monitoring-maintenance)
-for optional monitoring workloads. The stack remains disabled. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
+cases, the [maintenance safeguards](observability/README.md#monitoring-maintenance)
+fixtures and an upgrade from v0.2.9 on the reference Pi. Monitoring remains optional and disabled. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
 tracks release and Pi verification. [M7 evidence](docs/m7-implementation-plan.md#verification-by-increment)
 and [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 track distribution acceptance. The [final validation checklist](tests/manual/final-validation.md)

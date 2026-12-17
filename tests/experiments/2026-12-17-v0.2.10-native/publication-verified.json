@@ -152,5 +152,5 @@
   },
   "nativeAssessment": "compatible-inputs",
   "freshNativeInstall": false,
-  "executableUpgrade": false
+  "executableUpgrade": true
 }

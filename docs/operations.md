@@ -92,7 +92,7 @@ its exact supported behavior: dedicated Linux/systemd host, read-only checks,
 pinned K3s/Helm, image import, chart installation and SSH/loopback access.
 Same-version reruns retain metadata. Ordinary installation refuses a different
 version or an unrelated cluster. The [upgrade transaction](user/platform-upgrades.md)
-passed on the reference Pi through [v0.2.9](../tests/experiments/2026-12-17-v0.2.9-native.md). `platform.sh` remains the Docker/k3d
+passed on the reference Pi through [v0.2.10](../tests/experiments/2026-12-17-v0.2.10-native.md). `platform.sh` remains the Docker/k3d
 development launcher.
 
 The installer checks architecture, systemd, memory cgroups, RAM, free space and
