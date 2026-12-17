@@ -1,0 +1,1 @@
+<testsuite name="platform-real-workflows" tests="2" failures="0" skipped="0"><testcase name="workflows.Workflows.test_95_pending_first_install_and_queued_browser_resume" time="16.664" /><testcase name="workflows.Workflows.test_70_unhealthy_update_restores_previous_snapshot" time="311.209" /></testsuite>

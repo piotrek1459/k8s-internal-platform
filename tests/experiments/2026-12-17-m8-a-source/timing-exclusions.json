@@ -1,0 +1,16 @@
+[
+  {
+    "junit": "focused-junit.xml",
+    "testCaseElapsedSeconds": 310.071,
+    "failedUpdateCount": 1,
+    "failedUpdateWallSeconds": 1708.691306875,
+    "eligibleForPerformanceComparison": false
+  },
+  {
+    "junit": "recovery-junit.xml",
+    "testCaseElapsedSeconds": 311.209,
+    "failedUpdateCount": 1,
+    "failedUpdateWallSeconds": 2325.613218126,
+    "eligibleForPerformanceComparison": false
+  }
+]

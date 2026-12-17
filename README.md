@@ -68,7 +68,10 @@ all seven downloads and 43 passing release E2E cases. The [private CI tools](exa
 published an ARM64 demo from a workstation and deployed it over private HTTPS
 to the existing v0.2.7 Pi. The platform itself stayed on v0.2.7.
 
-M8 bounded observability and extension evaluation is next. [M7 evidence](docs/m7-implementation-plan.md#verification-by-increment)
+[M8 observability](observability/README.md) is in progress. The first increment
+adds administrator-only `GET /metrics` and an opt-in [Linux host sampler](tests/evaluation/README.md#lightweight-host-baseline).
+The full monitoring stack remains planned. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
+tracks release and Pi verification. [M7 evidence](docs/m7-implementation-plan.md#verification-by-increment)
 and [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 track distribution acceptance. The [final validation checklist](tests/manual/final-validation.md)
 retains the clean AMD64 installation, dedicated GitHub runner with GHCR and
@@ -237,4 +240,4 @@ the distribution portion of M7 is already partially implemented.
 | `examples/` | Healthy and deliberately unhealthy demonstration applications. |
 | `scripts/` | Local build/startup, shared paths and thesis build. |
 | `book/` | Engineering thesis LaTeX source. |
-| `infra/`, `observability/` | Planned infrastructure and monitoring work. |
+| `infra/`, `observability/` | Planned infrastructure, [private metrics and monitoring sequence](observability/README.md). |

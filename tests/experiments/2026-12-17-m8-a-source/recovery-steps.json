@@ -1,0 +1,18 @@
+[
+  {
+    "step": "Owned test registry uses the pinned Docker Official ECR manifest",
+    "image": "public.ecr.aws/docker/library/registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
+  },
+  {
+    "step": "Built UI, broker and demos; installed a fresh isolated K3s platform"
+  },
+  {
+    "step": "Runtime SIGKILL preserved pending Helm evidence and a durable lock; queued browser work resumed once; explicit first-deployment removal retained history"
+  },
+  {
+    "step": "Testing unhealthy rollout: the intentional Helm timeout can take five minutes"
+  },
+  {
+    "step": "Unhealthy candidate failed; previous snapshot restored and verified, mutation lock released"
+  }
+]

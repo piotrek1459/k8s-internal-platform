@@ -1,12 +1,80 @@
 # Reference-host evaluation
 
 These opt-in experiments complement the [verification suites](../README.md).
-They run against an explicitly selected native installation and create temporary
-owned applications; they are not fast PR tests. The fixed
-[protocol](../../docs/evaluation.md) and [plan](plan.json) define interpretation.
-The evidence-handling regressions run on every PR.
+The M8 host sampler reads an existing native installation. The M4 lifecycle
+experiments below create temporary owned applications. The evidence-handling
+regressions run on every PR.
 
-Python 3.10+, cgroup v2 with `memory.peak`, the installer-owned tools and root
+## Lightweight host baseline
+
+Use the published installation on the Pi and the matching repository checkout.
+Record the board, storage medium, OS, profile, application versions, replica
+counts, resource limits and any other traffic. Keep the system unchanged
+during each window. Confirm that the optional monitoring stack is absent.
+The sampler reads local Linux counters, the installed release manifest and
+Pod inventory through the installer-owned `kubectl`. It performs no cluster
+writes and needs no administrator cookie. Run from the repository root on
+the selected native host with Python 3.10 or later.
+
+```bash
+umask 077
+attempt=$(mktemp -d)
+printf 'Evidence directory %s\n' "$attempt"
+for trial in 1 2 3; do
+  sudo python3 -B tests/evaluation/observability.py --condition idle \
+    --seconds 30 --output "$attempt/idle-$trial.jsonl" || break
+  sudo tail -n 1 "$attempt/idle-$trial.jsonl"
+done
+```
+
+Each new file is private and created exclusively. Omit `--output` to stream
+the same JSON Lines over an existing private connection. Keep failed attempts.
+A successful 30-second window has 31 counter readings, equal before/after
+inventory, a final `complete: true` record and exit status zero. An interrupted
+stream without the summary is incomplete. A reset, missing counter, unready Pod or changed container invalidates the run.
+A timing error over half a second also invalidates it. This includes both a
+missed sample deadline and a change in the offset between wall and monotonic
+time.
+A failure record names the stage without including raw command output.
+
+- CPU busy percentage uses deltas of the first eight aggregate `/proc/stat`
+  counters. Idle and I/O wait are excluded from busy time. Guest fields
+  would double-count CPU. A decreasing counter invalidates the interval.
+- Used memory is `MemTotal − MemAvailable` from `/proc/meminfo`. The summary
+  reports the median. See the [Linux proc documentation](https://docs.kernel.org/filesystems/proc.html).
+- Disk figures cover the entire filesystem containing `/var/lib/rancher/k3s`.
+  Report minimum available bytes and the signed change in used bytes. A
+  background write can change the result independently of the platform.
+- The workload fingerprint covers application image IDs, resource settings
+  and replica multiplicity. A separate fingerprint includes Pod and container
+  identities and restart counts. Record the workload configuration separately.
+  The fingerprints alone cannot establish equal traffic or application data.
+
+For a loaded run, prepare a disposable HTTPS demo showing `v1` on `/version`.
+Use a separate workstation with the verified public CA. Set `APP_URL` to the
+demo origin and `CA_FILE` to the certificate path. Start an 85-second recording
+on the Pi with `--condition loaded --seconds 85`, then launch the client on
+the workstation within five seconds of the first sample.
+
+```bash
+python3 -B tests/evaluation/load.py --url "${APP_URL%/}/version" --ca "$CA_FILE" \
+  --version v1 --rate 20 --warmup 10 --seconds 60 --output ./loaded-client-1
+```
+
+The condition is declared by the operator. The sampler generates no traffic.
+Synchronize both clocks, retain the client requests, verify the expected
+1,200 steady requests and compare only samples overlapping the steady phase.
+The host summary covers the entire 85 seconds including the margins. Repeat
+three times with separate files. For M8 D, alternate which profile runs first,
+hold release, hardware, workload and cache state constant, and report paired
+differences with the range, client errors, throughput and latency. Reject an
+unmatched pair and retain both attempts. A short idle run alone cannot quantify
+monitoring overhead or sustained storage growth.
+
+## Core lifecycle experiments
+
+The fixed [protocol](../../docs/evaluation.md) and [plan](plan.json) define
+the M4 experiment. Python 3.10+, cgroup v2 with `memory.peak`, the installer-owned tools and root
 access to the reference Pi are required. The separate HTTPS load client uses only
 Python's standard library. No monitoring stack, Docker dependency, synthetic
 operator-time estimate or global container-store prune is introduced.

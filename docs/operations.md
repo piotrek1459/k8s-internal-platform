@@ -434,8 +434,11 @@ made during troubleshooting are not overwritten automatically.
 
 Structured broker logs, operation history, audit rows and cached observations
 exist. Source application log/event browsing and drift reports are implemented
-with bounded reads and metadata ownership checks. Resource reporting, metrics,
-disk reporting and retention automation below remain planned requirements.
+with bounded reads and metadata ownership checks. M8 A adds
+[administrator-only metrics](../observability/README.md) and a
+[read-only host sampler](../tests/evaluation/README.md#lightweight-host-baseline).
+The UI still needs current resource and disk readings with a clear unavailable
+state. Automatic retention limits for logs, images and history remain planned.
 The [diagnostics API](user/api-reference.md#application-diagnostics) records
 redaction limits and availability semantics. Explicit Reapply normalizes owned
 Service ports under UID/resource-version guards; preparation failure retains the
@@ -445,18 +448,18 @@ resources removed from the old manifest. No inspection writes to the cluster.
 - Structured broker logs with request, application, and operation IDs.
 - Durable operation history and audit events in SQLite.
 - Current workload status, recent Kubernetes events, and bounded pod logs in the UI.
-- Current resource usage from an available metrics API, with a clear unavailable state.
-- Basic platform counters/histograms exposed privately for later scraping.
-- Visible disk usage and bounded log/image/history retention policies.
+- API latency, operation duration and active work on `GET /metrics`.
+- Opt-in CPU, memory and disk observations on the native host.
 
 Recent pod logs do not provide a durable searchable log archive. The UI and
 documentation state the limits of log availability after restarts or pod replacement.
 
 ### Full monitoring profile: optional extension
 
-The full profile adds Prometheus, Grafana, Loki, and Grafana Alloy for log
-collection. Retention is explicitly bounded, and additional CPU/RAM/storage usage
-is measured. Grafana Alloy is the selected collector; Promtail reached
+The planned full profile adds Prometheus, Grafana, Loki and Grafana Alloy for log
+collection after the [maintenance prerequisites](../observability/README.md#m8-delivery-order).
+Acceptance requires bounded retention and measured additional CPU, RAM and disk use.
+Grafana Alloy is the selected collector. Promtail reached
 end of life in March 2026. [Grafana's Promtail lifecycle notice](https://grafana.com/docs/loki/latest/send-data/promtail/)
 
 Initial dashboards cover deployment outcomes/duration, API errors/latency,
