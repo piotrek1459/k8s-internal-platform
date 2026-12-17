@@ -76,6 +76,12 @@ with sync_playwright() as pw:
         check(secure==(config['profile']=='home-https'),'HTTP test did not use an ordinary insecure LAN origin')
         check(page.evaluate('typeof crypto.randomUUID')==('function' if secure else 'undefined'),'Wrong secure-context expectation')
         check(get('/system')['privateNetwork']['profile']==config['profile'],'Unexpected profile')
+        check(visitor.get(url+'/metrics').status==401,'Anonymous metrics access was accepted')
+        check(page.evaluate("""async () => {
+            const response = await fetch('/metrics');
+            return response.status === 200 && response.headers.get('cache-control') === 'no-store'
+                && (await response.text()).includes('# TYPE kip_active_operations gauge');
+        }"""),'Administrator metrics missing on the management origin')
         page.goto(url+'/apps/new');page.get_by_label('Image reference').fill(config['image1'])
         page.get_by_role('button',name='Inspect image',exact=True).click();page.get_by_role('button',name='Next').click()
         page.get_by_label('Name',exact=True).fill(config['name']);page.get_by_label('Readiness path').fill('/readyz')
@@ -95,6 +101,8 @@ with sync_playwright() as pw:
         if secure:check(cookie['name']=='__Host-platform_session','HTTPS cookie prefix missing')
         response_version(app_url,'v1');original=get('/apps/'+app)['lastSuccessfulRevision']
         application=context.new_page();application.goto(app_url+'version')
+        check(application.evaluate("async () => (await fetch('/metrics')).status") == 404,
+              'Demo origin unexpectedly routed metrics')
         original_cookie=cookie['value']
         attempted_cookie=('__Host-platform_session=forged; Domain=local; Path=/; Secure; SameSite=Strict' if secure else
                           'platform_session=forged; Domain='+config['address']+'; Path=/; SameSite=Strict')

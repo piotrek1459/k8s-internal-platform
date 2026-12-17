@@ -290,6 +290,28 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/HealthStatus" }
 
+  /metrics:
+    get:
+      tags: [diagnostics]
+      summary: Private Prometheus metrics for the administrator
+      description: >-
+        API latency by response class, completed operation duration by action
+        and outcome, and nonterminal operation counts by state. Histograms
+        reset on broker restart. No machine credentials or mixed authentication.
+      security:
+        - homeSessionCookie: []
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Prometheus text format 0.0.4. No application or user identifiers.
+          content:
+            text/plain:
+              schema: { type: string }
+        "401":
+          description: Missing or invalid administrator session, or bearer credentials supplied.
+        "503":
+          description: Active operation counts are unavailable.
+
   /readyz:
     get:
       tags: [health]

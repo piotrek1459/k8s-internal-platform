@@ -30,7 +30,8 @@ class MaintenanceTests(unittest.TestCase):
 
     def test_private_journal_directory_and_link_refusal(self):
         with tempfile.TemporaryDirectory() as t:
-            root=Path(t);directory=root/'unsafe';directory.mkdir(mode=0o755)
+            root=Path(t);directory=root/'unsafe';directory.mkdir()
+            directory.chmod(0o755)  # Exercise the unsafe mode even under a private umask.
             with self.assertRaises(m.MaintenanceError):m.Journal(directory)
             link=root/'link';link.symlink_to(directory)
             with self.assertRaises(m.MaintenanceError):m.Journal(link)
@@ -50,6 +51,7 @@ class MaintenanceTests(unittest.TestCase):
     def test_input_refuses_public_symlink_hardlink_and_over_budget(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t);source=root/'payload';source.write_bytes(b'content');stage=root/'stage';stage.mkdir()
+            source.chmod(0o644)
             with self.assertRaises(m.MaintenanceError):m.input_payload(source,stage,1024)
             source.chmod(0o600);link=root/'link';link.symlink_to(source)
             with self.assertRaises(OSError):m.input_payload(link,stage,1024)

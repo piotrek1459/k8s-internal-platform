@@ -70,6 +70,7 @@ func (s *Store) acceptOperation(ctx context.Context, req platform.AcceptRequest,
 		return platform.AcceptResult{}, platform.Errorf(platform.CodeVersionConflict, "application version has changed")
 	}
 	now := s.nowString()
+	var blocked operationStart
 
 	if req.IsNewApp {
 		if err := insertApplication(ctx, tx, req.Application, now); err != nil {
@@ -77,7 +78,7 @@ func (s *Store) acceptOperation(ctx context.Context, req platform.AcceptRequest,
 		}
 	} else {
 		if req.Type == platform.OperationDelete {
-			if err := supersedeBlockedCreate(ctx, tx, req.Application.ID, req.ExpectVersion, now); err != nil {
+			if err := supersedeBlockedCreate(ctx, tx, req.Application.ID, req.ExpectVersion, now, &blocked); err != nil {
 				return platform.AcceptResult{}, err
 			}
 		}
@@ -155,6 +156,7 @@ func (s *Store) acceptOperation(ctx context.Context, req platform.AcceptRequest,
 		return platform.AcceptResult{}, fmt.Errorf("commit: %w", err)
 	}
 	committed = true
+	s.completed(blocked, platform.OperationFailed, now)
 	return platform.AcceptResult{
 		ApplicationID: req.Application.ID,
 		OperationID:   req.Operation().ID,
@@ -166,14 +168,14 @@ func (s *Store) acceptOperation(ctx context.Context, req platform.AcceptRequest,
 // cannot be restored. It never bypasses a running operation or abandons a prior
 // successful application. Supersession and delete acceptance share a transaction:
 // any later failure restores the original lock and evidence unchanged.
-func supersedeBlockedCreate(ctx context.Context, tx *sql.Tx, appID string, version int64, now string) error {
+func supersedeBlockedCreate(ctx context.Context, tx *sql.Tx, appID string, version int64, now string, blocked *operationStart) error {
 	var opID, revisionID string
 	var current int64
-	err := tx.QueryRowContext(ctx, `SELECT o.id, o.target_revision, a.version
+	err := tx.QueryRowContext(ctx, `SELECT o.id, o.target_revision, a.version, o.type, o.state, o.created_at
 		FROM applications a JOIN operations o ON o.id = a.active_operation_id
 		WHERE a.id = ? AND a.deleted = 0
 		AND (a.last_successful_revision IS NULL OR a.last_successful_revision = '')
-		AND o.type = 'create' AND o.state = 'needs_attention'`, appID).Scan(&opID, &revisionID, &current)
+		AND o.type = 'create' AND o.state = 'needs_attention'`, appID).Scan(&opID, &revisionID, &current, &blocked.action, &blocked.state, &blocked.created)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil // The ordinary version/active-operation guard decides the error.
 	}

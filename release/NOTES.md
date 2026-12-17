@@ -5,6 +5,11 @@ release includes a Go broker with an embedded Svelte UI, a durable SQLite queue,
 digest-pinned application deployment, update, scaling, restart, rollback,
 configuration Secrets and private registry authentication stored in Kubernetes.
 
+Signed-in administrators can inspect `/metrics` on the management origin.
+The endpoint exposes API latency, operation duration and current work in
+Prometheus text format. Histogram counts reset on broker restart. Deployment
+tokens cannot read this endpoint. The installer adds no monitoring services.
+
 The **Machine tokens** page provides per-application read or deploy access through the
 private automation API. Administrator sessions issue expiring credentials and
 revoke them independently. A deploy token can replace code within the bound
@@ -55,8 +60,8 @@ verification and actual state-restoring recovery. `upgrade-verify.py` is a
 checksummed standalone release asset. Recovery preparation now exports older
 bundled demo digests from the K3s containerd cache. Keep those images available
 until preparation finishes. Missing local content stops the transaction before
-writer shutdown. M7 precedes M8; M6 B/C
-public publication and internet attachment remain deferred.
+writer shutdown. M6 B/C public publication and internet attachment remain
+deferred.
 
 The token table requires the exact published v0.2.5 source for the six-to-seven
 migration transition. Older six-migration installations require a separately

@@ -14,7 +14,7 @@ accepting AC05 and AC07.
 v0.2.8 publication and a private workstation deployment to the Pi. The
 [final validation checklist](../tests/manual/final-validation.md) tracks the
 clean AMD64 installation and the separate private GitHub Actions deployment.
-M8 is the next implementation milestone. M7 acceptance remains open.
+[M8](../observability/README.md) is in progress. M7 acceptance remains open.
 The original M0–M4 core baseline is complete. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
 scope and supplied university requirements. The plan records target requirements and does not contain thesis chapters.
@@ -109,9 +109,10 @@ three sequential implementation/release/validation increments; live status is in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
 M5 A/B are accepted; published v0.1.19 verifies C backup/off-device copying and
 interruption recovery. Physical restore and final acceptance remain deferred to
-final project validation. The selected implementation order is M7 → M8, tracked
-by the [M7 plan](m7-implementation-plan.md) and
-[issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44). M6 A
+final project validation. The [M7 plan](m7-implementation-plan.md) and
+[issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
+track distribution. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
+tracks the [M8 delivery order](../observability/README.md#m8-delivery-order). M6 A
 remains validated and disabled by default; B/C public publication and internet
 attachment are deferred to a subsequent iteration. Its [plan](m6-implementation-plan.md) and
 [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40) separate

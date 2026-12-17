@@ -1,7 +1,7 @@
 # M7 — Repeatable distribution and safe upgrades
 
 Updated: 2026-12-17. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
-tracks acceptance. M7 implementation is available through v0.2.8. M8 is next.
+tracks acceptance. M7 implementation is available through v0.2.8. [M8](../observability/README.md) is in progress.
 The [final validation checklist](../tests/manual/final-validation.md) covers
 the M5 replacement-media restore, the M7 native AMD64 installation and the
 private GitHub Actions deployment. M6 B/C remain a separate later iteration.

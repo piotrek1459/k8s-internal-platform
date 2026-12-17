@@ -20,7 +20,9 @@ func (s *Store) TransitionDeleteOperation(ctx context.Context, operationID strin
 	defer tx.Rollback() //nolint:errcheck
 
 	var appID string
-	if err := tx.QueryRowContext(ctx, `SELECT app_id FROM operations WHERE id = ?`, operationID).Scan(&appID); err != nil {
+	var start operationStart
+	if err := tx.QueryRowContext(ctx, `SELECT app_id, type, state, created_at FROM operations WHERE id = ?`, operationID).
+		Scan(&appID, &start.action, &start.state, &start.created); err != nil {
 		return fmt.Errorf("delete transition: %w", err)
 	}
 
@@ -44,7 +46,11 @@ func (s *Store) TransitionDeleteOperation(ctx context.Context, operationID strin
 		return fmt.Errorf("delete transition update app: %w", err)
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	s.completed(start, platform.OperationSucceeded, now)
+	return nil
 }
 
 // GetApplicationWithRevision fetches an application and its current desired
@@ -75,7 +81,9 @@ func (s *Store) RestoreApplication(ctx context.Context, operationID, revisionID 
 	}
 	defer tx.Rollback()
 	var appID, target string
-	if err := tx.QueryRowContext(ctx, `SELECT app_id, target_revision FROM operations WHERE id = ?`, operationID).Scan(&appID, &target); err != nil {
+	var start operationStart
+	if err := tx.QueryRowContext(ctx, `SELECT app_id, target_revision, type, state, created_at FROM operations WHERE id = ?`, operationID).
+		Scan(&appID, &target, &start.action, &start.state, &start.created); err != nil {
 		return err
 	}
 	res, err := tx.ExecContext(ctx, `UPDATE applications SET desired_revision_id = ?, active_operation_id = NULL, updated_at = ? WHERE id = ? AND active_operation_id = ? AND last_successful_revision = ?`, revisionID, s.nowString(), appID, operationID, revisionID)
@@ -88,10 +96,15 @@ func (s *Store) RestoreApplication(ctx context.Context, operationID, revisionID 
 	if _, err := tx.ExecContext(ctx, `UPDATE revisions SET result = 'failed' WHERE id = ?`, target); err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, `UPDATE operations SET state = 'failed', stage = 'restored', recovery_outcome = 'previous successful revision restored and verified', updated_at = ? WHERE id = ?`, s.nowString(), operationID); err != nil {
+	now := s.nowString()
+	if _, err := tx.ExecContext(ctx, `UPDATE operations SET state = 'failed', stage = 'restored', recovery_outcome = 'previous successful revision restored and verified', updated_at = ? WHERE id = ?`, now, operationID); err != nil {
 		return err
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	s.completed(start, platform.OperationFailed, now)
+	return nil
 }
 
 // RetryRecovery requeues a blocked operation under its existing identity. The

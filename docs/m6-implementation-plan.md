@@ -1,6 +1,6 @@
 # M6 — Public application hosting
 
-Updated: 2026-12-14. Status: increment A source, v0.2.1 publication and reference-Pi
+Updated: 2026-12-17. Status: increment A source, v0.2.1 publication and reference-Pi
 validation complete; B/C and complete M6 acceptance are deferred to a subsequent
 iteration. M7 → M8 is the selected delivery order; see the
 [M7 plan](m7-implementation-plan.md). [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
@@ -11,8 +11,8 @@ v0.1.19; AC01–09 are accepted in
 [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31).
 Physical replacement-storage restore and final AC10–12 acceptance are deferred
 to final project validation. This scheduling decision permits M6 work and does
-not establish a physical restore result. M7 remains partial and is now the active
-implementation milestone; M8 follows with bounded observability and evaluation.
+not establish a physical restore result. M7 implementation is published through v0.2.8.
+[M8 observability and evaluation](../observability/README.md) is in progress.
 
 ## Goal and scope
 

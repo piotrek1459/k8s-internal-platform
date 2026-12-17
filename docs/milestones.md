@@ -52,7 +52,7 @@ Older dated reports remain evidence only for their recorded source and scope.
 | M5 | Accepted A/B persistent deployment and retained-volume lifecycle; published v0.1.19 native backup/off-device copy and interruption/reboot/resume evidence. | AC01–09 accepted in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31); physical restore and final AC10–12 acceptance deferred to final project validation. |
 | M6 | Increment A source: optional isolated public gateway and maintenance compatibility, disabled by default; [39-case source verification](../tests/experiments/2026-12-13-m6-a-source.md), [published v0.2.1 assets/release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md), [native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) and [implementation plan](m6-implementation-plan.md). | [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40): A validated; B/C guarded app publication, internet mode, public TLS and external isolation deferred to a subsequent iteration. No complete M6 acceptance criterion is yet accepted. |
 | M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): AC01–05 and AC07 accepted through v0.2.7. [v0.2.8](../tests/experiments/2026-12-17-v0.2.8-validation.md) passed 43 release cases and a private deployment to the Pi. The clean AMD64 host and private GitHub runner are [deferred to final validation](../tests/manual/final-validation.md). |
-| M8 | The core M4 resource/system evaluation is complete. | Planned: the full observability profile and evaluation of the extensions. |
+| M8 | [Private broker metrics and host sampling](../observability/README.md) in source. | Release validation, safe maintenance, full monitoring and paired evaluation remain open in [#55](https://github.com/piotrek1459/k8s-internal-platform/issues/55). |
 
 The two former status/restart E2E skips are removed: both are required assertions.
 Current E2E acceptance requires a non-empty run with zero failures and zero skips.
@@ -381,6 +381,11 @@ tested platform upgrade and recovery, and scoped deployment automation.
 
 ## M8 — Extended evaluation and observability (extension)
 
+[Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
+tracks AC01–10. Follow the [delivery order](../observability/README.md#m8-delivery-order)
+and keep [source checks](../tests/experiments/2026-12-17-m8-a-source.md),
+published-release checks and native acceptance separate.
+
 **Objective:** configuration and measurement of the full observability profile,
 evaluation of the implemented extensions, and assessment of the final user
 workflows. The minimum core evaluation is already required by M4.
@@ -392,6 +397,7 @@ evaluated against the lightweight core profile.
 
 **Tasks:**
 
+- [ ] M8 A exposes administrator-only API and deployment metrics. Confirm response classes, completion counts, blocked work, recovery and restart behavior on the published release. Retain raw host measurements with stable workload identity.
 - [ ] Prometheus, Grafana, Loki, and Alloy operate with bounded retention. **Acceptance:** additional CPU, RAM, and disk use are measured against the core profile.
 - [ ] Dashboards cover deployment outcomes and duration, API errors and latency, restarts, ready replicas, and disk capacity. **Acceptance:** each dashboard displays measured platform data.
 - [ ] Alerts cover repeated deployment failures and sustained resource pressure. **Acceptance:** controlled failure scenarios trigger the expected alerts.
@@ -424,7 +430,8 @@ compatibility passed in v0.1.3.
 5. M6 A passed source, v0.2.1 publication and [native Pi validation](../tests/experiments/2026-12-14-v0.2.1-native.md).
    The optional gateway remains disabled. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
    defers B/C publication and internet access to a later iteration.
-6. Implement M8 observability and evaluation next. [Final validation](../tests/manual/final-validation.md)
+6. Complete M8 observability and evaluation in sequence.
+   [Final validation](../tests/manual/final-validation.md)
    includes M5 physical recovery, M7 clean AMD64 installation and the private
    GitHub Actions deployment. The baseline demo and summary remain separately
    planned.
@@ -592,7 +599,7 @@ deploy/helm/
   application/                managed application workload chart
 installer/                    dedicated Linux/K3s installer
 release/                      manual branch-HEAD publisher, OCI bundles, source identity and pins
-observability/                placeholder; monitoring profiles remain planned
+observability/                private metrics guide and optional monitoring plan
 examples/                     healthy/unhealthy demonstration versions
 tests/
   run.py                      shared suite selector

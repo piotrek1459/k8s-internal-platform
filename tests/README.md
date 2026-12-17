@@ -142,6 +142,17 @@ The [final validation checklist](manual/final-validation.md) tracks the
 dedicated GitHub runner with GHCR, clean AMD64 installation and M5 physical
 recovery.
 
+M8 A adds [private metrics checks](e2e/broker_metrics.py). Case 57 exercises
+an administrator session, anonymous refusal, probe exclusion and real create
+and delete operations. Cases 50, 55 and 70 cover process restart, live bearer
+and mixed authentication refusal, and one failed update after successful
+restoration. Cases 76 and 77 check both home management origins and the demo
+origin. Case 95 checks active gauges and terminal counts during a real broker
+crash and blocked removal. This brings the strict suite to 44 cases. The
+[host protocol](evaluation/README.md#lightweight-host-baseline) runs separately.
+[Source and calibration evidence](experiments/2026-12-17-m8-a-source.md)
+records the exact subset exercised before release.
+
 The hosted E2E job has a 75-minute limit after two previous runs took more than
 58 minutes. The nightly 02:00 UTC schedule, manual dispatch, release invocation
 and zero-skip acceptance gate are unchanged.

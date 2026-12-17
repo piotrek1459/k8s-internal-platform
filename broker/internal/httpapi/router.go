@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"k8s-internal-platform/broker/internal/applications"
+	"k8s-internal-platform/broker/internal/metrics"
 	"k8s-internal-platform/broker/internal/platform"
 )
 
@@ -31,6 +32,8 @@ type Config struct {
 	PrivateIngressEnabled bool
 	PrivateNetwork        PrivateNetwork
 	Logger                *slog.Logger
+	Metrics               *metrics.Registry
+	ActiveOperations      func(context.Context) (map[platform.OperationState]int64, error)
 	Cluster               ClusterPinger // optional; nil means cluster connectivity is reported unknown
 	Store                 platform.Store
 	Factory               applications.Factory
@@ -66,6 +69,7 @@ func NewRouter(cfg Config) *Router {
 	}
 	r := &Router{cfg: cfg, mux: http.NewServeMux(), secretMutations: make(chan struct{}, 1)}
 	r.registerHealth()
+	r.registerMetrics()
 	if cfg.Auth != nil {
 		r.registerAuth()
 		if cfg.Machines != nil && cfg.Store != nil {
@@ -90,7 +94,7 @@ func NewRouter(cfg Config) *Router {
 
 // Handler returns the composed http.Handler with request-ID correlation applied.
 func (r *Router) Handler() http.Handler {
-	return withRequestID(r.homeBoundary(r.maintenanceBoundary(r.mux)))
+	return withRequestID(r.measureAPI(r.homeBoundary(r.maintenanceBoundary(r.mux))))
 }
 
 func (r *Router) registerHealth() {
