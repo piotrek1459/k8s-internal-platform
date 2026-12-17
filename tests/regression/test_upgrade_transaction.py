@@ -1,11 +1,13 @@
 """Durable upgrade decisions and recovery under interruption, without a host reset."""
 import copy
+import io
 import json
 import os
 from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -291,6 +293,75 @@ class UpgradeBootTests(unittest.TestCase):
             for fields in ({'phase': 'unknown'}, {'phase': 'complete'}, {'phase': 'committed', 'outcome': 'source'}):
                 value = {**j.data, **fields}
                 with self.assertRaises(m.MaintenanceError): t.validate_upgrade_journal(value)
+
+
+class UpgradeImageTests(unittest.TestCase):
+    current = 'platform.local/http-demo@sha256:' + 'b' * 64
+    retained = 'platform.local/http-demo@sha256:' + 'a' * 64
+    source = {'architecture': 'arm64', 'images': {'v1': current}}
+
+    def layout(self, archive, data):
+        with tarfile.open(archive, 'w') as stream:
+            for name in ('blobs', 'blobs/sha256'):
+                entry = tarfile.TarInfo(name)
+                entry.type = tarfile.DIRTYPE
+                stream.addfile(entry)
+            entry = tarfile.TarInfo('index.json')
+            entry.size = len(data)
+            stream.addfile(entry, io.BytesIO(data))
+
+    def test_pinned_demo_uses_source_bundle_or_exact_older_cache_once(self):
+        def export(args, timeout):
+            self.assertEqual(args[:-2], [m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'export', '--local',
+                                         '--platform', 'linux/arm64', '--skip-manifest-json'])
+            self.assertEqual(args[-1], self.retained)
+            self.layout(args[-2], b'older')
+        with tempfile.TemporaryDirectory() as name, patch.object(m, 'run', side_effect=export) as run:
+            work = Path(name)
+            (work / 'source').mkdir()
+            self.layout(work / 'source' / host.IMAGE_FILES['v1'], b'current')
+            for ref, content in ((self.current, b'current'), (self.retained, b'older'), (self.retained, b'older')):
+                directory = host.recovery_layout(work, self.source, ref)
+                self.assertEqual((directory / 'index.json').read_bytes(), content)
+            run.assert_called_once()
+            self.assertFalse(list(work.rglob('cached.oci.tar')))
+
+    def test_missing_local_digest_stops_before_writers_and_never_uses_registry(self):
+        with tempfile.TemporaryDirectory() as name, patch.object(m, 'run', side_effect=m.MaintenanceError('missing')) as run:
+            work = Path(name)
+            for repository in ('other.example/http-demo', 'platform.local/http-demo-private'):
+                self.assertIsNone(host.recovery_layout(work, self.source, repository + '@sha256:' + 'c' * 64))
+            with self.assertRaises(m.MaintenanceError):
+                host.recovery_layout(work, self.source, 'platform.local/http-demo:v1')
+            run.assert_not_called()
+            with self.assertRaises(m.MaintenanceError):
+                host.recovery_layout(work, self.source, self.retained)
+            run.assert_called_once()
+            self.assertEqual(list(work.iterdir()), [])
+
+    def test_cache_failure_prevents_import_and_workload_shutdown(self):
+        adapter = host.UpgradeHost(None)
+        with patch.object(adapter, 'export_workloads', side_effect=m.MaintenanceError('missing')), \
+                patch.object(adapter, 'import_workloads') as consume, patch.object(m.Host, 'quiesce') as stop:
+            with self.assertRaises(m.MaintenanceError):
+                adapter.quiesce({})
+            consume.assert_not_called()
+            stop.assert_not_called()
+
+    def test_layout_rejects_traversal_and_links(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            for i, (path, kind) in enumerate((('../outside', tarfile.REGTYPE), ('index.json', tarfile.SYMTYPE),
+                                               ('blobs/sha256', tarfile.LNKTYPE), ('other', tarfile.DIRTYPE))):
+                with self.subTest(path=path):
+                    archive = root / 'image.tar'
+                    with tarfile.open(archive, 'w') as stream:
+                        entry = tarfile.TarInfo(path)
+                        entry.type = kind
+                        stream.addfile(entry)
+                    with self.assertRaises(m.MaintenanceError):
+                        host.unpack_layout(archive, root / str(i))
+                    self.assertFalse((root / 'outside').exists())
 
 
 class UpgradeCLITests(unittest.TestCase):

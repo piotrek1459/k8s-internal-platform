@@ -78,6 +78,56 @@ def recovery_reference(reference, available):
     return chosen, root
 
 
+def image_repository(reference):
+    name = reference.partition('@')[0]
+    return name.rsplit(':', 1)[0] if name.rfind(':') > name.rfind('/') else name
+
+
+def unpack_layout(archive_path, directory):
+    directory.mkdir(mode=0o700)
+    with tarfile.open(archive_path) as archive:
+        for index, entry in enumerate(archive):
+            m.require(index < 10000, 'too many OCI members')
+            # ctr emits these directory entries. Create parents ourselves and
+            # never follow archive paths, links or archived ownership metadata.
+            if entry.isdir() and entry.name in ('blobs', 'blobs/sha256'):
+                continue
+            m.require(entry.isfile() and (entry.name in ('index.json', 'oci-layout')
+                      or re.fullmatch(r'blobs/sha256/[0-9a-f]{64}', entry.name)), 'invalid protected source OCI layout')
+            path = directory / entry.name
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with archive.extractfile(entry) as stream, path.open('xb') as output:
+                shutil.copyfileobj(stream, output, 1024 * 1024)
+
+
+def recovery_layout(work, source, reference):
+    """Keep bundled repositories local even across successive upgrades."""
+    repository = image_repository(reference)
+    for key, bundled in source['images'].items():
+        if reference == bundled:
+            directory = work / ('layout-' + key)
+            if not directory.exists():
+                unpack_layout(work / 'source' / IMAGE_FILES[key], directory)
+            return directory
+    if not any(repository == image.partition('@')[0] for image in source['images'].values()):
+        return None
+
+    # A previous upgrade preserves the exact image used by each app. Its
+    # digest may predate the installed bundle. platform.local has no registry.
+    digest = reference.partition('@')[2]
+    m.require(reference == repository + '@' + digest and re.fullmatch(r'sha256:[0-9a-f]{64}', digest),
+              'local recovery image requires a frozen digest')
+    directory = work / ('layout-' + digest[7:])
+    if not directory.exists():
+        with tempfile.TemporaryDirectory(dir=work) as temp:
+            archive = Path(temp) / 'cached.oci.tar'
+            m.run([m.TOOLS / 'ctr', '-n', 'k8s.io', 'images', 'export', '--local',
+                   '--platform', 'linux/' + source['architecture'], '--skip-manifest-json',
+                   archive, reference], timeout=600)
+            unpack_layout(archive, directory)
+    return directory
+
+
 def bound_storage(plan):
     m.require(plan['volumes'] and all(volume['path'] and volume['pvUID'] for volume in plan['volumes']),
               'finish pending storage provisioning before upgrade')
@@ -346,7 +396,7 @@ class UpgradeHost(m.Host):
         m.require(report['assessment'] == 'compatible-inputs' and plan['charts'] == data['plan']['charts'], 'execution contract changed while fencing')
         return plan
 
-    def quiesce(self, plan):
+    def export_workloads(self):
         # Preserve running application, gateway and system images independently
         # of containerd/kubelet cache GC. This archive is part of both local and
         # encrypted off-device recovery material, including private app images.
@@ -357,15 +407,13 @@ class UpgradeHost(m.Host):
         insecure = {item.strip() for item in values.get('insecureRegistries', '').split(',') if item.strip()}
         aliases = {key.strip(): value.strip() for key, value in
                    (item.split('=', 1) for item in values.get('registryAliases', '').split(',') if '=' in item)}
-        bundled = {reference: key for key, reference in self.journal.data['source']['images'].items()}
         images = {}
         for deployment in self.kube('get', 'deployments', '-A', '-o', 'json')['items']:
             spec = deployment['spec']['template']['spec']
             for container in spec.get('containers', []) + spec.get('initContainers', []):
                 reference = container['image']
                 chosen, root = recovery_reference(reference, available)
-                repository = chosen.split('@')[0]
-                if repository.rfind(':') > repository.rfind('/'): repository = repository.rsplit(':', 1)[0]
+                repository = image_repository(chosen)
                 if '/' not in repository: repository = 'docker.io/library/' + repository
                 elif not any(mark in repository.split('/')[0] for mark in ('.', ':')) and repository.split('/')[0] != 'localhost':
                     repository = 'docker.io/' + repository
@@ -376,17 +424,8 @@ class UpgradeHost(m.Host):
                 reference = canonical_image(chosen)
                 item = {'reference': reference, 'digestReference': pull_repository + '@' + root,
                         'insecure': bool(insecure & source_hosts)}
-                if chosen in bundled:
-                    key = bundled[chosen]; directory = work / ('layout-' + key)
-                    if not directory.exists():
-                        directory.mkdir(mode=0o700)
-                        with tarfile.open(work / 'source' / IMAGE_FILES[key]) as archive:
-                            for entry in archive:
-                                m.require(entry.isfile() and (entry.name in ('index.json', 'oci-layout')
-                                          or re.fullmatch(r'blobs/sha256/[0-9a-f]{64}', entry.name)), 'invalid protected source OCI layout')
-                                path = directory / entry.name; path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-                                with archive.extractfile(entry) as stream, path.open('xb') as output:
-                                    shutil.copyfileobj(stream, output, 1024 * 1024)
+                directory = recovery_layout(work, self.journal.data['source'], reference)
+                if directory is not None:
                     item['layout'] = str(directory)
                 else:
                     for credential in spec.get('imagePullSecrets', []):
@@ -405,10 +444,13 @@ class UpgradeHost(m.Host):
         request = {'architecture': self.journal.data['source']['architecture'],
                    'maxBytes': shutil.disk_usage(work).free // 4,
                    'images': [images[key] for key in sorted(images)]}
-        # Credentials stay out of argv, environment, journal and logs. A missing
-        # cached blob is fetched by exact digest before any workload is stopped.
+        # Registry credentials stay out of argv, environment, journal and logs.
+        # The exporter verifies all local and remote blobs before writers stop.
         m.run([binary, '--export-upgrade-images', archive], input=json.dumps(request).encode(), timeout=3600)
         with archive.open('rb') as stream: os.fsync(stream.fileno())
+
+    def quiesce(self, plan):
+        self.export_workloads()
         # Exercise the actual consumer before stopping source workloads. Named
         # roots avoid creating ctr's unqualified synthetic digest aliases.
         self.import_workloads(self.journal.data)

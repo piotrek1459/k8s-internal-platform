@@ -120,6 +120,26 @@ def compatibility_index(e, reference, architecture):
     return digest(index), foreign_digest
 
 
+def retained_demo(e, node, reference, arch, directory, image_directory):
+    """Model an app still pinned to the preceding bundle on the owned K3s node."""
+    from upgrade_host import recovery_layout
+    cached = 'platform.local/http-demo@' + reference.split('@')[1]
+    source = {'architecture': arch, 'images': {'v1': 'platform.local/http-demo@sha256:' + '0' * 64}}
+    def node_export(args, **kwargs):
+        # The adapter runs on the test host. Only ctr and its output file
+        # belong inside the disposable node.
+        target = image_directory + '/retained.tar'
+        e.run('docker', 'exec', node, 'ctr', *args[1:-2], target, args[-1], private=True, **kwargs)
+        e.run('docker', 'cp', node + ':' + target, args[-2], private=True)
+    e.run('docker', 'exec', node, 'ctr', '-n', 'k8s.io', 'images', 'tag', reference, cached, private=True)
+    try:
+        with patch('upgrade_host.m.run', side_effect=node_export):
+            layout = recovery_layout(directory, source, cached)
+    finally:
+        e.run('docker', 'exec', node, 'ctr', '-n', 'k8s.io', 'images', 'rm', cached, private=True)
+    return {'reference': cached, 'digestReference': cached, 'layout': '/export/' + layout.name}
+
+
 def upgrade_hold(e):
     if not e.owns_cluster: raise RuntimeError('Upgrade injection requires the owned disposable cluster')
     node = 'k3d-' + e.name + '-server-0'
@@ -171,6 +191,10 @@ def upgrade_hold(e):
                 references.append(fixture_reference)
                 images.append({'reference': fixture_reference,
                                'digestReference': images[1]['digestReference'].split('@')[0] + '@' + index_digest, 'insecure': True})
+                e.run('docker', 'exec', node, 'mkdir', '-m', '700', image_directory, private=True)
+                retained = retained_demo(e, node, references[1], arch, values.parent, image_directory)
+                references.append(retained['reference'])
+                images.append(retained)
                 request = {'architecture': arch, 'maxBytes': 128 * 1024**2, 'images': images}
                 cid = values.parent / 'exporter.cid'
                 try:
@@ -191,7 +215,6 @@ def upgrade_hold(e):
                     assert {r['annotations']['org.opencontainers.image.ref.name'] for r in index['manifests']} == set(references)
                     assert {r['digest'] for r in index['manifests']} == {r.split('@')[1] for r in references}
                     assert 'blobs/sha256/' + foreign_digest.split(':')[1] not in content.getnames()
-                e.run('docker', 'exec', node, 'mkdir', '-m', '700', image_directory, private=True)
                 e.run('docker', 'cp', archive, node + ':' + image_archive, private=True)
                 failure = e.run('docker', 'exec', node, 'ctr', '-n', 'k8s.io', 'images', 'import', '--local', image_archive,
                                 private=True, check=False)
@@ -202,6 +225,9 @@ def upgrade_hold(e):
                     return e.run('docker', 'exec', node, 'ctr', *args[1:], private=True, timeout=kwargs.get('timeout', 240)).stdout.encode()
                 with patch('upgrade_host.m.run', side_effect=native_run):
                     Consumer(None).import_workloads({'source': {'architecture': arch}})
+                names = e.run('docker', 'exec', node, 'ctr', '-n', 'k8s.io', 'images', 'ls', '-q', private=True).stdout.splitlines()
+                assert retained['reference'] in names, 'Retained local demo image lost its pinned name'
+                e.record('Earlier bundled demo recovered by exact containerd digest without a platform.local registry')
                 fixture_pod = e.name + '-native-import'
                 try:
                     e.kubectl('-n', 'default', 'run', fixture_pod, '--image=' + fixture_reference,
