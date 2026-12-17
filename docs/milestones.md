@@ -27,7 +27,7 @@ and user-experience work with separate source/release/native acceptance below.
 
 ## Implementation readiness and entry criteria
 
-Updated: 2026-12-14. The audit includes the published v0.1.12 baseline and
+Updated: 2026-12-17. The audit includes the published v0.1.12 baseline and
 [home-onboarding source evidence](../tests/experiments/2026-12-06-home-onboarding-source.md), merged PR #24 and
 [published v0.1.11 native acceptance](../tests/experiments/2026-11-27-v0.1.11-native.md),
 published `v0.1.10`, its [recovery/native report](../tests/experiments/2026-11-25-v0.1.10-native.md),
@@ -51,7 +51,7 @@ Older dated reports remain evidence only for their recorded source and scope.
 | Additional LAN UX | Published v0.1.15 first fresh profiles, native browser/retention evidence and 2026-12-08 administrator-reported manual acceptance. | Complete for the recorded reference scope; issue #16 accepted. |
 | M5 | Accepted A/B persistent deployment and retained-volume lifecycle; published v0.1.19 native backup/off-device copy and interruption/reboot/resume evidence. | AC01–09 accepted in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31); physical restore and final AC10–12 acceptance deferred to final project validation. |
 | M6 | Increment A source: optional isolated public gateway and maintenance compatibility, disabled by default; [39-case source verification](../tests/experiments/2026-12-13-m6-a-source.md), [published v0.2.1 assets/release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md), [native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) and [implementation plan](m6-implementation-plan.md). | [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40): A validated; B/C guarded app publication, internet mode, public TLS and external isolation deferred to a subsequent iteration. No complete M6 acceptance criterion is yet accepted. |
-| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): AC01–05 and AC07 accepted through v0.2.7. Live private CI and the evidence and guide review remain open. Native AMD64 installation is [deferred to final validation](../tests/manual/final-validation.md). |
+| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): AC01–05 and AC07 accepted through v0.2.7. [v0.2.8](../tests/experiments/2026-12-17-v0.2.8-validation.md) passed 43 release cases and a private deployment to the Pi. The clean AMD64 host and private GitHub runner are [deferred to final validation](../tests/manual/final-validation.md). |
 | M8 | The core M4 resource/system evaluation is complete. | Planned: the full observability profile and evaluation of the extensions. |
 
 The two former status/restart E2E skips are removed: both are required assertions.
@@ -372,7 +372,9 @@ host and networking mode differ from M6.
 - [x] A new replica count, operation and deployment generation survived post-commit resumption on v0.2.7 (AC05).
 - [x] Manually dispatched releases publish ARM64 and AMD64 images and installation assets. **Acceptance:** both native OCI image bundles, installer assets, recorded digests and published checksums are available on GitHub Releases. Distribution uses direct containerd import; registry publishing is optional.
 - [x] The [machine-token endpoints](user/machine-tokens.md) passed native issuance, hashed storage, scoped deployment, denial and revocation checks. The store regression verifies expiry at the admission boundary (AC07).
-- [ ] **AC08 · Private CI.** The [workflow template](../examples/private-ci/README.md) and [isolated K3s checks](../tests/experiments/2026-12-17-m7-c-source.md) cover publication and scoped deployment. Verify a live private runner, successful operation and updated application response without public management exposure.
+- [ ] **AC08 · Private GitHub Actions deployment deferred on 2026-12-17.** The [workstation rehearsal](../tests/experiments/2026-12-17-v0.2.8-validation.md) verified the live Pi response, actor and revocation. Run the [application workflow](../examples/private-ci/README.md) with GHCR and a dedicated private runner during [final validation](../tests/manual/final-validation.md).
+- [ ] **AC09 · Evidence review.** The [verification index](m7-implementation-plan.md#verification-by-increment) records source, release and operator outcomes. Add the two deferred results before closing M7.
+- [x] **AC10 · Documentation.** The [installer](installation.md), [release procedure](../release/README.md), [upgrade matrix](user/platform-upgrades.md#supported-transaction-boundary), [private deployment guide](../examples/private-ci/README.md) and [status](status.md) distinguish supported paths, observed versions and deferred checks.
 
 **Completion evidence:** reproducible installation on the supported targets,
 tested platform upgrade and recovery, and scoped deployment automation.
@@ -422,10 +424,10 @@ compatibility passed in v0.1.3.
 5. M6 A passed source, v0.2.1 publication and [native Pi validation](../tests/experiments/2026-12-14-v0.2.1-native.md).
    The optional gateway remains disabled. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
    defers B/C publication and internet access to a later iteration.
-6. Complete M7 private CI and review, then implement M8 observability and
-   evaluation. [Final validation](../tests/manual/final-validation.md) includes
-   M5 physical recovery and M7 clean AMD64 installation. The baseline demo
-   and summary remain separately planned.
+6. Implement M8 observability and evaluation next. [Final validation](../tests/manual/final-validation.md)
+   includes M5 physical recovery, M7 clean AMD64 installation and the private
+   GitHub Actions deployment. The baseline demo and summary remain separately
+   planned.
 
 The demo, charts, API, queue, UI and release tooling already exist. This order
 does not require recreating that foundation. M5–M8 remain separate extensions;

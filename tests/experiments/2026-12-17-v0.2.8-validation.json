@@ -1,0 +1,264 @@
+{
+  "version": "0.2.8",
+  "commit": "b5201df8ce2abe788d50c3cf9ae6cc9c76c7ad14",
+  "releaseURL": "https://github.com/piotrek1459/k8s-internal-platform/releases/tag/v0.2.8",
+  "normalPublishedRelease": true,
+  "assets": {
+    "INSTALL.md": {
+      "bytes": 11698,
+      "sha256": "67561f99ce62fde4aa425171450924b35094eca24c84e8d08bc78ec379b9ec61"
+    },
+    "install.sh": {
+      "bytes": 248646,
+      "sha256": "718b2d67147c600f2d68edc1f4dff3bbb6388e46cd89676d34fbd5105510fbf7"
+    },
+    "platform-v0.2.8-linux-amd64.tar.gz": {
+      "bytes": 37742558,
+      "sha256": "4de41a59a2076aa263d3676fd0937502130f49a8392438474397e5a84929827c"
+    },
+    "platform-v0.2.8-linux-arm64.tar.gz": {
+      "bytes": 34215416,
+      "sha256": "3dc605852f738a7c465f538745258d41790b9ceede6f5d1647647f3528ae13e6"
+    },
+    "release.json": {
+      "bytes": 4782,
+      "sha256": "5ca516d86639e67a99186e39dd8dc2ddf3df9c073bf2eaf5d8096c687e65ec20"
+    },
+    "SHA256SUMS": {
+      "bytes": 519,
+      "sha256": "f229d554e27026a12ee18042c8f30a4599b867ce02d4d56e8ff2a0725ac2f5d7"
+    },
+    "upgrade-verify.py": {
+      "bytes": 16361,
+      "sha256": "2860cc5bb4c2f0b8ec999cdb5e4e3b551ff4d933454fca43fd0b191c99f244df"
+    }
+  },
+  "nativeImageManifests": {
+    "arm64": {
+      "platform": "sha256:66dedc5f858958983b90bcbb91a91a607f9f9049d3300e7a7eac594094fceb88",
+      "v1": "sha256:c300cf148a5c5b3f3087d7f2e0d234429db0fbae811e2a40a764c7f858b4884a",
+      "v2": "sha256:cca02d52443d627019174f9831005db1dba2aec45719455b506db0231ab6c935",
+      "v3": "sha256:0143fa2909def4917e5d9ff2e58aa9e988a4681196503d8d6c1a1f6139555c4b",
+      "persistence-v1": "sha256:cbdb2ac80869abed0ad8e4977f71a8374cb8590913d06447e9c767530367758b",
+      "persistence-v2": "sha256:517ae48c8889cf580494d0363292a4942a00b37e0bb8247d44c786bd41b629d6"
+    },
+    "amd64": {
+      "platform": "sha256:5d5dc7e9dcd8d475b5e90bc7af6cdd4718cdd524431b7f2181a90194258b3acc",
+      "v1": "sha256:4e02ae4dbc1f5472b2ef635bf3fe30e445fd2f7f4f2c13cf27efd62630e5ca85",
+      "v2": "sha256:364d12e2271d99deb4c1c721a6f459da4d7840086e9c08bd91c5f1cf8bab1123",
+      "v3": "sha256:22075252dc8469ee0e4dbbba0b5e5f83807073a70236f66c6b438246b783d5da",
+      "persistence-v1": "sha256:70c6fde268efcfa570616fee82437192de60777be610a4f7e6653b884f479366",
+      "persistence-v2": "sha256:03b1f9be330e6251dabf29a6a7f235812ea18a6489d2a927d75ef43149251daa"
+    }
+  },
+  "charts": {
+    "arm64": {
+      "packagedVersion": "0.2.8",
+      "sourceFilesMatch": true
+    },
+    "amd64": {
+      "packagedVersion": "0.2.8",
+      "sourceFilesMatch": true
+    }
+  },
+  "embeddedHelperSHA256": {
+    "maintenance": "ee87196983afed7492a9b7bf66d9b89ed05aeb69b4938bb92e156b90caea76cf",
+    "recovery": "0619e52d0da4cebd4cdcbab9043d8992f1d357233573e2e27faa8c14a2182aed",
+    "upgrade": "4050377e6099f28216f884f32539e1630bfa1827600f29a6598ce76d6443a0fb",
+    "upgrade_transaction": "4edd924c586048b6df19bd381c9f1d9908dae97358f6469b5ca3f9e6224a34bd",
+    "upgrade_host": "879291fe55cf3a6170fde1c77dfcb5f7238e18867bc241a30315c031a840de0c",
+    "upgrade_payload": "5432ae9684110191b8cde00efb3ec450657e1d2ad31d983aae492cc59a446a45",
+    "upgrade_baselines": "cf281016d9dac619528d33506415f55642d93c3775cbdfcbcf7cb5724fcda866",
+    "home": "f94f13f3bdc7ef17f26a9182f414f74cb5a084eac6d9f7c07217d5224b600e30"
+  },
+  "upgradeCompatibility": {
+    "formatVersion": 1,
+    "migrations": [
+      {
+        "name": "0001_initial.sql",
+        "sha256": "63701c27b7c076495ef863cb2248d5c2cf64cc05dd6b35e75ed0ea7970aa5237"
+      },
+      {
+        "name": "0002_registry_credentials_username.sql",
+        "sha256": "051408db84c9e2a3b914798dcf437b91eaeaab135fa0d5d570f98bdb588d9e5c"
+      },
+      {
+        "name": "0003_restart_token.sql",
+        "sha256": "aacf5704c041acab0c3fa0e7e6681467e2d1fe14f0337127fae0c611fcec0ada"
+      },
+      {
+        "name": "0004_secret_deletion.sql",
+        "sha256": "a361e29f4bb3c3f80480460f307e262079ae8c337cee27b8a05962666b9ab663"
+      },
+      {
+        "name": "0005_application_storage.sql",
+        "sha256": "4e3c1f0caea59057dedf2581e4ee6f03924d79dd3ee9cc3a5ba32cd00d35d83d"
+      },
+      {
+        "name": "0006_volume_lifecycle.sql",
+        "sha256": "d5555bec5953a2f26da9e53fd2b623a6d8fb9bc89b1b367a59f674073dd3dd21"
+      },
+      {
+        "name": "0007_machine_tokens.sql",
+        "sha256": "a20a7c2c40d381021d91ff4a3c368d2713d484e734542f84f3c914e73b47fc99"
+      }
+    ],
+    "applicationExecution": "sha256:ec9e5b2e6a3fff0498396418e4e93fc60322107fba03ee7a7cbe86e238a086c5"
+  },
+  "sourceRuntimeTrees": {
+    "api": "c529304a463f6296cf6ac003aa7bb98f801dc2db",
+    "broker": "78c10a02e560dec0873162fb9e3822cfed649617",
+    "deploy": "884e29b650c63ab2be0318ef9d2da2b1cfecf81b",
+    "dev": "2b75f582f98f0ffdc516d1a30e4c31d094555d2f",
+    "examples": "163fab6894ca955dac6092b0033ce5cba91a0b5a",
+    "installer": "8c8c50c83414f1057a1a238ce6e9cf9ba50ebd55",
+    "release": "390edadf4705673dbcb8d2c4ee11e3f03f9098ca",
+    "scripts": "c4902a52e721c25850f33c7a52e982a3c6a96d9c",
+    "tests/checks": "af638490ee2a17b99528cada9b960308b81d50e5",
+    "tests/e2e": "9794eafd3d5a402a0428036c0e9c73e3ee83b551",
+    "tests/integration": "9a44149404b9aa70d135374002aa48eb400df8f0",
+    "tests/regression": "492d9c48685007bab06308684eba1b47902e270a",
+    "tests/run.py": "5c41a1ec7238019c598ff53a0c5fafdd95c4f73c",
+    "web": "035d939038f6d91020f60a8a14fe306f3e211a57"
+  },
+  "sourceRuntimeParity": true,
+  "releaseRunID": 50047203530,
+  "releaseE2E": {
+    "tests": 43,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "stepRecords": 51,
+    "artifactID": 17119297015,
+    "artifactSHA256": "95ea7aa557426fae181aaeda76c9053a9d8d6e8b504b8ee94d5105ddb1842628",
+    "testNamesMatchReleaseSource": true
+  },
+  "reviewedHead": "ecdd01af2f6e194deed4e61b2c146ce8af9e69bd",
+  "fullReviewedTreeMatches": true,
+  "unchangedFrom027": [
+    "api",
+    "broker",
+    "deploy",
+    "dev",
+    "examples/http-demo",
+    "installer",
+    "release",
+    "scripts",
+    "web"
+  ],
+  "privateCiReleaseCase": {
+    "step": "Private CI published a new image to the owned registry, verified v1 before admission, polled to success, served the exact source commit and rejected a revoked credential",
+    "source": "b5201df8ce2abe788d50c3cf9ae6cc9c76c7ad14",
+    "digest": "sha256:d85699e4e6bf3b6f6100efb4304ae53e764febe4310714571eee986ed3a0b151",
+    "architecture": "amd64"
+  },
+  "nativeAssessment": {
+    "assessment": "compatible-inputs",
+    "blockers": [],
+    "formatVersion": 1,
+    "limitations": [
+      "Read-only point-in-time assessment; no maintenance reservation or backup was created.",
+      "Frozen chart artifacts still require live verification.",
+      "This assessment never executes an upgrade; use the separate explicit transaction when supported."
+    ],
+    "migration": null,
+    "observed": {
+      "deployments": 4,
+      "frozenChartIdentities": 1,
+      "volumes": 2
+    },
+    "source": {
+      "architecture": "arm64",
+      "commit": "689a6695dc6ca10aaa7fafe67338d9ba4793c7bc",
+      "helm": "v3.22.0",
+      "k3s": "v1.36.5+k3s1",
+      "version": "0.2.7"
+    },
+    "sourceProvenance": "installed-release-metadata",
+    "target": {
+      "architecture": "arm64",
+      "commit": "b5201df8ce2abe788d50c3cf9ae6cc9c76c7ad14",
+      "helm": "v3.22.0",
+      "k3s": "v1.36.5+k3s1",
+      "version": "0.2.8"
+    },
+    "upgradeAvailable": false
+  },
+  "freshNativeInstall": false,
+  "executableUpgrade": false,
+  "reproducedFromSourceAndBundles": [
+    "INSTALL.md",
+    "install.sh",
+    "release.json",
+    "SHA256SUMS",
+    "upgrade-verify.py"
+  ],
+  "releaseJobs": [
+    {
+      "name": "prepare",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/50047203530/job/154284198913"
+    },
+    {
+      "name": "verify",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/50047203530/job/154284289093"
+    },
+    {
+      "name": "bundles (amd64)",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/50047203530/job/154285501961"
+    },
+    {
+      "name": "bundles (arm64)",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/50047203530/job/154285502009"
+    },
+    {
+      "name": "e2e / Build / API / Browser / Bundle",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/50047203530/job/154285502668"
+    },
+    {
+      "name": "publish",
+      "conclusion": "success",
+      "url": "https://github.com/piotrek1459/k8s-internal-platform/actions/runs/50047203530/job/154321226264"
+    }
+  ],
+  "privateWorkstationRehearsal": {
+    "sourceCommit": "b5201df8ce2abe788d50c3cf9ae6cc9c76c7ad14",
+    "installedVersion": "0.2.7",
+    "architecture": "arm64",
+    "publisher": "release source on private workstation",
+    "registry": "owned loopback registry over SSH",
+    "initialDigest": "sha256:389cd127e525d2be4367407200c25a933207151155212c8b414eaf7d4d497ad4",
+    "newDigest": "sha256:cef4f5dd76fd4e3d00ab03726ce1667bef0de3913bb5402e0aa2b3e1b96b3010",
+    "oldVersionAfterPush": "v1",
+    "httpsVerified": true,
+    "managementRoute": "private LAN",
+    "operation": "succeeded",
+    "actorMatched": true,
+    "revisionDigestMatched": true,
+    "servedVersion": "b5201df8ce2abe788d50c3cf9ae6cc9c76c7ad14",
+    "revokedCredentialStatus": 401,
+    "noRevisionAfterRevocation": true,
+    "checkedOutputRedacted": true,
+    "temporaryAppDeleted": true,
+    "originalApplicationVersionsUnchanged": true,
+    "originalReferenceStateUnchanged": true,
+    "originalResourceIdentitiesUnchanged": true,
+    "readyPods": 7,
+    "boundClaims": 2,
+    "githubPrivateRunner": false,
+    "ghcr": false,
+    "registryRemoved": true,
+    "tunnelRemoved": true,
+    "removedTemporaryK3sImageReferences": 2,
+    "temporaryTagsRemoved": true,
+    "assessmentStagingRemoved": true,
+    "servicesActive": true
+  },
+  "nativeAMD64Installation": false,
+  "newPlatformInstalledOnPi": false,
+  "date": "2026-12-17"
+}

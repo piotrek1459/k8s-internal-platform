@@ -18,7 +18,7 @@ are listed on the [GitHub Releases page](https://github.com/piotrek1459/k8s-inte
 
 The [installation guide](docs/installation.md) describes ARM64/AMD64 bundles,
 the dedicated Linux installer and home HTTP/HTTPS browser access. Source examples
-pin v0.2.7. The downloaded guide renders the selected release version.
+pin v0.2.8. The downloaded guide renders the selected release version.
 Home-profile source/native boundaries are recorded in [status](docs/status.md).
 
 Published v0.1.12 passed reference-Pi installation, trusted LAN UI/API, defaults,
@@ -63,14 +63,18 @@ the physical rehearsal was deferred to final project validation on 2026-12-13.
 Subsequent work may proceed; M5 acceptance remains open. See the
 [backup/restore guide](docs/user/backup-restore.md).
 
-M7 repeatable distribution is the current implementation milestone, followed by
-M8 bounded observability and extension evaluation. The [M7 plan](docs/m7-implementation-plan.md)
+[v0.2.8 validation](tests/experiments/2026-12-17-v0.2.8-validation.md) covers
+all seven downloads and 43 passing release E2E cases. The [private CI tools](examples/private-ci/README.md)
+published an ARM64 demo from a workstation and deployed it over private HTTPS
+to the existing v0.2.7 Pi. The platform itself stayed on v0.2.7.
+
+M8 bounded observability and extension evaluation is next. [M7 evidence](docs/m7-implementation-plan.md#verification-by-increment)
 and [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
-track compatibility assessment, safe upgrade/recovery, scoped machine tokens,
-the [private CI example](examples/private-ci/README.md) and native portability.
-The [final validation checklist](tests/manual/final-validation.md) tracks the
-deferred AMD64 installation and M5 replacement-storage restore.
-The first increment adds a [read-only upgrade assessment](docs/user/platform-upgrades.md).
+track distribution acceptance. The [final validation checklist](tests/manual/final-validation.md)
+retains the clean AMD64 installation, dedicated GitHub runner with GHCR and
+M5 physical restore.
+
+The installer provides a [read-only upgrade assessment](docs/user/platform-upgrades.md).
 The ordinary installer refuses cross-version replacement. A2 provides an
 explicit [upgrade/recovery transaction](docs/user/platform-upgrades.md#supported-transaction-boundary).
 

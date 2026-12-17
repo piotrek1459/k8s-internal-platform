@@ -10,9 +10,11 @@ accepts AC02–04. [v0.2.6](../tests/experiments/2026-12-17-v0.2.6-native.md) pu
 [scoped machine tokens](user/machine-tokens.md). The [v0.2.7 Pi rehearsal](../tests/experiments/2026-12-17-v0.2.7-native.md)
 verified the migration, post-commit resumption and scoped deployment,
 accepting AC05 and AC07.
-M7 C provides a [private CI example](../examples/private-ci/README.md). A live
-runner deployment remains open. The [final validation checklist](../tests/manual/final-validation.md)
-tracks the deferred native AMD64 installation. Full M7 remains partial.
+[M7 C validation](../tests/experiments/2026-12-17-v0.2.8-validation.md) covers
+v0.2.8 publication and a private workstation deployment to the Pi. The
+[final validation checklist](../tests/manual/final-validation.md) tracks the
+clean AMD64 installation and the separate private GitHub Actions deployment.
+M8 is the next implementation milestone. M7 acceptance remains open.
 The original M0–M4 core baseline is complete. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
 scope and supplied university requirements. The plan records target requirements and does not contain thesis chapters.

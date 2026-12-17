@@ -13,7 +13,7 @@ PR or pre-existing tag.
 1. Open the repository's **Actions → Release → Run workflow**.
 2. Keep **Use workflow from** set to `main` to use the installed workflow definition.
 3. Set **branch** to the source branch to release; the default is `main`.
-4. Enter an unused **version**, for example `v0.1.11`; an existing release version is refused.
+4. Enter an unused **version** in `vMAJOR.MINOR.PATCH` format. Published versions are reserved.
 5. Leave **prerelease** unchecked for a normal release, or check it for a prerelease.
 6. Select **Run workflow**. On success, the workflow creates the version tag at the
    tested commit and publishes the complete release.
@@ -23,10 +23,10 @@ E2E, build and publication job uses that exact SHA. Later commits on the branch
 do not change the release already in progress. Tags cannot substitute for a
 source branch.
 
-The same operation through GitHub CLI is:
+For GitHub CLI, set `VERSION` to an unused release version before dispatch.
 
 ```bash
-gh workflow run release.yml --ref main -f branch=main -f version=v0.1.11 -f prerelease=false
+gh workflow run release.yml --ref main -f branch=main -f version="${VERSION:?Set VERSION first}" -f prerelease=false
 ```
 
 `--ref` selects the workflow definition; `branch` selects the application source.
@@ -113,8 +113,17 @@ transaction; the read-only assessment alone never executes replacement.
 The [machine-token migration](../docs/user/platform-upgrades.md#supported-transaction-boundary)
 accepts only the exact published v0.2.5 source and the pinned additive SQL.
 The strict E2E gate includes browser issuance, scoped deployment, revocation
-and migration failure recovery. The job allows 75 minutes and still requires
-non-empty results with no failed, errored or skipped cases.
+and migration failure recovery. Since v0.2.8, a disposable registry also
+receives a newly built image. The test checks that v1 still serves after
+publication. Once the operation succeeds, it compares the live version with
+the source SHA. The job allows 75 minutes and requires a non-empty result with
+zero failures, errors or skips.
+
+The [v0.2.8 report](../tests/experiments/2026-12-17-v0.2.8-validation.md)
+records all 43 passing cases. Platform publication requires no deployment
+credential, private runner or access to the Pi. The separate [application
+workflow](../examples/private-ci/README.md) belongs in a trusted private
+repository and is inactive here.
 
 The target broker also supplies the native contract/image-export commands used
 by preparation. Their executable is extracted from the verified OCI image;
