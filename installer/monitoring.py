@@ -13,6 +13,7 @@ import stat
 
 NAMESPACE = 'observability'
 RECEIPT = 'monitoring.json'
+PENDING = 'monitoring.pending.json'
 LABEL = 'platform.local/installation-id'
 WRITERS = ('prometheus', 'loki', 'grafana', 'alloy')
 CLAIMS = ('prometheus-data', 'loki-data')

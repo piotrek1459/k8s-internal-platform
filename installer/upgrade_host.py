@@ -299,8 +299,9 @@ class UpgradeHost(m.Host):
         for name in ('kubectl', 'ctr', 'helm', 'maintenance.py', 'recovery.py'):
             owned_tool(m.TOOLS / name, alias=name in ('kubectl', 'ctr'))
         if (m.TOOLS / 'home.py').exists(): owned_tool(m.TOOLS / 'home.py')
-        monitor = m.TOOLS / 'monitoring.py'
-        if monitor.exists() or monitor.is_symlink(): owned_tool(monitor)
+        for name in payload.MONITORING_TOOLS:
+            monitor = m.TOOLS / name
+            if monitor.exists() or monitor.is_symlink(): owned_tool(monitor)
         info = (m.STATE / 'release.env').lstat()
         m.require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
                   and info.st_nlink == 1 and not info.st_mode & 0o077, 'unsafe installed release identity')
@@ -534,7 +535,7 @@ class UpgradeHost(m.Host):
         self.import_workloads(data)
         self.import_images(work / 'source', data['source'])
         self.import_images(work / 'target', data['target'])
-        for name in ('monitoring.py', 'maintenance.py', 'recovery.py', 'home.py'):
+        for name in (*payload.MONITORING_TOOLS, 'maintenance.py', 'recovery.py', 'home.py'):
             m.atomic(m.TOOLS / name, (Path(__file__).parent / name).read_bytes(), 0o644)
         image = data['target']['images']['platform']
         # Original user values remain frozen; no defaults-based profile rebuild,
@@ -605,11 +606,11 @@ class UpgradeHost(m.Host):
                 m.atomic(m.TOOLS / entry.name, archive.extractfile(entry).read(), entry.mode & 0o777)
             # Older releases predate the optional helper. Remove only the
             # target copy installed by this transaction on recovery.
-            if 'monitoring.py' not in archive.getnames():
-                helper = m.TOOLS / 'monitoring.py'
-                if helper.exists():
+            for name in set(payload.MONITORING_TOOLS) - set(archive.getnames()):
+                helper = m.TOOLS / name
+                if helper.exists() or helper.is_symlink():
                     owned_tool(helper)
-                    m.require(m.sha256(helper) == m.sha256(Path(__file__).with_name('monitoring.py')),
+                    m.require(m.sha256(helper) == m.sha256(Path(__file__).with_name(name)),
                               'monitoring helper changed during recovery')
                     helper.unlink()
                     m.syncdir(m.TOOLS)

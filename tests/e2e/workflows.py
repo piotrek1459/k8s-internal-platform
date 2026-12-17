@@ -763,6 +763,10 @@ class Workflows(unittest.TestCase):
         from monitoring_lifecycle import writer_lifecycle
         writer_lifecycle(self)
 
+    def test_68b_private_monitoring_products(self):
+        from monitoring_products import check_profile
+        check_profile(self)
+
     def test_69_encrypted_recovery_workflow(self):
         from maintenance_workflows import encrypted_recovery
         encrypted_recovery(self.e)

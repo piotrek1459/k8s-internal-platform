@@ -33,7 +33,7 @@ def assemble(directory, version, commit, prerelease=False):
             raise ValueError("Invalid embedded helper delimiter")
         embedded = 'HOME_PY_SOURCE="$(cat <<\'' + marker + "'\n" + home_source + "\n" + marker + '\n)"'
         installer_text = installer_text.replace("HOME_PY_SOURCE=''", embedded, 1)
-    for name in ('maintenance', 'monitoring', 'recovery', 'upgrade', 'upgrade_transaction', 'upgrade_host', 'upgrade_payload'):
+    for name in ('maintenance', 'monitoring', 'monitoring_profile', 'monitoring_setup', 'recovery', 'upgrade', 'upgrade_transaction', 'upgrade_host', 'upgrade_payload'):
         variable = name.upper() + "_PY_SOURCE"
         source = (Path(__file__).resolve().parents[1] / 'installer' / (name + '.py')).read_text()
         marker = '__PLATFORM_' + name.upper() + '_SOURCE__'

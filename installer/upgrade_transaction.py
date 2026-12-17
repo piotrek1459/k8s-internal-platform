@@ -18,7 +18,7 @@ PERMIT = Path('/run/k8s-internal-platform-upgrade.json')
 PHASES = {'fencing', 'quiescing', 'snapshotting', 'awaiting-copy', 'applying',
           'verifying', 'recovering', 'recovery-verifying', 'committed', 'recovered', 'resuming', 'unfencing', 'complete'}
 DECIDED = {'committed', 'recovered', 'resuming', 'unfencing', 'complete'}
-MODULES = ('monitoring.py', 'maintenance.py', 'recovery.py', 'upgrade.py', 'upgrade_payload.py',
+MODULES = ('monitoring.py', 'monitoring_profile.py', 'monitoring_setup.py', 'maintenance.py', 'recovery.py', 'upgrade.py', 'upgrade_payload.py',
            'upgrade_transaction.py', 'upgrade_host.py', 'home.py', 'baselines.json')
 WRAPPER = b'''#!/bin/sh
 if [ "$1" = status ]; then

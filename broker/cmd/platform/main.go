@@ -99,7 +99,7 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		return fmt.Errorf("open database: %w", err)
 	}
 	defer db.Close()
-	telemetry := &metrics.Registry{}
+	telemetry := metrics.NewRegistry(ctx)
 	st := store.New(db).WithOperationObserver(telemetry.ObserveOperation)
 	logger.Info("store_ready", "path", dbPath)
 
@@ -135,6 +135,9 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		SecureCookies:         os.Getenv("PLATFORM_SECURE_COOKIES") == "true",
 		Inspector:             registry.NewInspector(nil).WithInsecureRegistries(insecureRegistries).WithRegistryAliases(registryAliases),
 		Version:               buildVersion,
+	}
+	if clusterClient != nil {
+		cfg.Collector = metrics.Collector{Source: clusterClient, Registry: telemetry, Counts: st.ActiveOperationCounts, DataDirectory: filepath.Dir(dbPath)}
 	}
 	if os.Getenv("PLATFORM_HOME_PROFILE") != "" || os.Getenv("PLATFORM_PRIVATE_MANAGEMENT_HOSTNAME") != "" || os.Getenv("PLATFORM_PRIVATE_APPLICATION_DOMAIN") != "" || os.Getenv("PLATFORM_PRIVATE_HTTPS_PORT") != "" {
 		port, err := strconv.Atoi(os.Getenv("PLATFORM_PRIVATE_HTTPS_PORT"))
