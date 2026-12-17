@@ -1,13 +1,14 @@
 # Application platform plan (index)
 
-Updated: 2026-12-16. Status: M0–M4 is complete, including retained functional,
+Updated: 2026-12-17. Status: M0–M4 is complete, including retained functional,
 recovery/security and system/resource evidence through v0.1.12. Published v0.1.15
 passed additional LAN onboarding native acceptance; the remaining manual checklist
 was accepted by administrator report on 2026-12-08. M7 A1 compatibility assessment
 is [accepted through v0.2.3](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md);
-A2 upgrade/recovery is published with the import correction in
-[v0.2.5](../tests/experiments/2026-12-16-v0.2.5-publication.md). Native validation
-remains pending. B adds [scoped machine tokens](user/machine-tokens.md) in source.
+the [native upgrade and recovery rehearsal](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918)
+accepts AC02–04. [v0.2.6](../tests/experiments/2026-12-17-v0.2.6-native.md) publishes
+[scoped machine tokens](user/machine-tokens.md). Recovery image export blocked
+the native migration. Post-commit interruption and token checks remain open.
 Private CI and native AMD64 acceptance follow in C. Full M7 remains partial.
 The original M0–M4 core baseline is complete. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis

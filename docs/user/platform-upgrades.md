@@ -2,7 +2,7 @@
 
 M7 A1's published v0.2.3 read-only assessment is accepted. The explicit A2
 upgrade/recovery transaction includes an image-import correction in v0.2.5.
-Native acceptance remains open in issue #44. Ordinary installation refuses a
+Post-commit interruption remains open in issue #44. Ordinary installation refuses a
 different installed version. A compatible assessment never starts the transaction.
 Existing same-version reruns retain their documented behavior.
 
@@ -94,8 +94,16 @@ preparation fails while importing a native-only recovery image archive. The
 published resume command preserves the unchanged v0.2.1 source. The
 [native record](../../tests/experiments/2026-12-16-v0.2.4-native.md) retains the
 failure and diagnostic import result. [v0.2.5 verification](../../tests/experiments/2026-12-16-v0.2.5-publication.md)
-covers the corrected publication. Native success, recovery and reboot checks
-remain pending.
+covers the corrected publication. The [v0.2.5 rehearsal](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918)
+passed upgrade, pre-commit restoration and reboot checks on the reference Pi.
+
+**Hosts with older bundled apps.** The [v0.2.6 installer](../../tests/experiments/2026-12-17-v0.2.6-native.md)
+can pass assessment and then fail during preparation if an application still
+uses a `platform.local` demo image from a preceding release. If preparation
+stops at `quiescing`, inspect `sudo platform-upgrade status`, run
+`sudo platform-upgrade resume` and verify a completed `source` outcome and
+application health. Keep the cached images. Retry with a published installer
+containing the local image export fix. No app redeployment is required.
 
 | Installed source | Target | Required checks |
 | --- | --- | --- |
@@ -104,7 +112,7 @@ remain pending.
 | Other protocol-1 pairs | A newer compatible release with the same schema | Check every compatibility condition below. A matching version number alone proves nothing. |
 
 Do not skip the intermediate v0.2.5 installation on the retained v0.2.1 Pi.
-The second transition is implemented in source and awaits release validation.
+The second transition still requires a successful native migration.
 A fresh installation initializes the target schema directly.
 
 The first protocol supports the exact reviewed v0.2.1 source commit and installed
@@ -128,8 +136,12 @@ Healthy workloads, bound storage claims, a configured administrator and enough s
 images, encryption and verification staging are required. Pending provisioning
 must finish before preparation and is checked again after draining operations.
 
-Image recovery uses verified source bundles where available and otherwise fetches
-the exact frozen/cached digest from the registry. Referenced registry content and
+The corrected preparation path uses the verified source bundle for matching
+images. A deployment may still pin a demo from an earlier release. For that
+case, the exact digest must be present in the K3s containerd cache. Preparation
+exports the native image locally and verifies its contents before stopping
+writers. A missing digest aborts preparation. Other repositories still require
+registry access by the frozen digest. Referenced registry content and
 valid private credentials must remain available during preparation. Credentials
 are passed through stdin, not command arguments or the journal. Native CPU
 variants and root index identities are retained; index leaves must declare their
@@ -283,5 +295,5 @@ M5 and M7 commands refuse each other's unfinished work.
 
 After successful validation, `sudo platform-upgrade cleanup` removes only the
 completed transaction's local staging. Keep the independently verified encrypted
-archive according to the backup policy. Published native success/failure/reboot
-acceptance remains required before M7-AC02–05 can be closed.
+archive according to the backup policy. The remaining AC05 check covers interruption after
+commit with new writes accepted before resume.

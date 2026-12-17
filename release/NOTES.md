@@ -52,8 +52,10 @@ Ordinary cross-version installation remains refused after a compatible report. P
 provide a separate explicit transaction with writer fencing, a verified cold
 snapshot, an independently verified encrypted off-device copy, held target
 verification and actual state-restoring recovery. `upgrade-verify.py` is a
-checksummed standalone release asset. Native success/failure/reboot acceptance
-remains required; source tests do not establish it. M7 precedes M8; M6 B/C
+checksummed standalone release asset. Recovery preparation now exports older
+bundled demo digests from the K3s containerd cache. Keep those images available
+until preparation finishes. Missing local content stops the transaction before
+writer shutdown. M7 precedes M8; M6 B/C
 public publication and internet attachment remain deferred.
 
 The token table requires the exact published v0.2.5 source for the six-to-seven
@@ -135,7 +137,7 @@ added. The release installer installs age and checksum-covered recovery helpers.
 The recovery guide documents the maintenance outage, private transfer and limits.
 Source sandbox coverage does not establish physical replacement-storage recovery.
 
-Public HTTPS, physical backup restoration and published native upgrade
+Public HTTPS, physical backup restoration and native token migration
 acceptance remain separate work. Home profiles provide installer-managed
 LAN administration and app addresses; SSH-only and supplied-certificate modes
 remain explicit options. Release publication requires

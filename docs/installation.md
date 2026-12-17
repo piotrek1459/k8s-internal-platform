@@ -10,7 +10,9 @@ creates CNI ownership configuration before K3s starts. No pre-created snippet,
 source helper or retry was used. The remaining manual checklist was accepted in
 [the 2026-12-08 administrator record](../tests/experiments/2026-12-08-home-onboarding-acceptance.md).
 The separate [upgrade/recovery transaction](user/platform-upgrades.md) includes
-the v0.2.5 import correction. Native acceptance remains pending. Ordinary
+the v0.2.5 import correction and passed native upgrade and pre-commit recovery.
+The [v0.2.6 attempt](../tests/experiments/2026-12-17-v0.2.6-native.md)
+stopped during preparation with older bundled apps. Ordinary
 installation still refuses a different installed version.
 
 A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and
