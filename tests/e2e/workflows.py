@@ -10,6 +10,7 @@ import xml.etree.ElementTree as XML
 
 from support import Client, Environment, ROOT
 from acceptance import acceptance_successful
+from broker_metrics import completions, private_metrics, scrape
 
 ENVIRONMENT = None
 
@@ -691,6 +692,7 @@ class Workflows(unittest.TestCase):
     def test_50_broker_replacement_preserves_session_and_app(self):
         app = self.e.create("restart-broker")
         try:
+            self.assertGreater(completions(scrape(self.e.client), "create"), 0)
             before = self.e.client.get("/apps/" + app)
             administrator = self.e.client.get("/auth/me")["administratorId"]
             with self.e.forward("forward", app, port=self.e.app_port):
@@ -699,6 +701,7 @@ class Workflows(unittest.TestCase):
                 with urllib.request.urlopen(f"http://127.0.0.1:{self.e.app_port}/version", timeout=5) as response:
                     self.assertEqual(json.load(response)["version"], "v1")
             self.assertEqual(self.e.client.get("/auth/me")["administratorId"], administrator)
+            self.assertEqual(completions(scrape(self.e.client), "create"), 0)
             self.assertEqual(self.e.client.get("/apps/" + app)["lastSuccessfulRevision"], before["lastSuccessfulRevision"])
         finally: self.e.delete(app)
         self.e.record("Broker Pod replacement preserved sessions/history and application traffic")
@@ -710,6 +713,9 @@ class Workflows(unittest.TestCase):
     def test_56_private_ci_publisher(self):
         from private_ci import private_ci
         private_ci(self.e)
+
+    def test_57_private_broker_metrics(self):
+        private_metrics(self)
 
     def test_60_persistent_application_data_and_recovery(self):
         from persistence import api_lifecycle
@@ -767,6 +773,7 @@ class Workflows(unittest.TestCase):
 
     def test_70_unhealthy_update_restores_previous_snapshot(self):
         self.e.record("Testing unhealthy rollout: the intentional Helm timeout can take five minutes")
+        failed = completions(scrape(self.e.client), "update", "failed")
         app = self.e.create("failed", "v2")
         before = self.e.client.get("/apps/" + app)
         self.e.client.mutate("PATCH", "/apps/" + app, {"version": before["version"], "image": self.e.image("v3")}, terminal="failed")
@@ -775,6 +782,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual(current["lastSuccessfulRevision"], before["lastSuccessfulRevision"])
         self.assertEqual(current["desiredRevision"], before["lastSuccessfulRevision"])
         self.assertFalse(current["activeOperationId"])
+        self.assertEqual(completions(scrape(self.e.client), "update", "failed"), failed + 1)
         self.e.restart_broker()
         self.assertFalse(self.e.client.get("/apps/" + app)["activeOperationId"])
         self.e.delete(app)

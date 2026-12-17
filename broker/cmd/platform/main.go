@@ -28,6 +28,7 @@ import (
 	"k8s-internal-platform/broker/internal/diagnostics"
 	"k8s-internal-platform/broker/internal/helm"
 	"k8s-internal-platform/broker/internal/httpapi"
+	"k8s-internal-platform/broker/internal/metrics"
 	"k8s-internal-platform/broker/internal/operations"
 	"k8s-internal-platform/broker/internal/platform"
 	"k8s-internal-platform/broker/internal/registry"
@@ -98,7 +99,8 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		return fmt.Errorf("open database: %w", err)
 	}
 	defer db.Close()
-	st := store.New(db)
+	telemetry := &metrics.Registry{}
+	st := store.New(db).WithOperationObserver(telemetry.ObserveOperation)
 	logger.Info("store_ready", "path", dbPath)
 
 	authSvc, err := newAuthService(ctx, st, logger)
@@ -124,6 +126,8 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		MaintenanceDirectory:  filepath.Join(filepath.Dir(dbPath), ".maintenance"),
 		Logger:                logger,
 		Store:                 st,
+		Metrics:               telemetry,
+		ActiveOperations:      st.ActiveOperationCounts,
 		Machines:              st,
 		Factory:               applications.Factory{IDs: platform.RandomIDGenerator{}, Clock: platform.SystemClock{}},
 		Auth:                  authSvc,

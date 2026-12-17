@@ -4,6 +4,7 @@ import json
 import secrets
 import time
 
+from broker_metrics import scrape
 from support import Client
 
 
@@ -43,6 +44,8 @@ def machine_tokens(case):
             case.assertFalse(page.evaluate("v => JSON.stringify([localStorage,sessionStorage]).includes(v)", value))
 
             headers = {"Authorization": "Bearer " + value}
+            scrape(client, headers, expected=401)
+            scrape(admin, headers, expected=401)
             key = {"Idempotency-Key": secrets.token_hex(16)}
             def request(method, url, body=None, auth=headers):
                 return client.request(method, url, body, {**auth, **key}, csrf=False)

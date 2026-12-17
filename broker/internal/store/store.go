@@ -12,7 +12,8 @@ import (
 // Store implements platform.Store on top of DB. It is the only type that issues
 // SQL; higher layers depend on the platform.Store interface.
 type Store struct {
-	db *DB
+	db      *DB
+	observe func(platform.OperationType, platform.OperationState, time.Duration)
 }
 
 // New returns a Store backed by db. db must already be migrated (Open does this).

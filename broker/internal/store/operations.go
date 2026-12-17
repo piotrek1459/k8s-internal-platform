@@ -116,7 +116,9 @@ func (s *Store) TransitionOperation(ctx context.Context, operationID string, to 
 	defer tx.Rollback() //nolint:errcheck
 
 	var appID string
-	if err := tx.QueryRowContext(ctx, `SELECT app_id FROM operations WHERE id = ?`, operationID).Scan(&appID); err != nil {
+	var start operationStart
+	if err := tx.QueryRowContext(ctx, `SELECT app_id, type, state, created_at FROM operations WHERE id = ?`, operationID).
+		Scan(&appID, &start.action, &start.state, &start.created); err != nil {
 		return notFound(err, "operation", operationID)
 	}
 
@@ -137,7 +139,11 @@ func (s *Store) TransitionOperation(ctx context.Context, operationID string, to 
 			return err
 		}
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	s.completed(start, to, now)
+	return nil
 }
 
 // MarkRevisionResult records a revision's terminal result and, on success,
