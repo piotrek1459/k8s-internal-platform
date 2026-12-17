@@ -31,7 +31,7 @@ def unit(suites):
         elif suite == "python":
             run(sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests/regression", "-p", "test_*.py", "-v")
         elif suite == "syntax":
-            for directory in ("scripts", "tests", "installer"):
+            for directory in ("scripts", "tests", "installer", "examples/private-ci"):
                 for script in sorted((ROOT / directory).rglob("*.sh")):
                     run("bash", "-n", script)
 

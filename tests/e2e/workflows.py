@@ -707,6 +707,10 @@ class Workflows(unittest.TestCase):
         from machine_tokens import machine_tokens
         machine_tokens(self)
 
+    def test_56_private_ci_publisher(self):
+        from private_ci import private_ci
+        private_ci(self.e)
+
     def test_60_persistent_application_data_and_recovery(self):
         from persistence import api_lifecycle
         api_lifecycle(self.e)
