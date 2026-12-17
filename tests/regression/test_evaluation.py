@@ -209,10 +209,11 @@ class ObservabilityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 observability.busy_percent(previous, current)
 
-    def run_window(self, rows, after=1, elapsed=(0, 1, 2, 3)):
+    def run_window(self, rows, after=1, elapsed=(0, 1, 2, 3), wall=(100, 101, 102, 103)):
         stream = io.StringIO()
         with patch.object(observability, 'identity', side_effect=[{'test': 1}, {'test': after}]), \
                 patch.object(observability.time, 'monotonic', side_effect=[0, *[x for t in elapsed for x in (t, t)]]), \
+                patch.object(observability.time, 'time', side_effect=wall), \
                 patch.object(observability.time, 'sleep'), patch.object(observability, 'read_sample', side_effect=rows):
             success = observability.sample(None, stream, 'idle', 3)
         records = [json.loads(line) for line in stream.getvalue().splitlines()]
@@ -231,7 +232,8 @@ class ObservabilityTests(unittest.TestCase):
         broken = self.rows()
         broken[2]['cpuTicks'][0] = 0
         for records in [self.run_window(broken), self.run_window(self.rows(), after=2),
-                        self.run_window(self.rows(), elapsed=(0, 1, 2.8, 3)),
+                        self.run_window(self.rows(), elapsed=(0, 1, 2.8, 3), wall=(100, 101, 102.8, 103)),
+                        self.run_window(self.rows(), wall=(100, 101, 1102, 1103)),
                         self.run_window([self.rows()[0], OSError('private-file')])]:
             self.assertFalse(records[-1]['complete'])
             self.assertGreater(records[-1]['samples'], 0)

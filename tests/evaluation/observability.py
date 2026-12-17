@@ -106,10 +106,17 @@ def sample(host, output, condition, seconds):
         if before != after:
             raise ValueError('inventory changed')
         stage = 'interval-validation'
+        # A suspended workstation or adjusted clock can make wall time jump
+        # while monotonic sampling still looks regular. Reject such a window
+        # before matching it to request timestamps from a separate client.
+        first_offset = rows[0]['epochSeconds'] - rows[0]['elapsedSeconds']
         for index, row in enumerate(rows):
-            if (abs(row['elapsedSeconds'] - index) > 0.5 or row['diskTotalBytes'] != rows[0]['diskTotalBytes']
+            offset = row['epochSeconds'] - row['elapsedSeconds']
+            if abs(offset - first_offset) > 0.5 or abs(row['elapsedSeconds'] - index) > 0.5:
+                raise ValueError('clock discontinuity or missed interval')
+            if (row['diskTotalBytes'] != rows[0]['diskTotalBytes']
                     or row['memoryTotalBytes'] != rows[0]['memoryTotalBytes']):
-                raise ValueError('missed interval or capacity change')
+                raise ValueError('capacity change')
             if index:
                 busy_percent(rows[index - 1]['cpuTicks'], row['cpuTicks'])
     except (OSError, KeyError, TypeError, IndexError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
