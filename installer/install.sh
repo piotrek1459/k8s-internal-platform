@@ -20,6 +20,7 @@ UPGRADE_PREPARE=false
 
 # The release assembler embeds the reviewed Python source before checksumming.
 MAINTENANCE_PY_SOURCE=''
+MONITORING_PY_SOURCE=''
 RECOVERY_PY_SOURCE=''
 UPGRADE_PY_SOURCE=''
 UPGRADE_TRANSACTION_PY_SOURCE=''
@@ -38,6 +39,9 @@ home_source() {
 }
 maintenance_source() {
     if [[ -n "$MAINTENANCE_PY_SOURCE" ]]; then printf '%s' "$MAINTENANCE_PY_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/maintenance.py"; fi
+}
+monitoring_source() {
+    if [[ -n "$MONITORING_PY_SOURCE" ]]; then printf '%s' "$MONITORING_PY_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/monitoring.py"; fi
 }
 recovery_source() {
     if [[ -n "$RECOVERY_PY_SOURCE" ]]; then printf '%s' "$RECOVERY_PY_SOURCE"; else cat "$(dirname "${BASH_SOURCE[0]}")/recovery.py"; fi
@@ -60,7 +64,7 @@ upgrade_payload_source() {
 upgrade_helpers() {
     local directory="$1" name
     mkdir -p "$directory"
-    for name in maintenance recovery upgrade upgrade_transaction upgrade_host upgrade_payload home; do
+    for name in maintenance monitoring recovery upgrade upgrade_transaction upgrade_host upgrade_payload home; do
         "${name}_source" > "$directory/$name.py"
     done
     upgrade_baselines_source > "$directory/baselines.json"
@@ -71,9 +75,10 @@ maintenance_install() {
         apt-get update
         apt-get install -y --no-install-recommends age
     fi
+    monitoring_source > "$TOOL_ROOT/monitoring.py"
     maintenance_source > "$TOOL_ROOT/maintenance.py"
     recovery_source > "$TOOL_ROOT/recovery.py"
-    chmod 0644 "$TOOL_ROOT/maintenance.py" "$TOOL_ROOT/recovery.py"
+    chmod 0644 "$TOOL_ROOT/monitoring.py" "$TOOL_ROOT/maintenance.py" "$TOOL_ROOT/recovery.py"
     cat > /usr/local/sbin/platform-maintenance <<'MAINT_WRAPPER'
 #!/bin/sh
 exec /usr/bin/python3 /usr/local/lib/k8s-internal-platform/maintenance.py "$@"
@@ -459,6 +464,7 @@ check_upgrade() {
     verify_bundle "$bundle" "$checksum"
     load_metadata
     mkdir "$WORK/helpers"
+    monitoring_source > "$WORK/helpers/monitoring.py"
     maintenance_source > "$WORK/helpers/maintenance.py"
     recovery_source > "$WORK/helpers/recovery.py"
     upgrade_source > "$WORK/helpers/upgrade.py"
