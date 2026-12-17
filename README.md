@@ -18,7 +18,7 @@ are listed on the [GitHub Releases page](https://github.com/piotrek1459/k8s-inte
 
 The [installation guide](docs/installation.md) describes ARM64/AMD64 bundles,
 the dedicated Linux installer and home HTTP/HTTPS browser access. Source examples
-pin v0.1.15; the downloaded guide renders its selected release version.
+pin v0.2.7. The downloaded guide renders the selected release version.
 Home-profile source/native boundaries are recorded in [status](docs/status.md).
 
 Published v0.1.12 passed reference-Pi installation, trusted LAN UI/API, defaults,
@@ -78,7 +78,10 @@ M7 A1 for the recorded reference scope. It corrects the v0.2.2 home-permission
 mismatch. The [v0.2.5 upgrade rehearsal](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918)
 verified an encrypted off-device recovery copy, restoration of the v0.2.1
 source after interruption and a successful upgrade on the reference Pi.
-Interruption after the upgrade commits still requires native validation.
+The [v0.2.7 rehearsal](tests/experiments/2026-12-17-v0.2.7-native.md)
+verified the next upgrade from v0.2.5. A new replica count accepted after
+the coordinator stopped survived resume. Scoped deployment and revocation
+also passed on the Pi.
 
 [v0.2.6](tests/experiments/2026-12-17-v0.2.6-native.md) publishes
 [machine tokens](docs/user/machine-tokens.md). An administrator
@@ -88,8 +91,8 @@ Only trusted private HTTPS or a protected loopback connection should be used.
 The [source report](tests/experiments/2026-12-16-m7-b-source.md) covers browser
 issuance, a K3s deployment, scope enforcement, revocation and migration recovery.
 Adding the seventh database migration to an existing installation requires
-the exact published v0.2.5 source. On the reference Pi, v0.2.6 preparation
-stopped before migration because two apps retained older local images.
+the exact published v0.2.5 source. For apps pinned to demo images from a
+previous bundle, v0.2.7 corrects the recovery export failure in v0.2.6.
 See the [upgrade guide](docs/user/platform-upgrades.md#supported-transaction-boundary)
 before upgrading a host with bundled demo apps.
 

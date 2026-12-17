@@ -51,7 +51,7 @@ Older dated reports remain evidence only for their recorded source and scope.
 | Additional LAN UX | Published v0.1.15 first fresh profiles, native browser/retention evidence and 2026-12-08 administrator-reported manual acceptance. | Complete for the recorded reference scope; issue #16 accepted. |
 | M5 | Accepted A/B persistent deployment and retained-volume lifecycle; published v0.1.19 native backup/off-device copy and interruption/reboot/resume evidence. | AC01–09 accepted in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31); physical restore and final AC10–12 acceptance deferred to final project validation. |
 | M6 | Increment A source: optional isolated public gateway and maintenance compatibility, disabled by default; [39-case source verification](../tests/experiments/2026-12-13-m6-a-source.md), [published v0.2.1 assets/release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md), [native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) and [implementation plan](m6-implementation-plan.md). | [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40): A validated; B/C guarded app publication, internet mode, public TLS and external isolation deferred to a subsequent iteration. No complete M6 acceptance criterion is yet accepted. |
-| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): AC01–04 accepted. B published in v0.2.6. Post-commit interruption, native migration and tokens, AMD64 and private-path CI remain open. |
+| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): AC01–05 and AC07 accepted through v0.2.7. Native AMD64, private-path CI and final verification and documentation review remain open. |
 | M8 | The core M4 resource/system evaluation is complete. | Planned: the full observability profile and evaluation of the extensions. |
 
 The two former status/restart E2E skips are removed: both are required assertions.
@@ -342,9 +342,11 @@ cancellation with original data/session/CA. No target upgrade, cold-state
 restoration or reboot acceptance is inferred from that result.
 The [v0.2.5 publication report](../tests/experiments/2026-12-16-v0.2.5-publication.md)
 verifies the corrected release. The [native v0.2.5 rehearsal](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918)
-accepted AC02–04. Post-commit interruption remains open. The
+accepted AC02–04. The
 [v0.2.6 assessment](../tests/experiments/2026-12-17-v0.2.6-native.md) passed, but recovery image
-export stopped the transaction before the seventh migration.
+export stopped the transaction before the seventh migration. The
+[v0.2.7 native report](../tests/experiments/2026-12-17-v0.2.7-native.md) records successful migration,
+post-commit resumption and scoped deployment on the retained installation.
 The [M7 B source report](../tests/experiments/2026-12-16-m7-b-source.md) records
 the token and migration tests. The checklist below tracks release acceptance.
 
@@ -366,9 +368,9 @@ host and networking mode differ from M6.
 - [ ] A clean installation is performed on a rented AMD64 server. **Acceptance:** the platform operates using only the documented installation procedure.
 - [x] Release compatibility metadata and read-only assessment identify supported inputs while refusing incompatible or unfinished state. **Acceptance:** source regressions, both v0.2.3 bundles, 39-case release E2E and the [published checker on the v0.2.1 reference Pi](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md). A compatible report keeps `upgradeAvailable: false`; actual upgrading remains below.
 - [x] A published upgrade and state-restoring recovery both pass on the reference Pi. The v0.2.1 → v0.2.5 rehearsal covers AC02–04.
-- [ ] Interrupt post-commit resumption, accept a new write and verify that resume preserves the write and the latest replica count (AC05).
+- [x] A new replica count, operation and deployment generation survived post-commit resumption on v0.2.7 (AC05).
 - [x] Manually dispatched releases publish ARM64 and AMD64 images and installation assets. **Acceptance:** both native OCI image bundles, installer assets, recorded digests and published checksums are available on GitHub Releases. Distribution uses direct containerd import; registry publishing is optional.
-- [ ] Verify the [machine-token endpoints](user/machine-tokens.md) on the published release. **Acceptance** requires hashed storage, expiry, revocation and denial of cross-application and unauthorized actions. Native migration and token acceptance remain open after the v0.2.6 preparation failure.
+- [x] The [machine-token endpoints](user/machine-tokens.md) passed native issuance, hashed storage, scoped deployment, denial and revocation checks. The store regression verifies expiry at the admission boundary (AC07).
 - [ ] A sample CI deployment invokes the API over a private path and polls the operation. **Acceptance:** an image publication followed by an authorized API call completes deployment without public exposure of administration.
 
 **Completion evidence:** reproducible installation on the supported targets,

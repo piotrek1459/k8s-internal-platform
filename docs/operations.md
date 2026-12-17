@@ -195,7 +195,7 @@ and package visibility. Registry publishing and signed provenance can be added
 separately. Published releases are immutable; draft uploads can be retried before
 publication. Native Pi/AMD64 host acceptance is separate from cross-build and
 containerized K3s evidence. The [upgrade guide](user/platform-upgrades.md) records
-the verified Pi transition and the v0.2.6 preparation limitation.
+both verified Pi transitions and the v0.2.7 fix for older bundled images.
 
 The application's pipeline builds, tests and pushes an image. The administrator
 can select the version in the UI. M7 B also provides a [private deployment API](user/machine-tokens.md).

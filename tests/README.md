@@ -104,7 +104,7 @@ repository and root digest, matching recovery and kubelet image authorization.
 The [correction report](experiments/2026-12-16-m7-native-import-source.md) records
 the passing ARM64/AMD64 consumer checks and all 41 full E2E cases passing with
 zero failures/errors/skips. The [v0.2.5 release verification](experiments/2026-12-16-v0.2.5-publication.md)
-covers the corrected publication. Post-commit interruption remains open.
+covers the corrected publication.
 
 The [v0.2.6 native record](experiments/2026-12-17-v0.2.6-native.md) covers
 publication, a blocked second upgrade and cancellation on the Pi. The held
@@ -112,6 +112,11 @@ K3s workflow now assigns an earlier local demo digest, exports it through
 containerd, removes its alias and checks that recovery restores its exact name.
 The regression suite covers absent content, tag rejection, reuse of local
 layouts, archive safety and failure before writer shutdown.
+
+The [v0.2.7 release and native record](experiments/2026-12-17-v0.2.7-native.md)
+reports 42 passing release E2E cases and successful second upgrade on the Pi.
+It records the off-device check, token migration, coordinator loss, a replica
+change accepted before resume and machine-token acceptance on the upgraded host.
 
 M7 B adds [scoped machine-token coverage](experiments/2026-12-16-m7-b-source.md).
 The Go suites exercise real SQLite and HTTP, including expiry, revocation at

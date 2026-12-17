@@ -17,11 +17,11 @@ embedded first-party Helm chart.
 
 | Area | Implemented behavior | Acceptance boundary |
 | --- | --- | --- |
-| Distribution | Manually dispatched releases pin a selected branch HEAD, run regression/E2E gates and publish ARM64/AMD64 OCI bundles, installer, guide and checksums. Normal publication is the default. | Native Raspberry Pi results are recorded separately; native AMD64 acceptance and the token schema upgrade remain outstanding. |
+| Distribution | Manually dispatched releases pin a selected branch HEAD, run regression/E2E gates and publish ARM64/AMD64 OCI bundles, installer, guide and checksums. Normal publication is the default. | Native Raspberry Pi results are recorded separately; native AMD64 acceptance remains outstanding. |
 | Installation | Published v0.1.15 passed both first fresh home profiles, browser setup, same-version retention and reboot on the reference Pi. The installer provisions pinned K3s/Helm, native OCI digests and CNI ownership. | Prior failed attempts remain retained. Only verified owned test state was archived/reset. Cross-version replacement requires the explicit transaction. Restoration of those earlier archives remains unverified. |
-| Upgrade compatibility | A1 release state/execution fingerprints, privately retained release metadata and offline read-only host assessment are accepted through [v0.2.3 publication/native validation](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md). Both native bundles, 39 strict release E2E cases and five reference-Pi assessment/guard cases pass. | The published checker corrects v0.2.2's managed `0750` home-state rejection without changing the installed v0.2.1 platform, CA or business data. The [native v0.2.5 transaction](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918) passed preservation and pre-commit recovery. Post-commit interruption remains open. |
+| Upgrade compatibility | A1 release state/execution fingerprints, privately retained release metadata and offline read-only host assessment are accepted through [v0.2.3 publication/native validation](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md). Both native bundles, 39 strict release E2E cases and five reference-Pi assessment/guard cases pass. | The published checker corrects v0.2.2's managed `0750` home-state rejection without changing the installed v0.2.1 platform, CA or business data. The [native v0.2.5 transaction](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918) passed preservation and pre-commit recovery. Post-commit resumption passed on v0.2.7. |
 | Authentication | Single-administrator setup, expiring bootstrap token, Argon2id password hashing, hashed sessions, logout and mutation-header checks. Root navigation selects setup on a fresh installation. | Published v0.1.8–v0.1.12 LAN browser/cookie acceptance passed; login throttling/password recovery remain outstanding. |
-| Machine tokens | Since v0.2.6, [private automation](user/machine-tokens.md) can read one app's version and operation progress or submit an image digest for the same repository. Hashed credentials expire, can be revoked independently and identify the actor in history. | Home HTTP disables issuance and bearer use. Native migration from v0.2.5, scoped token checks on the Pi and private CI acceptance remain open. |
+| Machine tokens | Since v0.2.6, [private automation](user/machine-tokens.md) can read one app's version and operation progress or submit an image digest for the same repository. Hashed credentials expire, can be revoked independently and identify the actor in history. | Home HTTP disables issuance and bearer use. The v0.2.7 migration and scoped deployment passed on the Pi. Private CI acceptance remains open. |
 | UI/API | CamelCase workload status, nested error messages, object-shaped Secret versions, Secret-reference submission, lifecycle/history screens and recovery retry. | Released diagnostics include bounded application logs/events and drift inspection; the complete configuration editor remains planned. Home profiles preselect LAN exposure and allocate app names; the local development profile uses Internal exposure. |
 | Application lifecycle | Digest-pinned deployment, update, scale 2/0/1, restart, reapply, rollback and deletion with retained history. | Replicas on one node do not provide host availability. Published v0.1.16–v0.1.17 add application volumes; coordinated recovery has separate C acceptance. |
 | Resource profile and draining | Published v0.1.12 application chart 0.1.3 and broker defaults use measured 25m/48Mi requests and 250m/128Mi limits. A native five-second preStop sleep allows routing propagation before shutdown; lifecycle drift is reported. | Six joined Pi load trials passed 7,200 steady requests; cold/cached pulls and native explicit-profile checks are retained. Direct-Helm source comparison reduced observed rollout failures from 31/375 to 0/375 across three updates. Published embedded-chart/default checks passed on native Go/Nginx. The Service-routing correction passed [published v0.1.12](../tests/experiments/2026-11-27-v0.1.12-native.md) with 2,400/2,400 rollout/broker-outage app requests. The old v0.1.11 failure remains retained. |
@@ -41,9 +41,9 @@ embedded first-party Helm chart.
 M7 A1 is accepted. A2 source implements the explicit upgrade and state-restoring
 recovery transaction. Its [source verification](../tests/experiments/2026-12-15-m7-a2-source.md)
 passes 212 Python regressions, all five PR checks, 41 E2E cases with zero
-failures/errors/skips and actual systemd supervision. AC01–04 are accepted
-for the reference installation. AC05 remains open for interruption after
-commit with new writes. Compatibility assessment alone never authorizes replacement.
+failures/errors/skips and actual systemd supervision. AC01–05 and AC07
+are accepted for the reference installation. Compatibility assessment alone
+never authorizes replacement.
 
 Published v0.2.4 passes seven-asset verification, both native bundles and 41
 release E2E cases with zero failures/errors/skips. Its
@@ -74,7 +74,12 @@ writes reopened. [v0.2.6 publication and native checks](../tests/experiments/202
 verified seven assets and 42 passing release E2E cases. The read-only Pi check
 passed. Preparation tried to fetch two older local demo images from a registry.
 Cancellation preserved v0.2.5. The corrected source exported both cached digests
-on the Pi. A published retry is required before migration and token acceptance.
+on the Pi. The [v0.2.7 retry](../tests/experiments/2026-12-17-v0.2.7-native.md)
+passed all 42 release E2E cases and completed the migration. Following
+coordinator loss during traffic resumption, a new scale operation succeeded.
+Resume preserved both replicas and the deployment generation. Trusted HTTPS,
+the session, original apps, database, upload and volume identities survived.
+Scoped deployment, denial and revocation passed on the upgraded host.
 
 Two preceding failures remain historical evidence: the first v0.2.3 release
 attempt stopped at Docker Hub registry bootstrap before any E2E case, and the
@@ -388,14 +393,11 @@ These scheduling decisions do not close either milestone or establish unexecuted
 1. Complete **M7 repeatable distribution**, following the
    [implementation plan](m7-implementation-plan.md) and
    [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44).
-   A1 release compatibility metadata and the
-   [read-only installed-host assessment](user/platform-upgrades.md) are accepted
-   through v0.2.3. The Pi now runs v0.2.5. Validate a release containing the
-   local image export fix, then repeat the upgrade from that source. Verify the
-   migrated database, post-commit resumption with new writes and scoped tokens.
-   C covers private-path CI and a clean rented AMD64 installation. Logical
-   upgrade recovery must be exercised during M7 and is separate from the deferred
-   M5 physical boot-media switch.
+   The next increment is C. Demonstrate image publication, a scoped digest
+   deployment and terminal polling over an approved private path (AC08).
+   Verify the published installer on a clean rented AMD64 host (AC06).
+   Complete the evidence and operator guide review (AC09–10). The deferred
+   M5 boot-media switch remains a separate physical recovery check.
 2. Retain one implementation PR → administrator merge/manual release → published
    validation per increment. Planning and documentation do not publish a release.
    Source tests, artifact checks and native/manual acceptance remain distinct.
