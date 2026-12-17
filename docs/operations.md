@@ -42,8 +42,8 @@ The platform runs on an administrator's own Linux host. Two targets are in scope
   64-bit Raspberry Pi OS, ARM64. Initial development requires neither a domain
   nor additional hardware purchases.
 - **Rented internet server (VPS/dedicated)** — a planned later target, typically
-  AMD64, usually with more capacity and a public IP. The platform is portable to
-  it; see the [deployment-targets note in architecture.md](architecture.md#deployment-targets-host-agnostic-by-design).
+  AMD64, usually with more capacity and a public IP. The [deployment design](architecture.md#deployment-targets-host-agnostic-by-design)
+  targets this environment. Native installation is [deferred to final validation](../tests/manual/final-validation.md).
 
 The [reference evaluation](../tests/experiments/2026-11-26-core-evaluation.md)
 retains actual host CPU/memory/swap/disk and small HTTP workload observations.
@@ -90,11 +90,10 @@ The implementation provides `installer/install.sh` and GitHub-hosted native
 OCI bundles for ARM64/AMD64. The [installation guide](installation.md) describes
 its exact supported behavior: dedicated Linux/systemd host, read-only checks,
 pinned K3s/Helm, image import, chart installation and SSH/loopback access.
-Same-version reruns retain metadata; cross-version upgrades and unrelated
-clusters are refused. Published `v0.1.10` passed native Pi installation, corrected
-read-only preflight, normal private LAN HTTPS, same-version rerun and reboot;
-native rented-server acceptance remains
-pending. `platform.sh` remains the Docker/k3d development launcher.
+Same-version reruns retain metadata. Ordinary installation refuses a different
+version or an unrelated cluster. The [upgrade transaction](user/platform-upgrades.md)
+passed on the reference Pi through v0.2.7. `platform.sh` remains the Docker/k3d
+development launcher.
 
 The installer checks architecture, systemd, memory cgroups, RAM, free space and
 installation ownership. Time synchronization, comprehensive network/CIDR and
@@ -129,8 +128,8 @@ release packaging. Its target sequence is:
 
 Linux ARM64 on the Pi is the first reference target for validation; Linux AMD64
 is the second target. Published releases have native reference-Pi evidence in the
-[installation reports](status.md#verification-available); native AMD64 acceptance
-remains outstanding. Docker Engine is not required on
+[installation reports](status.md#verification-available). Native AMD64 acceptance
+is deferred under AC06. Docker Engine is not required on
 the installed host because K3s provides the container runtime. Images are built
 with Docker/Buildx on a development machine or in CI.
 
@@ -208,9 +207,11 @@ The management endpoint remains private: automation requires an approved private
 path, such as a VPN-connected runner or a dedicated trusted deployment runner.
 The broker stores a hash and checks token expiry, revocation and scope.
 Deploy permission allows new code to access the selected application's data
-and Secrets. Use a protected repository and trusted publishers. M7 C still
-requires an actual CI publication, a private runner path and native AMD64
-acceptance. The administrator endpoint must remain private.
+and Secrets. The [private CI example](../examples/private-ci/README.md) separates
+the hosted GHCR publisher from a trusted private deployment runner. Only the
+deployment job receives the app token. The live runner rehearsal remains open.
+The separate [AMD64 installation check](../tests/manual/final-validation.md)
+is deferred to final validation.
 [GitHub private runner networking](https://docs.github.com/en/enterprise-cloud%40latest/actions/concepts/runners/private-networking)
 
 ## Deployment execution, recovery, and reconciliation

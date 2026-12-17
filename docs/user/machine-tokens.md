@@ -102,8 +102,9 @@ Open **Applications → the selected demo → History**. The latest successful
 revision should show the v2 digest and `machine:<token ID>` under **Initiated by**.
 Confirm the application response using its normal URL or the
 [local application forward](README.md). Check that a second application retains
-its original revision. The example uses an existing local image. Publication
-from CI and runner networking are separate M7 C tasks.
+its original revision. This walkthrough uses an existing local image. The
+[private CI example](../../examples/private-ci/README.md) builds and publishes
+a new image and runs the deployment client on a trusted private runner.
 
 ## API and retry contract
 

@@ -67,8 +67,10 @@ M7 repeatable distribution is the current implementation milestone, followed by
 M8 bounded observability and extension evaluation. The [M7 plan](docs/m7-implementation-plan.md)
 and [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 track compatibility assessment, safe upgrade/recovery, scoped machine tokens,
-private-path CI and native AMD64 acceptance. The first increment adds a
-[read-only upgrade assessment](docs/user/platform-upgrades.md).
+the [private CI example](examples/private-ci/README.md) and native portability.
+The [final validation checklist](tests/manual/final-validation.md) tracks the
+deferred AMD64 installation and M5 replacement-storage restore.
+The first increment adds a [read-only upgrade assessment](docs/user/platform-upgrades.md).
 The ordinary installer refuses cross-version replacement. A2 provides an
 explicit [upgrade/recovery transaction](docs/user/platform-upgrades.md#supported-transaction-boundary).
 
