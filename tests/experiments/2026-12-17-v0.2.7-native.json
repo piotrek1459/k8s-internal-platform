@@ -1,0 +1,338 @@
+{
+  "version": "0.2.7",
+  "commit": "689a6695dc6ca10aaa7fafe67338d9ba4793c7bc",
+  "releaseURL": "https://github.com/piotrek1459/k8s-internal-platform/releases/tag/v0.2.7",
+  "normalPublishedRelease": true,
+  "assets": {
+    "INSTALL.md": {
+      "bytes": 11487,
+      "sha256": "bc9631e3613b6a8bd7282dc17a5697ad86e339db89272a6190c4fd768b2ac1be"
+    },
+    "install.sh": {
+      "bytes": 248646,
+      "sha256": "bdd61cb0e425f3a06abd3b3f0a8110e630e9367a54f5f0834db2991e947b7653"
+    },
+    "platform-v0.2.7-linux-amd64.tar.gz": {
+      "bytes": 37742931,
+      "sha256": "d37893acfb2a78612e0a52a6eadbd72f88376182c853f986738e4e1bb39e153c"
+    },
+    "platform-v0.2.7-linux-arm64.tar.gz": {
+      "bytes": 34215703,
+      "sha256": "2be9607e7e3bc1a64f558e8832bf69e28479b2cbd29db65afeb4f77b97b40948"
+    },
+    "release.json": {
+      "bytes": 4782,
+      "sha256": "28357ad56145fcea04c3bc150c39961cd2ddba85e26b18865c5c23ca1eedc762"
+    },
+    "SHA256SUMS": {
+      "bytes": 519,
+      "sha256": "24e29a6f56f17c262476b057c5e7a6da6cac12cbf34e642da90c8372adf7bc05"
+    },
+    "upgrade-verify.py": {
+      "bytes": 16361,
+      "sha256": "2860cc5bb4c2f0b8ec999cdb5e4e3b551ff4d933454fca43fd0b191c99f244df"
+    }
+  },
+  "nativeImageManifests": {
+    "arm64": {
+      "platform": "sha256:06ff37ddaaef951130f4ff824b23c6402b57630495edb9164898367fffa53961",
+      "v1": "sha256:f0deeba97963be5c8c3bfd27f92dd16978810b6fb82383115df51b941213b20e",
+      "v2": "sha256:ad3f6fadb9d1cb1275b8078b0e0f64ec5731ee58afac79b7280d7bfe80b9b87c",
+      "v3": "sha256:3c0133e520196f85e6757c325c7192df7706c50dcabdd4fd5e1d0888aae99d65",
+      "persistence-v1": "sha256:9fbe685e7fb766eca7a023c9b26fbe43e6251a2d8f904a651488c28b215664ff",
+      "persistence-v2": "sha256:c382453c75828a934bbea5eb70a416fdc41dbe56f78938cb7ca17ce3083b066f"
+    },
+    "amd64": {
+      "platform": "sha256:2d556ea5a186bbe76f007f2e70ed27dfde889a182ed2228447200dbf8beb959b",
+      "v1": "sha256:e98c0f6f15e6bfa7268b062e24c10112a74e0953afcc572a06b3524cd4d806e7",
+      "v2": "sha256:538921285d5936711bbc33cba658b448323c6db5ff9511780f8292374704da30",
+      "v3": "sha256:891379fce2dcc3b81f2b84afca021711e3b4278e514c66b3efaf50eb793aade9",
+      "persistence-v1": "sha256:4c0d0b6e1121c017aa80f6a91fc0870c73565357d672302af03513faddee3586",
+      "persistence-v2": "sha256:f56daea7e02cc96b938f65ecaf953f40da0788b5235ddd6d2f57d36b359ea1f1"
+    }
+  },
+  "charts": {
+    "arm64": {
+      "packagedVersion": "0.2.7",
+      "sourceFilesMatch": true
+    },
+    "amd64": {
+      "packagedVersion": "0.2.7",
+      "sourceFilesMatch": true
+    }
+  },
+  "embeddedHelperSHA256": {
+    "maintenance": "ee87196983afed7492a9b7bf66d9b89ed05aeb69b4938bb92e156b90caea76cf",
+    "recovery": "0619e52d0da4cebd4cdcbab9043d8992f1d357233573e2e27faa8c14a2182aed",
+    "upgrade": "4050377e6099f28216f884f32539e1630bfa1827600f29a6598ce76d6443a0fb",
+    "upgrade_transaction": "4edd924c586048b6df19bd381c9f1d9908dae97358f6469b5ca3f9e6224a34bd",
+    "upgrade_host": "879291fe55cf3a6170fde1c77dfcb5f7238e18867bc241a30315c031a840de0c",
+    "upgrade_payload": "5432ae9684110191b8cde00efb3ec450657e1d2ad31d983aae492cc59a446a45",
+    "upgrade_baselines": "cf281016d9dac619528d33506415f55642d93c3775cbdfcbcf7cb5724fcda866",
+    "home": "f94f13f3bdc7ef17f26a9182f414f74cb5a084eac6d9f7c07217d5224b600e30"
+  },
+  "upgradeCompatibility": {
+    "formatVersion": 1,
+    "migrations": [
+      {
+        "name": "0001_initial.sql",
+        "sha256": "63701c27b7c076495ef863cb2248d5c2cf64cc05dd6b35e75ed0ea7970aa5237"
+      },
+      {
+        "name": "0002_registry_credentials_username.sql",
+        "sha256": "051408db84c9e2a3b914798dcf437b91eaeaab135fa0d5d570f98bdb588d9e5c"
+      },
+      {
+        "name": "0003_restart_token.sql",
+        "sha256": "aacf5704c041acab0c3fa0e7e6681467e2d1fe14f0337127fae0c611fcec0ada"
+      },
+      {
+        "name": "0004_secret_deletion.sql",
+        "sha256": "a361e29f4bb3c3f80480460f307e262079ae8c337cee27b8a05962666b9ab663"
+      },
+      {
+        "name": "0005_application_storage.sql",
+        "sha256": "4e3c1f0caea59057dedf2581e4ee6f03924d79dd3ee9cc3a5ba32cd00d35d83d"
+      },
+      {
+        "name": "0006_volume_lifecycle.sql",
+        "sha256": "d5555bec5953a2f26da9e53fd2b623a6d8fb9bc89b1b367a59f674073dd3dd21"
+      },
+      {
+        "name": "0007_machine_tokens.sql",
+        "sha256": "a20a7c2c40d381021d91ff4a3c368d2713d484e734542f84f3c914e73b47fc99"
+      }
+    ],
+    "applicationExecution": "sha256:ec9e5b2e6a3fff0498396418e4e93fc60322107fba03ee7a7cbe86e238a086c5"
+  },
+  "sourceRuntimeTrees": {
+    "api": "c529304a463f6296cf6ac003aa7bb98f801dc2db",
+    "broker": "78c10a02e560dec0873162fb9e3822cfed649617",
+    "deploy": "884e29b650c63ab2be0318ef9d2da2b1cfecf81b",
+    "dev": "2b75f582f98f0ffdc516d1a30e4c31d094555d2f",
+    "examples": "dcea0bfcfb4a41c37481ed9a2c72c8cf2e0f1c91",
+    "installer": "8c8c50c83414f1057a1a238ce6e9cf9ba50ebd55",
+    "release": "390edadf4705673dbcb8d2c4ee11e3f03f9098ca",
+    "scripts": "c4902a52e721c25850f33c7a52e982a3c6a96d9c",
+    "tests/checks": "af638490ee2a17b99528cada9b960308b81d50e5",
+    "tests/e2e": "4cb48a5db1ee5299ea4a8f232ab269d6b2fdd354",
+    "tests/integration": "9a44149404b9aa70d135374002aa48eb400df8f0",
+    "tests/regression": "7c57e96524b343db2afd174070e8ec6a065c2d45",
+    "tests/run.py": "4dc8d3fc982fa82dea8e8b26862a4a8ba5544ee2",
+    "web": "035d939038f6d91020f60a8a14fe306f3e211a57"
+  },
+  "sourceRuntimeParity": true,
+  "releaseRunID": 50012163043,
+  "releaseE2E": {
+    "tests": 42,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "stepRecords": 50,
+    "artifactID": 17100214079,
+    "artifactSHA256": "33d87c0f77c1b611a5afa3431841739ebb4a0e7f179f3de06d6a50196cd10434"
+  },
+  "date": "2026-12-17",
+  "nativeAssessment": {
+    "assessment": "compatible-inputs",
+    "blockers": [],
+    "formatVersion": 1,
+    "limitations": [
+      "Read-only point-in-time assessment; no maintenance reservation or backup was created.",
+      "Frozen chart artifacts still require live verification.",
+      "This assessment never executes an upgrade; use the separate explicit transaction when supported."
+    ],
+    "migration": "0007_machine_tokens.sql",
+    "observed": {
+      "deployments": 4,
+      "frozenChartIdentities": 1,
+      "volumes": 2
+    },
+    "source": {
+      "architecture": "arm64",
+      "commit": "9c332d4ca9f212609b15e49a558faba87402bc11",
+      "helm": "v3.22.0",
+      "k3s": "v1.36.5+k3s1",
+      "version": "0.2.5"
+    },
+    "sourceProvenance": "installed-release-metadata",
+    "target": {
+      "architecture": "arm64",
+      "commit": "689a6695dc6ca10aaa7fafe67338d9ba4793c7bc",
+      "helm": "v3.22.0",
+      "k3s": "v1.36.5+k3s1",
+      "version": "0.2.7"
+    },
+    "upgradeAvailable": false
+  },
+  "nativeAssessmentWithTemporaryApp": {
+    "assessment": "compatible-inputs",
+    "blockers": [],
+    "formatVersion": 1,
+    "limitations": [
+      "Read-only point-in-time assessment; no maintenance reservation or backup was created.",
+      "Frozen chart artifacts still require live verification.",
+      "This assessment never executes an upgrade; use the separate explicit transaction when supported."
+    ],
+    "migration": "0007_machine_tokens.sql",
+    "observed": {
+      "deployments": 5,
+      "frozenChartIdentities": 1,
+      "volumes": 2
+    },
+    "source": {
+      "architecture": "arm64",
+      "commit": "9c332d4ca9f212609b15e49a558faba87402bc11",
+      "helm": "v3.22.0",
+      "k3s": "v1.36.5+k3s1",
+      "version": "0.2.5"
+    },
+    "sourceProvenance": "installed-release-metadata",
+    "target": {
+      "architecture": "arm64",
+      "commit": "689a6695dc6ca10aaa7fafe67338d9ba4793c7bc",
+      "helm": "v3.22.0",
+      "k3s": "v1.36.5+k3s1",
+      "version": "0.2.7"
+    },
+    "upgradeAvailable": false
+  },
+  "preparation": {
+    "source": "v0.2.5",
+    "target": "v0.2.7",
+    "encryptedArchiveBytes": 188410984,
+    "verifiedOffDevice": true,
+    "identityRetainedSeparately": true,
+    "verificationReceiptAccepted": true
+  },
+  "fault": {
+    "phase": "unfencing",
+    "signal": "SIGKILL",
+    "process": "platform-upgrade.service coordinator",
+    "durableOutcome": "target",
+    "writeFenceRemoved": true,
+    "applyExit": 255,
+    "resumeExit": 0
+  },
+  "resumption": {
+    "phases": [
+      "awaiting-copy",
+      "applying",
+      "verifying",
+      "resuming",
+      "unfencing",
+      "coordinator-killed-fence-removed"
+    ],
+    "writeAcceptedBeforeResume": true,
+    "desiredReplicasBeforeWrite": 1,
+    "readyReplicasBeforeResume": 2,
+    "readyReplicasAfterResume": 2,
+    "deploymentUIDAndGenerationPreserved": true,
+    "operationAndAppRevisionPreserved": true,
+    "beforeResumeResolverOverride": true,
+    "afterResumeResolverOverride": false,
+    "originalSession": true,
+    "tlsVerified": true,
+    "outcome": "target",
+    "state": "complete"
+  },
+  "preservation": {
+    "sourceVersion": "0.2.5",
+    "runningVersion": "0.2.7",
+    "outcome": "target",
+    "state": "complete",
+    "activeMaintenanceJournal": false,
+    "originalBusinessRowsRetained": true,
+    "userSecretRowsInSource": 0,
+    "registryCredentialRowsInSource": 0,
+    "verifiedMigration": "0007_machine_tokens.sql",
+    "ledgerCount": 7,
+    "emptyMachineTokensTableBeforeTest": true,
+    "readyPods": 7,
+    "originalAppDeploymentSpecificationsAndUIDsPreserved": true,
+    "retainedVolumeIdentities": 2,
+    "applicationSQLiteAndFileHashesPreserved": true,
+    "configurationChanges": [
+      "release.env",
+      "release.json"
+    ],
+    "sameVersionCheckPassed": true,
+    "activeServices": [
+      "k3s",
+      "platform-network"
+    ],
+    "temporaryAppsDeleted": 4,
+    "testTokensRevoked": 5,
+    "remainingLiveTokens": 0
+  },
+  "browser": {
+    "passed": true,
+    "normalBrowserTLSVerified": true,
+    "sameAdministrator": true,
+    "assessmentBaselineSessionRetainedWithoutLogin": true,
+    "originalSavedSessionRefreshedBeforeSnapshot": true,
+    "twoAppsVisible": true,
+    "privateAppRecordsAndFilesRetained": true,
+    "referenceSQLiteIntegrity": "ok",
+    "referenceRecords": 1,
+    "referenceFiles": 1,
+    "installedVersion": "0.2.7",
+    "ignoreHTTPSErrors": false,
+    "resolverOverride": false
+  },
+  "nativeTokenChecks": {
+    "version": "0.2.7",
+    "testApps": "internal",
+    "browserTLS": "trusted",
+    "oneTimeBrowserDisplay": true,
+    "cacheControl": "no-store",
+    "rawTokensInBrowserStorage": false,
+    "verifiedSHA256Hashes": 2,
+    "expiryHours": [
+      1,
+      24
+    ],
+    "zeroLifetimeStatus": 400,
+    "wallClockExpiryWaited": false,
+    "crossAppReadAndWriteStatus": 403,
+    "readOnlyDeployStatus": 403,
+    "invalidDigestStatus": 400,
+    "extraSpecFieldStatus": 400,
+    "managementRoutesDenied": 9,
+    "mixedAuthStatus": 401,
+    "staleVersionStatus": 412,
+    "acceptedStatus": 202,
+    "sameKeySameOperation": true,
+    "completed": "succeeded",
+    "v2RevisionCount": 1,
+    "machineActorVerified": true,
+    "configPreserved": true,
+    "observedAppVersions": [
+      "v2",
+      "v1"
+    ],
+    "rawTokenOrVerifierInCheckedSurfaces": false,
+    "revokedBearerStatus": 401,
+    "readerRemainedUsableUntilAppDeletion": true,
+    "readerAfterDeletionStatus": 401,
+    "bothTestTokensRevoked": true,
+    "testAppsDeleted": true
+  },
+  "stagingCleanup": {
+    "outcome": "target",
+    "stagingRemoved": true,
+    "state": "complete"
+  },
+  "nativeRebootThisRun": false,
+  "physicalRestoreThisRun": false,
+  "freshNativeInstall": false,
+  "privateCIPublisher": false,
+  "rentedAMD64Host": false,
+  "focusedGoTestsPassed": [
+    "TestOpaqueCredentialAndVerifier",
+    "TestFrozenRepositoryCannotBeReplacedByADigest",
+    "TestTokenMigrationPreservesSixMigrationSourceAndRollsBackOnLedgerFailure",
+    "TestMachineAdmissionRechecksPolicyAndPersistsOnlyHashAndActor",
+    "TestMachineTokenBoundary"
+  ]
+}

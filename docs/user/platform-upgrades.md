@@ -2,7 +2,7 @@
 
 M7 A1's published v0.2.3 read-only assessment is accepted. The explicit A2
 upgrade/recovery transaction includes an image-import correction in v0.2.5.
-Post-commit interruption remains open in issue #44. Ordinary installation refuses a
+Post-commit resumption passed on v0.2.7. Ordinary installation refuses a
 different installed version. A compatible assessment never starts the transaction.
 Existing same-version reruns retain their documented behavior.
 
@@ -102,17 +102,17 @@ can pass assessment and then fail during preparation if an application still
 uses a `platform.local` demo image from a preceding release. If preparation
 stops at `quiescing`, inspect `sudo platform-upgrade status`, run
 `sudo platform-upgrade resume` and verify a completed `source` outcome and
-application health. Keep the cached images. Retry with a published installer
-containing the local image export fix. No app redeployment is required.
+application health. Keep the cached images. The [v0.2.7 installer](../../tests/experiments/2026-12-17-v0.2.7-native.md)
+completed this upgrade using the retained images. No app redeployment was required.
 
 | Installed source | Target | Required checks |
 | --- | --- | --- |
 | Exact published v0.2.1 reference installation | Published v0.2.5 | Assess and prepare the same-schema A2 transaction. Verify recovery, interruption handling and the preserved installation before proceeding. |
-| Exact published v0.2.5 with its original six migrations | A verified release containing [machine tokens](machine-tokens.md) | Use the new release's installer, bundle and verifier. Check for `migration: 0007_machine_tokens.sql` and prepare a new recovery point. |
+| Exact published v0.2.5 with its original six migrations | Published v0.2.7 with [machine tokens](machine-tokens.md) | Use the new release's installer, bundle and verifier. Check for `migration: 0007_machine_tokens.sql` and prepare a new recovery point. |
 | Other protocol-1 pairs | A newer compatible release with the same schema | Check every compatibility condition below. A matching version number alone proves nothing. |
 
-Do not skip the intermediate v0.2.5 installation on the retained v0.2.1 Pi.
-The second transition still requires a successful native migration.
+The verified Pi sequence is v0.2.1 → v0.2.5 → v0.2.7. An installation
+starting on the reviewed v0.2.1 source must pass through v0.2.5.
 A fresh installation initializes the target schema directly.
 
 The first protocol supports the exact reviewed v0.2.1 source commit and installed
@@ -293,7 +293,7 @@ original source maintenance tool and same-version installer remain usable. The
 separate stable coordinator remains available for status and later transactions.
 M5 and M7 commands refuse each other's unfinished work.
 
-After successful validation, `sudo platform-upgrade cleanup` removes only the
+After resume, verify the latest accepted application revision and replica count.
+Once validation succeeds, `sudo platform-upgrade cleanup` removes only the
 completed transaction's local staging. Keep the independently verified encrypted
-archive according to the backup policy. The remaining AC05 check covers interruption after
-commit with new writes accepted before resume.
+archive according to the backup policy.

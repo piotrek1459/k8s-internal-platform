@@ -1,6 +1,6 @@
 # Linux installation
 
-The examples below use `v0.1.15`. The downloaded guide renders its selected
+The examples below use `v0.2.7`. The downloaded guide renders its selected
 release version; native evidence remains pinned to the version actually tested.
 
 The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
@@ -12,7 +12,9 @@ source helper or retry was used. The remaining manual checklist was accepted in
 The separate [upgrade/recovery transaction](user/platform-upgrades.md) includes
 the v0.2.5 import correction and passed native upgrade and pre-commit recovery.
 The [v0.2.6 attempt](../tests/experiments/2026-12-17-v0.2.6-native.md)
-stopped during preparation with older bundled apps. Ordinary
+stopped during preparation with older bundled apps. The
+[v0.2.7 installer](../tests/experiments/2026-12-17-v0.2.7-native.md)
+preserved those apps and completed the token migration from v0.2.5. Ordinary
 installation still refuses a different installed version.
 
 A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and
@@ -32,8 +34,8 @@ sudo apt-get update
 sudo apt-get install -y curl ca-certificates python3 openssl iproute2 less
 mkdir -p ~/platform-install
 cd ~/platform-install
-curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.1.15/install.sh
-curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.1.15/SHA256SUMS
+curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.2.7/install.sh
+curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.2.7/SHA256SUMS
 awk '$2 == "install.sh"' SHA256SUMS | sha256sum -c -
 less install.sh
 ```
@@ -66,8 +68,8 @@ issuance and bearer access. The administrator can still list and revoke tokens.
 For immediate access on a trusted home LAN:
 
 ```bash
-sudo bash install.sh --version v0.1.15 --profile home-http --check
-sudo bash install.sh --version v0.1.15 --profile home-http
+sudo bash install.sh --version v0.2.7 --profile home-http --check
+sudo bash install.sh --version v0.2.7 --profile home-http
 ```
 
 For encrypted administration and apps, substitute `home-https` in both commands.
@@ -79,7 +81,7 @@ If multiple private interfaces/addresses exist, select them explicitly. The real
 interface prefix is used; `/24` is not assumed. Ports already in use are refused.
 
 ```bash
-sudo bash install.sh --version v0.1.15 --profile home-http \
+sudo bash install.sh --version v0.2.7 --profile home-http \
   --interface eth0 --bind-address 192.168.68.227 --port 8080 \
   --management-cidrs 192.168.68.0/24 --application-cidrs 192.168.68.0/24
 ```

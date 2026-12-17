@@ -11,14 +11,16 @@ establishes a successful test result.
 Published releases include native ARM64/AMD64 OCI bundles, a standalone Linux
 installer, checksums and installation instructions. Pi fresh installation,
 same-version reruns, LAN onboarding and the recorded backup/reboot workflows have
-native evidence through v0.2.1. The Pi now runs v0.2.5. Clean native AMD64 installation,
-post-commit interruption and native scoped automation remain open.
+native evidence through v0.2.1. The reference Pi now runs
+[v0.2.7](../tests/experiments/2026-12-17-v0.2.7-native.md). AC01–05 and AC07 are accepted.
+The remaining work covers native AMD64, private CI and the final evidence
+and guide review.
 
 | Increment | Deliverable | Acceptance boundary |
 | --- | --- | --- |
 | A1 — Compatibility foundation | Release state/execution fingerprints, retained source metadata and an offline, read-only installed-host assessment. | Accepted through v0.2.3: source regressions, full release E2E, both native bundles and read-only assessment against the reference v0.2.1 Pi. No executable upgrade. |
-| A2 — Upgrade transaction | Explicit supported source/target pair, consistent protected snapshot, durable write fencing and journal, target installation, verification and state-restoring recovery. | AC02–04 passed on the reference Pi. AC05 still requires interruption after commit with writes accepted before resume. |
-| B — Machine credentials | Published in v0.2.6. Hashed app-scoped read/deploy tokens, browser management, private API, audit attribution and reviewed schema transition. | Source checks cover authorization, real-cluster deployment and migration recovery. Native migration and token verification remain open. |
+| A2 — Upgrade transaction | Explicit supported source/target pair, consistent protected snapshot, durable write fencing and journal, target installation, verification and state-restoring recovery. | AC02–05 passed on the Pi across v0.2.5 and v0.2.7, including new writes during interrupted resumption. |
+| B — Machine credentials | Published in v0.2.6. Hashed app-scoped read/deploy tokens, browser management, private API, audit attribution and reviewed schema transition. | Source checks cover authorization, real-cluster deployment and migration recovery. The v0.2.5 → v0.2.7 migration and scoped deployment passed on the Pi (AC07). |
 | C — Private automation and portability | CI example using an approved private path, deployment polling and clean rented AMD64 installation. | Actual image publication → authorized deployment; private administration, native AMD64 installation and documented operation. |
 
 Each increment follows one implementation PR, administrator merge/manual release
@@ -169,11 +171,12 @@ Secrets/credentials, CA, routes, PVC identity, SQLite rows and uploaded file has
 This logical recovery must be exercised during M7; it does not depend on deferring
 the distinct M5 physical boot-media switch.
 
-### Published native acceptance handoff
+### Published native acceptance checks
 
 The following checks use the checksummed published installer and verifier, with
-the original installation retained as the upgrade source. They are pending until
-a separate native report records observed outcomes.
+the original installation retained as the upgrade source. The [v0.2.5 record](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918)
+and [v0.2.7 report](../tests/experiments/2026-12-17-v0.2.7-native.md) distinguish
+the pre-commit restoration and reboot from post-commit resumption.
 
 | Check | Required evidence |
 | --- | --- |
@@ -217,10 +220,11 @@ credential revoked after the backup.
 The [source evidence](../tests/experiments/2026-12-16-m7-b-source.md) covers
 positive and negative API paths, browser issuance, real K3s deployment, broker
 restart, migration and restoration. The [v0.2.6 attempt](../tests/experiments/2026-12-17-v0.2.6-native.md)
-stopped during recovery image export. The next published target must preserve
-the older local images from containerd. Repeat preparation from v0.2.5 with
-a new off-device recovery copy. Test resumption after commit. Inspect the
-ledger and existing state, then exercise issue → deploy → poll → revoke.
+stopped during recovery image export. The v0.2.7 installer retained
+the older local images, produced a new verified off-device copy and applied
+the seventh migration. A new replica count survived post-commit resumption.
+Browser issuance, a scoped digest update, terminal polling, denial outside
+the selected scope and revocation passed on the same host.
 
 ## C and M8 boundaries
 

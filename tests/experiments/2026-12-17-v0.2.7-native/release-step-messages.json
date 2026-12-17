@@ -1,0 +1,155 @@
+[
+  {
+    "step": "Owned test registry uses the pinned Docker Official ECR manifest"
+  },
+  {
+    "step": "Built UI, broker and demos; installed a fresh isolated K3s platform"
+  },
+  {
+    "step": "Browser rejected an invalid token, created the administrator and logged in"
+  },
+  {
+    "step": "Authentication, CSRF, logout and consumed-token rejection"
+  },
+  {
+    "step": "Unsupported and malformed API/storage requests leave application and claim counts unchanged"
+  },
+  {
+    "step": "Actual managed workload reached platform health, received protected API refusals and TLS-verified Kubernetes administration refusals; no mounted service-account token or unintended resources"
+  },
+  {
+    "step": "API deploy/update/scale 2-0-1/rollback with immutable images and idempotent retries"
+  },
+  {
+    "step": "Deletion removed workload and Service while retaining revision history"
+  },
+  {
+    "step": "Lost 202 after backend acceptance; real registry tag moved; retries retained operation/app/revision/digest and chart/values identity across broker replacement and explicit Reapply"
+  },
+  {
+    "step": "Browser Secret creation/version selection, in-use deletion refusal and physical version cleanup; image inspection, deployment, update, progress refresh, history rollback and deletion"
+  },
+  {
+    "step": "Browser reload/navigation during an observed running Helm operation resumed persisted progress without resubmission; explicit readiness release completed the same operation/revision"
+  },
+  {
+    "step": "Browser credential creation/selection, invalid-password errors, private image inspection and real kubelet pull; in-use refusal and physical credential cleanup"
+  },
+  {
+    "step": "Immutable Secret versions, write-only responses, deletion guard and configuration rollback"
+  },
+  {
+    "step": "Partial Secret cleanup refused foreign ownership; durable reservation survived broker replacement, rejected new references/versions and completed through guarded browser retry"
+  },
+  {
+    "step": "Image inspection reports unavailable/nonexistent registry content"
+  },
+  {
+    "step": "Crash barrier before-helm: exact frozen image/Secret/chart/values retained; verified completion or durable block; tracked cleanup"
+  },
+  {
+    "step": "Crash barrier pending: exact frozen image/Secret/chart/values retained; verified completion or durable block; tracked cleanup"
+  },
+  {
+    "step": "Crash barrier after-apply: exact frozen image/Secret/chart/values retained; verified completion or durable block; tracked cleanup"
+  },
+  {
+    "step": "Actual runtime SIGKILL after deployed Helm target and before terminal SQL: original target recovered once, frozen identity retained, independent queued app completed once"
+  },
+  {
+    "step": "Real failed restoration/verification across broker replacements; guarded retry restored route/absence and removed candidate fields without reexecution"
+  },
+  {
+    "step": "Real failed restoration/verification across broker replacements; guarded retry restored route/absence and removed candidate fields without reexecution"
+  },
+  {
+    "step": "Real failed restoration/verification across broker replacements; guarded retry restored route/absence and removed candidate fields without reexecution"
+  },
+  {
+    "step": "Controlled config/registry raw/base64/auth/config-json absence verified across actual admission/Helm errors and failed release descriptions, SQLite/WAL positive scan, Helm values/history, ordinary/diagnostic responses, raw broker logs and sanitized artifacts"
+  },
+  {
+    "step": "Explicit reapply restored an owned Service from recorded state"
+  },
+  {
+    "step": "Owned bounded logs/events masked real fixture values; browser escaped hostile text; drift reported owned changes without mutation and explicit reapply restored intent"
+  },
+  {
+    "step": "Broker Pod replacement preserved sessions/history and application traffic"
+  },
+  {
+    "step": "Browser machine token issued once and revoked; scoped digest deployment, worker completion, cross-app denial, redaction, restart and deletion verified"
+  },
+  {
+    "step": "Persistent API: exclusive claims, lost-response replay, SQLite/files across lifecycle/failure/broker replacement and guarded recovery; deletion retains data"
+  },
+  {
+    "step": "Persistent browser: storage wizard, real SQLite note/upload forms, image update with retained content and data-retaining deletion"
+  },
+  {
+    "step": "Persistent runtime SIGKILL recovered original reservation with one claim"
+  },
+  {
+    "step": "Persistent runtime SIGKILL recovered original reservation with one claim"
+  },
+  {
+    "step": "Retained volume API: data/hash reuse after failed first deployment, idempotent exclusive attach, nonce refusal, finalizer/SIGKILL recovery and verified PVC/PV reclamation"
+  },
+  {
+    "step": "Retained volume browser: list/details, exclusive reuse with original SQLite/files, attached deletion unavailable, typed confirmation and live verified reclamation status"
+  },
+  {
+    "step": "Repeated real logins after volume workflows preserved broker container identity and restart count within the configured resource limit"
+  },
+  {
+    "step": "Real K3s mutation fence acknowledged after admitted handlers; accepted work completed, new writes/login refused with 503, reads retained"
+  },
+  {
+    "step": "Linux age/SQLite/file recovery workflow: independent sandbox encrypted copy, wrong-key/occupied-target refusal, removed source, actual SIGKILL/resume, fresh identity restoration, revoked sessions and machine tokens, absent post-backup writes"
+  },
+  {
+    "step": "Upgrade Linux sandbox: copied age archive verification, token migration and failure recovery, cold SQLite/uploads/CA/helpers/cluster restoration and SIGKILL/resume at nine boundaries; service/Kubernetes effects modeled, no physical reboot"
+  },
+  {
+    "step": "Earlier bundled demo recovered by exact containerd digest without a platform.local registry"
+  },
+  {
+    "step": "Native-only multiarch recovery archive: default compatibility matcher fails on omitted foreign manifest; production strict-platform import retains exact index and starts a Never-pull Pod",
+    "architecture": "amd64"
+  },
+  {
+    "step": "Real K3s held Helm replacement and broker SIGKILL retain administrator session, Secrets/Services/routes, ready reads, stopped app writers and 503 mutation/login refusal; exact-digest archive export, containerd import and fenced source Pod health probes pass"
+  },
+  {
+    "step": "Testing unhealthy rollout: the intentional Helm timeout can take five minutes"
+  },
+  {
+    "step": "Unhealthy candidate failed; previous snapshot restored and verified, mutation lock released"
+  },
+  {
+    "step": "Measured the actual owned TLS connection peer and applied an exact /32 source policy"
+  },
+  {
+    "step": "Delayed the owned private endpoint provider to 15s; native Service routing remains enabled"
+  },
+  {
+    "step": "Private HTTPS: CA/hostname and pinned-browser deployment/link/HTTP, update/rollback convergence, host-only Secure cookies and application-origin CORS/CSRF refusal passed; tracked mode/hostname transitions and route absence, independent Host/SNI listeners, IPv6 and forged-header source restrictions verified"
+  },
+  {
+    "step": "Home profile: real Avahi/libc names, ordinary browser origin/trust and complete UI lifecycle passed"
+  },
+  {
+    "step": "Home profile: real Avahi/libc names, ordinary browser origin/trust and complete UI lifecycle passed"
+  },
+  {
+    "step": "Public gateway foundation: independent CA-verified TLS, private/unknown Host/SNI and forwarding-header refusal, class/namespace/label/ExternalName isolation, real RBAC and maintenance inventory, Service update/gateway restart/route withdrawal; app publication remains unsupported"
+  },
+  {
+    "step": "Checksummed bundle starts the platform and HTTP/SQLite-upload demos on a fresh node without a registry; persistent update retains records/files and deletion retains the claim",
+    "architecture": "amd64",
+    "version": "0.2.7"
+  },
+  {
+    "step": "Runtime SIGKILL preserved pending Helm evidence and a durable lock; queued browser work resumed once; explicit first-deployment removal retained history"
+  }
+]
