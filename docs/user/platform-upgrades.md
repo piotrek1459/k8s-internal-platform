@@ -111,6 +111,7 @@ completed this upgrade using the retained images. No app redeployment was requir
 | Exact published v0.2.5 with its original six migrations | Published v0.2.7 with [machine tokens](machine-tokens.md) | Use the new release's installer, bundle and verifier. Check for `migration: 0007_machine_tokens.sql` and prepare a new recovery point. |
 | Published v0.2.7 on the reference Pi | Published v0.2.8 | [Read-only assessment passed](../../tests/experiments/2026-12-17-v0.2.8-validation.md). No migration was requested and no upgrade was performed. The deployment client works with the existing broker. |
 | Published v0.2.7 on the reference Pi | Published v0.2.9 | [Upgrade and live metrics validation passed](../../tests/experiments/2026-12-17-v0.2.9-native.md). The encrypted recovery copy was verified on the workstation. Both applications, claims, data and CA were preserved. |
+| Published v0.2.9 on the reference Pi | Published v0.2.10 | [Read-only assessment passed](../../tests/experiments/2026-12-17-v0.2.10-native.md). No migration was requested. The native transaction remains pending. |
 | Other protocol-1 pairs | A newer compatible release with the same schema | Check every compatibility condition below. A matching version number alone proves nothing. |
 
 The verified Pi sequence is v0.2.1 → v0.2.5 → v0.2.7 → v0.2.9. An installation

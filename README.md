@@ -18,7 +18,7 @@ are listed on the [GitHub Releases page](https://github.com/piotrek1459/k8s-inte
 
 The [installation guide](docs/installation.md) describes ARM64/AMD64 bundles,
 the dedicated Linux installer and home HTTP/HTTPS browser access. Source examples
-pin v0.2.9. The downloaded guide renders the selected release version.
+pin v0.2.10. The downloaded guide renders the selected release version.
 Home-profile source/native boundaries are recorded in [status](docs/status.md).
 
 Published v0.1.12 passed reference-Pi installation, trusted LAN UI/API, defaults,
@@ -71,8 +71,9 @@ to the Pi while it ran v0.2.7.
 [v0.2.9](tests/experiments/2026-12-17-v0.2.9-native.md) passed 44 release
 cases and a reference Pi upgrade from v0.2.7. [M8 A](observability/README.md)
 provides administrator-only `GET /metrics` and an opt-in [Linux host sampler](tests/evaluation/README.md#lightweight-host-baseline).
-The next increment adds [maintenance safeguards](observability/README.md#monitoring-maintenance)
-for future monitoring workloads. The stack remains disabled. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
+[v0.2.10](tests/experiments/2026-12-17-v0.2.10-native.md) passed 45 release
+cases and adds [maintenance safeguards](observability/README.md#monitoring-maintenance)
+for optional monitoring workloads. The stack remains disabled. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
 tracks release and Pi verification. [M7 evidence](docs/m7-implementation-plan.md#verification-by-increment)
 and [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 track distribution acceptance. The [final validation checklist](tests/manual/final-validation.md)

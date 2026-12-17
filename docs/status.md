@@ -17,7 +17,7 @@ embedded first-party Helm chart.
 
 | Area | Implemented behavior | Acceptance boundary |
 | --- | --- | --- |
-| Distribution | Manually dispatched releases pin a selected branch HEAD, run regression/E2E gates and publish ARM64/AMD64 OCI bundles, installer, guide and checksums. Normal publication is the default. | [v0.2.9](../tests/experiments/2026-12-17-v0.2.9-native.md) passed artifact verification, 44 release cases and an ARM64 Pi upgrade from v0.2.7. Native AMD64 installation (AC06) is [deferred](../tests/manual/final-validation.md). |
+| Distribution | Manually dispatched releases pin a selected branch HEAD, run regression/E2E gates and publish ARM64/AMD64 OCI bundles, installer, guide and checksums. Normal publication is the default. | [v0.2.10](../tests/experiments/2026-12-17-v0.2.10-native.md) passed artifact verification, 45 release cases and a fresh ARM64 bundle test on k3d. Native AMD64 installation (AC06) is [deferred](../tests/manual/final-validation.md). |
 | Installation | Published v0.1.15 passed both first fresh home profiles, browser setup, same-version retention and reboot on the reference Pi. The installer provisions pinned K3s/Helm, native OCI digests and CNI ownership. | Prior failed attempts remain retained. Only verified owned test state was archived/reset. Cross-version replacement requires the explicit transaction. Restoration of those earlier archives remains unverified. |
 | Upgrade compatibility | A1 release state/execution fingerprints, privately retained release metadata and offline read-only host assessment are accepted through [v0.2.3 publication/native validation](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md). Both native bundles, 39 strict release E2E cases and five reference-Pi assessment/guard cases pass. | The published checker corrects v0.2.2's managed `0750` home-state rejection without changing the installed v0.2.1 platform, CA or business data. The [native v0.2.5 transaction](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918) passed preservation and pre-commit recovery. Post-commit resumption passed on v0.2.7. |
 | Authentication | Single-administrator setup, expiring bootstrap token, Argon2id password hashing, hashed sessions, logout and mutation-header checks. Root navigation selects setup on a fresh installation. | Published v0.1.8–v0.1.12 LAN browser/cookie acceptance passed; login throttling/password recovery remain outstanding. |
@@ -405,8 +405,8 @@ The guide review covers AC10. AC09 awaits the two deferred results.
 The remaining checks in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 can wait until final validation.
 
-1. Validate **M8 B** on the next manual release. Verify the embedded helpers,
-   the owned lifecycle fixture and an upgrade from v0.2.9 with monitoring off.
+1. Complete **M8 B** with a v0.2.9 → v0.2.10 upgrade on the reference Pi.
+   The published helpers passed the lifecycle and recovery checks.
    Keep the Pi on the lightweight profile. [M8 C and D](../observability/README.md#m8-delivery-order)
    cover optional Prometheus, Grafana, Loki and Alloy, actual retention,
    dashboards, alerts and paired overhead measurements. M4 remains accepted.

@@ -76,7 +76,7 @@ individual deployment or an audit.
 | Increment | Deliverable and release check |
 | --- | --- |
 | A · lightweight baseline | Accepted on v0.2.9. Private access, terminal accounting, restart semantics and the [host sampling protocol](../tests/evaluation/README.md#lightweight-host-baseline) passed. |
-| B · safe maintenance | [Lifecycle safeguards](#monitoring-maintenance) are in source. Verify the published installer, the real-cluster fixture and a lightweight Pi upgrade before C. |
+| B · safe maintenance | The [v0.2.10 installer](../tests/experiments/2026-12-17-v0.2.10-native.md) passed the lifecycle and recovery fixtures. A lightweight Pi upgrade remains pending. |
 | C · optional monitoring | Add private Prometheus, Grafana, Loki and Alloy, narrowly scoped collection credentials, bounded resources, dashboards and alerts. Exercise log redaction and retention. |
 | D · evaluation | Compare matched idle and loaded trials on the Pi. Record deployment failures, resource pressure, alert recovery and the extended operator walkthrough. |
 

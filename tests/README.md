@@ -163,8 +163,10 @@ recovery and legacy helper set in Linux containers. Service control is
 modeled there. [Regression tests](regression/test_monitoring.py) exercise
 ownership, capacity, archive validation and refusal of occupied target paths.
 The [M8 B source record](experiments/2026-12-17-m8-b-source.md) distinguishes
-real K3s observations from the file sandbox. Full product deployment and
-runtime retention belong to M8 C.
+real K3s observations from the file sandbox. All 45 cases passed in the
+[v0.2.10 release](experiments/2026-12-17-v0.2.10-native.md). The published
+installer helpers were also checked independently in the Linux fixtures
+and on ARM64 k3d. Full product deployment and runtime retention belong to M8 C.
 
 The hosted E2E job has a 75-minute limit after two previous runs took more than
 58 minutes. The nightly 02:00 UTC schedule, manual dispatch, release invocation
