@@ -81,13 +81,14 @@ def setup(host, target=False):
     return app
 
 
-def scenario():
+def scenario(with_monitoring):
     with tempfile.TemporaryDirectory() as work:
         work=Path(work);operator=work/'off-device';operator.mkdir(mode=0o700)
         private=operator/'identity';subprocess.run(['/usr/bin/age-keygen','-o',str(private)],capture_output=True,check=True)
         recipient=subprocess.check_output(['/usr/bin/age-keygen','-y',str(private)],text=True).strip()
         host=FileHost(work/'source');app=setup(host)
-        monitored.add_profile(host.plan)
+        if with_monitoring:
+            monitored.add_profile(host.plan)
         # Real kubelet-style group inheritance and Kine's live runtime socket.
         for v in host.plan['volumes']:
             path=Path(v['path']);os.chown(path,0,65532 if v['namespace']=='platform-system' else 2000);path.chmod(0o2770)
@@ -157,6 +158,19 @@ def scenario():
         except m.MaintenanceError:pass
         else:raise AssertionError('runtime socket path accepted as restored data')
         assert host.running and journal.data['phase']=='complete'
+        if with_monitoring:
+            # Even an unregistered directory on an otherwise unused target
+            # must survive a refused restore. Remove only this test marker.
+            occupied = Path(source_plan['volumes'][-1]['path'])
+            occupied.mkdir()
+            marker = occupied / 'foreign'
+            marker.write_bytes(b'keep')
+            try: engine.restore(payload, '123456abcdef', 'fedcba654321', 1024**3)
+            except m.monitoring.InvalidProfile: pass
+            else: raise AssertionError('occupied monitoring path accepted')
+            assert host.running and journal.data['phase'] == 'complete' and marker.read_bytes() == b'keep'
+            marker.unlink()
+            occupied.rmdir()
         # A populated fresh target must fail before any replacement.
         with contextlib.closing(sqlite3.connect(host.plan['database'])) as db:db.execute("INSERT INTO administrators VALUES('conflict')");db.commit()
         try:engine.restore(payload,'123456abcdef','fedcba654321',1024**3)
@@ -181,7 +195,10 @@ def scenario():
         assert (m.STATE/'partial').exists() and not (m.STATE/'ca.key').exists()
         engine.resume();assert journal.data['phase']=='complete' and host.running
         assert host.identity()['installationID']=='123456abcdef'
-        monitored.verify_stores(host.plan)
+        if with_monitoring:
+            monitored.verify_stores(host.plan)
+        else:
+            assert 'monitoring' not in host.plan and not (m.STATE / m.monitoring.RECEIPT).exists()
         with contextlib.closing(sqlite3.connect(source_plan['database'])) as db:
             assert db.execute('SELECT count(*) FROM sessions').fetchone()[0]==0
             assert db.execute('SELECT count(*) FROM machine_tokens WHERE revoked_at IS NULL').fetchone()[0]==0
@@ -203,9 +220,13 @@ def scenario():
         assert (m.STATE/'ca.key').stat().st_mode&0o777==0o600
         assert not list((work/'journal').glob('staging-*'))
         journal.close()
-        print(json.dumps({'passed':True,'actualAgeEncryption':True,'wrongKeyRefused':True,'sourceRemoved':True,
+        return {'passed':True,'actualAgeEncryption':True,'wrongKeyRefused':True,'sourceRemoved':True,
               'occupiedTargetRefused':True,'corruptPayloadRefusedBeforeMutation':True,'interruptedBackupUnpublished':True,'actualSIGKILLResumed':True,'sessionsRevoked':True,'machineTokensRevoked':True,'postBackupWritesAbsent':True,
-              'fileHashesRetained':True,'privateStagingCleaned':True,'kineRuntimeSocketExcluded':True,'directoryGroupInheritanceRetained':True,'runtimeSocketRestoreRefused':True,'publicGatewaySnapshotRestored':True,'monitoringStoresRestored':True,'serviceBoundary':'modeled; native acceptance required','backupDestination':'separate sandbox directory; physical off-device validation pending'}))
+              'fileHashesRetained':True,'privateStagingCleaned':True,'kineRuntimeSocketExcluded':True,'directoryGroupInheritanceRetained':True,'runtimeSocketRestoreRefused':True,'publicGatewaySnapshotRestored':True,'monitoringStoresRestored':with_monitoring,'serviceBoundary':'modeled; native acceptance required','backupDestination':'separate sandbox directory; physical off-device validation pending'}
 
 
-if __name__=='__main__':scenario()
+if __name__ == '__main__':
+    lightweight = scenario(False)
+    assert lightweight['passed'] and not lightweight['monitoringStoresRestored']
+    enabled = scenario(True)
+    print(json.dumps({**enabled, 'lightweightRestore': True, 'occupiedStoreRefused': True}))

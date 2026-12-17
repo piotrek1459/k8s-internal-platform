@@ -62,7 +62,9 @@ def encrypted_recovery(e):
         '--mount','type=bind,source='+str(ROOT/'tests/e2e/fixtures/maintenance/monitored.py')+',target=/monitored.py,readonly',
         '--mount','type=bind,source='+str(ROOT/'tests/e2e/fixtures/maintenance/scenario.py')+',target=/scenario.py,readonly',image,
         timeout=600,private=True)
-    observed=json.loads(result.stdout);assert observed['passed'] and observed['monitoringStoresRestored']
+    observed=json.loads(result.stdout)
+    assert observed['passed'] and observed['monitoringStoresRestored']
+    assert observed['lightweightRestore'] and observed['occupiedStoreRefused']
     e.record('Linux age/SQLite/file recovery workflow: independent sandbox encrypted copy, wrong-key/occupied-target refusal, removed source, actual SIGKILL/resume, fresh identity restoration, revoked sessions and machine tokens, absent post-backup writes',checks=observed)
 
 
