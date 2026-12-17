@@ -51,7 +51,7 @@ Older dated reports remain evidence only for their recorded source and scope.
 | Additional LAN UX | Published v0.1.15 first fresh profiles, native browser/retention evidence and 2026-12-08 administrator-reported manual acceptance. | Complete for the recorded reference scope; issue #16 accepted. |
 | M5 | Accepted A/B persistent deployment and retained-volume lifecycle; published v0.1.19 native backup/off-device copy and interruption/reboot/resume evidence. | AC01–09 accepted in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31); physical restore and final AC10–12 acceptance deferred to final project validation. |
 | M6 | Increment A source: optional isolated public gateway and maintenance compatibility, disabled by default; [39-case source verification](../tests/experiments/2026-12-13-m6-a-source.md), [published v0.2.1 assets/release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md), [native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) and [implementation plan](m6-implementation-plan.md). | [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40): A validated; B/C guarded app publication, internet mode, public TLS and external isolation deferred to a subsequent iteration. No complete M6 acceptance criterion is yet accepted. |
-| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): AC01–05 and AC07 accepted through v0.2.7. Native AMD64, private-path CI and final verification and documentation review remain open. |
+| M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): AC01–05 and AC07 accepted through v0.2.7. Live private CI and the evidence and guide review remain open. Native AMD64 installation is [deferred to final validation](../tests/manual/final-validation.md). |
 | M8 | The core M4 resource/system evaluation is complete. | Planned: the full observability profile and evaluation of the extensions. |
 
 The two former status/restart E2E skips are removed: both are required assertions.
@@ -321,7 +321,8 @@ Selected implementation milestone on 2026-12-14, followed by M8. The
 [implementation plan](m7-implementation-plan.md) and
 [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44) track
 A1 read-only compatibility, A2 upgrade/recovery, B scoped machine credentials
-and C private CI/native AMD64 acceptance. A1 does not enable cross-version
+and C private CI. The clean AMD64 installation (AC06) is deferred to final
+project validation. A1 does not enable cross-version
 installation or complete the upgrade task. Its
 [source verification](../tests/experiments/2026-12-14-m7-a1-source.md) passes
 176 regressions, five PR checks and 39 E2E cases without failures/errors/skips.
@@ -365,13 +366,13 @@ host and networking mode differ from M6.
 **Tasks:**
 
 - [x] The installer implements preflight checks, K3s setup, namespaces, RBAC, and platform chart installation. **Acceptance:** published v0.1.15 passed both first fresh profiles, browser setup, same-version rerun and reboot on the reference Pi; see the [native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md). Earlier release results remain historical evidence.
-- [ ] A clean installation is performed on a rented AMD64 server. **Acceptance:** the platform operates using only the documented installation procedure.
+- [ ] **AC06 · Deferred to [final validation](../tests/manual/final-validation.md) on 2026-12-17.** Install a published release on a clean rented AMD64 server. Verify private browser access, application deployment and restart persistence using only the documented procedure.
 - [x] Release compatibility metadata and read-only assessment identify supported inputs while refusing incompatible or unfinished state. **Acceptance:** source regressions, both v0.2.3 bundles, 39-case release E2E and the [published checker on the v0.2.1 reference Pi](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md). A compatible report keeps `upgradeAvailable: false`; actual upgrading remains below.
 - [x] A published upgrade and state-restoring recovery both pass on the reference Pi. The v0.2.1 → v0.2.5 rehearsal covers AC02–04.
 - [x] A new replica count, operation and deployment generation survived post-commit resumption on v0.2.7 (AC05).
 - [x] Manually dispatched releases publish ARM64 and AMD64 images and installation assets. **Acceptance:** both native OCI image bundles, installer assets, recorded digests and published checksums are available on GitHub Releases. Distribution uses direct containerd import; registry publishing is optional.
 - [x] The [machine-token endpoints](user/machine-tokens.md) passed native issuance, hashed storage, scoped deployment, denial and revocation checks. The store regression verifies expiry at the admission boundary (AC07).
-- [ ] A sample CI deployment invokes the API over a private path and polls the operation. **Acceptance:** an image publication followed by an authorized API call completes deployment without public exposure of administration.
+- [ ] **AC08 · Private CI.** The [workflow template](../examples/private-ci/README.md) and [isolated K3s checks](../tests/experiments/2026-12-17-m7-c-source.md) cover publication and scoped deployment. Verify a live private runner, successful operation and updated application response without public management exposure.
 
 **Completion evidence:** reproducible installation on the supported targets,
 tested platform upgrade and recovery, and scoped deployment automation.
@@ -418,15 +419,13 @@ compatibility passed in v0.1.3.
    automated native validation and administrator-reported manual acceptance.
    Published v0.1.19 accepts C backup/off-device copying and interruption recovery;
    physical restoration/final acceptance are deferred in issue #31.
-5. M6 is active in [issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40).
-   A passed source, v0.2.1 publication and [native Pi validation](../tests/experiments/2026-12-14-v0.2.1-native.md).
-   Follow the [M6 plan](m6-implementation-plan.md) with **B**, guarded publication
-   preserving LAN access, then **C**, one measured/approved internet mode and
-   external acceptance. The optional gateway is disabled again; no domain or
-   internet adapter is configured.
-6. Complete remaining M7 work and M8 observability/evaluation, then perform final
-   project validation including the deferred M5 physical restore. The baseline
-   demo/summary remains separately planned.
+5. M6 A passed source, v0.2.1 publication and [native Pi validation](../tests/experiments/2026-12-14-v0.2.1-native.md).
+   The optional gateway remains disabled. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
+   defers B/C publication and internet access to a later iteration.
+6. Complete M7 private CI and review, then implement M8 observability and
+   evaluation. [Final validation](../tests/manual/final-validation.md) includes
+   M5 physical recovery and M7 clean AMD64 installation. The baseline demo
+   and summary remain separately planned.
 
 The demo, charts, API, queue, UI and release tooling already exist. This order
 does not require recreating that foundation. M5–M8 remain separate extensions;
@@ -555,7 +554,7 @@ do not prevent the first implementation increment.
 | Domain and DNS provider | M6. | Selection follows the public access mode; purchase is not required for M0–M4. |
 | LAN resolver and private certificate trust | Initial configuration in M0; normal administration in M3; repeatable setup in M7. | Explicit host mapping is acceptable initially; private DNS and HTTPS trust procedures are documented before LAN administration. |
 | SSD upgrade | Before sustained Pi operation with valuable data. | The decision uses measured microSD capacity and reliability requirements, with off-device backups retained. |
-| Library and component versions | Partly recorded. | Go/JS dependencies and local versions are pinned in module/lock/version files. Local and CI chart checks share the Helm version pin. The release compatibility manifest records source, K3s/Helm pins and native image digests. Native Pi acceptance is recorded separately; native AMD64 and cross-version upgrades remain outstanding. |
+| Library and component versions | Partly recorded. | Go/JS dependencies and local versions are pinned in module/lock/version files. Local and CI chart checks share the Helm version pin. The release compatibility manifest records source, K3s/Helm pins and native image digests. Pi upgrades passed through v0.2.7. Native AMD64 installation remains deferred. |
 | UI stack | Decided and implemented. | Svelte 5/SvelteKit static SPA, TypeScript and Tailwind; see the accepted [decision](decisions/m3-ui-stack.md). |
 | Terraform scope | Before infrastructure evaluation. | Rented VPS and DNS provisioning is the candidate use case; an alternative boundary with the host installer requires a recorded rationale. |
 

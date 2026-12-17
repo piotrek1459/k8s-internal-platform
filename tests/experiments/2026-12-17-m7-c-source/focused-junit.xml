@@ -1,0 +1,1 @@
+<testsuite name="platform-real-workflows" tests="2" failures="0" skipped="0"><testcase name="workflows.Workflows.test_56_private_ci_publisher" time="22.382" /><testcase name="workflows.Workflows.test_55_machine_token_deployment" time="22.697" /></testsuite>

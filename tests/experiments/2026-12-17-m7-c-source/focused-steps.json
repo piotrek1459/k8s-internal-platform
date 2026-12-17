@@ -1,0 +1,18 @@
+[
+  {
+    "step": "Owned test registry uses the pinned Docker Official ECR manifest",
+    "image": "public.ecr.aws/docker/library/registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
+  },
+  {
+    "step": "Built UI, broker and demos; installed a fresh isolated K3s platform"
+  },
+  {
+    "step": "Private CI published a new image to the owned registry, verified v1 before admission, polled to success, served the exact source commit and rejected a revoked credential",
+    "source": "ba449ca877c91119e22809287fd6c97d42a32ab2",
+    "digest": "sha256:7a47b5afd2f20f44faa6670f9a90095eb30ec4659d2b9f3f90b5ed141405bdd9",
+    "architecture": "arm64"
+  },
+  {
+    "step": "Browser machine token issued once and revoked; scoped digest deployment, worker completion, cross-app denial, redaction, restart and deletion verified"
+  }
+]

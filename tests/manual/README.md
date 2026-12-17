@@ -8,9 +8,10 @@ reference URL/images and retention/reuse/deletion clicks. Automated Pi validatio
 passed; administrator B manual acceptance was reported on 2026-12-12.
 The [C backup/restore guide](../../docs/user/backup-restore.md) is the single host
 maintenance procedure and includes the final browser/data acceptance checklist.
-It requires a C-containing release; published native and physical replacement-
-storage validation remain pending. The routine browser walkthrough below does
-not perform host recovery.
+Published v0.1.19 passed backup, off-device verification and interruption recovery.
+The [final validation checklist](final-validation.md) tracks the remaining M5
+replacement-storage restore and M7 clean AMD64 installation. Both are deferred.
+The routine browser walkthrough below requires neither procedure.
 
 Record functional outcomes as **Pass**, **Fail** or **Not run**. This is a browser
 walkthrough, not a timed usability study. Routine application management requires
@@ -321,8 +322,8 @@ sanitized errors. Retain the failed first observation even if a retry succeeds.
 [Issue #16](https://github.com/piotrek1459/k8s-internal-platform/issues/16) records
 completed native acceptance and the administrator's overall manual confirmation
 on 2026-12-08. The original M0–M4 baseline and additional LAN follow-up are complete
-for that scope; full M7, public exposure, app volumes and verified restoration
-remain separate work.
+for that scope. Application storage, physical recovery, distribution and public
+exposure have separate acceptance criteria.
 
 Fault injection and native recovery commands remain in the separate
 [operator runbook](native-acceptance.md).

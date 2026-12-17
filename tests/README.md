@@ -129,6 +129,16 @@ The upgrade sandbox includes 13 scenarios with additive migration success and
 forced recovery of the original database. Its service and Kubernetes effects
 are modeled. The separate hosted systemd test and real K3s tests remain required.
 
+M7 C adds [private CI regressions](regression/test_private_ci.py) for workflow
+permissions, Buildx output, credential isolation, TLS, retries and polling.
+[`test_56_private_ci_publisher`](e2e/private_ci.py) publishes the current commit
+to the disposable registry, checks that v1 still serves, deploys the digest,
+verifies the live version and checks revocation. It runs in the existing nightly,
+manual and release suites without a private runner or external registry secrets.
+The [source report](experiments/2026-12-17-m7-c-source.md) separates local
+results from the live private workflow. The [final validation checklist](manual/final-validation.md)
+tracks deferred native AMD64 installation and M5 physical recovery.
+
 The hosted E2E job has a 75-minute limit after two previous runs took more than
 58 minutes. The nightly 02:00 UTC schedule, manual dispatch, release invocation
 and zero-skip acceptance gate are unchanged.

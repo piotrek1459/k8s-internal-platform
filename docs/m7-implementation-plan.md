@@ -1,10 +1,10 @@
 # M7 — Repeatable distribution and safe upgrades
 
 Updated: 2026-12-17. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
-tracks acceptance. M7 precedes M8; M6 B/C publication and internet attachment are
-deferred. M5 persistence and backup remain implemented; physical replacement-media
-restore and final acceptance remain deferred in issue #31. Neither deferral
-establishes a successful test result.
+tracks acceptance. M7 implementation precedes M8. M6 B/C publication and
+internet attachment remain deferred. The [final validation checklist](../tests/manual/final-validation.md)
+covers the M5 replacement-media restore and M7 native AMD64 installation.
+Both remain open while implementation proceeds.
 
 ## Existing capabilities and remaining work
 
@@ -13,15 +13,15 @@ installer, checksums and installation instructions. Pi fresh installation,
 same-version reruns, LAN onboarding and the recorded backup/reboot workflows have
 native evidence through v0.2.1. The reference Pi now runs
 [v0.2.7](../tests/experiments/2026-12-17-v0.2.7-native.md). AC01–05 and AC07 are accepted.
-The remaining work covers native AMD64, private CI and the final evidence
-and guide review.
+The remaining work covers a live private CI run, the evidence and guide review,
+and the deferred native AMD64 check.
 
 | Increment | Deliverable | Acceptance boundary |
 | --- | --- | --- |
 | A1 — Compatibility foundation | Release state/execution fingerprints, retained source metadata and an offline, read-only installed-host assessment. | Accepted through v0.2.3: source regressions, full release E2E, both native bundles and read-only assessment against the reference v0.2.1 Pi. No executable upgrade. |
 | A2 — Upgrade transaction | Explicit supported source/target pair, consistent protected snapshot, durable write fencing and journal, target installation, verification and state-restoring recovery. | AC02–05 passed on the Pi across v0.2.5 and v0.2.7, including new writes during interrupted resumption. |
 | B — Machine credentials | Published in v0.2.6. Hashed app-scoped read/deploy tokens, browser management, private API, audit attribution and reviewed schema transition. | Source checks cover authorization, real-cluster deployment and migration recovery. The v0.2.5 → v0.2.7 migration and scoped deployment passed on the Pi (AC07). |
-| C — Private automation and portability | CI example using an approved private path, deployment polling and clean rented AMD64 installation. | Actual image publication → authorized deployment; private administration, native AMD64 installation and documented operation. |
+| C — Private automation and portability | [Application workflow](../examples/private-ci/README.md) with separate publishing and deployment jobs. | Private-runner deployment and live revision verification pending (AC08). Clean AMD64 installation deferred to final validation (AC06). |
 
 Each increment follows one implementation PR, administrator merge/manual release
 and published validation. A1 does not close the upgrade criterion. M7 completion
@@ -228,13 +228,20 @@ the selected scope and revocation passed on the same host.
 
 ## C and M8 boundaries
 
-C requires actual image publication and an approved private runner path. The
-client submits the digest to the selected app and polls the durable operation
-to a terminal state. HTTP 202 alone confirms admission only.
+The [application workflow](../examples/private-ci/README.md) is a manual template
+for a trusted private repository. A hosted job tests and publishes the demo to
+GHCR. A dedicated runner with private management access submits the digest to
+one existing app and polls the operation. HTTP 202 establishes admission.
+A successful deployment also requires a terminal success and verification of
+the new commit at the application URL. The [source checks](../tests/experiments/2026-12-17-m7-c-source.md)
+use the same publisher and client with a disposable registry and K3s cluster.
+A live workflow run over the approved private path remains pending for AC08.
 
-Native AMD64 acceptance requires a separately selected clean rented server and
-documented access; existing AMD64 k3d E2E and image builds do not close this gate.
-No server purchase, public administration exposure or native reset is implied.
+On 2026-12-17, native AMD64 acceptance moved to [final project validation](../tests/manual/final-validation.md).
+The Pi runs ARM64. Release bundle verification and containerized K3s provide
+separate evidence. AC06 stays open until installation, deployment and reboot
+are verified on a clean rented AMD64 Linux server. This deferral allows M8
+implementation to proceed after the remaining M7 work.
 
 M8 follows M7 with the full bounded Prometheus/Grafana/Loki/Alloy profile,
 dashboards and exercised alerts, measured Pi CPU/RAM/disk overhead and extension
