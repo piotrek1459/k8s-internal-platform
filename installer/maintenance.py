@@ -517,6 +517,8 @@ class Host:
             self.scale_writer(plan, d, d['replicas'])
             if d['replicas']:
                 self.kube('-n',d['namespace'],'rollout','status','deployment/'+d['name'],'--timeout=180s')
+        if 'monitoring' in plan:
+            self.verify_monitoring(plan, (1,))
         if plan['home']: self.service('start','platform-network')
 
 
@@ -602,6 +604,10 @@ def pack(directory, plan):
     component(directory/'host.tar', host)
     component(directory/'k3s.tar', [SERVER])
     component(directory/'volumes.tar', [Path(v['path']) for v in plan['volumes'] if v['path']])
+    if 'monitoring' in plan:
+        for kind in ('host.tar', 'volumes.tar'):
+            with tarfile.open(directory / kind) as archive:
+                monitoring.check_archive(archive, kind, plan, STATE)
     manifest = {**plan['identity'], 'formatVersion':1, 'plan':plan, 'components':{n:{'bytes':(directory/n).stat().st_size,'sha256':sha256(directory/n)} for n in COMPONENTS}}
     payload = directory/'payload.tar'
     with tarfile.open(payload,'w') as archive:
@@ -857,10 +863,13 @@ class Engine:
             require(plan['agent']==target['agent'],'dedicated agent UID/GID differs')
             for key in ('address','interface','subnet','profile'):
                 require((plan['home'] or {}).get(key)==(target['home'] or {}).get(key),'host network layout differs')
+            monitoring.check_restore_destination(plan, STORAGE)
             self.journal.begin('restore',plan)
             self.journal.save(work=str(directory),target=target,payloadSHA256=sha256(payload))
             fence(target,self.journal.data['id']);self.fresh(target);self.journal.save(phase='quiescing')
-            self.host.quiesce(target);self.journal.save(phase='restoring')
+            self.host.quiesce(target)
+            monitoring.check_restore_destination(plan, STORAGE)
+            self.journal.save(phase='restoring')
             self.restore_files()
         except BaseException:
             if not self.journal.data or self.journal.data['phase']=='complete':shutil.rmtree(directory)
@@ -894,7 +903,9 @@ class Engine:
         if j.data['kind']=='restore' and j.data['phase']!='resuming':
             if j.data['phase'] in ('fencing','quiescing'):
                 self.fresh(j.data['target'])
-                self.host.stop_all(j.data['target']);j.save(phase='restoring')
+                self.host.stop_all(j.data['target'])
+                monitoring.check_restore_destination(j.data['plan'], STORAGE)
+                j.save(phase='restoring')
             self.restore_files()
         else:self.finish()
 

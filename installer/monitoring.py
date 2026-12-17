@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 
 NAMESPACE = 'observability'
@@ -93,6 +94,8 @@ def fingerprint(obj):
     # status, changing resource versions and the one field maintenance patches.
     content = {key: value for key, value in obj.items() if key not in ('metadata', 'status', 'apiVersion', 'kind')}
     content['labels'] = obj['metadata'].get('labels', {})
+    content['annotations'] = {k: v for k, v in obj['metadata'].get('annotations', {}).items()
+                              if k != 'deployment.kubernetes.io/revision'}
     if obj['kind'] == 'Deployment':
         content['spec'] = {key: value for key, value in obj['spec'].items() if key != 'replicas'}
     return {'uid': obj['metadata']['uid'],
@@ -112,8 +115,12 @@ def check_writer(obj, record, replicas):
     check(meta['namespace'] == NAMESPACE and name in WRITERS and obj['kind'] == 'Deployment'
           and fingerprint(obj) == record['deployments'][name] and spec['replicas'] in replicas,
           'Deployment identity, specification or scale differs')
-    pod = spec['template']['spec']
-    check(len(pod['containers']) == 1 and not pod.get('initContainers')
+    check(spec['strategy']['type'] == 'Recreate', 'rolling monitor replacement is unsupported')
+    check_pod(spec['template']['spec'], name)
+
+
+def check_pod(pod, name):
+    check(len(pod['containers']) == 1 and not pod.get('initContainers') and not pod.get('ephemeralContainers')
           and re.fullmatch(r'[^@\s]+@sha256:[0-9a-f]{64}', pod['containers'][0]['image'])
           and not any(pod.get(key) for key in ('hostPID', 'hostNetwork', 'hostIPC'))
           and not any('hostPath' in v for v in pod.get('volumes', [])), 'unsupported Pod template')
@@ -123,32 +130,47 @@ def check_writer(obj, record, replicas):
     check(claims == ([expected] if expected in CLAIMS else []), 'unexpected writer storage')
 
 
-def check_children(kube, record, held):
+def check_children(kube, record, deployments, held):
     items = kube('-n', NAMESPACE, 'get', KINDS, '-o', 'json')['items']
-    owners = {item['uid'] for item in record['deployments'].values()}
-    replicas, pods, resources = set(), [], {}
+    owners = {d['metadata']['uid']: d for d in deployments}
+    replicas, pods, resources = {}, [], {}
+    active = set()
     for obj in items:
         meta, kind = obj['metadata'], obj['kind']
         name = meta['name']
+        check(meta['namespace'] == NAMESPACE, 'unexpected resource namespace')
         if (kind, name) in (('ConfigMap', 'kube-root-ca.crt'), ('ServiceAccount', 'default')):
             continue
         if kind in ('ReplicaSet', 'Pod'):
             refs = [ref for ref in meta.get('ownerReferences', []) if ref.get('controller')]
             check(len(refs) == 1, 'unexpected controller owner')
             if kind == 'ReplicaSet':
-                check(refs[0]['kind'] == 'Deployment' and refs[0]['uid'] in owners
-                      and (not held or obj['spec']['replicas'] == 0), 'unowned or active ReplicaSet')
-                replicas.add(meta['uid'])
+                owner = owners.get(refs[0]['uid'])
+                check(refs[0]['kind'] == 'Deployment' and owner and refs[0]['name'] == owner['metadata']['name'],
+                      'unowned ReplicaSet')
+                if obj['spec']['replicas']:
+                    check(not held and obj['spec']['replicas'] == 1 and refs[0]['uid'] not in active,
+                          'unexpected active ReplicaSet')
+                    active.add(refs[0]['uid'])
+                    replicas[meta['uid']] = owner
             else:
                 check(not held and refs[0]['kind'] == 'ReplicaSet', 'unowned or active Pod')
-                pods.append(refs[0]['uid'])
+                pods.append((refs[0]['uid'], obj['spec']))
             continue
         check(kind in SUPPORT, 'unsupported controller or route')
         owned(obj, record)
         if kind == 'Service':
             check(obj['spec']['type'] == 'ClusterIP' and not obj['spec'].get('externalIPs'), 'external Service')
         resources[kind + '/' + name] = fingerprint(obj)
-    check(set(pods) <= replicas and resources == record['resources'], 'foreign Pod or supporting resource drift')
+    check(resources == record['resources'], 'supporting resource drift')
+    seen = set()
+    for parent, pod in pods:
+        check(parent in replicas and parent not in seen, 'foreign or duplicate Pod')
+        seen.add(parent)
+        owner = replicas[parent]
+        check_pod(pod, owner['metadata']['name'])
+        check(pod['containers'][0]['image'] == owner['spec']['template']['spec']['containers'][0]['image'],
+              'unexpected running image')
 
 
 def store_directory(path):
@@ -184,15 +206,33 @@ def verify(kube, record, namespace, deployments, claims, storage, *, scale=(1,))
               and (ref['namespace'], ref['name'], ref['uid']) == (NAMESPACE, item['name'], item['uid'])
               and volume.get('local', volume.get('hostPath', {})).get('path') == str(path)
               and store_directory(path), 'volume identity or path differs')
-    check_children(kube, record, scale == (0,))
+    check_children(kube, record, deployments, scale == (0,))
 
 
 def check_usage(plan, walk):
     for item in plan['volumes']:
         if item['namespace'] == NAMESPACE:
             path = Path(item['path'])
+            reserved = path / '.maintenance'
+            check(store_directory(path) and not reserved.exists() and not reserved.is_symlink(),
+                  'unsafe or reserved store path')
             size = sum(real.stat().st_size for _, real in walk(path, path.resolve()) if real.is_file())
             check(size <= LIMIT, 'store exceeds the cold snapshot budget')
+
+
+def check_restore_destination(plan, storage):
+    # A fresh K3s inventory cannot prove that unused paths on disk are empty.
+    # Run before entering the restartable replacement phase, never on a retry
+    # after that phase has already written some of the verified source files.
+    if 'monitoring' not in plan:
+        return
+    check(store_directory(storage), 'unsafe target storage')
+    for item in plan['volumes']:
+        if item['namespace'] == NAMESPACE:
+            path = Path(item['path'])
+            check(not path.exists() and not path.is_symlink(), 'restore would overwrite an existing store')
+    check(shutil.disk_usage(storage).free > len(CLAIMS) * LIMIT + 128 * 1024**2,
+          'insufficient target capacity for both stores')
 
 
 def check_archive(archive, kind, plan, state):

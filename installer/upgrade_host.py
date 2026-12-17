@@ -669,6 +669,8 @@ class UpgradeHost(m.Host):
 
     def release(self, data):
         self.start_cluster()
+        if 'monitoring' in data['plan'] and not data.get('untouched'):
+            self.verify_monitoring(data['plan'], (1,))
         m.unfence(data['plan'])
         self.kube('-n', 'platform-system', 'rollout', 'status', 'deployment/platform', '--timeout=180s')
         if data['plan']['home']: self.service('start', 'platform-network')
