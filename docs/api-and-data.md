@@ -295,6 +295,7 @@ explicit; planned rows are not callable interfaces.
 | `GET /api/v1/volumes/{id}` | Volume details and durable deletion status. | Published v0.1.17; automated Pi passed; B manual pending |
 | `DELETE /api/v1/volumes/{id}` | Versioned, named confirmation; durable reservation and asynchronous verified reclamation. | Published v0.1.17; automated Pi passed; B manual pending |
 | `GET /metrics` | Prometheus text with API latency, operation duration and active work. | Available from v0.2.9. Administrator session only, outside `/api/v1`. |
+| `GET /internal/metrics` | [Collector-only metrics](../observability/private-profile.md#collection-and-interpretation) with aggregate workload and host measurements. | M8 C source. Exact in-cluster Service hostname and dedicated scrape credential required. No administrator session or deployment token is accepted. |
 
 Secrets created during an abandoned form submission require visible unused status
 and reference-aware cleanup. Operation payloads must not contain plaintext secret

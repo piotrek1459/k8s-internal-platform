@@ -6,7 +6,10 @@ also provides [bounded application logs, events and drift checks](../docs/user/a
 [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
 tracks M8. [Published v0.2.9](../tests/experiments/2026-12-17-v0.2.9-native.md)
 passed the release suite and a reference Pi upgrade, trusted browser checks
-and three idle measurements. The full profile remains disabled.
+and three idle measurements. [v0.2.10](../tests/experiments/2026-12-17-v0.2.10-native.md)
+passed the maintenance checks and a lightweight Pi upgrade. The
+[private monitoring guide](private-profile.md) covers the opt-in products,
+operator access, retention, alert responses and removal.
 
 ## Inspect a deployment
 
@@ -77,16 +80,17 @@ individual deployment or an audit.
 | --- | --- |
 | A · lightweight baseline | Accepted on v0.2.9. Private access, terminal accounting, restart semantics and the [host sampling protocol](../tests/evaluation/README.md#lightweight-host-baseline) passed. |
 | B · safe maintenance | The [v0.2.10 installer](../tests/experiments/2026-12-17-v0.2.10-native.md) passed the lifecycle and recovery fixtures and a lightweight Pi upgrade from v0.2.9. |
-| C · optional monitoring | Add private Prometheus, Grafana, Loki and Alloy, narrowly scoped collection credentials, bounded resources, dashboards and alerts. Exercise log redaction and retention. |
+| C · optional monitoring | [Source checks](../tests/experiments/2026-12-17-m8-c-source.md) cover the four products, scoped collection, dashboards, log filtering, rule replay and removal. Published and native checks remain open. |
 | D · evaluation | Compare matched idle and loaded trials on the Pi. Record deployment failures, resource pressure, alert recovery and the extended operator walkthrough. |
 
 ## Monitoring maintenance
 
-M8 B defines how the installer can safely stop and preserve future monitoring
-workloads. There is no enable switch in this increment. A lightweight install
+The [operator commands](private-profile.md#enable-on-the-server) share the
+maintenance lock with backup, restore and upgrade. A lightweight installation
 has no `observability` namespace or monitoring receipt. Creating that namespace
-by hand blocks maintenance. The installer will provision the stack separately
-in C. Collection credentials must remain separate from administrator sessions.
+by hand blocks provisioning and maintenance. An unfinished change keeps a
+private `monitoring.pending.json` until the resources are accounted for.
+Collection credentials are separate from administrator sessions.
 
 ### Ownership and storage
 
@@ -148,5 +152,7 @@ foreign object or editing the journal bypasses the intended ownership model.
 
 The [real-cluster fixture](../tests/e2e/monitoring_lifecycle.py) uses four small
 HTTP workloads to exercise these boundaries. The [Linux recovery fixtures](../tests/e2e/fixtures/maintenance/)
-verify encrypted files and interrupted recovery. Actual product images,
-retention settings, dashboards, alerts and measured overhead remain outstanding.
+verify encrypted files and interrupted recovery. The [product workflow](../tests/e2e/monitoring_products.py)
+separately starts the pinned images and checks private collection, retention
+configuration, rule transitions, dashboard provisioning, restart persistence
+and safe removal. Paired Pi overhead measurements remain open.

@@ -1,0 +1,24 @@
+{
+  "browser": "Chromium",
+  "realLogin": true,
+  "dashboard": "Platform operations",
+  "timeWindow": "15m",
+  "panelsLocated": [
+    "API errors \u00b7 5 min",
+    "API latency \u00b7 p95",
+    "Deployment outcomes \u00b7 15 min",
+    "Free space on the metadata filesystem",
+    "Host CPU busy",
+    "Host memory used",
+    "Operation duration \u00b7 p95",
+    "Operation summaries",
+    "Pending and firing alerts",
+    "Ready and desired replicas",
+    "Restarts on current Pods",
+    "Scrape health"
+  ],
+  "dataSourceResponses": 12,
+  "nonemptyResponses": 11,
+  "failedResponses": 0,
+  "operationInResponse": true
+}

@@ -26,7 +26,9 @@ preserved both apps and the private CA. Signed-in administrators can inspect
 [broker metrics](../observability/README.md) on the management origin.
 [v0.2.10](../tests/experiments/2026-12-17-v0.2.10-native.md) adds maintenance
 checks for optional monitoring resources. A default installation still has
-no monitoring workloads or monitoring volumes.
+no monitoring workloads or monitoring volumes. The [opt-in monitoring guide](../observability/private-profile.md)
+requires a release containing the separate `platform-maintenance monitoring`
+command. The v0.2.10 example predates that command.
 Native installation on a clean AMD64 server remains [deferred](../tests/manual/final-validation.md).
 
 A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and

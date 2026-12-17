@@ -119,9 +119,10 @@ starting on the reviewed v0.2.1 source must pass through v0.2.5.
 A fresh installation initializes the target schema directly.
 
 The [M8 B maintenance contract](../../observability/README.md#monitoring-maintenance)
-adds checks for a future optional profile. The v0.2.10 Pi upgrade used the
-lightweight profile. An additional namespace or an unrecognized monitoring
-controller is a reason to stop and reconcile ownership before retrying.
+covers the [optional monitoring profile](../../observability/private-profile.md).
+The v0.2.10 Pi upgrade used the lightweight profile. Upgrades do not enable
+monitoring. Finish any interrupted provisioning or removal first. An
+unrecognized controller or namespace requires an ownership check before retrying.
 
 The first protocol supports the exact reviewed v0.2.1 source commit and installed
 releases which retain `upgradeProtocol: 1` metadata. The target must also declare

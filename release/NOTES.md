@@ -8,11 +8,16 @@ configuration Secrets and private registry authentication stored in Kubernetes.
 Signed-in administrators can inspect `/metrics` on the management origin.
 The endpoint exposes API latency, operation duration and current work in
 Prometheus text format. Histogram counts reset on broker restart. Deployment
-tokens cannot read this endpoint. The installer adds no monitoring services.
+tokens cannot read this endpoint. Monitoring remains disabled by default.
 
-Maintenance now checks the ownership and storage of optional monitoring
-workloads before stopping writers or restoring data. Unrecognized monitoring
-resources block maintenance. The lightweight profile needs no new settings.
+After platform setup, `sudo platform-maintenance monitoring enable` provisions
+private Prometheus, Grafana, Loki and Alloy. Activation needs registry access,
+at least 2 GiB available memory and 8 GiB available local storage. The
+installation guide links to the private Grafana login and forwarding procedure.
+The dashboard includes aggregate API, deployment and host measurements,
+three alert rules and filtered operation summaries. No LAN or public route is
+created. Explicit removal erases both monitoring stores. Backup and upgrade
+refuse unrecognized resources and incomplete profile changes.
 
 The **Machine tokens** page provides per-application read or deploy access through the
 private automation API. Administrator sessions issue expiring credentials and
