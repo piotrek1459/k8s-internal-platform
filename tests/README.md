@@ -148,10 +148,23 @@ and delete operations. Cases 50, 55 and 70 cover process restart, live bearer
 and mixed authentication refusal, and one failed update after successful
 restoration. Cases 76 and 77 check both home management origins and the demo
 origin. Case 95 checks active gauges and terminal counts during a real broker
-crash and blocked removal. This brings the strict suite to 44 cases. The
+crash and blocked removal. All 44 cases passed on [v0.2.9](experiments/2026-12-17-v0.2.9-native.md). The
 [host protocol](evaluation/README.md#lightweight-host-baseline) runs separately.
 [Source and calibration evidence](experiments/2026-12-17-m8-a-source.md)
 records the exact subset exercised before release.
+
+M8 B adds [case 68a](e2e/monitoring_lifecycle.py), bringing the strict suite
+to 45 cases. It uses four digest-pinned HTTP fixtures and two real local-path
+claims in a disposable K3s namespace. A foreign ConfigMap blocks shutdown.
+Configuration drift blocks resumption. Removing the drift permits startup
+with both marker files intact. Namespace deletion checks the original UID.
+Cases 69 and 69a cover the encrypted snapshot, interrupted restore, upgrade
+recovery and legacy helper set in Linux containers. Service control is
+modeled there. [Regression tests](regression/test_monitoring.py) exercise
+ownership, capacity, archive validation and refusal of occupied target paths.
+The [M8 B source record](experiments/2026-12-17-m8-b-source.md) distinguishes
+real K3s observations from the file sandbox. Full product deployment and
+runtime retention belong to M8 C.
 
 The hosted E2E job has a 75-minute limit after two previous runs took more than
 58 minutes. The nightly 02:00 UTC schedule, manual dispatch, release invocation

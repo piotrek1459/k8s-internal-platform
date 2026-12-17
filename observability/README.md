@@ -4,8 +4,9 @@ The lightweight installation serves three metric families on the existing
 management listener. There is no extra port, controller or volume. The broker
 also provides [bounded application logs, events and drift checks](../docs/user/api-reference.md#application-diagnostics).
 [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
-tracks M8. This first increment requires a build containing the metrics change.
-Published v0.2.8 predates it.
+tracks M8. [Published v0.2.9](../tests/experiments/2026-12-17-v0.2.9-native.md)
+passed the release suite and a reference Pi upgrade, trusted browser checks
+and three idle measurements. The full profile remains disabled.
 
 ## Inspect a deployment
 
@@ -74,12 +75,78 @@ individual deployment or an audit.
 
 | Increment | Deliverable and release check |
 | --- | --- |
-| A · lightweight baseline | Validate private access, terminal accounting, restart semantics and the [host sampling protocol](../tests/evaluation/README.md#lightweight-host-baseline) on the published build. |
-| B · safe maintenance | Prove ownership checks for optional controllers and volumes, capacity limits, retention, fencing, backup, restore, upgrades and cleanup. Reject unowned objects and unexpected drift. |
+| A · lightweight baseline | Accepted on v0.2.9. Private access, terminal accounting, restart semantics and the [host sampling protocol](../tests/evaluation/README.md#lightweight-host-baseline) passed. |
+| B · safe maintenance | [Lifecycle safeguards](#monitoring-maintenance) are in source. Verify the published installer, the real-cluster fixture and a lightweight Pi upgrade before C. |
 | C · optional monitoring | Add private Prometheus, Grafana, Loki and Alloy, narrowly scoped collection credentials, bounded resources, dashboards and alerts. Exercise log redaction and retention. |
 | D · evaluation | Compare matched idle and loaded trials on the Pi. Record deployment failures, resource pressure, alert recovery and the extended operator walkthrough. |
 
-The full profile remains disabled. Existing maintenance checks assume the
-current set of writers and storage. Installing additional controllers by hand
-would invalidate that assumption. A future automated collector needs its own
-limited access mechanism. Administrator sessions remain interactive.
+## Monitoring maintenance
+
+M8 B defines how the installer can safely stop and preserve future monitoring
+workloads. There is no enable switch in this increment. A lightweight install
+has no `observability` namespace or monitoring receipt. Creating that namespace
+by hand blocks maintenance. The installer will provision the stack separately
+in C. Collection credentials must remain separate from administrator sessions.
+
+### Ownership and storage
+
+A private, root-owned `monitoring.json` in the installation state directory
+binds the installation ID to a namespace UID, four Deployment UIDs, two pairs
+of PVC and PV UIDs and fingerprints of the admitted configuration. The file
+must be a regular file with mode `0600` and one link. Maintenance never creates
+a receipt from discovered resources. Recreating an object under its old name
+changes its UID and requires investigation.
+
+| Workload | Desired state | Storage retained at the recovery point |
+| --- | --- | --- |
+| Prometheus | One `Recreate` Deployment | `prometheus-data`, 1 GiB |
+| Loki | One `Recreate` Deployment | `loki-data`, 1 GiB |
+| Grafana | One `Recreate` Deployment | Provisioned configuration in cluster state |
+| Alloy | One `Recreate` Deployment | Provisioned configuration in cluster state |
+
+The [validator](../installer/monitoring.py) checks digest-pinned images,
+single-node writer ownership, ReplicaSet and Pod owner references, permitted
+supporting objects and ClusterIP-only Services. Supporting objects include
+component configuration, credentials, service accounts, namespace RBAC and
+network policies. Their fingerprints enter the receipt. Secret contents stay
+in encrypted recovery material. The built-in default service account and
+namespace root CA ConfigMap are exempt from the component inventory.
+
+Each bound `ReadWriteOnce` claim must map to its recorded local-path PV and
+canonical directory. The 1 GiB request per claim is a scheduling value.
+Local-path permits growth beyond it. Maintenance measures logical file bytes
+before fencing and again during cold capture. A store above 1 GiB blocks
+capture or import. The existing staging checks also apply. A fresh restore
+requires more than 2 GiB plus 128 MiB free on the store filesystem and
+refuses an occupied destination. Runtime retention, compaction and disk
+pressure alerts require component configuration and testing in C.
+
+### Writer lifecycle
+
+1. **Check ownership before interruption.** An unexpected workload, changed
+   fingerprint, missing volume or unrecorded profile blocks preparation.
+   A second inventory after the broker fence must match the initial receipt.
+2. **Stop writers.** Alloy and Grafana stop before Loki and Prometheus.
+   Each change checks the current UID, specification and resource version.
+   Pod deletion and zero replicas are verified before stopping K3s.
+3. **Capture the recovery point.** [Backup](../docs/user/backup-restore.md)
+   retains both stores, the host receipt and cluster state. The
+   [upgrade transaction](../docs/user/platform-upgrades.md) also preserves
+   workload images, verifies the held profile and compares cold file hashes.
+   The restore verifier checks the receipt and both store roots before replacement.
+4. **Resume.** Original applications and management services start first.
+   Prometheus and Loki precede Grafana and Alloy. Resumption accepts a partially
+   completed rollout with zero or one replica per owned writer. Any identity or
+   configuration drift stops the operation. Completion retains the volumes and
+   removes private temporary staging through the existing cleanup path.
+
+If a check fails, inspect `sudo platform-maintenance status` or
+`sudo platform-upgrade status` for the active transaction. Preserve the journal
+and encrypted copy. Investigate the original resources and capacity before
+following the corresponding recovery guide. Deleting a receipt, relabelling a
+foreign object or editing the journal bypasses the intended ownership model.
+
+The [real-cluster fixture](../tests/e2e/monitoring_lifecycle.py) uses four small
+HTTP workloads to exercise these boundaries. The [Linux recovery fixtures](../tests/e2e/fixtures/maintenance/)
+verify encrypted files and interrupted recovery. Actual product images,
+retention settings, dashboards, alerts and measured overhead remain outstanding.

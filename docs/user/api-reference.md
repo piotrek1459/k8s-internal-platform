@@ -263,7 +263,7 @@ The app disappears from the active list; stored revision history remains.
 | Method and path | Input / result |
 | --- | --- |
 | `GET /healthz`, `GET /readyz` | Unauthenticated process/readiness diagnostics outside `/api/v1`. |
-| `GET /metrics` | [Private Prometheus text](../../observability/README.md) outside `/api/v1`. Administrator session only. M8 A source, absent from v0.2.8. |
+| `GET /metrics` | [Private Prometheus text](../../observability/README.md) outside `/api/v1`. Administrator session only. Available from v0.2.9. |
 | `GET /setup/status` | Unauthenticated `setupAvailable` boolean. |
 | `POST /setup` | Bearer bootstrap token and `{password}`; creates the administrator once. |
 | `POST /auth/session` | `{password}`; sets session cookie, returns 204. |

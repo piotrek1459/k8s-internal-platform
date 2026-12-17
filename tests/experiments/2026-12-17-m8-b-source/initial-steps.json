@@ -1,0 +1,85 @@
+[
+  {
+    "step": "Owned test registry uses the pinned Docker Official ECR manifest",
+    "image": "public.ecr.aws/docker/library/registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
+  },
+  {
+    "step": "Built UI, broker and demos; installed a fresh isolated K3s platform"
+  },
+  {
+    "step": "Four owned fixture Deployments stopped and resumed on K3s. Two local-path stores retained markers. Foreign objects and held configuration drift refused. UID-guarded namespace cleanup verified."
+  },
+  {
+    "step": "Real K3s mutation fence acknowledged after admitted handlers; accepted work completed, new writes/login refused with 503, reads retained"
+  },
+  {
+    "step": "Linux age/SQLite/file recovery workflow: independent sandbox encrypted copy, wrong-key/occupied-target refusal, removed source, actual SIGKILL/resume, fresh identity restoration, revoked sessions and machine tokens, absent post-backup writes",
+    "checks": {
+      "passed": true,
+      "actualAgeEncryption": true,
+      "wrongKeyRefused": true,
+      "sourceRemoved": true,
+      "occupiedTargetRefused": true,
+      "corruptPayloadRefusedBeforeMutation": true,
+      "interruptedBackupUnpublished": true,
+      "actualSIGKILLResumed": true,
+      "sessionsRevoked": true,
+      "machineTokensRevoked": true,
+      "postBackupWritesAbsent": true,
+      "fileHashesRetained": true,
+      "privateStagingCleaned": true,
+      "kineRuntimeSocketExcluded": true,
+      "directoryGroupInheritanceRetained": true,
+      "runtimeSocketRestoreRefused": true,
+      "publicGatewaySnapshotRestored": true,
+      "monitoringStoresRestored": true,
+      "serviceBoundary": "modeled; native acceptance required",
+      "backupDestination": "separate sandbox directory; physical off-device validation pending"
+    }
+  },
+  {
+    "step": "Upgrade Linux sandbox: copied age archive verification, token migration and failure recovery, cold SQLite/uploads/CA/helpers/cluster restoration and SIGKILL/resume at nine boundaries; service/Kubernetes effects modeled, no physical reboot",
+    "checks": {
+      "passed": true,
+      "checks": [
+        "successful-commit-preservation",
+        "target-failure-full-state-restore",
+        "SIGKILL-resume-quiescing",
+        "SIGKILL-resume-snapshotting",
+        "SIGKILL-resume-applying",
+        "SIGKILL-resume-verifying",
+        "SIGKILL-resume-recovering",
+        "SIGKILL-resume-recovery-verifying",
+        "SIGKILL-resume-committed",
+        "SIGKILL-resume-resuming",
+        "SIGKILL-resume-unfencing",
+        "migrated-target-commit",
+        "migrated-target-failure-full-restore"
+      ],
+      "cases": 13,
+      "tokenMigrationAndRecovery": true,
+      "monitoringFilesPreserved": true,
+      "legacyHelperRecovery": true,
+      "actualAgeAndCopiedArchiveVerifier": true,
+      "actualColdSQLiteAndFileRestore": true,
+      "actualSIGKILL": true,
+      "modeledSystemdAndKubernetes": true,
+      "physicalReboot": false
+    }
+  },
+  {
+    "step": "Earlier bundled demo recovered by exact containerd digest without a platform.local registry"
+  },
+  {
+    "step": "Native-only multiarch recovery archive: default compatibility matcher fails on omitted foreign manifest; production strict-platform import retains exact index and starts a Never-pull Pod",
+    "architecture": "arm64"
+  },
+  {
+    "step": "Real K3s held Helm replacement and broker SIGKILL retain administrator session, Secrets/Services/routes, ready reads, stopped app writers and 503 mutation/login refusal; exact-digest archive export, containerd import and fenced source Pod health probes pass"
+  },
+  {
+    "step": "Checksummed bundle starts the platform and HTTP/SQLite-upload demos on a fresh node without a registry; persistent update retains records/files and deletion retains the claim",
+    "architecture": "arm64",
+    "version": "0.1.2"
+  }
+]

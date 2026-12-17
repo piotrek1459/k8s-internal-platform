@@ -18,7 +18,7 @@ are listed on the [GitHub Releases page](https://github.com/piotrek1459/k8s-inte
 
 The [installation guide](docs/installation.md) describes ARM64/AMD64 bundles,
 the dedicated Linux installer and home HTTP/HTTPS browser access. Source examples
-pin v0.2.8. The downloaded guide renders the selected release version.
+pin v0.2.9. The downloaded guide renders the selected release version.
 Home-profile source/native boundaries are recorded in [status](docs/status.md).
 
 Published v0.1.12 passed reference-Pi installation, trusted LAN UI/API, defaults,
@@ -66,11 +66,13 @@ Subsequent work may proceed; M5 acceptance remains open. See the
 [v0.2.8 validation](tests/experiments/2026-12-17-v0.2.8-validation.md) covers
 all seven downloads and 43 passing release E2E cases. The [private CI tools](examples/private-ci/README.md)
 published an ARM64 demo from a workstation and deployed it over private HTTPS
-to the existing v0.2.7 Pi. The platform itself stayed on v0.2.7.
+to the Pi while it ran v0.2.7.
 
-[M8 observability](observability/README.md) is in progress. The first increment
-adds administrator-only `GET /metrics` and an opt-in [Linux host sampler](tests/evaluation/README.md#lightweight-host-baseline).
-The full monitoring stack remains planned. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
+[v0.2.9](tests/experiments/2026-12-17-v0.2.9-native.md) passed 44 release
+cases and a reference Pi upgrade from v0.2.7. [M8 A](observability/README.md)
+provides administrator-only `GET /metrics` and an opt-in [Linux host sampler](tests/evaluation/README.md#lightweight-host-baseline).
+The next increment adds [maintenance safeguards](observability/README.md#monitoring-maintenance)
+for future monitoring workloads. The stack remains disabled. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
 tracks release and Pi verification. [M7 evidence](docs/m7-implementation-plan.md#verification-by-increment)
 and [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 track distribution acceptance. The [final validation checklist](tests/manual/final-validation.md)

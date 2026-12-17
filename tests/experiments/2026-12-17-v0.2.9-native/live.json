@@ -1,0 +1,29 @@
+{
+  "version": "0.2.9",
+  "normalBrowserTLS": true,
+  "series": 260,
+  "prometheusParser": true,
+  "anonymous": 401,
+  "machine": 401,
+  "mixed": 401,
+  "readTokenRevoked": true,
+  "probeAndScrapeExcluded": true,
+  "apiClasses": [
+    "2xx",
+    "4xx"
+  ],
+  "duplicateCreateDeduplicated": true,
+  "successes": {
+    "create": 1,
+    "update": 1,
+    "delete": 1
+  },
+  "runningGauge": true,
+  "failedUpdates": 1,
+  "failedUpdateSeconds": 301.551,
+  "restoredVersion": "v2",
+  "unchangedLastSuccessfulRevision": true,
+  "activeAfterDeletion": 0,
+  "originalAppVersionsPreserved": true,
+  "disposableAppDeleted": true
+}
