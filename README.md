@@ -75,29 +75,23 @@ explicit [upgrade/recovery transaction](docs/user/platform-upgrades.md#supported
 Published v0.2.3 passes [asset, release E2E and native read-only assessment
 validation](tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md), accepting
 M7 A1 for the recorded reference scope. It corrects the v0.2.2 home-permission
-mismatch. The last native check found the Pi on v0.2.1 with its identity and
-data preserved. A2 [source verification](tests/experiments/2026-12-15-m7-a2-source.md)
-passes 212 Python regressions, five PR checks and 41 E2E cases with zero
-failures/errors/skips, including real systemd process supervision. Native
-upgrade and state-restoring recovery validation remains required.
-Published v0.2.4 passes asset/release-E2E verification, but
-[native preparation](tests/experiments/2026-12-16-v0.2.4-native.md) exposes a
-compatibility-platform image-import failure. Supported cancellation retains the
-healthy v0.2.1 source; native A2 acceptance remains open.
-The [import correction](tests/experiments/2026-12-16-m7-native-import-source.md)
-is published in [v0.2.5](tests/experiments/2026-12-16-v0.2.5-publication.md).
-All seven assets, both architecture bundles and 41 release E2E cases passed.
-Native validation of the v0.2.1 → v0.2.5 transaction remains open.
+mismatch. The [v0.2.5 upgrade rehearsal](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918)
+verified an encrypted off-device recovery copy, restoration of the v0.2.1
+source after interruption and a successful upgrade on the reference Pi.
+Interruption after the upgrade commits still requires native validation.
 
-M7 B adds [machine tokens](docs/user/machine-tokens.md) in source. An administrator
+[v0.2.6](tests/experiments/2026-12-17-v0.2.6-native.md) publishes
+[machine tokens](docs/user/machine-tokens.md). An administrator
 can grant read access or authorize digest updates for one existing application.
 Deploying code grants that code access to the application's Secrets and volumes.
 Only trusted private HTTPS or a protected loopback connection should be used.
 The [source report](tests/experiments/2026-12-16-m7-b-source.md) covers browser
 issuance, a K3s deployment, scope enforcement, revocation and migration recovery.
 Adding the seventh database migration to an existing installation requires
-the exact published v0.2.5 source. A separate release and native verification
-are pending.
+the exact published v0.2.5 source. On the reference Pi, v0.2.6 preparation
+stopped before migration because two apps retained older local images.
+See the [upgrade guide](docs/user/platform-upgrades.md#supported-transaction-boundary)
+before upgrading a host with bundled demo apps.
 
 M6 B/C public publication and internet attachment are deferred to a subsequent
 iteration. The

@@ -1,6 +1,6 @@
 # M7 — Repeatable distribution and safe upgrades
 
-Updated: 2026-12-16. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
+Updated: 2026-12-17. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 tracks acceptance. M7 precedes M8; M6 B/C publication and internet attachment are
 deferred. M5 persistence and backup remain implemented; physical replacement-media
 restore and final acceptance remain deferred in issue #31. Neither deferral
@@ -11,14 +11,14 @@ establishes a successful test result.
 Published releases include native ARM64/AMD64 OCI bundles, a standalone Linux
 installer, checksums and installation instructions. Pi fresh installation,
 same-version reruns, LAN onboarding and the recorded backup/reboot workflows have
-native evidence through v0.2.1. Clean native AMD64 installation, cross-version
-upgrade/recovery and scoped machine automation remain unaccepted.
+native evidence through v0.2.1. The Pi now runs v0.2.5. Clean native AMD64 installation,
+post-commit interruption and native scoped automation remain open.
 
 | Increment | Deliverable | Acceptance boundary |
 | --- | --- | --- |
 | A1 — Compatibility foundation | Release state/execution fingerprints, retained source metadata and an offline, read-only installed-host assessment. | Accepted through v0.2.3: source regressions, full release E2E, both native bundles and read-only assessment against the reference v0.2.1 Pi. No executable upgrade. |
-| A2 — Upgrade transaction | Explicit supported source/target pair, consistent protected snapshot, durable write fencing and journal, target installation, verification and state-restoring recovery. | Successful published native upgrade, injected target failure with verified state restoration, process-loss/reboot recovery and preserved TLS/data/identity. |
-| B — Machine credentials | Implemented in source. Hashed app-scoped read/deploy tokens, browser management, private API, audit attribution and reviewed schema transition. | Source checks cover authorization, real-cluster deployment and migration recovery. Publication and native migration/token verification remain open. |
+| A2 — Upgrade transaction | Explicit supported source/target pair, consistent protected snapshot, durable write fencing and journal, target installation, verification and state-restoring recovery. | AC02–04 passed on the reference Pi. AC05 still requires interruption after commit with writes accepted before resume. |
+| B — Machine credentials | Published in v0.2.6. Hashed app-scoped read/deploy tokens, browser management, private API, audit attribution and reviewed schema transition. | Source checks cover authorization, real-cluster deployment and migration recovery. Native migration and token verification remain open. |
 | C — Private automation and portability | CI example using an approved private path, deployment polling and clean rented AMD64 installation. | Actual image publication → authorized deployment; private administration, native AMD64 installation and documented operation. |
 
 Each increment follows one implementation PR, administrator merge/manual release
@@ -29,8 +29,7 @@ The [A1 source report](../tests/experiments/2026-12-14-m7-a1-source.md) records
 The [v0.2.3 publication/native report](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md)
 accepts A1 for the recorded reference scope: all six assets, both native bundles,
 39 release E2E cases with zero failures/errors/skips, five native assessment/guard
-cases and preserved reference state. M7-AC01 is accepted. Native A2 acceptance
-remains open. Its
+cases and preserved reference state. M7-AC01 is accepted. The A2
 [source verification](../tests/experiments/2026-12-15-m7-a2-source.md) passes
 212 Python regressions, five PR checks and 41 E2E cases with zero failures,
 errors or skips, plus actual systemd process supervision.
@@ -38,8 +37,8 @@ Published [v0.2.4 validation](../tests/experiments/2026-12-16-v0.2.4-native.md)
 passes assets/release E2E, but native preparation exposes a compatibility-platform
 consumer mismatch before writers stop. Supported cancellation preserves the
 source. The [v0.2.5 publication report](../tests/experiments/2026-12-16-v0.2.5-publication.md)
-verifies the corrected assets and 41 release E2E cases. The native transaction
-checks remain pending. B source work proceeded while the Pi was unavailable.
+verifies the corrected assets and 41 release E2E cases. The [v0.2.5 rehearsal](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918)
+passed preservation, protected backup and pre-commit restoration on ARM64.
 The [correction report](../tests/experiments/2026-12-16-m7-native-import-source.md)
 records passing production-consumer/Pod checks on ARM64 and AMD64, 212 Python
 regressions, five PR checks and 41 E2E cases with zero failures/errors/skips.
@@ -49,7 +48,7 @@ retains the original rejection of the installer's intended `root:kip-network`
 `0750` home state and the passing source correction. Published v0.2.3 accepts that
 layout with a regular root-owned `0640` home configuration in the service group;
 source regressions retain rejection of writable, public, foreign-group and
-symlinked state. The Pi remains on v0.2.1. No fresh native v0.2.3 installation,
+symlinked state. The Pi stayed on v0.2.1 during A1. No fresh native v0.2.3 installation,
 cross-version upgrade or state restoration was performed during A1 acceptance.
 
 ## A1 contract and assessment
@@ -217,9 +216,10 @@ credential revoked after the backup.
 
 The [source evidence](../tests/experiments/2026-12-16-m7-b-source.md) covers
 positive and negative API paths, browser issuance, real K3s deployment, broker
-restart, migration and restoration. For the retained Pi, complete the published
-v0.2.1 → v0.2.5 A2 checks first. After B publication, verify the assets and
-repeat the transaction from v0.2.5 with a separate recovery copy. Inspect the
+restart, migration and restoration. The [v0.2.6 attempt](../tests/experiments/2026-12-17-v0.2.6-native.md)
+stopped during recovery image export. The next published target must preserve
+the older local images from containerd. Repeat preparation from v0.2.5 with
+a new off-device recovery copy. Test resumption after commit. Inspect the
 ledger and existing state, then exercise issue → deploy → poll → revoke.
 
 ## C and M8 boundaries

@@ -76,7 +76,7 @@ upgrade/state-restoring recovery are not established by this read-only check.
 The [M7 A2 source report](experiments/2026-12-15-m7-a2-source.md) records
 212 Python regressions, five passing PR checks, 41 E2E cases with zero
 failures/errors/skips and independently retained systemd supervision results.
-Published native upgrade/recovery/reboot acceptance remains pending.
+The [v0.2.5 native rehearsal](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918) subsequently verified upgrade, pre-commit recovery and reboot.
 
 M7 A2 adds `test_upgrade_transaction.py`: durable decisions, receipt refusal,
 SQLite/file preservation, partial-recovery retry, process-loss boundaries and
@@ -104,7 +104,14 @@ repository and root digest, matching recovery and kubelet image authorization.
 The [correction report](experiments/2026-12-16-m7-native-import-source.md) records
 the passing ARM64/AMD64 consumer checks and all 41 full E2E cases passing with
 zero failures/errors/skips. The [v0.2.5 release verification](experiments/2026-12-16-v0.2.5-publication.md)
-covers the corrected publication. Native transaction acceptance remains pending.
+covers the corrected publication. Post-commit interruption remains open.
+
+The [v0.2.6 native record](experiments/2026-12-17-v0.2.6-native.md) covers
+publication, a blocked second upgrade and cancellation on the Pi. The held
+K3s workflow now assigns an earlier local demo digest, exports it through
+containerd, removes its alias and checks that recovery restores its exact name.
+The regression suite covers absent content, tag rejection, reuse of local
+layouts, archive safety and failure before writer shutdown.
 
 M7 B adds [scoped machine-token coverage](experiments/2026-12-16-m7-b-source.md).
 The Go suites exercise real SQLite and HTTP, including expiry, revocation at

@@ -1,8 +1,8 @@
 # Machine tokens for private deployments
 
 M7 B allows a trusted client to follow operations or deploy a new image digest
-for one existing application. The feature first appears in the source after
-v0.2.5. A registry push alone leaves the running application unchanged.
+for one existing application. The first release with machine tokens is
+[v0.2.6](../../tests/experiments/2026-12-17-v0.2.6-native.md). A registry push alone leaves the running application unchanged.
 
 ## Issue a credential in the browser
 
