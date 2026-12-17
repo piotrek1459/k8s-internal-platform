@@ -183,10 +183,70 @@ def verify_products(case, control, password, spec):
             eventually(summaries)
             for panel in dashboard['panels']:
                 if panel['type'] == 'timeseries':
-                    query(panel['targets'][0]['expr'])
+                    for target in panel['targets']:
+                        query(target['expr'])
+            dashboard_browser(e, grafana, password, dashboard)
             e.record('A real deployment changed the ready and desired counts and reached Loki as an allowlisted action and outcome through Alloy.')
         finally:
             e.delete(app)
+
+
+def dashboard_browser(e, url, password, dashboard):
+    """Check the operator path without exporting login details or response bodies."""
+    from playwright.sync_api import sync_playwright
+
+    phase = 'login'
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        try:
+            context = browser.new_context(viewport={'width': 1500, 'height': 2600})
+            context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(
+                (url+'/', 'blob:'+url, 'data:')) else route.abort())
+            login = context.new_page()
+            login.goto(url+'/login', wait_until='domcontentloaded')
+            login.locator('input[name="user"]').fill('admin')
+            login.locator('input[name="password"]').fill(password)
+            login.locator('button[type="submit"]').first.click()
+            login.wait_for_url(lambda target: '/login' not in target)
+            login.close()
+
+            phase = 'panel rendering'
+            page = context.new_page()
+            results = []
+            page.on('response', lambda r: results.append(r) if '/api/ds/query' in r.url else None)
+            page.goto(url+'/d/kip-operations/platform-operations?from=now-15m&to=now&kiosk',
+                      wait_until='domcontentloaded')
+            for panel in dashboard['panels']:
+                page.get_by_text(panel['title'], exact=True).first.wait_for(state='visible')
+
+            phase = 'data source queries'
+            metric = summary = False
+            until = time.monotonic()+30
+            while time.monotonic() < until:
+                page.wait_for_timeout(250)
+                while results:
+                    response = results.pop(0)
+                    if not response.ok:
+                        raise AssertionError
+                    for result in response.json()['results'].values():
+                        if result.get('error'):
+                            raise AssertionError
+                        for frame in result.get('frames', []):
+                            fields = frame['schema']['fields']
+                            values = frame['data']['values']
+                            for field, column in zip(fields, values):
+                                metric |= field['type'] == 'number' and any(v is not None for v in column)
+                                summary |= 'operation action=create outcome=succeeded' in column
+                if metric and summary:
+                    e.record('Chromium signed in to Grafana, located all 12 panels and received metric samples and the deployment summary.')
+                    return
+            raise AssertionError
+        except Exception:
+            raise AssertionError('Grafana browser check failed during '+phase) from None
+        finally:
+            browser.close()
+
+
 def replay_rules(e):
     data = (ROOT/'tests/e2e/fixtures/monitoring/alerts.yml').read_bytes()
     cmd = ['kubectl', '--kubeconfig', str(e.config), '--context', 'k3d-'+e.name, '-n', 'observability',
@@ -248,6 +308,8 @@ def network_isolation(e, spec):
     finally:
         e.kubectl('-n', 'default', 'delete', 'pod', name, '--ignore-not-found', '--wait=true')
     e.record('Unrelated Pod reached the broker and resolved each service but could not connect to any private monitoring port.')
+
+
 def restart_writers(case, control, profile, m, password):
     """Stop only profile writers. Do not call systemd or target other namespaces."""
     e = case.e

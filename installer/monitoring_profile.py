@@ -156,28 +156,41 @@ ARGS = {
     'alloy': ['run', '--storage.path=/data', '--disable-reporting', '/etc/kip/config.alloy'],
 }
 
+
 def dashboard():
     panels = []
-    def add(title, expr, unit='short', legend='', logs=False):
+    def add(title, expr, unit='short', legend='', logs=False, *, maximum=None):
         source = {'type': 'loki', 'uid': 'kip-logs'} if logs else {'type': 'prometheus', 'uid': 'kip-metrics'}
         n = len(panels)
+        series = [(expr, legend)] if isinstance(expr, str) else expr
+        defaults = {'unit': unit}
+        if not logs:
+            defaults.update(min=0, custom={'axisSoftMax': 1} if unit == 'short' else {})
+        if maximum is not None:
+            defaults['max'] = maximum
         panels.append({'id': n+1, 'title': title, 'type': 'logs' if logs else 'timeseries',
                        'gridPos': {'x': 12*(n % 2), 'y': 8*(n//2), 'w': 12, 'h': 8},
-                       'datasource': source, 'fieldConfig': {'defaults': {'unit': unit}, 'overrides': []},
-                       'targets': [{'refId': 'A', 'expr': expr, 'legendFormat': legend, 'datasource': source}]})
+                       'datasource': source, 'fieldConfig': {'defaults': defaults, 'overrides': []},
+                       'targets': [{'refId': chr(65+i), 'expr': query, 'legendFormat': label, 'datasource': source}
+                                   for i, (query, label) in enumerate(series)]})
     add('Deployment outcomes · 15 min', 'sum by (outcome) (increase(kip_operation_duration_seconds_count[15m]))',
         legend='{{outcome}}')
-    add('Operation duration · p95', 'histogram_quantile(0.95, sum by (le) (rate(kip_operation_duration_seconds_bucket[15m])))', 's')
+    add('Operation duration · p95', 'histogram_quantile(0.95, sum by (le) (rate(kip_operation_duration_seconds_bucket[15m])))',
+        's', '95th percentile · 15 min')
     add('API errors · 5 min', 'sum by (class) (increase(kip_api_request_duration_seconds_count{class=~"4xx|5xx"}[5m]))',
         legend='{{class}}')
-    add('API latency · p95', 'histogram_quantile(0.95, sum by (le) (rate(kip_api_request_duration_seconds_bucket[5m])))', 's')
-    add('Ready and desired replicas', '{__name__=~"kip_application_(ready|desired)_replicas"}', legend='{{__name__}}')
-    add('Restarts on current Pods', 'kip_application_pod_restarts')
-    add('Host CPU busy', 'rate(kip_host_cpu_busy_ticks_total[5m]) / rate(kip_host_cpu_ticks_total[5m])', 'percentunit')
-    add('Host memory used', '1 - kip_host_memory_available_bytes / kip_host_memory_capacity_bytes', 'percentunit')
-    add('Free space on the metadata filesystem', 'kip_storage_available_bytes', 'bytes')
-    add('Scrape health', 'up{job="kip"}')
-    add('Pending and firing alerts', 'ALERTS', legend='{{alertname}} · {{alertstate}}')
+    add('API latency · p95', 'histogram_quantile(0.95, sum by (le) (rate(kip_api_request_duration_seconds_bucket[5m])))',
+        's', '95th percentile · 5 min')
+    add('Ready and desired replicas', [('kip_application_ready_replicas', 'Ready'),
+                                       ('kip_application_desired_replicas', 'Desired')])
+    add('Restarts on current Pods', 'kip_application_pod_restarts', legend='Restarts')
+    add('Host CPU busy', 'rate(kip_host_cpu_busy_ticks_total[5m]) / rate(kip_host_cpu_ticks_total[5m])',
+        'percentunit', 'Busy · 5 min', maximum=1)
+    add('Host memory used', '1 - kip_host_memory_available_bytes / kip_host_memory_capacity_bytes',
+        'percentunit', 'Used', maximum=1)
+    add('Free space on the metadata filesystem', 'kip_storage_available_bytes', 'bytes', 'Available')
+    add('Scrape health', 'up{job="kip"}', legend='1 healthy · 0 failed', maximum=1)
+    add('Pending and firing alerts', 'ALERTS', legend='{{alertname}} · {{alertstate}}', maximum=1)
     add('Operation summaries', '{job="kip-operations"}', logs=True)
     return json.dumps({'title': 'Platform operations', 'uid': 'kip-operations', 'schemaVersion': 39,
                        'editable': False, 'refresh': '30s', 'time': {'from': 'now-1h', 'to': 'now'},
@@ -195,6 +208,8 @@ def configs(digest):
                         'provider.yaml': json.dumps({'apiVersion': 1, 'providers': [provider]}),
                         'platform.json': dashboard()},
             'loki': {'loki.yml': LOKI}, 'alloy': {'config.alloy': ALLOY}}
+
+
 # Both ends of every permitted flow are selected by namespace and Pod labels.
 def policy(name):
     def peer(component):

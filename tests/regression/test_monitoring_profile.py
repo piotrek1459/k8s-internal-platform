@@ -62,6 +62,23 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(spec.policy('grafana')['ingress'], [])
         self.assertEqual(spec.policy('loki')['egress'], [])
 
+    def test_dashboard_distinguishes_replica_counts_and_labels_each_series(self):
+        dashboard = json.loads(self.resources['ConfigMap', 'grafana']['data']['platform.json'])
+        panels = {p['title']: p for p in dashboard['panels']}
+        self.assertEqual(len(panels), 12)
+        replicas = panels['Ready and desired replicas']['targets']
+        self.assertEqual([(t['expr'], t['legendFormat']) for t in replicas],
+                         [('kip_application_ready_replicas', 'Ready'),
+                          ('kip_application_desired_replicas', 'Desired')])
+        for p in panels.values():
+            if p['type'] == 'timeseries':
+                targets = p['targets']
+                self.assertEqual(len(targets), len({t['refId'] for t in targets}))
+                self.assertTrue(all(t['legendFormat'] for t in targets))
+        for title in ('Scrape health', 'Host CPU busy', 'Host memory used'):
+            defaults = panels[title]['fieldConfig']['defaults']
+            self.assertEqual((defaults['min'], defaults['max']), (0, 1))
+
     def test_secrets_and_rbac_are_isolated(self):
         for (kind, name), resource in self.resources.items():
             data = json.dumps(resource)
