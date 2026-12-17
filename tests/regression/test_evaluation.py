@@ -1,5 +1,6 @@
 """Evidence completeness and fixture ownership, without a cluster or credentials."""
 import importlib.util
+import io
 import json
 import gzip
 from pathlib import Path
@@ -14,7 +15,7 @@ EVALUATION = ROOT / 'tests/evaluation'
 def module(name):
     spec = importlib.util.spec_from_file_location('evaluation_' + name, EVALUATION / (name + '.py'))
     value = importlib.util.module_from_spec(spec)
-    saved = {key: sys.modules.get(key) for key in ('common', 'load')}
+    saved = {key: sys.modules.get(key) for key in ('common', 'load', 'host')}
     for key in saved:
         if key in globals():
             sys.modules[key] = globals()[key]
@@ -31,6 +32,8 @@ def module(name):
 common = module('common')
 load = module('load')
 analyzer = module('analyze')
+host = module('host')
+observability = module('observability')
 
 
 class EvaluationTests(unittest.TestCase):
@@ -167,3 +170,85 @@ class EvaluationTests(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     load.run('https://fixture.test/', folder, 'test-ca', rate=20, seconds=1, warmup=0, expected_version='v1')
                 self.assertEqual((folder/'requests.jsonl').read_bytes(), original)
+
+
+class ObservabilityTests(unittest.TestCase):
+    def test_inventory_excludes_workload_names_and_rejects_restarts(self):
+        pod = {'metadata': {'uid': 'private-id', 'namespace': 'platform-apps'},
+               'status': {'phase': 'Running', 'conditions': [{'type': 'Ready', 'status': 'True'}],
+                          'containerStatuses': [{'ready': True, 'containerID': 'private-container',
+                                                 'imageID': 'private-image', 'restartCount': 0}]},
+               'spec': {'containers': [{'name': 'private-app'}]}}
+        cluster = MagicMock()
+        cluster.kube.return_value = {'items': [pod]}
+        release = {'version': '1.0.0', 'commit': 'a' * 40, 'architecture': 'arm64',
+                   'helm': 'v3.22.0', 'k3s': 'v1.36.5+k3s1', 'unrelated': 'private-field'}
+        with patch.object(observability.platform, 'machine', return_value='aarch64'), \
+                patch.object(observability, 'RELEASE') as path:
+            path.read_text.return_value = json.dumps(release)
+            before = observability.identity(cluster)
+            self.assertNotIn('private-', json.dumps(before))
+            self.assertEqual(before['applicationPods'], 1)
+            pod['status']['containerStatuses'][0]['restartCount'] += 1
+            self.assertNotEqual(before, observability.identity(cluster))
+            pod['status']['phase'] = 'Pending'
+            with self.assertRaises(ValueError):
+                observability.identity(cluster)
+            release['architecture'] = 'amd64'
+            path.read_text.return_value = json.dumps(release)
+            with self.assertRaisesRegex(ValueError, 'architecture'):
+                observability.identity(cluster)
+
+    def test_cpu_ignores_guest_duplicates_and_excludes_iowait_from_busy_time(self):
+        with patch.object(Path, 'read_text', return_value='cpu  10 0 5 70 15 0 0 0 4 3\n'), \
+                patch.object(observability, 'memory_info', return_value={'MemTotal': 100, 'MemAvailable': 90}), \
+                patch.object(observability.shutil, 'disk_usage'):
+            current = observability.read_sample()['cpuTicks']
+        self.assertEqual(observability.busy_percent([0] * 8, current), 15)
+        for previous in (current, [0, 0, 0, 0, 16, 0, 0, 0], [0] * 7):
+            with self.assertRaises(ValueError):
+                observability.busy_percent(previous, current)
+
+    def run_window(self, rows, after=1, elapsed=(0, 1, 2, 3)):
+        stream = io.StringIO()
+        with patch.object(observability, 'identity', side_effect=[{'test': 1}, {'test': after}]), \
+                patch.object(observability.time, 'monotonic', side_effect=[0, *[x for t in elapsed for x in (t, t)]]), \
+                patch.object(observability.time, 'sleep'), patch.object(observability, 'read_sample', side_effect=rows):
+            success = observability.sample(None, stream, 'idle', 3)
+        records = [json.loads(line) for line in stream.getvalue().splitlines()]
+        self.assertEqual(records[-1]['complete'], success)
+        return records
+
+    def rows(self):
+        return [{'cpuTicks': [t, 0, 0, 3 * t, 0, 0, 0, 0], 'memoryTotalBytes': 100, 'memoryAvailableBytes': 70 + t,
+                 'diskTotalBytes': 200, 'diskFreeBytes': 150 - t, 'diskUsedBytes': 50 + t} for t in range(4)]
+
+    def test_summary_requires_all_stable_intervals(self):
+        summary = self.run_window(self.rows())[-1]
+        self.assertEqual(summary, {'kind': 'summary', 'complete': True, 'samples': 4, 'cpuBusyPercent': 25,
+                                   'medianUsedMemoryBytes': 28.5, 'minimumFreeDiskBytes': 147,
+                                   'diskUsedChangeBytes': 3})
+        broken = self.rows()
+        broken[2]['cpuTicks'][0] = 0
+        for records in [self.run_window(broken), self.run_window(self.rows(), after=2),
+                        self.run_window(self.rows(), elapsed=(0, 1, 2.8, 3)),
+                        self.run_window([self.rows()[0], OSError('private-file')])]:
+            self.assertFalse(records[-1]['complete'])
+            self.assertGreater(records[-1]['samples'], 0)
+            self.assertNotIn('cpuBusyPercent', records[-1])
+            self.assertNotIn('private-file', json.dumps(records))
+
+    def test_private_output_is_exclusive_even_after_interruption(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'idle.jsonl'
+            with patch.object(sys, 'argv', ['observability.py', '--condition', 'idle', '--output', str(path)]), \
+                    patch.object(observability.platform, 'system', return_value='Linux'), \
+                    patch.object(observability, 'identity', side_effect=KeyboardInterrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    observability.main()
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                original = path.read_bytes()
+                self.assertEqual(json.loads(original)['kind'], 'attempt')
+                with self.assertRaises(FileExistsError):
+                    observability.main()
+                self.assertEqual(path.read_bytes(), original)
