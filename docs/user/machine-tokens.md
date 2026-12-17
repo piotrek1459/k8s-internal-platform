@@ -106,6 +106,12 @@ its original revision. This walkthrough uses an existing local image. The
 [private CI example](../../examples/private-ci/README.md) builds and publishes
 a new image and runs the deployment client on a trusted private runner.
 
+The [v0.2.8 workstation rehearsal](../../tests/experiments/2026-12-17-v0.2.8-validation.md)
+used the same publisher and client with a temporary registry and the v0.2.7
+Pi. A GitHub-hosted job cannot reach that home management endpoint without
+private connectivity. The separate GHCR and dedicated runner check remains
+[scheduled for final validation](../../tests/manual/final-validation.md).
+
 ## API and retry contract
 
 Administrator routes require a session cookie. Mutations also require

@@ -4,6 +4,12 @@ The [workflow template](workflow.yml) updates **one existing application** on
 an ARM64 Pi. It belongs in a separate, trusted private application repository.
 This public platform repository never schedules a job on the home network.
 
+**Validation status.** The [v0.2.8 rehearsal](../../tests/experiments/2026-12-17-v0.2.8-validation.md)
+verified the publisher and deployment client from a trusted workstation
+against the v0.2.7 Pi using a temporary registry. The full GitHub Actions
+template, GHCR permissions and dedicated private runner remain on the
+[final checklist](../../tests/manual/final-validation.md).
+
 ```text
 GitHub-hosted build  ── tests and pushes ──▶ GHCR
          │                                   ▲
@@ -29,8 +35,10 @@ from pull requests, off the private runner. A job label selects a machine and
 provides no access control. See GitHub's
 [self-hosted runner security guidance](https://docs.github.com/en/actions/reference/security/secure-use#hardening-for-self-hosted-runners).
 
-From a reviewed platform checkout, copy the example to a new application
-checkout. Replace `APP_REPO` with its absolute path.
+The example files are in the [v0.2.8 source tree](https://github.com/piotrek1459/k8s-internal-platform/tree/v0.2.8/examples/private-ci).
+The Linux installer does not install a CI runner. From a reviewed platform
+checkout, copy the example to a new application checkout. Replace `APP_REPO`
+with its absolute path.
 
 ```bash
 APP_REPO=/path/to/private-application

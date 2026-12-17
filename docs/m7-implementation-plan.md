@@ -1,10 +1,10 @@
 # M7 — Repeatable distribution and safe upgrades
 
 Updated: 2026-12-17. [Issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
-tracks acceptance. M7 implementation precedes M8. M6 B/C publication and
-internet attachment remain deferred. The [final validation checklist](../tests/manual/final-validation.md)
-covers the M5 replacement-media restore and M7 native AMD64 installation.
-Both remain open while implementation proceeds.
+tracks acceptance. M7 implementation is available through v0.2.8. M8 is next.
+The [final validation checklist](../tests/manual/final-validation.md) covers
+the M5 replacement-media restore, the M7 native AMD64 installation and the
+private GitHub Actions deployment. M6 B/C remain a separate later iteration.
 
 ## Existing capabilities and remaining work
 
@@ -13,19 +13,38 @@ installer, checksums and installation instructions. Pi fresh installation,
 same-version reruns, LAN onboarding and the recorded backup/reboot workflows have
 native evidence through v0.2.1. The reference Pi now runs
 [v0.2.7](../tests/experiments/2026-12-17-v0.2.7-native.md). AC01–05 and AC07 are accepted.
-The remaining work covers a live private CI run, the evidence and guide review,
-and the deferred native AMD64 check.
+The [v0.2.8 validation](../tests/experiments/2026-12-17-v0.2.8-validation.md)
+covers release artifacts, 43 hosted E2E cases and a private workstation
+deployment to the existing Pi. The documentation review covers AC10. The
+final evidence review (AC09) awaits AC06 and AC08.
 
 | Increment | Deliverable | Acceptance boundary |
 | --- | --- | --- |
 | A1 — Compatibility foundation | Release state/execution fingerprints, retained source metadata and an offline, read-only installed-host assessment. | Accepted through v0.2.3: source regressions, full release E2E, both native bundles and read-only assessment against the reference v0.2.1 Pi. No executable upgrade. |
 | A2 — Upgrade transaction | Explicit supported source/target pair, consistent protected snapshot, durable write fencing and journal, target installation, verification and state-restoring recovery. | AC02–05 passed on the Pi across v0.2.5 and v0.2.7, including new writes during interrupted resumption. |
 | B — Machine credentials | Published in v0.2.6. Hashed app-scoped read/deploy tokens, browser management, private API, audit attribution and reviewed schema transition. | Source checks cover authorization, real-cluster deployment and migration recovery. The v0.2.5 → v0.2.7 migration and scoped deployment passed on the Pi (AC07). |
-| C — Private automation and portability | [Application workflow](../examples/private-ci/README.md) with separate publishing and deployment jobs. | Private-runner deployment and live revision verification pending (AC08). Clean AMD64 installation deferred to final validation (AC06). |
+| C — Private automation and portability | [Application workflow](../examples/private-ci/README.md) with separate publishing and deployment jobs. | Live ARM64 publication, deployment, polling and revocation passed from the workstation. The private GitHub Actions runner with GHCR (AC08) and clean AMD64 installation (AC06) are deferred. |
 
-Each increment follows one implementation PR, administrator merge/manual release
-and published validation. A1 does not close the upgrade criterion. M7 completion
-requires all M7-AC01–10 in issue #44; existing accepted release work is retained.
+## Verification by increment
+
+The table links the source checks, full release tests, asset verification and
+host results independently. Automated browser checks and operator observations
+are identified in the reports. Unexecuted manual checks remain open in #44.
+
+| Increment | Source and regressions | Published artifacts and full E2E | Host and operator evidence |
+| --- | --- | --- | --- |
+| A1 | [Assessment](../tests/experiments/2026-12-14-m7-a1-source.md) | [v0.2.3 · 39 cases](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md) | [Five Pi assessment and guard cases](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md) |
+| A2 | [Transaction](../tests/experiments/2026-12-15-m7-a2-source.md) and [import correction](../tests/experiments/2026-12-16-m7-native-import-source.md) | [v0.2.5 · 41 cases](../tests/experiments/2026-12-16-v0.2.5-publication.md) | [Pre-commit restoration](https://github.com/piotrek1459/k8s-internal-platform/issues/44#issuecomment-7786954918) and [post-commit resumption](../tests/experiments/2026-12-17-v0.2.7-native.md) |
+| B | [Machine credentials](../tests/experiments/2026-12-16-m7-b-source.md) | [v0.2.7 · 42 cases](../tests/experiments/2026-12-17-v0.2.7-native.md) | [Pi migration, browser issuance and deployment](../tests/experiments/2026-12-17-v0.2.7-native.md#machine-tokens) |
+| C | [Publisher and client](../tests/experiments/2026-12-17-m7-c-source.md) | [v0.2.8 · 43 cases](../tests/experiments/2026-12-17-v0.2.8-validation.md) | [Workstation to Pi](../tests/experiments/2026-12-17-v0.2.8-validation.md#private-arm64-rehearsal) passed. [GitHub runner and clean AMD64](../tests/manual/final-validation.md) deferred. |
+
+The [installation guide](installation.md), [release procedure](../release/README.md),
+[upgrade and recovery matrix](user/platform-upgrades.md#supported-transaction-boundary)
+and [machine-token guide](user/machine-tokens.md) describe the supported paths.
+Final acceptance requires all ten criteria in #44.
+
+## Earlier verification and corrections
+
 The [A1 source report](../tests/experiments/2026-12-14-m7-a1-source.md) records
 176 passing regressions, five passing PR checks and 39 passing E2E cases.
 The [v0.2.3 publication/native report](../tests/experiments/2026-12-15-v0.2.3-upgrade-assessment.md)
@@ -235,13 +254,16 @@ one existing app and polls the operation. HTTP 202 establishes admission.
 A successful deployment also requires a terminal success and verification of
 the new commit at the application URL. The [source checks](../tests/experiments/2026-12-17-m7-c-source.md)
 use the same publisher and client with a disposable registry and K3s cluster.
-A live workflow run over the approved private path remains pending for AC08.
+The published v0.2.8 tools also passed on a trusted workstation connected to
+the Pi over private HTTPS. The workload pulled its images from a temporary
+registry through an SSH forward. The GitHub-specific rehearsal using a protected
+application repository, GHCR and a dedicated private runner was deferred on
+2026-12-17. It remains required for AC08.
 
-On 2026-12-17, native AMD64 acceptance moved to [final project validation](../tests/manual/final-validation.md).
-The Pi runs ARM64. Release bundle verification and containerized K3s provide
-separate evidence. AC06 stays open until installation, deployment and reboot
-are verified on a clean rented AMD64 Linux server. This deferral allows M8
-implementation to proceed after the remaining M7 work.
+The [final validation checklist](../tests/manual/final-validation.md) also
+tracks native AMD64 acceptance. AC06 requires installation, deployment and
+reboot on a clean rented AMD64 Linux server. Neither the ARM64 Pi nor the
+hosted K3s run exercises this installation path.
 
 M8 follows M7 with the full bounded Prometheus/Grafana/Loki/Alloy profile,
 dashboards and exercised alerts, measured Pi CPU/RAM/disk overhead and extension

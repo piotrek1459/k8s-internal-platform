@@ -109,6 +109,7 @@ completed this upgrade using the retained images. No app redeployment was requir
 | --- | --- | --- |
 | Exact published v0.2.1 reference installation | Published v0.2.5 | Assess and prepare the same-schema A2 transaction. Verify recovery, interruption handling and the preserved installation before proceeding. |
 | Exact published v0.2.5 with its original six migrations | Published v0.2.7 with [machine tokens](machine-tokens.md) | Use the new release's installer, bundle and verifier. Check for `migration: 0007_machine_tokens.sql` and prepare a new recovery point. |
+| Published v0.2.7 on the reference Pi | Published v0.2.8 | [Read-only assessment passed](../../tests/experiments/2026-12-17-v0.2.8-validation.md). No migration was requested and no upgrade was performed. The deployment client works with the existing broker. |
 | Other protocol-1 pairs | A newer compatible release with the same schema | Check every compatibility condition below. A matching version number alone proves nothing. |
 
 The verified Pi sequence is v0.2.1 → v0.2.5 → v0.2.7. An installation
@@ -120,10 +121,11 @@ releases which retain `upgradeProtocol: 1` metadata. The target must also declar
 protocol 1 and be newer, with identical architecture, K3s/Helm pins, ordered
 SQLite migrations and application execution fingerprint. The sole schema
 exception pins the v0.2.5 commit and old compatibility fingerprint, appends the
-reviewed seventh migration and preserves the execution fingerprint. In the B
-installer, `migration` is null for unchanged schemas. The held target must contain
-the exact empty token table and one additional migration record. Other business
-data must be preserved. Recovery before commit restores the source database
+reviewed seventh migration and preserves the execution fingerprint. Only that
+transition requires the held target to contain an empty new token table and one
+additional migration record. When `migration` is null, the existing migration
+ledger and token rows must be preserved. The transaction also checks the
+remaining business data. Recovery before commit restores the source database
 including its original credential state. Both source and target
 bundles must match their checksums and metadata. The target's actual embedded
 chart identity must match every frozen application revision.

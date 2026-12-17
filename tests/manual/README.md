@@ -9,9 +9,9 @@ passed; administrator B manual acceptance was reported on 2026-12-12.
 The [C backup/restore guide](../../docs/user/backup-restore.md) is the single host
 maintenance procedure and includes the final browser/data acceptance checklist.
 Published v0.1.19 passed backup, off-device verification and interruption recovery.
-The [final validation checklist](final-validation.md) tracks the remaining M5
-replacement-storage restore and M7 clean AMD64 installation. Both are deferred.
-The routine browser walkthrough below requires neither procedure.
+The [final validation checklist](final-validation.md) tracks the M5 physical
+restore, M7 clean AMD64 installation and private GitHub Actions deployment.
+These deferred checks are separate from routine browser use.
 
 Record functional outcomes as **Pass**, **Fail** or **Not run**. This is a browser
 walkthrough, not a timed usability study. Routine application management requires

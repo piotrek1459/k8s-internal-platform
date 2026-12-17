@@ -144,19 +144,18 @@ replacement. Application-volume support in M5 is independent of this requirement
 The current local launcher can rebuild and upgrade the platform while retaining
 its volume. Published v0.1.19 verifies same-version backup and interruption
 recovery; physical restoration remains deferred to final project validation.
-Cross-version platform upgrades are separate
-from application updates and same-version recovery. A target
-host-side upgrade
-command first backs up platform state, validates supported version transitions,
-and then upgrades the platform chart. Database migrations must have a documented
-compatibility or restore strategy; a Helm rollback alone cannot undo a database
-migration. K3s upgrades follow a separate documented maintenance procedure.
+The ordinary installer refuses cross-version replacement. The separate
+[host upgrade transaction](user/platform-upgrades.md#supported-transaction-boundary)
+checks the source and target, drains operations, stops writers and creates
+a protected recovery point. Applying the target requires a verified off-device
+copy. Before commit, recovery restores the source database, application data,
+cluster state and host tools. After commit, resume completes the target decision.
+A Helm rollback alone cannot reverse a database migration.
 
-A stable release requires a documented upgrade path and failure recovery.
-The installer refuses cross-version upgrades. Automatic upgrades through the UI
-remain deferred. Platform uninstallation is
-separate from application, volume, and K3s removal. Retained resources are reported,
-and deletion of stored data requires an explicit action.
+Only the reviewed machine-token migration may change the schema. Downgrades,
+K3s or Helm changes, profile migration and automatic UI upgrades are outside
+this transaction. Removing an application, deleting its volume and removing
+the host installation are separate operations.
 
 ## CI/CD and release artifacts
 
@@ -185,8 +184,9 @@ releases. The [release guide](../release/README.md) describes the form and retry
 rules. The release assets comprise:
 
 - ARM64 and AMD64 bundles with the broker, all demo OCI images and platform chart.
-- An installer, installation guide, source/compatibility manifest and SHA-256 sums.
-- Per-image native manifest digests and pinned K3s/Helm versions.
+- The installer, installation guide, checksum list and off-device `upgrade-verify.py`.
+- A release manifest with the source commit, per-image digests, upgrade
+  compatibility data and pinned K3s and Helm versions.
 
 The initial distribution imports OCI archives directly into K3s; GHCR is not a
 prerequisite. This keeps first installation independent of registry credentials
@@ -209,9 +209,10 @@ The broker stores a hash and checks token expiry, revocation and scope.
 Deploy permission allows new code to access the selected application's data
 and Secrets. The [private CI example](../examples/private-ci/README.md) separates
 the hosted GHCR publisher from a trusted private deployment runner. Only the
-deployment job receives the app token. The live runner rehearsal remains open.
-The separate [AMD64 installation check](../tests/manual/final-validation.md)
-is deferred to final validation.
+deployment job receives the app token. The [v0.2.8 rehearsal](../tests/experiments/2026-12-17-v0.2.8-validation.md)
+published to a temporary registry and deployed to the Pi over private HTTPS.
+The dedicated GitHub runner with GHCR and the clean AMD64 installation are
+[deferred to final validation](../tests/manual/final-validation.md).
 [GitHub private runner networking](https://docs.github.com/en/enterprise-cloud%40latest/actions/concepts/runners/private-networking)
 
 ## Deployment execution, recovery, and reconciliation
