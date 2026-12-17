@@ -18,6 +18,7 @@ import uuid
 
 sys.path.insert(0, '/installer')
 import maintenance as m
+import monitored
 import upgrade_host as host
 import upgrade as u
 import upgrade_transaction as transaction
@@ -90,6 +91,9 @@ class Sandbox(host.UpgradeHost):
             (m.STATE / 'pki/ca.key').write_bytes(b'target-ca')
             sql(m.SERVER / 'db/state.db', "UPDATE cluster SET value='target-cluster';")
             (m.TOOLS / 'maintenance.py').write_bytes(b'target helper')
+            monitored.change_stores(data['plan'])
+            if not (m.TOOLS / 'monitoring.py').exists():
+                shutil.copyfile('/installer/monitoring.py', m.TOOLS / 'monitoring.py')
             raise RuntimeError('injected target failure after real state mutation')
         self.verify_target(data)
 
@@ -97,6 +101,7 @@ class Sandbox(host.UpgradeHost):
         assert json.loads((Path(data['plan']['database']).parent / '.maintenance/request').read_text()) == 'upgrade-' + data['id'][:24]
 
     def kube(self, *args):
+        if args[:2] == ('get', 'namespace'): return None
         if args[:2] == ('get', 'pv'):
             v = next(v for v in self.plan['volumes'] if v['uid'] == args[2])
             return {'metadata': {'uid': v['pvUID']}, 'spec': {'claimRef': {'uid': v['uid']}, 'hostPath': {'path': v['path']}}}
@@ -115,6 +120,14 @@ class Sandbox(host.UpgradeHost):
             v = next(v for v in self.plan['volumes'] if v['namespace'] == namespace and v['name'] == name)
             return {'metadata': {'uid': v['uid']}, 'spec': {'volumeName': v['uid']}}
         raise AssertionError('unexpected Kubernetes fixture request')
+
+    def verify_monitoring(self, plan, scale):
+        # The K3s owner-chain and scale checks run against the disposable cluster.
+        if 'monitoring' in plan:
+            assert scale == (0,)
+            monitored.verify_stores(plan)
+        else:
+            super().verify_monitoring(plan, scale)
 
     def verify_target(self, data):
         (BASE / 'target-running').touch()
@@ -170,6 +183,11 @@ def setup(migrate=False):
     plan = {'identity': IDENTITY, 'deployments': [{'namespace': 'platform-system', 'name': 'platform', 'uid': str(uuid.uuid4()), 'replicas': 1}],
             'volumes': volumes, 'database': str(db), 'schemas': [p.name for p in migrations], 'charts': [],
             'capturedAt': None, 'home': None, 'agent': None}
+    if migrate:
+        # Legacy source without the optional module, including failed apply.
+        (m.TOOLS / 'monitoring.py').unlink()
+    else:
+        monitored.add_profile(plan)
     (BASE / 'plan.json').write_text(json.dumps(plan))
     result = subprocess.run(['age-keygen', '-o', str(BASE / 'identity')], capture_output=True, check=True)
     recipient = subprocess.check_output(['age-keygen', '-y', str(BASE / 'identity')], text=True).strip()
@@ -224,6 +242,7 @@ def main():
         data = json.loads((m.WORK / 'journal.json').read_text())
         assert data['phase'] == 'complete' and data['outcome'] == ('source' if failure else 'target')
         assert host.business_state(plan) == before
+        monitored.verify_stores(plan)
         assert (m.TOOLS / 'maintenance.py').read_text().startswith('# original source helper')
         observations.append('target-failure-full-state-restore' if failure else 'successful-commit-preservation')
     for phase in ('quiescing', 'snapshotting', 'applying', 'verifying', 'recovering', 'recovery-verifying', 'committed', 'resuming', 'unfencing'):
@@ -251,11 +270,12 @@ def main():
         data = json.loads((m.WORK / 'journal.json').read_text())
         assert data['phase'] == 'complete' and data['outcome'] == ('source' if failure else 'target')
         assert host.business_state(plan, migrated_tokens=not failure) == before
+        if failure: assert not (m.TOOLS / 'monitoring.py').exists()
         with sqlite3.connect(plan['database']) as db:
             assert bool(db.execute("SELECT 1 FROM sqlite_master WHERE name='machine_tokens'").fetchone()) != failure
         observations.append('migrated-target-failure-full-restore' if failure else 'migrated-target-commit')
     print(json.dumps({'passed': True, 'checks': observations, 'cases': len(observations),
-                      'tokenMigrationAndRecovery': True,
+                      'tokenMigrationAndRecovery': True, 'monitoringFilesPreserved': True, 'legacyHelperRecovery': True,
                       'actualAgeAndCopiedArchiveVerifier': True, 'actualColdSQLiteAndFileRestore': True,
                       'actualSIGKILL': True, 'modeledSystemdAndKubernetes': True, 'physicalReboot': False}))
 

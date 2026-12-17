@@ -14,7 +14,9 @@ accepting AC05 and AC07.
 v0.2.8 publication and a private workstation deployment to the Pi. The
 [final validation checklist](../tests/manual/final-validation.md) tracks the
 clean AMD64 installation and the separate private GitHub Actions deployment.
-[M8](../observability/README.md) is in progress. M7 acceptance remains open.
+[M8 A](../tests/experiments/2026-12-17-v0.2.9-native.md) passed publication and
+reference Pi validation on v0.2.9. [M8 B](../observability/README.md#monitoring-maintenance)
+addresses maintenance ownership and storage. M7 acceptance remains open.
 The original M0–M4 core baseline is complete. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
 scope and supplied university requirements. The plan records target requirements and does not contain thesis chapters.

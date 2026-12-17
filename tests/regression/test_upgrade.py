@@ -314,6 +314,9 @@ class InstallerAssessmentTests(unittest.TestCase):
             result = subprocess.run(['bash', '-c', 'source "$1"; upgrade_source', 'fixture', str(script)],
                                     capture_output=True, text=True, check=True)
             self.assertEqual(result.stdout, (ROOT / 'installer/upgrade.py').read_text())
+            result = subprocess.run(['bash', '-c', 'source "$1"; monitoring_source', 'fixture', str(script)],
+                                    capture_output=True, text=True, check=True)
+            self.assertEqual(result.stdout, (ROOT / 'installer/monitoring.py').read_text())
             result = subprocess.run(['bash', '-c', 'source "$1"; upgrade_baselines_source', 'fixture', str(script)],
                                     capture_output=True, text=True, check=True)
             self.assertEqual(json.loads(result.stdout), BASELINES)

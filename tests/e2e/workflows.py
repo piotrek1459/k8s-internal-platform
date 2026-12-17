@@ -759,6 +759,10 @@ class Workflows(unittest.TestCase):
         from maintenance_workflows import mutation_fence
         mutation_fence(self.e)
 
+    def test_68a_monitoring_writer_lifecycle(self):
+        from monitoring_lifecycle import writer_lifecycle
+        writer_lifecycle(self)
+
     def test_69_encrypted_recovery_workflow(self):
         from maintenance_workflows import encrypted_recovery
         encrypted_recovery(self.e)

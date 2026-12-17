@@ -92,7 +92,7 @@ its exact supported behavior: dedicated Linux/systemd host, read-only checks,
 pinned K3s/Helm, image import, chart installation and SSH/loopback access.
 Same-version reruns retain metadata. Ordinary installation refuses a different
 version or an unrelated cluster. The [upgrade transaction](user/platform-upgrades.md)
-passed on the reference Pi through v0.2.7. `platform.sh` remains the Docker/k3d
+passed on the reference Pi through [v0.2.9](../tests/experiments/2026-12-17-v0.2.9-native.md). `platform.sh` remains the Docker/k3d
 development launcher.
 
 The installer checks architecture, systemd, memory cgroups, RAM, free space and
@@ -434,7 +434,7 @@ made during troubleshooting are not overwritten automatically.
 
 Structured broker logs, operation history, audit rows and cached observations
 exist. Source application log/event browsing and drift reports are implemented
-with bounded reads and metadata ownership checks. M8 A adds
+with bounded reads and metadata ownership checks. Published v0.2.9 adds
 [administrator-only metrics](../observability/README.md) and a
 [read-only host sampler](../tests/evaluation/README.md#lightweight-host-baseline).
 The UI still needs current resource and disk readings with a clear unavailable
@@ -457,7 +457,10 @@ documentation state the limits of log availability after restarts or pod replace
 ### Full monitoring profile: optional extension
 
 The planned full profile adds Prometheus, Grafana, Loki and Grafana Alloy for log
-collection after the [maintenance prerequisites](../observability/README.md#m8-delivery-order).
+collection after the [maintenance prerequisites](../observability/README.md#monitoring-maintenance).
+M8 B reserves one namespace, four single-replica Deployments and two bounded
+cold stores. Only a separate, installer-managed provisioning step in C may
+enable that profile. Manual installation of additional writers blocks maintenance.
 Acceptance requires bounded retention and measured additional CPU, RAM and disk use.
 Grafana Alloy is the selected collector. Promtail reached
 end of life in March 2026. [Grafana's Promtail lifecycle notice](https://grafana.com/docs/loki/latest/send-data/promtail/)

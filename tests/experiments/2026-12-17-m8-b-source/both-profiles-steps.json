@@ -1,0 +1,29 @@
+[
+  {
+    "step": "Linux age/SQLite/file recovery workflow: independent sandbox encrypted copy, wrong-key/occupied-target refusal, removed source, actual SIGKILL/resume, fresh identity restoration, revoked sessions and machine tokens, absent post-backup writes",
+    "checks": {
+      "passed": true,
+      "actualAgeEncryption": true,
+      "wrongKeyRefused": true,
+      "sourceRemoved": true,
+      "occupiedTargetRefused": true,
+      "corruptPayloadRefusedBeforeMutation": true,
+      "interruptedBackupUnpublished": true,
+      "actualSIGKILLResumed": true,
+      "sessionsRevoked": true,
+      "machineTokensRevoked": true,
+      "postBackupWritesAbsent": true,
+      "fileHashesRetained": true,
+      "privateStagingCleaned": true,
+      "kineRuntimeSocketExcluded": true,
+      "directoryGroupInheritanceRetained": true,
+      "runtimeSocketRestoreRefused": true,
+      "publicGatewaySnapshotRestored": true,
+      "monitoringStoresRestored": true,
+      "serviceBoundary": "modeled; native acceptance required",
+      "backupDestination": "separate sandbox directory; physical off-device validation pending",
+      "lightweightRestore": true,
+      "occupiedStoreRefused": true
+    }
+  }
+]

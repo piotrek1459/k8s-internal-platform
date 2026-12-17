@@ -20,6 +20,7 @@ import tarfile
 import tempfile
 import time
 
+import monitoring
 from recovery import COMPONENTS, InvalidBackup, verify_payload
 
 STATE = Path('/etc/k8s-internal-platform')
@@ -214,6 +215,14 @@ def validate_public_gateway_plan(public, plan):
             'public gateway snapshot Deployment differs')
 
 
+def resume_order(d):
+    if d['namespace'] == monitoring.NAMESPACE:
+        return (2, monitoring.WRITERS.index(d['name']))
+    if d['namespace'] == 'platform-system':
+        return (1, {'platform': 0, 'platform-private': 1, 'platform-public': 2}[d['name']])
+    return (0, 0)
+
+
 class Host:
     def kube(self, *args):
         raw = run([TOOLS/'kubectl', '--kubeconfig=/etc/rancher/k3s/k3s.yaml', *args], timeout=180)
@@ -345,13 +354,20 @@ class Host:
             except (FileNotFoundError, ProcessLookupError, PermissionError): continue
         for kind in ('statefulsets', 'daemonsets', 'jobs', 'cronjobs'):
             require(not self.kube('get', kind, '-A', '-o', 'json')['items'], 'unmanaged controllers prevent maintenance')
-        namespaces = {n['metadata']['name'] for n in self.kube('get', 'namespaces', '-o', 'json')['items']}
-        require(namespaces <= {'default','kube-system','kube-public','kube-node-lease','platform-system','platform-apps'}, 'unmanaged namespace prevents maintenance')
+        namespaces = {n['metadata']['name']: n for n in self.kube('get', 'namespaces', '-o', 'json')['items']}
+        record = monitoring.read(STATE, identity)
+        namespace = namespaces.pop(monitoring.NAMESPACE, None)
+        require(namespaces.keys() <= {'default','kube-system','kube-public','kube-node-lease','platform-system','platform-apps'}, 'unmanaged namespace prevents maintenance')
         deployments = self.kube('get', 'deployments', '-A', '-o', 'json')['items']
+        claims = self.kube('get', 'pvc', '-A', '-o', 'json')['items']
+        def monitored(items):
+            return [item for item in items if item['metadata']['namespace'] == monitoring.NAMESPACE]
+        monitoring.verify(self.kube, record, namespace, monitored(deployments), monitored(claims), STORAGE)
         public = None
-        saved = []
+        saved, volumes = monitoring.entries(record, STORAGE) if record else ([], [])
         for d in deployments:
             ns = d['metadata']['namespace']; name = d['metadata']['name']
+            if ns == monitoring.NAMESPACE: continue
             allowed = (ns == 'kube-system' and name in ('coredns','metrics-server','local-path-provisioner')) or (ns == 'platform-system' and name in ('platform','platform-private'))
             if ns == 'platform-system' and name == 'platform-public':
                 public = self.public_gateway(d, identity)
@@ -361,8 +377,8 @@ class Host:
                 allowed = bool(app) and name == 'app-'+app.replace('_','-')
             require(allowed, 'unmanaged Deployment prevents maintenance')
             if ns != 'kube-system': saved.append({'namespace':ns,'name':name,'uid':d['metadata']['uid'],'replicas':d['spec'].get('replicas',1)})
-        claims = self.kube('get', 'pvc', '-A', '-o', 'json')['items']; volumes = []
         for c in claims:
+            if c['metadata']['namespace'] == monitoring.NAMESPACE: continue
             ns = c['metadata']['namespace']; name = c['metadata']['name']; uid = c['metadata']['uid']
             require((ns == 'platform-system' and name == 'platform-metadata') or (ns == 'platform-apps' and c['metadata'].get('labels',{}).get('platform.local/volume-id')), 'unmanaged PVC prevents maintenance')
             item = {'namespace':ns,'name':name,'uid':uid,'path':None,'pvUID':None}
@@ -403,21 +419,55 @@ class Host:
         plan = {'identity':identity,'deployments':saved,'volumes':volumes,'database':str(db),
                 'schemas':schemas,'charts':charts,'capturedAt':None,'home':home,'agent':agent}
         if public is not None: plan['publicGateway'] = public
+        if record:
+            plan['monitoring'] = record
+            monitoring.check_usage(plan, walk)
         return plan
 
-    def scale(self, d, replicas):
+    def verify_monitoring(self, plan, scale):
+        # Recovery may be retried after a partial rollout. Accept zero or one
+        # only during resumption. A cold snapshot requires every writer gone.
+        record = monitoring.read(STATE, plan['identity'])
+        require(record == plan.get('monitoring'), 'monitoring receipt changed during maintenance')
+        ns = monitoring.NAMESPACE
+        namespace = self.kube('get', 'namespace', ns, '--ignore-not-found', '-o', 'json') or None
+        def items(kind):
+            return self.kube('-n', ns, 'get', kind, '-o', 'json')['items'] if record else []
+        monitoring.verify(self.kube, record, namespace, items('deployments'), items('pvc'), STORAGE, scale=scale)
+        if record:
+            monitoring.validate_plan(plan, STORAGE)
+
+    def scale(self, d, replicas, *, receipt=None):
         current = self.kube('-n', d['namespace'], 'get', 'deployment', d['name'], '-o', 'json')
         require(current['metadata']['uid'] == d['uid'], 'Deployment identity changed')
+        if d['namespace'] == monitoring.NAMESPACE:
+            require(receipt, 'monitoring writer has no receipt')
+            monitoring.check_writer(current, receipt, (0, 1))
         patch = [{'op':'test','path':'/metadata/uid','value':d['uid']},
                  {'op':'test','path':'/metadata/resourceVersion','value':current['metadata']['resourceVersion']},
                  {'op':'replace','path':'/spec/replicas','value':replicas}]
         self.kube('-n',d['namespace'],'patch','deployment',d['name'],'--type=json','-p',json.dumps(patch))
 
+    def scale_writer(self, plan, deployment, replicas):
+        if deployment['namespace'] == monitoring.NAMESPACE:
+            self.scale(deployment, replicas, receipt=plan['monitoring'])
+        else:
+            self.scale(deployment, replicas)
+
     def quiesce(self, plan, before_stop=None):
+        self.verify_monitoring(plan, (1,))
         if plan['home']: self.service('stop','platform-network')
-        for d in plan['deployments']: self.scale(d, 0)
-        for ns in ('platform-system','platform-apps'):
+        namespaces = ['platform-system', 'platform-apps']
+        if 'monitoring' in plan:
+            namespaces.insert(0, monitoring.NAMESPACE)
+        writers = plan['deployments']
+        if 'monitoring' in plan:
+            writers = sorted(writers, key=resume_order, reverse=True)
+        for d in writers:
+            self.scale_writer(plan, d, 0)
+        for ns in namespaces:
             self.kube('-n',ns,'wait','--for=delete','pod','--all','--timeout=180s')
+        self.verify_monitoring(plan, (0,))
         if before_stop is not None: before_stop()
         self.service('stop','k3s')
         run(['/bin/bash','/usr/local/bin/k3s-killall.sh'])
@@ -461,14 +511,14 @@ class Host:
         if nm.exists(): run(['/usr/bin/nmcli','general','reload','conf'])
         self.service('start','k3s')
         self.kube('wait','--for=condition=Ready','node',plan['identity']['nodeName'],'--timeout=180s')
+        self.verify_monitoring(plan, (0, 1))
         unfence(plan)
-        # Workload writers first, then broker; routing and host agent last.
-        ordered = sorted(plan['deployments'], key=lambda d: (d['namespace']=='platform-system',
-                         {'platform':0, 'platform-private':1, 'platform-public':2}.get(d['name'], 0)))
-        for d in ordered:
-            self.scale(d, d['replicas'])
+        for d in sorted(plan['deployments'], key=resume_order):
+            self.scale_writer(plan, d, d['replicas'])
             if d['replicas']:
                 self.kube('-n',d['namespace'],'rollout','status','deployment/'+d['name'],'--timeout=180s')
+        if 'monitoring' in plan:
+            self.verify_monitoring(plan, (1,))
         if plan['home']: self.service('start','platform-network')
 
 
@@ -549,10 +599,15 @@ def component(destination, paths):
 
 
 def pack(directory, plan):
+    monitoring.check_usage(plan, walk)
     host = [Path('/')/n for n in HOST_PATHS if (Path('/')/n).exists()]
     component(directory/'host.tar', host)
     component(directory/'k3s.tar', [SERVER])
     component(directory/'volumes.tar', [Path(v['path']) for v in plan['volumes'] if v['path']])
+    if 'monitoring' in plan:
+        for kind in ('host.tar', 'volumes.tar'):
+            with tarfile.open(directory / kind) as archive:
+                monitoring.check_archive(archive, kind, plan, STATE)
     manifest = {**plan['identity'], 'formatVersion':1, 'plan':plan, 'components':{n:{'bytes':(directory/n).stat().st_size,'sha256':sha256(directory/n)} for n in COMPONENTS}}
     payload = directory/'payload.tar'
     with tarfile.open(payload,'w') as archive:
@@ -573,14 +628,14 @@ def check_space(paths, directories):
 
 def validate_plan(plan, manifest):
     fields = {'identity','deployments','volumes','database','schemas','charts','capturedAt','home','agent'}
-    require(isinstance(plan,dict) and set(plan) in (fields, fields | {'publicGateway'}), 'invalid snapshot plan')
+    require(isinstance(plan,dict) and fields <= plan.keys() <= fields | {'publicGateway', 'monitoring'}, 'invalid snapshot plan')
     require(plan['identity']=={k:manifest[k] for k in plan['identity']} and len(plan['identity'])==6, 'snapshot identity mismatch')
     require(isinstance(plan['deployments'],list) and isinstance(plan['volumes'],list), 'invalid snapshot inventory')
     require(type(plan['capturedAt']) in (int,float) and plan['capturedAt']>0, 'missing recovery point')
     paths=[]; claims=set()
     for v in plan['volumes']:
         require(set(v)=={'namespace','name','uid','path','pvUID'},'invalid claim descriptor')
-        require(v['namespace'] in ('platform-system','platform-apps') and re.fullmatch(r'[0-9a-f-]{36}',v['uid']), 'invalid claim identity')
+        require(v['namespace'] in ('platform-system','platform-apps',monitoring.NAMESPACE) and re.fullmatch(r'[0-9a-f-]{36}',v['uid']), 'invalid claim identity')
         require(v['uid'] not in claims,'duplicate claim');claims.add(v['uid'])
         if v['path']:
             path=Path(v['path']);require(path.parent==STORAGE and path.name.startswith('pvc-'+v['uid']+'_'), 'unsafe claim mapping');paths.append(path)
@@ -591,8 +646,10 @@ def validate_plan(plan, manifest):
     for d in plan['deployments']:
         require(set(d)=={'namespace','name','uid','replicas'} and type(d['replicas']) is int and 0<=d['replicas']<=100, 'invalid replica descriptor')
         require((d['namespace']=='platform-system' and d['name'] in ('platform','platform-private','platform-public')) or
+                d['namespace'] == monitoring.NAMESPACE or
                 (d['namespace']=='platform-apps' and re.fullmatch(r'app-app-[0-9a-f]+',d['name'])), 'invalid Deployment mapping')
         key=(d['namespace'],d['name']); require(key not in names,'duplicate Deployment');names.add(key)
+    monitoring.validate_plan(plan, STORAGE)
     require(('platform-system','platform') in names, 'broker missing from snapshot')
     if 'publicGateway' in plan:
         validate_public_gateway_plan(plan['publicGateway'], plan)
@@ -619,6 +676,7 @@ def inspect_payload(payload, identity, budget):
             with outer.extractfile(kind) as content, tarfile.open(fileobj=content) as archive:
                 for entry in archive:
                     require(allowed(entry.name.rstrip('/'),kind,paths),'unexpected component destination')
+                monitoring.check_archive(archive, kind, plan, STATE)
     # Verify required recovery material and the copied databases in private
     # staging before any target replacement, even when hashes are self-consistent.
     with tempfile.TemporaryDirectory(prefix='validate-',dir=payload.parent) as temp:
@@ -748,6 +806,7 @@ class Engine:
             fence(plan,self.journal.data['id'])
             final=self.host.inventory()
             require(final['identity']==plan['identity'] and final['database']==plan['database'], 'installation changed while fencing')
+            require(final.get('monitoring') == plan.get('monitoring'), 'monitoring changed while fencing')
             plan=final
             paths=[Path('/')/n for n in HOST_PATHS if (Path('/')/n).exists()]+[SERVER]+[Path(v['path']) for v in plan['volumes'] if v['path']]
             self.journal.save(phase='quiescing',plan=plan,untouched=False)
@@ -804,10 +863,13 @@ class Engine:
             require(plan['agent']==target['agent'],'dedicated agent UID/GID differs')
             for key in ('address','interface','subnet','profile'):
                 require((plan['home'] or {}).get(key)==(target['home'] or {}).get(key),'host network layout differs')
+            monitoring.check_restore_destination(plan, STORAGE)
             self.journal.begin('restore',plan)
             self.journal.save(work=str(directory),target=target,payloadSHA256=sha256(payload))
             fence(target,self.journal.data['id']);self.fresh(target);self.journal.save(phase='quiescing')
-            self.host.quiesce(target);self.journal.save(phase='restoring')
+            self.host.quiesce(target)
+            monitoring.check_restore_destination(plan, STORAGE)
+            self.journal.save(phase='restoring')
             self.restore_files()
         except BaseException:
             if not self.journal.data or self.journal.data['phase']=='complete':shutil.rmtree(directory)
@@ -841,7 +903,9 @@ class Engine:
         if j.data['kind']=='restore' and j.data['phase']!='resuming':
             if j.data['phase'] in ('fencing','quiescing'):
                 self.fresh(j.data['target'])
-                self.host.stop_all(j.data['target']);j.save(phase='restoring')
+                self.host.stop_all(j.data['target'])
+                monitoring.check_restore_destination(j.data['plan'], STORAGE)
+                j.save(phase='restoring')
             self.restore_files()
         else:self.finish()
 
@@ -882,7 +946,7 @@ def main():
 
 if __name__=='__main__':
     try:main()
-    except (MaintenanceError,InvalidBackup) as error:
+    except (MaintenanceError,InvalidBackup,monitoring.InvalidProfile) as error:
         print('Maintenance refused: '+str(error)+'. Inspect status; resume interrupted work.',file=sys.stderr)
         sys.exit(1)
     except (OSError,ValueError,KeyError,subprocess.TimeoutExpired,sqlite3.Error,tarfile.TarError):

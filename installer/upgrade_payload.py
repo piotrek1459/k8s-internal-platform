@@ -20,7 +20,7 @@ import tempfile
 from recovery import InvalidBackup, _component, _object, verify_payload
 
 MEMBERS = {'manifest.json', 'payload.tar', 'tools.tar', 'source-bundle.tar.gz', 'workloads.oci.tar'}
-TOOL_NAMES = {'maintenance.py', 'recovery.py', 'home.py'}
+TOOL_NAMES = {'monitoring.py', 'maintenance.py', 'recovery.py', 'home.py'}
 MAX_BYTES = 64 * 1024**3
 
 

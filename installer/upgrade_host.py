@@ -299,6 +299,8 @@ class UpgradeHost(m.Host):
         for name in ('kubectl', 'ctr', 'helm', 'maintenance.py', 'recovery.py'):
             owned_tool(m.TOOLS / name, alias=name in ('kubectl', 'ctr'))
         if (m.TOOLS / 'home.py').exists(): owned_tool(m.TOOLS / 'home.py')
+        monitor = m.TOOLS / 'monitoring.py'
+        if monitor.exists() or monitor.is_symlink(): owned_tool(monitor)
         info = (m.STATE / 'release.env').lstat()
         m.require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
                   and info.st_nlink == 1 and not info.st_mode & 0o077, 'unsafe installed release identity')
@@ -392,6 +394,7 @@ class UpgradeHost(m.Host):
         plan = self.inventory()
         bound_storage(plan)
         m.require(plan['identity'] == data['plan']['identity'] and plan['database'] == data['plan']['database'], 'installation changed while fencing')
+        m.require(plan.get('monitoring') == data['plan'].get('monitoring'), 'monitoring changed while fencing')
         report = u.assessment(data['source'], data['target'], plan)
         m.require(report['assessment'] == 'compatible-inputs' and plan['charts'] == data['plan']['charts'], 'execution contract changed while fencing')
         return plan
@@ -531,7 +534,7 @@ class UpgradeHost(m.Host):
         self.import_workloads(data)
         self.import_images(work / 'source', data['source'])
         self.import_images(work / 'target', data['target'])
-        for name in ('maintenance.py', 'recovery.py', 'home.py'):
+        for name in ('monitoring.py', 'maintenance.py', 'recovery.py', 'home.py'):
             m.atomic(m.TOOLS / name, (Path(__file__).parent / name).read_bytes(), 0o644)
         image = data['target']['images']['platform']
         # Original user values remain frozen; no defaults-based profile rebuild,
@@ -546,6 +549,7 @@ class UpgradeHost(m.Host):
 
     def verify_held(self, data, target):
         plan = data['plan']; expected = data['target'] if target else data['source']
+        self.verify_monitoring(plan, (0,))
         migrating = target and u.token_transition(data['source'], data['target'])
         m.require(business_state(plan, migrated_tokens=migrating) == json.loads((self.work(data) / 'state.json').read_text()),
                   'business data or TLS/configuration identity changed')
@@ -599,6 +603,16 @@ class UpgradeHost(m.Host):
             for entry in archive:
                 m.require(entry.name in payload.TOOL_NAMES and entry.isfile(), 'unexpected source helper')
                 m.atomic(m.TOOLS / entry.name, archive.extractfile(entry).read(), entry.mode & 0o777)
+            # Older releases predate the optional helper. Remove only the
+            # target copy installed by this transaction on recovery.
+            if 'monitoring.py' not in archive.getnames():
+                helper = m.TOOLS / 'monitoring.py'
+                if helper.exists():
+                    owned_tool(helper)
+                    m.require(m.sha256(helper) == m.sha256(Path(__file__).with_name('monitoring.py')),
+                              'monitoring helper changed during recovery')
+                    helper.unlink()
+                    m.syncdir(m.TOOLS)
         # Reestablish the fence before any restored broker can start. Snapshot
         # creation excludes runtime .maintenance files by design.
         self.write_fence(plan, data['id'])
@@ -642,20 +656,21 @@ class UpgradeHost(m.Host):
     def resume_held(self, data):
         self.start_cluster()
         if data.get('untouched'): return
+        self.verify_monitoring(data['plan'], (0, 1))
         if data.get('recoverySHA256'):
             self.import_workloads(data)
         if data['outcome'] == 'target':
             self.helm('upgrade', 'platform', self.work(data) / 'target/platform-chart.tgz', '-n', 'platform-system',
                       '--reuse-values', '--set', 'upgradeHold=false', '--wait', '--timeout', '180s')
-        ordered = sorted(data['plan']['deployments'], key=lambda d: (d['namespace'] == 'platform-system',
-                         {'platform': 0, 'platform-private': 1, 'platform-public': 2}.get(d['name'], 0)))
-        for deployment in ordered:
-            self.scale(deployment, deployment['replicas'])
+        for deployment in sorted(data['plan']['deployments'], key=m.resume_order):
+            self.scale_writer(data['plan'], deployment, deployment['replicas'])
             if deployment['replicas'] and not (deployment['namespace'] == 'platform-system' and deployment['name'] == 'platform'):
                 self.kube('-n', deployment['namespace'], 'rollout', 'status', 'deployment/' + deployment['name'], '--timeout=180s')
 
     def release(self, data):
         self.start_cluster()
+        if 'monitoring' in data['plan'] and not data.get('untouched'):
+            self.verify_monitoring(data['plan'], (1,))
         m.unfence(data['plan'])
         self.kube('-n', 'platform-system', 'rollout', 'status', 'deployment/platform', '--timeout=180s')
         if data['plan']['home']: self.service('start', 'platform-network')

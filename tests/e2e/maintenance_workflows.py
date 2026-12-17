@@ -59,9 +59,12 @@ def encrypted_recovery(e):
     e.run('docker','build','-t',image,ROOT/'tests/e2e/fixtures/maintenance',timeout=900)
     result=e.run('docker','run','--rm','--name',e.name+'-maintenance-workflow',
         '--mount','type=bind,source='+str(ROOT/'installer')+',target=/installer,readonly',
+        '--mount','type=bind,source='+str(ROOT/'tests/e2e/fixtures/maintenance/monitored.py')+',target=/monitored.py,readonly',
         '--mount','type=bind,source='+str(ROOT/'tests/e2e/fixtures/maintenance/scenario.py')+',target=/scenario.py,readonly',image,
         timeout=600,private=True)
-    observed=json.loads(result.stdout);assert observed['passed']
+    observed=json.loads(result.stdout)
+    assert observed['passed'] and observed['monitoringStoresRestored']
+    assert observed['lightweightRestore'] and observed['occupiedStoreRefused']
     e.record('Linux age/SQLite/file recovery workflow: independent sandbox encrypted copy, wrong-key/occupied-target refusal, removed source, actual SIGKILL/resume, fresh identity restoration, revoked sessions and machine tokens, absent post-backup writes',checks=observed)
 
 
@@ -72,9 +75,11 @@ def upgrade_recovery(e):
         '--mount', 'type=bind,source=' + str(ROOT / 'installer') + ',target=/installer,readonly',
         '--mount', 'type=bind,source=' + str(ROOT / 'broker/internal/store/migrations') + ',target=/migrations,readonly',
         '--mount', 'type=bind,source=' + str(ROOT / 'release/upgrade-baselines.json') + ',target=/baselines.json,readonly',
+        '--mount', 'type=bind,source=' + str(ROOT / 'tests/e2e/fixtures/maintenance/monitored.py') + ',target=/monitored.py,readonly',
         '--mount', 'type=bind,source=' + str(ROOT / 'tests/e2e/fixtures/maintenance/upgrade-scenario.py') + ',target=/scenario.py,readonly',
         image, timeout=600, private=True)
     observed = json.loads(result.stdout)
+    assert observed['monitoringFilesPreserved'] and observed['legacyHelperRecovery']
     assert observed['passed'] and observed['cases'] == 13 and observed['actualSIGKILL'] and observed['tokenMigrationAndRecovery']
     e.record('Upgrade Linux sandbox: copied age archive verification, token migration and failure recovery, cold SQLite/uploads/CA/helpers/cluster restoration and SIGKILL/resume at nine boundaries; service/Kubernetes effects modeled, no physical reboot', checks=observed)
 

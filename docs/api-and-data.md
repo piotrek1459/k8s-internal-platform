@@ -25,7 +25,7 @@ with native backup/off-device copying and interruption recovery verified.
 Physical restore/final acceptance are deferred. Backup/restore has no management API endpoint.
 [Scoped automation](user/machine-tokens.md) is implemented in M7 B source.
 Production public routing and a durable searchable log archive remain unavailable.
-M8 A adds [private broker metrics](../observability/README.md). M6 B/C public publication and
+Published v0.2.9 adds [private broker metrics](../observability/README.md). M6 B/C public publication and
 internet attachment are deferred. The proposed public capability, exposure
 and companion LAN contract is in [the M6 plan](m6-implementation-plan.md#planned-api-and-revision-contract);
 those proposed interfaces are not part of the current executable OpenAPI contract.
@@ -294,7 +294,7 @@ explicit; planned rows are not callable interfaces.
 | `GET /api/v1/volumes` | Attached/retained volumes and deletion tombstones, with recorded identity and association history. | Published v0.1.17; automated Pi passed; B manual pending |
 | `GET /api/v1/volumes/{id}` | Volume details and durable deletion status. | Published v0.1.17; automated Pi passed; B manual pending |
 | `DELETE /api/v1/volumes/{id}` | Versioned, named confirmation; durable reservation and asynchronous verified reclamation. | Published v0.1.17; automated Pi passed; B manual pending |
-| `GET /metrics` | Prometheus text with API latency, operation duration and active work. | M8 A source. Administrator session only, outside `/api/v1`. |
+| `GET /metrics` | Prometheus text with API latency, operation duration and active work. | Available from v0.2.9. Administrator session only, outside `/api/v1`. |
 
 Secrets created during an abandoned form submission require visible unused status
 and reference-aware cleanup. Operation payloads must not contain plaintext secret

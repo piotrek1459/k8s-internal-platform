@@ -27,6 +27,12 @@ initial implementation conservatively reserves four times the selected data plus
 128 MiB of free space for staging/publication; restore stages a private verified
 copy and has a default 64 GiB payload cap (adjustable with `--max-bytes`).
 
+The [M8 B maintenance contract](../../observability/README.md#monitoring-maintenance)
+also covers two optional cold stores. The full monitoring profile remains
+disabled. A restore still starts with an unused lightweight target. A matching
+directory left by an earlier installation blocks replacement of a monitoring
+store. An unexpected directory must be investigated before retrying.
+
 Backup requires one configured administrator and no unresolved operations or
 volume reclamation. It fences new API mutations, waits for admitted requests
 and accepted work, takes a final inventory, stops writers and verifies process

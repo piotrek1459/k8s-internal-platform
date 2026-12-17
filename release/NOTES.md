@@ -10,6 +10,10 @@ The endpoint exposes API latency, operation duration and current work in
 Prometheus text format. Histogram counts reset on broker restart. Deployment
 tokens cannot read this endpoint. The installer adds no monitoring services.
 
+Maintenance now checks the ownership and storage of optional monitoring
+workloads before stopping writers or restoring data. Unrecognized monitoring
+resources block maintenance. The lightweight profile needs no new settings.
+
 The **Machine tokens** page provides per-application read or deploy access through the
 private automation API. Administrator sessions issue expiring credentials and
 revoke them independently. A deploy token can replace code within the bound
