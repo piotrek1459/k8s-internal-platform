@@ -1,0 +1,18 @@
+[
+  {
+    "step": "ARM64 published source and target verified. Both exact broker digests imported on one disposable K3s node."
+  },
+  {
+    "step": "Two application writers stopped after fence acknowledgement. Recorded SQLite, upload, claim and deployment identities."
+  },
+  {
+    "step": "v0.2.11 held broker preserved the v0.2.10 administrator session and returned 503 on four blocked mutations. Both application writers remained stopped."
+  },
+  {
+    "step": "After the Helm hold, both original apps served the expected data. Upload bytes, SQLite, both PVCs, Deployment identities, application digests, administrator session and 260 private metric series verified. Monitoring namespace absent.",
+    "source": "0.2.10",
+    "target": "0.2.11",
+    "architecture": "arm64",
+    "nativeTransaction": false
+  }
+]

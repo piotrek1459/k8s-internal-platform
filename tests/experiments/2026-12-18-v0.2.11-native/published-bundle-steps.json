@@ -1,0 +1,7 @@
+[
+  {
+    "step": "Checksummed bundle starts the platform and HTTP/SQLite-upload demos on a fresh node without a registry; persistent update retains records/files and deletion retains the claim",
+    "architecture": "arm64",
+    "version": "0.2.11"
+  }
+]

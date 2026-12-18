@@ -7,6 +7,11 @@ measurement run. A failed target remains a failed result; changing the plan
 requires a new run identity. Earlier functional timings are excluded from this
 dataset.
 
+The [M8 paired comparison](../tests/evaluation/README.md#paired-monitoring-comparison)
+uses a separate workload and analysis to measure optional monitoring.
+Its [reference results](../tests/experiments/2026-12-18-v0.2.11-native.md)
+supplement the original core dataset.
+
 ## Controlled conditions
 
 The reference is the Pi 5/8 GB/32 GB microSD host with pinned native K3s/Helm,

@@ -175,9 +175,13 @@ in Chromium, panel rendering, metric and log results, retention settings,
 log filtering, network isolation, a four-writer restart, partial setup
 and guarded removal. The
 [rule fixture](e2e/fixtures/monitoring/alerts.yml) replays firing and recovery
-with the deployed promtool. The [source evidence](experiments/2026-12-17-m8-c-source.md)
-records the limits of these checks. Full-day physical deletion, published
-installer behavior and paired native measurements require separate evidence.
+with the deployed promtool. The M8 D extension also tests the 10% memory
+boundary, the five-minute hold and recovery without stressing the host. The [source evidence](experiments/2026-12-17-m8-c-source.md)
+records the limits of these checks. [Published v0.2.11 validation](experiments/2026-12-18-v0.2.11-native.md)
+covers all 46 release cases, the upgrade, native collection and the
+[paired evaluation](evaluation/README.md#paired-monitoring-comparison).
+The [operator walkthrough](manual/m8-monitoring.md) records human observations.
+Full-day physical expiry remains unobserved.
 
 The hosted E2E job has a 75-minute limit after two previous runs took more than
 58 minutes. The nightly 02:00 UTC schedule, manual dispatch, release invocation

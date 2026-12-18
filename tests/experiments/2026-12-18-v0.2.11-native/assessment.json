@@ -1,0 +1,32 @@
+{
+  "assessment": "compatible-inputs",
+  "blockers": [],
+  "formatVersion": 1,
+  "limitations": [
+    "Read-only point-in-time assessment; no maintenance reservation or backup was created.",
+    "Frozen chart artifacts still require live verification.",
+    "This assessment never executes an upgrade; use the separate explicit transaction when supported."
+  ],
+  "migration": null,
+  "observed": {
+    "deployments": 4,
+    "frozenChartIdentities": 1,
+    "volumes": 2
+  },
+  "source": {
+    "architecture": "arm64",
+    "commit": "eff3bac3013190f09e2e45e717b9d3e00582648a",
+    "helm": "v3.22.0",
+    "k3s": "v1.36.5+k3s1",
+    "version": "0.2.10"
+  },
+  "sourceProvenance": "installed-release-metadata",
+  "target": {
+    "architecture": "arm64",
+    "commit": "d6cc8258e988e8b1ff597b234e09be9bc0d57a98",
+    "helm": "v3.22.0",
+    "k3s": "v1.36.5+k3s1",
+    "version": "0.2.11"
+  },
+  "upgradeAvailable": false
+}

@@ -1,0 +1,13 @@
+{
+  "state": "enabled",
+  "ready": [
+    "alloy",
+    "grafana",
+    "loki",
+    "prometheus"
+  ],
+  "repeatEnable": true,
+  "readyPods": 11,
+  "claims": 4,
+  "originalClaimsUnchanged": true
+}

@@ -1,0 +1,60 @@
+{
+  "model": "Raspberry Pi 5 Model B Rev 1.1",
+  "rootFilesystem": "ext4",
+  "storageType": "microSD",
+  "mediumBytes": 31307333632,
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "pythonVersion": "3.13.5",
+  "installedMemoryGiB": 8,
+  "applications": [
+    {
+      "workload": "HTTP v1 comparison",
+      "replicas": 1,
+      "resources": {
+        "limits": {
+          "cpu": "250m",
+          "memory": "128Mi"
+        },
+        "requests": {
+          "cpu": "25m",
+          "memory": "48Mi"
+        }
+      }
+    },
+    {
+      "workload": "HTTP v2",
+      "replicas": 1,
+      "resources": {
+        "limits": {
+          "cpu": "250m",
+          "memory": "128Mi"
+        },
+        "requests": {
+          "cpu": "25m",
+          "memory": "48Mi"
+        }
+      }
+    },
+    {
+      "workload": "SQLite and uploads",
+      "replicas": 1,
+      "resources": {
+        "limits": {
+          "cpu": "250m",
+          "memory": "128Mi"
+        },
+        "requests": {
+          "cpu": "25m",
+          "memory": "48Mi"
+        }
+      }
+    }
+  ],
+  "client": {
+    "os": "Darwin",
+    "architecture": "arm64",
+    "pythonVersion": "3.10.11"
+  },
+  "access": "home-https",
+  "imagesCached": true
+}

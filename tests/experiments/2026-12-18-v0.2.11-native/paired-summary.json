@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "shared": {
+    "release": {
+      "version": "0.2.11",
+      "commit": "d6cc8258e988e8b1ff597b234e09be9bc0d57a98",
+      "architecture": "arm64",
+      "k3s": "v1.36.5+k3s1",
+      "helm": "v3.22.0"
+    },
+    "machine": "aarch64",
+    "kernel": "6.18.60+rpt-rpi-2712",
+    "logicalCPUs": 4,
+    "baseInstanceFingerprint": "9fb475f029a3b74121783d83aa07db7a556d92f6fd8df9d27a76132ac71c4def",
+    "workloadFingerprint": "fcd1f35f5d379e8e85ca6340d5163492308e745bc26783c9a097fe2595108187",
+    "applicationPods": 3,
+    "baseContainers": 8,
+    "capacities": [
+      8453816320,
+      30201556992
+    ],
+    "target": [
+      "64221055afc7da41fc6eb6423ab07b4d934b244d6c3051539bc98e23d413277b",
+      "f1529ae4e9e08f22de8d751f3f56d460eed8a2cbb43654579405fb25471fa487"
+    ]
+  },
+  "pairs": [
+    {
+      "pair": 1,
+      "first": "full",
+      "observations": {
+        "lightweight": {
+          "profile": "lightweight",
+          "start": 1797587627.8016953,
+          "end": 1797587743.7207506,
+          "monitoringFingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "steadySamples": 60,
+          "clockOffsetSeconds": -0.005863,
+          "clockUncertaintySeconds": 0.009921,
+          "idle": {
+            "cpuBusyPercent": 2.4843,
+            "medianUsedMemoryBytes": 1239678976,
+            "minimumFreeDiskBytes": 9164587008,
+            "diskUsedChangeBytes": -245760
+          },
+          "loaded": {
+            "cpuBusyPercent": 2.9104,
+            "medianUsedMemoryBytes": 1235623936.0,
+            "minimumFreeDiskBytes": 9164525568,
+            "diskUsedChangeBytes": 274432,
+            "requests": 1200,
+            "errors": 0,
+            "warmupErrors": 0,
+            "successfulRequestsPerSecond": 20.0,
+            "p95Milliseconds": 7.728417
+          }
+        },
+        "full": {
+          "profile": "full",
+          "start": 1797587440.9751732,
+          "end": 1797587558.1384683,
+          "monitoringFingerprint": "47c4899c034a2844c2a35f1b7ba365b0e3bdc59226d2c709623e59d2616f0bf8",
+          "steadySamples": 60,
+          "clockOffsetSeconds": -0.008425,
+          "clockUncertaintySeconds": 0.010379,
+          "idle": {
+            "cpuBusyPercent": 3.0996,
+            "medianUsedMemoryBytes": 1648918528,
+            "minimumFreeDiskBytes": 9161723904,
+            "diskUsedChangeBytes": 32768
+          },
+          "loaded": {
+            "cpuBusyPercent": 3.4623,
+            "medianUsedMemoryBytes": 1648214016.0,
+            "minimumFreeDiskBytes": 9161392128,
+            "diskUsedChangeBytes": 282624,
+            "requests": 1200,
+            "errors": 0,
+            "warmupErrors": 0,
+            "successfulRequestsPerSecond": 20.0,
+            "p95Milliseconds": 13.268375
+          }
+        }
+      },
+      "fullMinusLightweight": {
+        "idle": {
+          "cpuBusyPercent": 0.6153,
+          "medianUsedMemoryBytes": 409239552,
+          "minimumFreeDiskBytes": -2863104,
+          "diskUsedChangeBytes": 278528
+        },
+        "loaded": {
+          "cpuBusyPercent": 0.5519,
+          "medianUsedMemoryBytes": 412590080.0,
+          "minimumFreeDiskBytes": -3133440,
+          "diskUsedChangeBytes": 8192,
+          "requests": 0,
+          "errors": 0,
+          "warmupErrors": 0,
+          "successfulRequestsPerSecond": 0.0,
+          "p95Milliseconds": 5.539958
+        }
+      }
+    },
+    {
+      "pair": 2,
+      "first": "lightweight",
+      "observations": {
+        "lightweight": {
+          "profile": "lightweight",
+          "start": 1797587744.7911737,
+          "end": 1797587860.720775,
+          "monitoringFingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "steadySamples": 60,
+          "clockOffsetSeconds": -0.006191,
+          "clockUncertaintySeconds": 0.007885,
+          "idle": {
+            "cpuBusyPercent": 2.6245,
+            "medianUsedMemoryBytes": 1241219072,
+            "minimumFreeDiskBytes": 9164484608,
+            "diskUsedChangeBytes": 24576
+          },
+          "loaded": {
+            "cpuBusyPercent": 2.9767,
+            "medianUsedMemoryBytes": 1235288064.0,
+            "minimumFreeDiskBytes": 9164173312,
+            "diskUsedChangeBytes": 274432,
+            "requests": 1200,
+            "errors": 0,
+            "warmupErrors": 0,
+            "successfulRequestsPerSecond": 20.0,
+            "p95Milliseconds": 12.779708
+          }
+        },
+        "full": {
+          "profile": "full",
+          "start": 1797587933.5163279,
+          "end": 1797588050.7232146,
+          "monitoringFingerprint": "47c4899c034a2844c2a35f1b7ba365b0e3bdc59226d2c709623e59d2616f0bf8",
+          "steadySamples": 60,
+          "clockOffsetSeconds": 0.000346,
+          "clockUncertaintySeconds": 0.00992,
+          "idle": {
+            "cpuBusyPercent": 3.285,
+            "medianUsedMemoryBytes": 1675132928,
+            "minimumFreeDiskBytes": 9160712192,
+            "diskUsedChangeBytes": 32768
+          },
+          "loaded": {
+            "cpuBusyPercent": 3.9661,
+            "medianUsedMemoryBytes": 1670242304.0,
+            "minimumFreeDiskBytes": 9160368128,
+            "diskUsedChangeBytes": 294912,
+            "requests": 1200,
+            "errors": 0,
+            "warmupErrors": 0,
+            "successfulRequestsPerSecond": 20.0,
+            "p95Milliseconds": 8.5315
+          }
+        }
+      },
+      "fullMinusLightweight": {
+        "idle": {
+          "cpuBusyPercent": 0.6605,
+          "medianUsedMemoryBytes": 433913856,
+          "minimumFreeDiskBytes": -3772416,
+          "diskUsedChangeBytes": 8192
+        },
+        "loaded": {
+          "cpuBusyPercent": 0.9894,
+          "medianUsedMemoryBytes": 434954240.0,
+          "minimumFreeDiskBytes": -3805184,
+          "diskUsedChangeBytes": 20480,
+          "requests": 0,
+          "errors": 0,
+          "warmupErrors": 0,
+          "successfulRequestsPerSecond": 0.0,
+          "p95Milliseconds": -4.248208
+        }
+      }
+    },
+    {
+      "pair": 3,
+      "first": "full",
+      "observations": {
+        "lightweight": {
+          "profile": "lightweight",
+          "start": 1797588238.357802,
+          "end": 1797588354.242244,
+          "monitoringFingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "steadySamples": 60,
+          "clockOffsetSeconds": 0.002091,
+          "clockUncertaintySeconds": 0.012096,
+          "idle": {
+            "cpuBusyPercent": 2.6173,
+            "medianUsedMemoryBytes": 1245216768,
+            "minimumFreeDiskBytes": 9162706944,
+            "diskUsedChangeBytes": -471040
+          },
+          "loaded": {
+            "cpuBusyPercent": 3.0355,
+            "medianUsedMemoryBytes": 1240473600.0,
+            "minimumFreeDiskBytes": 9162874880,
+            "diskUsedChangeBytes": 270336,
+            "requests": 1200,
+            "errors": 0,
+            "warmupErrors": 0,
+            "successfulRequestsPerSecond": 20.0,
+            "p95Milliseconds": 7.95525
+          }
+        },
+        "full": {
+          "profile": "full",
+          "start": 1797588053.0420704,
+          "end": 1797588170.2074332,
+          "monitoringFingerprint": "47c4899c034a2844c2a35f1b7ba365b0e3bdc59226d2c709623e59d2616f0bf8",
+          "steadySamples": 60,
+          "clockOffsetSeconds": 0.00336,
+          "clockUncertaintySeconds": 0.007643,
+          "idle": {
+            "cpuBusyPercent": 3.0369,
+            "medianUsedMemoryBytes": 1661599744,
+            "minimumFreeDiskBytes": 9160192000,
+            "diskUsedChangeBytes": 28672
+          },
+          "loaded": {
+            "cpuBusyPercent": 3.7461,
+            "medianUsedMemoryBytes": 1649704960.0,
+            "minimumFreeDiskBytes": 9159860224,
+            "diskUsedChangeBytes": 282624,
+            "requests": 1200,
+            "errors": 0,
+            "warmupErrors": 0,
+            "successfulRequestsPerSecond": 20.0,
+            "p95Milliseconds": 12.142291
+          }
+        }
+      },
+      "fullMinusLightweight": {
+        "idle": {
+          "cpuBusyPercent": 0.4196,
+          "medianUsedMemoryBytes": 416382976,
+          "minimumFreeDiskBytes": -2514944,
+          "diskUsedChangeBytes": 499712
+        },
+        "loaded": {
+          "cpuBusyPercent": 0.7106,
+          "medianUsedMemoryBytes": 409231360.0,
+          "minimumFreeDiskBytes": -3014656,
+          "diskUsedChangeBytes": 12288,
+          "requests": 0,
+          "errors": 0,
+          "warmupErrors": 0,
+          "successfulRequestsPerSecond": 0.0,
+          "p95Milliseconds": 4.187041
+        }
+      }
+    }
+  ],
+  "pairedDifferences": {
+    "idle": {
+      "cpuBusyPercent": {
+        "min": 0.4196,
+        "median": 0.6153,
+        "max": 0.6605
+      },
+      "medianUsedMemoryBytes": {
+        "min": 409239552,
+        "median": 416382976,
+        "max": 433913856
+      },
+      "minimumFreeDiskBytes": {
+        "min": -3772416,
+        "median": -2863104,
+        "max": -2514944
+      },
+      "diskUsedChangeBytes": {
+        "min": 8192,
+        "median": 278528,
+        "max": 499712
+      }
+    },
+    "loaded": {
+      "cpuBusyPercent": {
+        "min": 0.5519,
+        "median": 0.7106,
+        "max": 0.9894
+      },
+      "medianUsedMemoryBytes": {
+        "min": 409231360.0,
+        "median": 412590080.0,
+        "max": 434954240.0
+      },
+      "minimumFreeDiskBytes": {
+        "min": -3805184,
+        "median": -3133440,
+        "max": -3014656
+      },
+      "diskUsedChangeBytes": {
+        "min": 8192,
+        "median": 12288,
+        "max": 20480
+      },
+      "requests": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "errors": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "warmupErrors": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "successfulRequestsPerSecond": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "p95Milliseconds": {
+        "min": -4.248208,
+        "median": 4.187041,
+        "max": 5.539958
+      }
+    }
+  }
+}

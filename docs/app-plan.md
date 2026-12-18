@@ -17,8 +17,10 @@ clean AMD64 installation and the separate private GitHub Actions deployment.
 [M8 A](../tests/experiments/2026-12-17-v0.2.9-native.md) passed publication and
 reference Pi validation on v0.2.9. [M8 B](../tests/experiments/2026-12-17-v0.2.10-native.md)
 passed the maintenance fixtures and lightweight upgrade on v0.2.10.
-[M8 C](../observability/private-profile.md) adds the optional private monitoring
-profile in source. M7 acceptance remains open.
+[M8 C and D](../tests/experiments/2026-12-18-v0.2.11-native.md) cover
+opt-in private monitoring and its measured cost on the v0.2.11 Pi.
+The [operator walkthrough](../tests/manual/m8-monitoring.md) records manual
+acceptance separately. M7 acceptance remains open.
 The original M0–M4 core baseline is complete. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
 scope and supplied university requirements. The plan records target requirements and does not contain thesis chapters.
@@ -134,7 +136,7 @@ manual baseline, and measured deployment time and resource consumption. The
 [minimum core evaluation](milestones.md#minimum-core-evaluation-m4) specifies the
 required evidence.
 
-Milestones **M5–M8 define planned extensions** for application data persistence, public
+Milestones **M5–M8 define extensions** for application data persistence, public
 hosting, distribution, and extended observability and evaluation. These milestones
 remain necessary for the applicable complete-product and release claims; they are
 not prerequisites for starting the core prototype. Persistent platform metadata

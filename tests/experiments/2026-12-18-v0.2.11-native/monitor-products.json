@@ -1,0 +1,28 @@
+{
+  "images": {
+    "alloy": "docker.io/grafana/alloy@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74",
+    "grafana": "docker.io/grafana/grafana@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
+    "loki": "docker.io/grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
+    "prometheus": "docker.io/prom/prometheus@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"
+  },
+  "nonRoot": true,
+  "emptyInitialLogStream": true,
+  "privateServices": 3,
+  "ingresses": 0,
+  "policies": 4,
+  "secretAccessDenied": true,
+  "namedConfigMapRead": true,
+  "claims": 2,
+  "series": 269,
+  "originalReplicas": 2,
+  "alertRules": [
+    "PlatformScrapeDown",
+    "RepeatedDeploymentFailures",
+    "SustainedResourcePressure"
+  ],
+  "retentionHours": 24,
+  "prometheusBlockMiB": 512,
+  "unauthenticatedGrafana": 401,
+  "dashboardPanels": 12,
+  "dataSources": 2
+}

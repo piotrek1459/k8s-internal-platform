@@ -10,7 +10,7 @@ layout. The design is specified in [architecture.md](architecture.md),
 
 > **Scope.** M0–M8 remains the full project target. **M0–M4 defines the core
 > prototype**, including a required evaluation of the implemented application
-> lifecycle. **M5–M8 defines the planned extensions** for application persistence,
+> lifecycle. **M5–M8 defines the extensions** for application persistence,
 > public hosting, distribution, and extended evaluation and observability. These
 > extensions are required for the corresponding complete product capabilities.
 > Core prototype completion does not establish academic sufficiency; the thesis
@@ -52,7 +52,7 @@ Older dated reports remain evidence only for their recorded source and scope.
 | M5 | Accepted A/B persistent deployment and retained-volume lifecycle; published v0.1.19 native backup/off-device copy and interruption/reboot/resume evidence. | AC01–09 accepted in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31); physical restore and final AC10–12 acceptance deferred to final project validation. |
 | M6 | Increment A source: optional isolated public gateway and maintenance compatibility, disabled by default; [39-case source verification](../tests/experiments/2026-12-13-m6-a-source.md), [published v0.2.1 assets/release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md), [native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) and [implementation plan](m6-implementation-plan.md). | [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40): A validated; B/C guarded app publication, internet mode, public TLS and external isolation deferred to a subsequent iteration. No complete M6 acceptance criterion is yet accepted. |
 | M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): AC01–05 and AC07 accepted through v0.2.7. [v0.2.8](../tests/experiments/2026-12-17-v0.2.8-validation.md) passed 43 release cases and a private deployment to the Pi. The clean AMD64 host and private GitHub runner are [deferred to final validation](../tests/manual/final-validation.md). |
-| M8 | [Private metrics and sampling](../tests/experiments/2026-12-17-v0.2.9-native.md) accepted on v0.2.9 (AC01–03). [Maintenance safeguards](../tests/experiments/2026-12-17-v0.2.10-native.md) accepted on v0.2.10 (AC04). | [Opt-in monitoring](../observability/private-profile.md) has source coverage. Published checks and paired evaluation remain open in [#55](https://github.com/piotrek1459/k8s-internal-platform/issues/55). |
+| M8 | [Private metrics and sampling](../tests/experiments/2026-12-17-v0.2.9-native.md) accepted on v0.2.9 (AC01–03). [Maintenance safeguards](../tests/experiments/2026-12-17-v0.2.10-native.md) accepted on v0.2.10 (AC04). | [v0.2.11 monitoring and evaluation](../tests/experiments/2026-12-18-v0.2.11-native.md) include native and synthetic checks. [#55](https://github.com/piotrek1459/k8s-internal-platform/issues/55) tracks the operator walkthrough. |
 
 The two former status/restart E2E skips are removed: both are required assertions.
 Current E2E acceptance requires a non-empty run with zero failures and zero skips.
@@ -399,11 +399,12 @@ evaluated against the lightweight core profile.
 
 - [x] **M8 A · AC01–03.** [v0.2.9 validation](../tests/experiments/2026-12-17-v0.2.9-native.md) verified private API and deployment metrics, failure and restart semantics, and three idle windows with 93 Pi readings.
 - [x] **M8 B · AC04.** [v0.2.10 validation](../tests/experiments/2026-12-17-v0.2.10-native.md) covered the published maintenance helpers, store retention, recovery, writer fencing on K3s and a lightweight Pi upgrade. The cluster fixture used HTTP stand-ins.
-- [ ] **M8 C · AC05.** Verify the [opt-in stack](../observability/private-profile.md) from a published installer. Confirm scoped credentials, private access, bounded retention and safe removal on the Pi.
-- [ ] **M8 C · AC06.** Verify limited log collection and filtering. Dashboards cover deployment outcomes and duration, API errors and latency, restarts, ready replicas, and disk capacity. **Acceptance:** each dashboard displays measured platform data.
-- [ ] **M8 C · AC07.** Alerts cover repeated deployment failures and sustained resource pressure. **Acceptance:** controlled failure scenarios trigger the expected alerts.
-- [ ] **M8 D · AC08.** Compare CPU, RAM and disk use against the lightweight profile. Functional, performance, and failure evaluation covers the implemented extensions. **Acceptance:** raw results and environment metadata are recorded according to the [evaluation plan](#tests-and-thesis-evaluation).
-- [ ] The system baseline and manual functional walkthrough cover extended workflows where applicable. **Acceptance:** repeated system measurements retain comparable workloads, while manual checks record actual functional outcomes.
+- [x] **M8 C · AC05.** [v0.2.11 on the Pi](../tests/experiments/2026-12-18-v0.2.11-native.md) passed private collection, scoped access, effective retention and two guarded removal and re-enable cycles. A manual Grafana image import overlapped a successful registry retry.
+- [x] **M8 C · AC06.** [All 12 dashboard panels](../tests/experiments/2026-12-18-v0.2.11-native/dashboard-firing.json) returned data. The Pi produced allowlisted log summaries. Release E2E checked filtering and rejection of expired entries. Full-day physical expiry remains unobserved.
+- [x] **M8 C · AC07.** Two failed live updates triggered [firing and natural recovery](../tests/experiments/2026-12-18-v0.2.11-native/alert-observed.json). The installed rule engine covered sustained pressure and scrape loss with [synthetic data](../tests/experiments/2026-12-18-v0.2.11-native/rule-replay.json).
+- [x] **M8 D · AC08.** [Three matched pairs](../tests/experiments/2026-12-18-v0.2.11-native/paired-summary.json) compare idle and loaded CPU, RAM, disk, throughput, latency and errors. The [protocol](../tests/evaluation/README.md#paired-monitoring-comparison) supports offline recomputation.
+- [ ] **M8 D · AC09.** Record actual operator observations from the [current walkthrough](../tests/manual/m8-monitoring.md). Keep [deferred validation](../tests/manual/final-validation.md) separate.
+- [x] **M8 D · AC10.** The [evidence record](../tests/experiments/2026-12-18-v0.2.11-native.md) links release checks, the reference environment, filtered raw observations, runbooks and limitations. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55) tracks PR verification.
 
 **Completion evidence:** reproducible extension results and measured
 observability overhead, supplementing the mandatory core evaluation.
@@ -600,7 +601,7 @@ deploy/helm/
   application/                managed application workload chart
 installer/                    dedicated Linux/K3s installer
 release/                      manual branch-HEAD publisher, OCI bundles, source identity and pins
-observability/                private metrics guide and optional monitoring plan
+observability/                private metrics and opt-in monitoring guides
 examples/                     healthy/unhealthy demonstration versions
 tests/
   run.py                      shared suite selector

@@ -41,6 +41,29 @@ tests:
       - eval_time: 9m
         alertname: SustainedResourcePressure
         exp_alerts: []
+  - name: memory at the boundary, sustained pressure and recovery
+    interval: 1m
+    input_series:
+      - series: kip_host_memory_capacity_bytes
+        values: '100+0x16'
+      - series: kip_host_memory_available_bytes
+        values: '10+0x6 9+0x6 10+0x2'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: SustainedResourcePressure
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: SustainedResourcePressure
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: SustainedResourcePressure
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: Low available memory or storage. Check host and volume capacity.
+      - eval_time: 15m
+        alertname: SustainedResourcePressure
+        exp_alerts: []
   - name: scrape failure and recovery
     interval: 1m
     input_series:

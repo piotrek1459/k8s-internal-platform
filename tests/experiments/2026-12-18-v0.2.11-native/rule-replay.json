@@ -1,0 +1,11 @@
+{
+  "livePromtool": true,
+  "fixtureSHA256": "bc9175a5183a82afa041a4107f9aa3ba6e8873745ff041610de7b0e94af269b8",
+  "realHostPressure": false,
+  "logicalClock": true,
+  "firingAndRecovery": [
+    "RepeatedDeploymentFailures",
+    "SustainedResourcePressure",
+    "PlatformScrapeDown"
+  ]
+}

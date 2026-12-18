@@ -1,0 +1,18 @@
+{
+  "version": "0.2.11",
+  "normalBrowserTLS": true,
+  "series": 260,
+  "prometheusParser": true,
+  "anonymous": 401,
+  "afterLogout": 401,
+  "probeAndScrapeExcluded": true,
+  "apiClasses": [
+    "2xx",
+    "4xx"
+  ],
+  "appsVisible": 2,
+  "idleActiveOperations": 0,
+  "helperParity": true,
+  "monitoringAbsent": true,
+  "retainedHTTPVersion": "v2"
+}

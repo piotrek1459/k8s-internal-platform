@@ -1,10 +1,10 @@
 # Private monitoring on one K3s node
 
-The full profile is opt-in. The default installation and ordinary platform
-upgrades leave it disabled. [v0.2.10](../tests/experiments/2026-12-17-v0.2.10-native.md)
-contains the maintenance safeguards only. The commands below require an
-installer that includes the `monitoring` subcommand. Check the installed
-version before enabling the profile.
+The full profile is opt-in from [v0.2.11](../tests/experiments/2026-12-18-v0.2.11-native.md).
+A default installation has no monitoring workloads. Upgrading a lightweight
+installation keeps it lightweight. If monitoring is already healthy, continue
+with [Grafana access](#open-grafana-from-a-workstation) or the
+[operator walkthrough](../tests/manual/m8-monitoring.md).
 
 ## Enable on the server
 
@@ -35,6 +35,14 @@ sudo kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml -n observability get pods,pv
 sudo kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml -n observability get events --sort-by=.lastTimestamp
 ```
 
+For `ImagePullBackOff`, inspect the event reason. On the reference Pi the
+registry download host intermittently failed DNS resolution. Verify outbound
+DNS and HTTPS from the node and allow kubelet retries while the enable command
+is running. Readiness has a 480-second deadline. A completed command with
+state `creating` still requires operator attention. Follow the
+[removal procedure](#remove-or-recover-the-profile) before starting a new attempt.
+Keep the pinned digests intact.
+
 ## Open Grafana from a workstation
 
 Grafana listens only on the Pod's loopback interface. It has no Service,
@@ -61,7 +69,7 @@ sudo platform-maintenance monitoring credentials
 2. Open **Dashboards** → **Platform operations**. Set the time window to
    **Last 15 minutes**. **Scrape health** should reach 1 after the first
    scrape. Host memory, CPU and free disk should appear after a few scrapes.
-3. In the regular platform UI, follow the [disposable application walkthrough](../tests/manual/README.md).
+3. In the regular platform UI, follow the [disposable application walkthrough](../tests/manual/m8-monitoring.md#2-deploy-and-update-one-app).
    Wait for deployment success and refresh Grafana. Check **Ready and desired
    replicas**, **Deployment outcomes**, **Operation duration** and
    **Operation summaries**. A rate or quantile may be empty until enough
@@ -106,9 +114,11 @@ protect internal HTTP traffic. The profile does not implement mutual TLS.
 | Alloy | 1.23.0 | 50m / 500m | 96 / 192 MiB | Temporary collector state |
 
 The [resource definitions](../installer/monitoring_profile.py) pin multi-platform
-image digests. The total request is 200m CPU and 384 MiB of memory. Requests
-and limits describe scheduling constraints. Actual overhead requires matched
-measurements in M8 D.
+image digests. The aggregate request is 200m CPU and 384 MiB of memory.
+On the reference Pi each admitted Pod also requested 256 MiB of ephemeral
+storage, equal to its limit. The two persistent claims are separate.
+The [paired Pi measurements](../tests/experiments/2026-12-18-v0.2.11-native.md)
+report actual whole-host use and the limits of short sampling windows.
 
 [Prometheus retention](https://prometheus.io/docs/prometheus/latest/storage/)
 does not immediately reclaim head or write-ahead log space.
