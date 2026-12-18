@@ -19,8 +19,8 @@ reference Pi validation on v0.2.9. [M8 B](../tests/experiments/2026-12-17-v0.2.1
 passed the maintenance fixtures and lightweight upgrade on v0.2.10.
 [M8 C and D](../tests/experiments/2026-12-18-v0.2.11-native.md) cover
 opt-in private monitoring and its measured cost on the v0.2.11 Pi.
-The [operator walkthrough](../tests/manual/m8-monitoring.md) records manual
-acceptance separately. M7 acceptance remains open.
+[Operator acceptance](../tests/experiments/2026-12-18-v0.2.11-native.md#operator-acceptance)
+completed M8 on 2026-12-18. M7 acceptance remains open.
 The original M0–M4 core baseline is complete. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
 scope and supplied university requirements. The plan records target requirements and does not contain thesis chapters.

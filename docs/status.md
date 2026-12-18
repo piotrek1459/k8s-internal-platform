@@ -31,7 +31,7 @@ embedded first-party Helm chart.
 | Configuration Secrets | From v0.1.6: immutable versions, exact references, durable deletion reservations, UID/ownership-guarded physical removal and retry. Published v0.1.7 verified browser creation/versioning, reference refusal, deleted-history cleanup and partial retry across actual broker replacement on the Pi. | Controlled negative-path disclosure passed published v0.1.10; historical orphan collection remains separate. Original v0.1.7 session/PVC/history survived the native retry and reinstall/reboot checks. |
 | Registry credentials | Immutable Kubernetes Docker configuration Secrets support inspection and kubelet pulls. SQLite contains metadata only. Credentials are registry-scoped and deletion is guarded by active/rollback references. | Password creation does not itself verify registry access. Credential rotation and external registry-provider variations require separate acceptance. |
 | Diagnostics | Published v0.1.7 verified bounded owned logs/events, managed-Secret masking, escaped text and field-only drift on the Pi. Current source covers controlled disclosure failures including failed Helm storage writes. | Current-resource reads are not a durable archive. Audit browsing and capacity reporting remain open. Controlled disclosure paths passed published native v0.1.10 acceptance. |
-| Observability | The lightweight profile provides [private broker metrics](../observability/README.md). The [optional profile](../observability/private-profile.md) adds private Prometheus, Grafana, Loki and Alloy. | [M8 A](../tests/experiments/2026-12-17-v0.2.9-native.md) passed AC01–03. [M8 B](../tests/experiments/2026-12-17-v0.2.10-native.md) passed AC04 on v0.2.10. [v0.2.11 Pi evidence](../tests/experiments/2026-12-18-v0.2.11-native.md) covers the dashboard, live deployment failure and recovery, synthetic pressure and paired overhead. [#55](https://github.com/piotrek1459/k8s-internal-platform/issues/55) tracks operator acceptance. |
+| Observability | The lightweight profile provides [private broker metrics](../observability/README.md). The [optional profile](../observability/private-profile.md) adds private Prometheus, Grafana, Loki and Alloy. | [M8 A](../tests/experiments/2026-12-17-v0.2.9-native.md) passed AC01–03. [M8 B](../tests/experiments/2026-12-17-v0.2.10-native.md) passed AC04 on v0.2.10. [v0.2.11 Pi evidence](../tests/experiments/2026-12-18-v0.2.11-native.md) covers the dashboard, live deployment failure and recovery, synthetic pressure and paired overhead. [Operator acceptance](../tests/experiments/2026-12-18-v0.2.11-native.md#operator-acceptance) completed M8 on 2026-12-18. |
 | Networking | Default SSH/ClusterIP access; published v0.1.8 private LAN HTTPS binds an explicit IPv4 address, enforces actual-source CIDRs and uses an existing TLS Secret. | Separate-workstation hosts/CA trust, normal browser/UI/API HTTPS, cookies, forged-header/listener isolation and reinstall/reboot retention passed. Router wildcard-DNS automation and M6 public routing are separate. Built-in Traefik/ServiceLB remain disabled. |
 | Public gateway foundation | Optional separate controller/class/ClusterIP Service, read-only RBAC and separate TLS; default absence and coordinated-maintenance support. Public app creation remains unsupported. | M6 A [source verification](../tests/experiments/2026-12-13-m6-a-source.md): 39 E2E cases and five fast checks pass. Published v0.2.1 [assets and 39-case release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md) pass verification. [Native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) passed fresh installation, retention, normal browser, isolation, enabled-gateway backup and actual reboot. The gateway is disabled again; B publication and C internet/external acceptance remain pending. App-namespace Secret read scope is explicit; management Secret reads are denied. |
 | Home onboarding | Installer profiles, protected expiring setup, generated local app URLs, device enrollment and independent network policies. Published v0.1.15 reserves CNI interfaces before K3s startup. | First-attempt published HTTP/HTTPS installation, normal Mac browser workflows, same-version/K3s restart and actual reboot retention passed. The administrator accepted the remaining manual checklist on 2026-12-08. The acceptance record identifies this as reported evidence; migration/upgrades remain refused. |
@@ -405,16 +405,16 @@ The guide review covers AC10. AC09 awaits the two deferred results.
 The remaining checks in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 can wait until final validation.
 
-1. Review the [v0.2.11 results](../tests/experiments/2026-12-18-v0.2.11-native.md)
-   and complete the [M8 operator walkthrough](../tests/manual/m8-monitoring.md).
-   Record the observed results in [#55](https://github.com/piotrek1459/k8s-internal-platform/issues/55).
-   Keep the first-pull DNS incident and unobserved full-day expiry visible.
-   M4 remains accepted.
-2. Retain one implementation PR → administrator merge/manual release → published
+M8 is complete. The [operator confirmation](../tests/experiments/2026-12-18-v0.2.11-native.md#operator-acceptance)
+on 2026-12-18 completed AC09, the final criterion in [issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55).
+The v0.2.11 results retain the initial registry DNS incident and the limits
+of the retention test.
+
+1. Retain one implementation PR → administrator merge/manual release → published
    validation per increment. Documentation-only changes require no release.
-3. Return to **M6 B/C** when scheduled. Domain and provider selection, public
+2. Return to **M6 B/C** when scheduled. Domain and provider selection, public
    connectivity, outside-LAN HTTPS and IPv4/IPv6 isolation remain open.
-4. Follow the [final validation checklist](../tests/manual/final-validation.md)
+3. Follow the [final validation checklist](../tests/manual/final-validation.md)
    for native AMD64 installation (M7 AC06), the private GitHub Actions and
    GHCR deployment (M7 AC08), and physical restore with the source disconnected
    (M5 AC10–12). Use a fresh same-version backup of the final installation.
@@ -422,6 +422,6 @@ can wait until final validation.
    project summary.
 
 The [milestone checklists](milestones.md) retain the full M0–M8 project target.
-The current delivered platform supports private LAN applications and persistence;
-public hosting and fully accepted recovery/portability/observability remain
-bounded by the open milestones above.
+The platform supports private LAN applications, persistence and optional
+monitoring. The remaining M5–M7 checks cover physical recovery, public
+hosting and deployment on additional infrastructure.
