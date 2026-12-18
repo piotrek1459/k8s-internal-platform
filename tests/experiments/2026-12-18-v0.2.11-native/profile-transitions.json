@@ -1,0 +1,62 @@
+[
+  {
+    "at": "2026-12-18T09:52:47.836355+00:00",
+    "stage": "disabling",
+    "cycle": 1,
+    "availableMemoryBytes": 6725009408,
+    "availableStorageBytes": 9161367552
+  },
+  {
+    "at": "2026-12-18T09:53:17.213036+00:00",
+    "stage": "disabled",
+    "cycle": 1,
+    "originalsVerified": true,
+    "originalVolumesOnly": true,
+    "ready": 8
+  },
+  {
+    "at": "2026-12-18T09:57:41.567908+00:00",
+    "stage": "enabling",
+    "cycle": 1
+  },
+  {
+    "at": "2026-12-18T09:58:22.259750+00:00",
+    "stage": "enabled",
+    "cycle": 1,
+    "credentialRotated": true,
+    "storesReplaced": true,
+    "initialLogsEmpty": true,
+    "originalsVerified": true,
+    "series": 269
+  },
+  {
+    "at": "2026-12-18T10:02:58.437335+00:00",
+    "stage": "disabling",
+    "cycle": 2,
+    "availableMemoryBytes": 6754287616,
+    "availableStorageBytes": 9159815168
+  },
+  {
+    "at": "2026-12-18T10:03:27.723502+00:00",
+    "stage": "disabled",
+    "cycle": 2,
+    "originalsVerified": true,
+    "originalVolumesOnly": true,
+    "ready": 8
+  },
+  {
+    "at": "2026-12-18T10:05:55.092832+00:00",
+    "stage": "enabling",
+    "cycle": 2
+  },
+  {
+    "at": "2026-12-18T10:06:41.486182+00:00",
+    "stage": "enabled",
+    "cycle": 2,
+    "credentialRotated": true,
+    "storesReplaced": true,
+    "initialLogsEmpty": true,
+    "originalsVerified": true,
+    "series": 269
+  }
+]

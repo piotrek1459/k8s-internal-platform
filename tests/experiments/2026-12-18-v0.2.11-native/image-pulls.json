@@ -1,0 +1,30 @@
+{
+  "events": {
+    "alloy": {
+      "downloadHostLookupErrors": 1,
+      "kubeletReportedPulled": "2026-12-18T09:23:50Z"
+    },
+    "grafana": {
+      "downloadHostLookupErrors": 4,
+      "kubeletReportedPulled": "2026-12-18T09:27:52Z"
+    },
+    "loki": {
+      "downloadHostLookupErrors": 0,
+      "kubeletReportedPulled": "2026-12-18T09:23:11Z"
+    },
+    "prometheus": {
+      "downloadHostLookupErrors": 0,
+      "kubeletReportedPulled": "2026-12-18T09:23:17Z"
+    }
+  },
+  "grafanaManualImportOverlappedRetry": true,
+  "verifiedTransfer": {
+    "index": "sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
+    "manifest": "sha256:29478ca8425f05ea44b0ddb1499d8fa856dcdbe272bf0ca2a225645d9436b1f9",
+    "architecture": "arm64",
+    "allLayersVerified": true,
+    "transportChecksum": true,
+    "containerdDigestPresent": true
+  },
+  "unassistedFirstActivationProven": false
+}

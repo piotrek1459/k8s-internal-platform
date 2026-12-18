@@ -1,0 +1,26 @@
+{
+  "targetFingerprint": "64221055afc7da41fc6eb6423ab07b4d934b244d6c3051539bc98e23d413277b",
+  "certificateVerification": true,
+  "ratePerSecond": 20,
+  "durationSeconds": 60,
+  "warmupSeconds": 10,
+  "maximumOutstandingRequests": 32,
+  "startedEpochSeconds": 1797588086.1731431,
+  "finishedEpochSeconds": 1797588156.134804,
+  "requests": 1200,
+  "successful": 1200,
+  "successRate": 1.0,
+  "latencyMilliseconds": {
+    "count": 1200,
+    "minimum": 2.875708,
+    "median": 6.8587085000000005,
+    "p95": 12.142291,
+    "maximum": 142.141375
+  },
+  "clientSchedulingValid": true,
+  "expectedRequests": 1200,
+  "complete": true,
+  "targetsPassed": true,
+  "protocol": "HTTP/1.1",
+  "humanOperatorTime": null
+}

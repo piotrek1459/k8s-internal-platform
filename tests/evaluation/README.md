@@ -71,6 +71,120 @@ differences with the range, client errors, throughput and latency. Reject an
 unmatched pair and retain both attempts. A short idle run alone cannot quantify
 monitoring overhead or sustained storage growth.
 
+## Paired monitoring comparison
+
+The [v0.2.11 reference run](../experiments/2026-12-18-v0.2.11-native.md)
+can be recomputed offline from the repository root with Python 3.10 or later.
+Neither SSH nor an active cluster is needed to read the retained data.
+
+```bash
+python3 -B tests/evaluation/compare_monitoring.py \
+  tests/experiments/2026-12-18-v0.2.11-native/paired
+```
+
+### Repeat on a dedicated test host
+
+**Switching off the profile deletes monitoring history and credentials.**
+Use a disposable installation or obtain approval and preserve required history
+first. Keep the two original applications running. Follow the
+[profile guide](../../observability/private-profile.md) for controlled
+transitions. No evaluation script installs or removes software.
+
+1. Use the same release, node and checkout on both sides. Prepare the
+   [LAN demo](../manual/m8-monitoring.md#2-deploy-and-update-one-app) at v1
+   and leave its one replica unchanged. Check `/version` over verified HTTPS.
+   Warm all four product images before measuring. Retain the workload resource
+   settings, network path, host configuration and any unrelated traffic.
+2. Collect three complete pairs. Start with **full → lightweight**, then
+   **lightweight → full**, then **full → lightweight**. The reverse alternating
+   order is also valid. Before each transition check ownership, free space and
+   the original applications. After each switch check readiness, claims and
+   application responses. For full mode verify a healthy scrape and both data
+   sources. Allow at least 30 seconds after each transition. Keep the
+   installation unchanged during sampling.
+3. For each of the six trials create a **new** folder, for example
+   `pair-1/full`. Store `clock.json`, `idle.jsonl`, `loaded.jsonl` and
+   `client/{started.json,requests.jsonl,summary.json}` together. Use a private
+   directory outside the checkout for the initial collection.
+
+On the workstation, set `PI_SSH` to an existing trusted SSH login with
+non-interactive authentication or a private multiplexed connection. Set
+`TRIAL` to the new trial directory. Immediately before idle sampling,
+retain the shortest of three clock checks.
+
+```bash
+umask 077
+mkdir -p "$(dirname "$TRIAL")"
+mkdir "$TRIAL"
+python3 -B - "$PI_SSH" "$TRIAL" <<'PY'
+import json, pathlib, subprocess, sys, time
+samples = []
+for _ in range(3):
+    sent = time.time()
+    host = subprocess.check_output(
+        ['ssh', '-o', 'BatchMode=yes', sys.argv[1], 'date +%s.%N'], timeout=10)
+    received = time.time()
+    samples.append((received - sent, sent, received, float(host)))
+rtt, sent, received, host = min(samples)
+if rtt > 0.5 or abs(host - (sent + received) / 2) > 0.5:
+    raise SystemExit('Check workstation and Pi clock synchronization')
+with (pathlib.Path(sys.argv[2]) / 'clock.json').open('x') as out:
+    json.dump(dict(sentEpochSeconds=sent, receivedEpochSeconds=received, hostEpochSeconds=host), out)
+PY
+```
+
+On the Pi, use the matching `PROFILE` (`full` or `lightweight`) and a fresh
+private directory. The explicit profile requires the installer receipt and
+the corresponding live Pod inventory. The older baseline command without
+`--profile` cannot serve as one half of a pair.
+
+```bash
+umask 077
+capture=$(mktemp -d)
+printf 'Pi capture directory %s\n' "$capture"
+sudo python3 -B tests/evaluation/observability.py --profile "$PROFILE" \
+  --condition idle --seconds 30 > "$capture/idle.jsonl"
+set -o pipefail
+sudo python3 -B tests/evaluation/observability.py --profile "$PROFILE" \
+  --condition loaded --seconds 85 | tee "$capture/loaded.jsonl"
+```
+
+Keep the following workstation command ready. Start it within five seconds
+of the first `sample` line of the **loaded** window. Supply the verified CA,
+the demo origin and the Pi address. The address override preserves certificate
+and hostname verification. A fresh client directory is required.
+
+```bash
+python3 -B tests/evaluation/load.py --url "${APP_URL%/}/version" \
+  --ca "$CA_FILE" --address "$PI_ADDRESS" --version v1 --rate 20 \
+  --warmup 10 --seconds 60 --redact-target --output "$TRIAL/client"
+```
+
+After sampling, copy `idle.jsonl` and `loaded.jsonl` from the printed Pi
+directory to `$TRIAL` over the same private SSH connection. Streaming the
+sampler output directly over SSH is also supported. Preserve failed attempts
+separately. Never splice requests or host readings between attempts.
+The analyzer accepts either plain JSON Lines or the same bytes compressed
+as `.jsonl.gz`. Exactly one form per trace is allowed.
+
+Each trial must contain 31 idle and 86 loaded readings and all 1,400 scheduled
+requests. The first 200 are warmup. The analyzer uses the SSH midpoint to
+match host timestamps to the next 60 seconds, recomputes summaries and checks
+for gaps, restarts, inventory changes, saturation and order. The results
+include successful responses per second, errors and nearest-rank p95 for
+successful responses. Failed requests remain in the denominator. Without
+a successful steady response there is no latency comparison.
+
+Report full minus lightweight for each pair, then the median and range of
+the three differences. CPU differences are percentage points. Disk deltas
+use the signed filesystem change within each window. They cannot establish
+a daily growth rate or isolate the stores from other writers. Stable
+fingerprints support comparisons across files. Inspect the complete output
+before sharing it because hashes can still link records.
+
+Restore the agreed final profile, remove only the disposable app, and
+verify the two original apps, their data and the final monitoring state.
+
 ## Core lifecycle experiments
 
 The fixed [protocol](../../docs/evaluation.md) and [plan](plan.json) define

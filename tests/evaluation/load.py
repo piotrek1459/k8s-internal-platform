@@ -13,7 +13,7 @@ import threading
 import time
 import urllib.parse
 
-from common import describe, write_json
+from common import canonical_hash, describe, write_json
 
 
 def summarize(records, target_p95=500, expected_count=None, expected_total=None):
@@ -33,7 +33,7 @@ def summarize(records, target_p95=500, expected_count=None, expected_total=None)
 
 
 def run(url, output, ca, address=None, rate=20, seconds=60, warmup=10, timeout=3,
-        expected_version=None, expected_text=None, workers=32):
+        expected_version=None, expected_text=None, workers=32, redact_target=False):
     target = urllib.parse.urlsplit(url)
     if target.scheme != 'https' or not target.hostname or target.username or target.password or target.query or target.fragment:
         raise ValueError('Use an HTTPS application URL without credentials/query/fragment')
@@ -63,8 +63,11 @@ def run(url, output, ca, address=None, rate=20, seconds=60, warmup=10, timeout=3
     records = []
     started = time.monotonic()
     wall_started = time.time()
+    destination = ({'targetFingerprint': canonical_hash([url, address])} if redact_target
+                   else {'url': url, 'addressOverride': address})
     write_json(output / 'started.json', {'startedEpochSeconds': wall_started,
-               'expectedRequestsIncludingWarmup': rate * (seconds + warmup), 'url': url})
+               'expectedRequestsIncludingWarmup': rate * (seconds + warmup),
+               **(destination if redact_target else {'url': url})})
 
     def retain(record):
         with lock:
@@ -96,8 +99,15 @@ def run(url, output, ca, address=None, rate=20, seconds=60, warmup=10, timeout=3
                 data = json.loads(body)
                 versions = (expected_version,) if isinstance(expected_version, str) else tuple(expected_version)
                 valid = valid and data.get('version') in versions
-                record['applicationVersion'] = data.get('version')
-                record['applicationHostname'] = data.get('hostname')
+                if not redact_target or data.get('version') in versions:
+                    record['applicationVersion'] = data.get('version')
+                if redact_target:
+                    hostname = data.get('hostname')
+                    if not isinstance(hostname, str) or not hostname:
+                        raise ValueError('Missing application hostname')
+                    record['applicationFingerprint'] = canonical_hash(hostname)
+                else:
+                    record['applicationHostname'] = data.get('hostname')
             if expected_text is not None:
                 valid = valid and expected_text.encode() in body
             record['success'] = valid
@@ -134,7 +144,7 @@ def run(url, output, ca, address=None, rate=20, seconds=60, warmup=10, timeout=3
         socket.getaddrinfo = original_dns
         file.close()
     records.sort(key=lambda item: item['sequence'])
-    result = {'url': url, 'addressOverride': address, 'certificateVerification': True,
+    result = {**destination, 'certificateVerification': True,
               'ratePerSecond': rate, 'durationSeconds': seconds, 'warmupSeconds': warmup,
               'maximumOutstandingRequests': workers,
               'startedEpochSeconds': wall_started, 'finishedEpochSeconds': time.time(),
@@ -149,6 +159,8 @@ def main():
     parser.add_argument('--ca', type=Path, required=True)
     parser.add_argument('--address', help='Explicit IP resolution for this hostname; TLS SNI/verification remain enabled')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--redact-target', action='store_true',
+                        help='Record fingerprints instead of the URL, address and demo hostname')
     parser.add_argument('--rate', type=int, default=20)
     parser.add_argument('--seconds', type=int, default=60)
     parser.add_argument('--warmup', type=int, default=10)
@@ -160,7 +172,7 @@ def main():
     expected.add_argument('--contains')
     args = parser.parse_args()
     result = run(args.url, args.output, args.ca, args.address, args.rate, args.seconds,
-                 args.warmup, args.timeout, args.versions or args.version, args.contains, args.workers)
+                 args.warmup, args.timeout, args.versions or args.version, args.contains, args.workers, args.redact_target)
     print(json.dumps(result, indent=2))
     return 0 if result['targetsPassed'] else 1
 

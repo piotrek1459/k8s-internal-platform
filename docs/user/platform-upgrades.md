@@ -112,16 +112,17 @@ completed this upgrade using the retained images. No app redeployment was requir
 | Published v0.2.7 on the reference Pi | Published v0.2.8 | [Read-only assessment passed](../../tests/experiments/2026-12-17-v0.2.8-validation.md). No migration was requested and no upgrade was performed. The deployment client works with the existing broker. |
 | Published v0.2.7 on the reference Pi | Published v0.2.9 | [Upgrade and live metrics validation passed](../../tests/experiments/2026-12-17-v0.2.9-native.md). The encrypted recovery copy was verified on the workstation. Both applications, claims, data and CA were preserved. |
 | Published v0.2.9 on the reference Pi | Published v0.2.10 | [Upgrade and preservation checks passed](../../tests/experiments/2026-12-17-v0.2.10-native.md). No migration was required. The Pi retained both applications, their data and the original CA with monitoring disabled. |
+| Published v0.2.10 on the reference Pi | Published v0.2.11 | [Upgrade and private monitoring checks](../../tests/experiments/2026-12-18-v0.2.11-native.md) verified both applications, their claims, data, administrator and CA. Monitoring remained disabled until explicit activation. |
 | Other protocol-1 pairs | A newer compatible release with the same schema | Check every compatibility condition below. A matching version number alone proves nothing. |
 
-The verified Pi sequence is v0.2.1 → v0.2.5 → v0.2.7 → v0.2.9 → v0.2.10. An installation
+The verified Pi sequence is v0.2.1 → v0.2.5 → v0.2.7 → v0.2.9 → v0.2.10 → v0.2.11. An installation
 starting on the reviewed v0.2.1 source must pass through v0.2.5.
 A fresh installation initializes the target schema directly.
 
 The [M8 B maintenance contract](../../observability/README.md#monitoring-maintenance)
 covers the [optional monitoring profile](../../observability/private-profile.md).
-The v0.2.10 Pi upgrade used the lightweight profile. Upgrades do not enable
-monitoring. Finish any interrupted provisioning or removal first. An
+Both the v0.2.10 and v0.2.11 Pi upgrades used the lightweight profile.
+Upgrades do not enable monitoring. Finish any interrupted provisioning or removal first. An
 unrecognized controller or namespace requires an ownership check before retrying.
 
 The first protocol supports the exact reviewed v0.2.1 source commit and installed

@@ -18,7 +18,7 @@ are listed on the [GitHub Releases page](https://github.com/piotrek1459/k8s-inte
 
 The [installation guide](docs/installation.md) describes ARM64/AMD64 bundles,
 the dedicated Linux installer and home HTTP/HTTPS browser access. Source examples
-pin v0.2.10. The downloaded guide renders the selected release version.
+pin v0.2.11. The downloaded guide renders the selected release version.
 Home-profile source/native boundaries are recorded in [status](docs/status.md).
 
 Published v0.1.12 passed reference-Pi installation, trusted LAN UI/API, defaults,
@@ -73,11 +73,14 @@ cases and a reference Pi upgrade from v0.2.7. [M8 A](observability/README.md)
 provides administrator-only `GET /metrics` and an opt-in [Linux host sampler](tests/evaluation/README.md#lightweight-host-baseline).
 [v0.2.10](tests/experiments/2026-12-17-v0.2.10-native.md) passed 45 release
 cases, the [maintenance safeguards](observability/README.md#monitoring-maintenance)
-fixtures and an upgrade from v0.2.9 on the reference Pi. The [optional monitoring
-profile](observability/private-profile.md) adds private Prometheus, Grafana, Loki
-and Alloy in source. It requires a separate enable command and is absent on
-the v0.2.10 Pi. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
-tracks release and Pi verification. [M7 evidence](docs/m7-implementation-plan.md#verification-by-increment)
+fixtures and an upgrade from v0.2.9 on the reference Pi.
+[v0.2.11](tests/experiments/2026-12-18-v0.2.11-native.md) passed 46 release
+cases and a Pi upgrade from v0.2.10. The [optional monitoring profile](observability/private-profile.md)
+adds private Prometheus, Grafana, Loki and Alloy. Existing installations stay
+lightweight until an operator enables monitoring. The [browser walkthrough](tests/manual/m8-monitoring.md)
+covers the dashboard and one disposable application.
+[Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
+tracks M8 acceptance. [M7 evidence](docs/m7-implementation-plan.md#verification-by-increment)
 and [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 track distribution acceptance. The [final validation checklist](tests/manual/final-validation.md)
 retains the clean AMD64 installation, dedicated GitHub runner with GHCR and

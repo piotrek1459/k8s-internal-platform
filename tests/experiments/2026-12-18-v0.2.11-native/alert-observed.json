@@ -1,0 +1,16 @@
+{
+  "fired": {
+    "utc": "2026-12-18T09:41:11.177831+00:00",
+    "state": "firing",
+    "scrape": 1.0,
+    "rollingIncrease": 2.008359322033898,
+    "firing": true
+  },
+  "resolved": {
+    "utc": "2026-12-18T09:50:16.978233+00:00",
+    "state": "inactive",
+    "scrape": 1.0,
+    "rollingIncrease": 1.0169491525423728,
+    "firing": false
+  }
+}

@@ -21,13 +21,16 @@ The restricted private listener and stateless recovery have native acceptance.
 New application volumes are published in v0.1.16 (M5 increment A); automated
 Pi validation and administrator-reported manual acceptance passed. Retained-volume
 management is published in v0.1.17 and passed [automated native validation](../tests/experiments/2026-12-11-v0.1.17-native.md).
-Administrator B manual acceptance was reported on 2026-12-12. The C source branch
-adds a root host maintenance command that fences API mutations, stops writers,
+Administrator B manual acceptance was reported on 2026-12-12. The published maintenance
+command runs on the host as root. It fences API mutations, stops writers,
 encrypts coordinated host/K3s/volume state and restores a verified same-version
 snapshot to an unused matching target. It adds no broker host access or root API.
 The [recovery guide](user/backup-restore.md) describes the startup journal and limits.
-Public hosting, published native backup restoration, cross-version
-upgrades, high availability and extended monitoring remain separate requirements.
+The [upgrade transaction](user/platform-upgrades.md) has native evidence
+through v0.2.11. The [private monitoring profile](../observability/private-profile.md)
+adds four optional Deployments in the same cluster. Public application
+hosting, replacement-storage restoration and high availability remain outside
+the validated scope.
 
 The [home-network architecture](home-network.md) details installer-selected HTTP/HTTPS,
 exact local names, the unprivileged host agent, versioned source policies and
@@ -78,9 +81,9 @@ requires recorded acceptance evidence for its included capabilities.
 | Extended platform and stable distribution (M0–M8) | A separate installation can reproduce the complete applicable product scenarios. | Application data volumes, one tested public HTTPS mode, a separate demonstration application, release artifacts, installation and upgrade procedures, backup/restore, and extended observability and evaluation. |
 
 The core prototype includes functional and failure tests, comparison with the
-manual baseline, and measured deployment time and resource consumption. A full
-monitoring stack and an extended experiment matrix are later additions; evaluation
-of the implemented core is required. Completion of M0–M4 alone does not establish
+manual baseline, and measured deployment time and resource consumption.
+The [M8 comparison](../tests/experiments/2026-12-18-v0.2.11-native.md)
+measures the cost of the optional monitoring stack separately. Completion of M0–M4 alone does not establish
 academic sufficiency or completion of the public-hosting and release objectives.
 
 The supported starting workload is one long-running Linux HTTP container with
@@ -168,7 +171,7 @@ data initially shares the host's physical storage even though the claims are sep
 | `kube-system` | Cluster DNS, local-path provisioner, metrics-server and selected system add-ons. Packaged Traefik/ServiceLB are disabled by the published installer. | K3s and installer-controlled configuration. |
 | `platform-system` | Platform Deployment/Service, metadata PVC, scoped accounts/settings, existing private gateway; planned independent public gateway and selected optional tunnel connector. | Platform installation/upgrade chart. |
 | `platform-apps` | One Helm release per managed app: Deployment, Service, configuration references, permitted route; separately owned Secrets and retained PVCs. | Go broker through Helm and its Kubernetes client. |
-| `observability` | Optional monitoring/logging stack and its data volumes. | Installer-selected observability chart/profile. |
+| `observability` | Optional Prometheus, Grafana, Loki and Alloy Deployments with two data claims. | Host maintenance command with an installation-specific ownership receipt. |
 | `cert-manager` | Optional certificate controller workloads for direct HTTPS. Application Certificate objects and TLS Secrets remain with the relevant application/route. | Installer-selected certificate component. |
 | Cluster-scoped resources | Node, PersistentVolumes, StorageClasses, and installation-level RBAC. | Installer/system controllers; broker access is limited to explicitly required permissions. |
 

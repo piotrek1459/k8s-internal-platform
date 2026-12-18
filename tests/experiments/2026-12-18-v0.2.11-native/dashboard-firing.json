@@ -1,0 +1,53 @@
+{
+  "browserLogin": false,
+  "authenticatedAPI": true,
+  "observations": {
+    "Deployment outcomes \u00b7 15 min": {
+      "series": 2,
+      "finiteSamples": 2
+    },
+    "Operation duration \u00b7 p95": {
+      "series": 1,
+      "finiteSamples": 1
+    },
+    "API errors \u00b7 5 min": {
+      "series": 2,
+      "finiteSamples": 2
+    },
+    "API latency \u00b7 p95": {
+      "series": 1,
+      "finiteSamples": 1
+    },
+    "Ready and desired replicas": {
+      "series": 2,
+      "finiteSamples": 2
+    },
+    "Restarts on current Pods": {
+      "series": 1,
+      "finiteSamples": 1
+    },
+    "Host CPU busy": {
+      "series": 1,
+      "finiteSamples": 1
+    },
+    "Host memory used": {
+      "series": 1,
+      "finiteSamples": 1
+    },
+    "Free space on the metadata filesystem": {
+      "series": 1,
+      "finiteSamples": 1
+    },
+    "Scrape health": {
+      "series": 1,
+      "finiteSamples": 1
+    },
+    "Pending and firing alerts": {
+      "series": 1,
+      "finiteSamples": 1
+    },
+    "Operation summaries": {
+      "allowlistedEntries": 4
+    }
+  }
+}

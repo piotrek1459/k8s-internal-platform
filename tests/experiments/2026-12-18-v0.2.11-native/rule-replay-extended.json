@@ -1,0 +1,19 @@
+{
+  "memoryBoundaryPercent": 10,
+  "memoryBelowPercent": 9,
+  "memoryCases": [
+    "at boundary inactive",
+    "short duration inactive",
+    "sustained firing",
+    "at boundary recovered"
+  ],
+  "livePromtool": true,
+  "fixtureSHA256": "aa4301fd262e9f93b783083f48880e1c5b65e6504dcadcb123723f64cff08197",
+  "realHostPressure": false,
+  "logicalClock": true,
+  "firingAndRecovery": [
+    "RepeatedDeploymentFailures",
+    "SustainedResourcePressure",
+    "PlatformScrapeDown"
+  ]
+}

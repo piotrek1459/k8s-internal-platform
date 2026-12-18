@@ -1,5 +1,9 @@
 # Manual E2E: installation to a working LAN application
 
+For an existing v0.2.11 installation with monitoring enabled, use the
+[private dashboard walkthrough](m8-monitoring.md). It starts with a running
+platform and requires no new installation.
+
 Application-data extension: the [M5 A SQLite/upload walkthrough](m5-persistence.md)
 provides the release image references and browser steps. Its manual outcome is
 recorded separately from this completed M0–M4/LAN baseline.

@@ -63,8 +63,9 @@ that arbitrary live workloads fit. See
 Native acceptance and extension resource measurements remain separate gates.
 
 The Pi's nominal 32 GB storage capacity is shared by the operating system,
-platform, and applications. Disk admission, retention and capacity reporting are
-not implemented. The following controls are requirements for the target product:
+platform, and applications. The installer checks free space for monitoring and limits snapshot size.
+Application-wide disk admission and capacity reporting remain incomplete.
+The wider operating requirements are listed below.
 
 - Free disk capacity is measured after installation of the OS, K3s, and initial images.
 - The full monitoring profile is optional, with bounded retention for images,
@@ -92,7 +93,7 @@ its exact supported behavior: dedicated Linux/systemd host, read-only checks,
 pinned K3s/Helm, image import, chart installation and SSH/loopback access.
 Same-version reruns retain metadata. Ordinary installation refuses a different
 version or an unrelated cluster. The [upgrade transaction](user/platform-upgrades.md)
-passed on the reference Pi through [v0.2.10](../tests/experiments/2026-12-17-v0.2.10-native.md). `platform.sh` remains the Docker/k3d
+passed on the reference Pi through [v0.2.11](../tests/experiments/2026-12-18-v0.2.11-native.md). `platform.sh` remains the Docker/k3d
 development launcher.
 
 The installer checks architecture, systemd, memory cgroups, RAM, free space and
@@ -461,7 +462,10 @@ Grafana, Loki and Grafana Alloy in one namespace with four single-replica
 Deployments and two stores. A separate operator command provisions the
 profile and records [maintenance ownership](../observability/README.md#monitoring-maintenance).
 Manual installation of additional writers blocks maintenance.
-Acceptance requires bounded retention and measured additional CPU, RAM and disk use.
+The [v0.2.11 Pi record](../tests/experiments/2026-12-18-v0.2.11-native.md)
+covers effective retention, restart and failure signals, and a
+[paired comparison](../tests/evaluation/README.md#paired-monitoring-comparison)
+of CPU, RAM, disk and private HTTPS performance.
 Grafana Alloy is the selected collector. Promtail reached
 end of life in March 2026. [Grafana's Promtail lifecycle notice](https://grafana.com/docs/loki/latest/send-data/promtail/)
 

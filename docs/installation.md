@@ -1,6 +1,6 @@
 # Linux installation
 
-The examples below use `v0.2.10`. The downloaded guide renders its selected
+The examples below use `v0.2.11`. The downloaded guide renders its selected
 release version; native evidence remains pinned to the version actually tested.
 
 The [v0.1.15 native record](../tests/experiments/2026-12-07-v0.1.15-home-native.md)
@@ -26,9 +26,10 @@ preserved both apps and the private CA. Signed-in administrators can inspect
 [broker metrics](../observability/README.md) on the management origin.
 [v0.2.10](../tests/experiments/2026-12-17-v0.2.10-native.md) adds maintenance
 checks for optional monitoring resources. A default installation still has
-no monitoring workloads or monitoring volumes. The [opt-in monitoring guide](../observability/private-profile.md)
-requires a release containing the separate `platform-maintenance monitoring`
-command. The v0.2.10 example predates that command.
+no monitoring workloads or monitoring volumes. The [v0.2.11 installer](../tests/experiments/2026-12-18-v0.2.11-native.md)
+adds `platform-maintenance monitoring`. Complete platform setup before
+following the [opt-in monitoring guide](../observability/private-profile.md).
+The first activation requires separate image downloads and a capacity check.
 Native installation on a clean AMD64 server remains [deferred](../tests/manual/final-validation.md).
 
 A dedicated single-node Linux host is required: Raspberry Pi 5 with 8 GB RAM and
@@ -48,8 +49,8 @@ sudo apt-get update
 sudo apt-get install -y curl ca-certificates python3 openssl iproute2 less
 mkdir -p ~/platform-install
 cd ~/platform-install
-curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.2.10/install.sh
-curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.2.10/SHA256SUMS
+curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.2.11/install.sh
+curl --proto '=https' --tlsv1.2 -fLO https://github.com/piotrek1459/k8s-internal-platform/releases/download/v0.2.11/SHA256SUMS
 awk '$2 == "install.sh"' SHA256SUMS | sha256sum -c -
 less install.sh
 ```
@@ -82,8 +83,8 @@ issuance and bearer access. The administrator can still list and revoke tokens.
 For immediate access on a trusted home LAN:
 
 ```bash
-sudo bash install.sh --version v0.2.10 --profile home-http --check
-sudo bash install.sh --version v0.2.10 --profile home-http
+sudo bash install.sh --version v0.2.11 --profile home-http --check
+sudo bash install.sh --version v0.2.11 --profile home-http
 ```
 
 For encrypted administration and apps, substitute `home-https` in both commands.
@@ -95,7 +96,7 @@ If multiple private interfaces/addresses exist, select them explicitly. The real
 interface prefix is used; `/24` is not assumed. Ports already in use are refused.
 
 ```bash
-sudo bash install.sh --version v0.2.10 --profile home-http \
+sudo bash install.sh --version v0.2.11 --profile home-http \
   --interface eth0 --bind-address 192.168.68.227 --port 8080 \
   --management-cidrs 192.168.68.0/24 --application-cidrs 192.168.68.0/24
 ```

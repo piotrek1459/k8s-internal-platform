@@ -1,0 +1,10 @@
+{"at": "2026-12-18T09:29:51.774442+00:00", "event": "disposable-created", "service": "v1"}
+{"at": "2026-12-18T09:29:57.436999+00:00", "event": "successful-update", "service": "v2"}
+{"at": "2026-12-18T09:29:58.097419+00:00", "event": "collected", "ready": 3, "desired": 3, "logging": true}
+{"at": "2026-12-18T09:29:58.141245+00:00", "event": "unhealthy-update-submitted", "attempt": 1}
+{"at": "2026-12-18T09:35:03.757984+00:00", "event": "automatic-recovery", "attempt": 1, "service": "v2", "originalRevisionRestored": true, "runningObserved": true}
+{"at": "2026-12-18T09:35:07.824864+00:00", "event": "failed-operation-collected", "attempt": 1}
+{"at": "2026-12-18T09:35:07.863367+00:00", "event": "unhealthy-update-submitted", "attempt": 2}
+{"at": "2026-12-18T09:40:12.716429+00:00", "event": "automatic-recovery", "attempt": 2, "service": "v2", "originalRevisionRestored": true, "runningObserved": true}
+{"at": "2026-12-18T09:40:22.843909+00:00", "event": "failed-operation-collected", "attempt": 2}
+{"at": "2026-12-18T09:41:07.286558+00:00", "event": "alert-firing", "alert": "RepeatedDeploymentFailures"}

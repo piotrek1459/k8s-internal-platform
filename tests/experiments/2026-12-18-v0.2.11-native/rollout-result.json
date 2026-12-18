@@ -1,0 +1,14 @@
+{
+  "appsPreserved": 2,
+  "create": true,
+  "successVersion": "v2",
+  "failedCandidate": "v3",
+  "restoredUpdates": 2,
+  "failuresCounted": 2,
+  "repeatedFailureAlert": "firing",
+  "allowlistedLogs": {
+    "operation action=update outcome=failed": 2,
+    "operation action=update outcome=succeeded": 1,
+    "operation action=create outcome=succeeded": 1
+  }
+}
