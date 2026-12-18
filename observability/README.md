@@ -82,7 +82,7 @@ individual deployment or an audit.
 | A · lightweight baseline | Accepted on v0.2.9. Private access, terminal accounting, restart semantics and the [host sampling protocol](../tests/evaluation/README.md#lightweight-host-baseline) passed. |
 | B · safe maintenance | The [v0.2.10 installer](../tests/experiments/2026-12-17-v0.2.10-native.md) passed the lifecycle and recovery fixtures and a lightweight Pi upgrade from v0.2.9. |
 | C · optional monitoring | [Source checks](../tests/experiments/2026-12-17-m8-c-source.md) and [v0.2.11 Pi validation](../tests/experiments/2026-12-18-v0.2.11-native.md) cover scoped collection, dashboards, log filtering, rule replay and live failed updates. The initial Grafana pull involved manual assistance. |
-| D · evaluation | The [paired protocol](../tests/evaluation/README.md#paired-monitoring-comparison) measures overhead with the same applications. The [operator walkthrough](../tests/manual/m8-monitoring.md) records independent human observations. |
+| D · evaluation | The [paired protocol](../tests/evaluation/README.md#paired-monitoring-comparison) measures overhead with the same applications. The administrator [confirmed the walkthrough](../tests/experiments/2026-12-18-v0.2.11-native.md#operator-acceptance) on 2026-12-18, completing M8. |
 
 ## Monitoring maintenance
 

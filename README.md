@@ -80,7 +80,7 @@ adds private Prometheus, Grafana, Loki and Alloy. Existing installations stay
 lightweight until an operator enables monitoring. The [browser walkthrough](tests/manual/m8-monitoring.md)
 covers the dashboard and one disposable application.
 [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
-tracks M8 acceptance. [M7 evidence](docs/m7-implementation-plan.md#verification-by-increment)
+records all ten M8 criteria as accepted. [M7 evidence](docs/m7-implementation-plan.md#verification-by-increment)
 and [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44)
 track distribution acceptance. The [final validation checklist](tests/manual/final-validation.md)
 retains the clean AMD64 installation, dedicated GitHub runner with GHCR and
