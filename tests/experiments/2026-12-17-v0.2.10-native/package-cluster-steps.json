@@ -1,0 +1,12 @@
+[
+  {
+    "step": "Owned test registry uses the pinned Docker Official ECR manifest",
+    "image": "public.ecr.aws/docker/library/registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
+  },
+  {
+    "step": "Built UI, broker and demos; installed a fresh isolated K3s platform"
+  },
+  {
+    "step": "Four owned fixture Deployments stopped and resumed on K3s. Two local-path stores retained markers. Foreign objects and held configuration drift refused. UID-guarded namespace cleanup verified."
+  }
+]

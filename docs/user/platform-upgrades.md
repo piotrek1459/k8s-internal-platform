@@ -111,16 +111,18 @@ completed this upgrade using the retained images. No app redeployment was requir
 | Exact published v0.2.5 with its original six migrations | Published v0.2.7 with [machine tokens](machine-tokens.md) | Use the new release's installer, bundle and verifier. Check for `migration: 0007_machine_tokens.sql` and prepare a new recovery point. |
 | Published v0.2.7 on the reference Pi | Published v0.2.8 | [Read-only assessment passed](../../tests/experiments/2026-12-17-v0.2.8-validation.md). No migration was requested and no upgrade was performed. The deployment client works with the existing broker. |
 | Published v0.2.7 on the reference Pi | Published v0.2.9 | [Upgrade and live metrics validation passed](../../tests/experiments/2026-12-17-v0.2.9-native.md). The encrypted recovery copy was verified on the workstation. Both applications, claims, data and CA were preserved. |
+| Published v0.2.9 on the reference Pi | Published v0.2.10 | [Upgrade and preservation checks passed](../../tests/experiments/2026-12-17-v0.2.10-native.md). No migration was required. The Pi retained both applications, their data and the original CA with monitoring disabled. |
 | Other protocol-1 pairs | A newer compatible release with the same schema | Check every compatibility condition below. A matching version number alone proves nothing. |
 
-The verified Pi sequence is v0.2.1 → v0.2.5 → v0.2.7 → v0.2.9. An installation
+The verified Pi sequence is v0.2.1 → v0.2.5 → v0.2.7 → v0.2.9 → v0.2.10. An installation
 starting on the reviewed v0.2.1 source must pass through v0.2.5.
 A fresh installation initializes the target schema directly.
 
 The [M8 B maintenance contract](../../observability/README.md#monitoring-maintenance)
-adds checks for a future optional profile. The published v0.2.9 Pi used the
-lightweight profile. An additional namespace or an unrecognized monitoring
-controller is a reason to stop and reconcile ownership before retrying.
+covers the [optional monitoring profile](../../observability/private-profile.md).
+The v0.2.10 Pi upgrade used the lightweight profile. Upgrades do not enable
+monitoring. Finish any interrupted provisioning or removal first. An
+unrecognized controller or namespace requires an ownership check before retrying.
 
 The first protocol supports the exact reviewed v0.2.1 source commit and installed
 releases which retain `upgradeProtocol: 1` metadata. The target must also declare

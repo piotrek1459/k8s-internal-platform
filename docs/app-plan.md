@@ -15,8 +15,10 @@ v0.2.8 publication and a private workstation deployment to the Pi. The
 [final validation checklist](../tests/manual/final-validation.md) tracks the
 clean AMD64 installation and the separate private GitHub Actions deployment.
 [M8 A](../tests/experiments/2026-12-17-v0.2.9-native.md) passed publication and
-reference Pi validation on v0.2.9. [M8 B](../observability/README.md#monitoring-maintenance)
-addresses maintenance ownership and storage. M7 acceptance remains open.
+reference Pi validation on v0.2.9. [M8 B](../tests/experiments/2026-12-17-v0.2.10-native.md)
+passed the maintenance fixtures and lightweight upgrade on v0.2.10.
+[M8 C](../observability/private-profile.md) adds the optional private monitoring
+profile in source. M7 acceptance remains open.
 The original M0–M4 core baseline is complete. This document accompanies
 [project-outline.md](project-outline.md), which preserves the original thesis
 scope and supplied university requirements. The plan records target requirements and does not contain thesis chapters.

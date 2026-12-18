@@ -142,7 +142,9 @@ the updated branch HEAD. **Re-run failed jobs** retains the earlier prepared
 commit. Preparation checks version/tag conflicts again on each new dispatch.
 
 The standalone installer embeds the reviewed `installer/home.py`,
-`installer/maintenance.py`, `installer/monitoring.py`, `installer/recovery.py`,
+`installer/maintenance.py`, `installer/monitoring.py`, the private profile
+helpers `installer/monitoring_profile.py` and `installer/monitoring_setup.py`,
+`installer/recovery.py`,
 `installer/upgrade.py`, the
 three `upgrade_transaction`/`upgrade_host`/`upgrade_payload` modules and
 the reviewed `release/upgrade-baselines.json` before asset checksums are

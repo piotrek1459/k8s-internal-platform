@@ -92,7 +92,7 @@ its exact supported behavior: dedicated Linux/systemd host, read-only checks,
 pinned K3s/Helm, image import, chart installation and SSH/loopback access.
 Same-version reruns retain metadata. Ordinary installation refuses a different
 version or an unrelated cluster. The [upgrade transaction](user/platform-upgrades.md)
-passed on the reference Pi through [v0.2.9](../tests/experiments/2026-12-17-v0.2.9-native.md). `platform.sh` remains the Docker/k3d
+passed on the reference Pi through [v0.2.10](../tests/experiments/2026-12-17-v0.2.10-native.md). `platform.sh` remains the Docker/k3d
 development launcher.
 
 The installer checks architecture, systemd, memory cgroups, RAM, free space and
@@ -456,18 +456,18 @@ documentation state the limits of log availability after restarts or pod replace
 
 ### Full monitoring profile: optional extension
 
-The planned full profile adds Prometheus, Grafana, Loki and Grafana Alloy for log
-collection after the [maintenance prerequisites](../observability/README.md#monitoring-maintenance).
-M8 B reserves one namespace, four single-replica Deployments and two bounded
-cold stores. Only a separate, installer-managed provisioning step in C may
-enable that profile. Manual installation of additional writers blocks maintenance.
+The [optional profile](../observability/private-profile.md) runs Prometheus,
+Grafana, Loki and Grafana Alloy in one namespace with four single-replica
+Deployments and two stores. A separate operator command provisions the
+profile and records [maintenance ownership](../observability/README.md#monitoring-maintenance).
+Manual installation of additional writers blocks maintenance.
 Acceptance requires bounded retention and measured additional CPU, RAM and disk use.
 Grafana Alloy is the selected collector. Promtail reached
 end of life in March 2026. [Grafana's Promtail lifecycle notice](https://grafana.com/docs/loki/latest/send-data/promtail/)
 
-Initial dashboards cover deployment outcomes/duration, API errors/latency,
-workload restarts, ready replicas, host resource pressure, and free disk. Selected
-alerts cover repeated failed deployments and sustained resource pressure.
+The provisioned dashboard covers deployment outcomes and duration, API errors
+and latency, workload restarts, ready replicas, host pressure and free disk.
+Alerts cover repeated failed deployments, sustained pressure and missing scrapes.
 Monitoring UIs remain private. High-cardinality metric labels, including request
 IDs and unrestricted application log values, are excluded.
 

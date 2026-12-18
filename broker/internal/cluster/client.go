@@ -2,7 +2,8 @@
 // SecretManager ports using client-go. It uses the broker pod's in-cluster service
 // account; it never loads an administrator kubeconfig. All reads and writes are
 // scoped to the applications namespace the broker manages, except the owned
-// home-network ConfigMaps explicitly allowed in platform-system.
+// home-network ConfigMaps in platform-system and an opt-in, read-only
+// scrape verifier in observability.
 package cluster
 
 import (

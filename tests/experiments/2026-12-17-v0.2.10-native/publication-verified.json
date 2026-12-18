@@ -1,0 +1,156 @@
+{
+  "version": "0.2.10",
+  "commit": "eff3bac3013190f09e2e45e717b9d3e00582648a",
+  "releaseURL": "https://github.com/piotrek1459/k8s-internal-platform/releases/tag/v0.2.10",
+  "normalPublishedRelease": true,
+  "assets": {
+    "INSTALL.md": {
+      "bytes": 12746,
+      "sha256": "b3fdab4e1b4deccc472bbbdf286778165cfe81ad24e0f844aea07a627e3c7ae7"
+    },
+    "install.sh": {
+      "bytes": 268682,
+      "sha256": "276dc9ff7779e9e7b3b94234e5815dd91fc8d928ff4a19880a73ce5d3e41de76"
+    },
+    "platform-v0.2.10-linux-amd64.tar.gz": {
+      "bytes": 37752346,
+      "sha256": "a2675e8619ea8065cb003604afc15eebeae228b9fc228a9cc8f42cb99638efe3"
+    },
+    "platform-v0.2.10-linux-arm64.tar.gz": {
+      "bytes": 34228441,
+      "sha256": "8794dffa43e4b48ccb5e9492be21b3b5a2c15ddd4dda1589bab4df49bad4fe09"
+    },
+    "release.json": {
+      "bytes": 4785,
+      "sha256": "3232309d723c407eabbe64e48e2540386d175ad4e40565139a52687acae99b86"
+    },
+    "SHA256SUMS": {
+      "bytes": 521,
+      "sha256": "535d8f30a4e906e1332c18ef7766b40b3dfffc17a476986688ddb0ef3ddcecd5"
+    },
+    "upgrade-verify.py": {
+      "bytes": 16378,
+      "sha256": "8bfab793a63d8474c56f626ce087dbcb38e0b620e82494226ea83003f12ac29f"
+    }
+  },
+  "nativeImageManifests": {
+    "arm64": {
+      "platform": "sha256:ee5968ae28b91deb7048a543dd5bc2774ca203add59e8d266e85139ffbddc23b",
+      "v1": "sha256:1d6fe520e1be9f549ec74c7c6e3943927efd1c4c89ecdce63e8b101430c80aa0",
+      "v2": "sha256:e4a7fc8cc8066ab42151a481ca2ba775f345d0e246dae94b6f9218a46917913e",
+      "v3": "sha256:de608b3bf6549ce9b84dbdbf7d5f76fe9a211fa66f11d5e1293d60262cf3872c",
+      "persistence-v1": "sha256:050d62624c25d56e1e473454eff0b7e55229154d0b3c4423f74a9a6a24fcac82",
+      "persistence-v2": "sha256:6ac404087845aef5e03b6f7af1af3aa0ada4f9393e23c38a8322175abd36f08b"
+    },
+    "amd64": {
+      "platform": "sha256:b7184a588dc9a40c5a0f4076c467a6fb5e0d22cc2b8cd4b201aeee79934e1ad2",
+      "v1": "sha256:72917f97360e32a1e64fb6c9504ca8bc4246a513d2f56741f897a8deaec1bec2",
+      "v2": "sha256:19ea5afd01361b143cb84a84e535f3c0846e67e8220723d90be910cf4cefe680",
+      "v3": "sha256:6296c509aedc1531e91f6793d2d835ff838369ee99d19ebcb1e273d636853d16",
+      "persistence-v1": "sha256:d57c014ed5a58a68fbd55384f6589fe8bffd4956e2ded15575e53d95bf1dedf4",
+      "persistence-v2": "sha256:d4d6495f3a3f04bbe1f7187e3f0f94f2b59addf3811cd73911e4ea0adce4516c"
+    }
+  },
+  "charts": {
+    "arm64": {
+      "packagedVersion": "0.2.10",
+      "sourceFilesMatch": true
+    },
+    "amd64": {
+      "packagedVersion": "0.2.10",
+      "sourceFilesMatch": true
+    }
+  },
+  "embeddedHelperSHA256": {
+    "maintenance": "d255222f7a8736f689963b02f178ae07bcf0c42b7ab1a7c3796504a982b6317f",
+    "monitoring": "efd0b32f377ce4b0d88586f8f7e65371d41065564f0def57310ddf6a079bf21b",
+    "recovery": "0619e52d0da4cebd4cdcbab9043d8992f1d357233573e2e27faa8c14a2182aed",
+    "upgrade": "4050377e6099f28216f884f32539e1630bfa1827600f29a6598ce76d6443a0fb",
+    "upgrade_transaction": "e41375b1270f0760b678e9d42156d4bf31b4e63626fa60b6393493e8da8f05f3",
+    "upgrade_host": "289b090a4abfb45563f82c946b326b424d4c652c75618330312ff544f13d454a",
+    "upgrade_payload": "d547b217588247efe0f171bf313bcfbf1ef9c3203b8739e60e8f002bfda527f5",
+    "upgrade_baselines": "cf281016d9dac619528d33506415f55642d93c3775cbdfcbcf7cb5724fcda866",
+    "home": "f94f13f3bdc7ef17f26a9182f414f74cb5a084eac6d9f7c07217d5224b600e30"
+  },
+  "upgradeCompatibility": {
+    "formatVersion": 1,
+    "migrations": [
+      {
+        "name": "0001_initial.sql",
+        "sha256": "63701c27b7c076495ef863cb2248d5c2cf64cc05dd6b35e75ed0ea7970aa5237"
+      },
+      {
+        "name": "0002_registry_credentials_username.sql",
+        "sha256": "051408db84c9e2a3b914798dcf437b91eaeaab135fa0d5d570f98bdb588d9e5c"
+      },
+      {
+        "name": "0003_restart_token.sql",
+        "sha256": "aacf5704c041acab0c3fa0e7e6681467e2d1fe14f0337127fae0c611fcec0ada"
+      },
+      {
+        "name": "0004_secret_deletion.sql",
+        "sha256": "a361e29f4bb3c3f80480460f307e262079ae8c337cee27b8a05962666b9ab663"
+      },
+      {
+        "name": "0005_application_storage.sql",
+        "sha256": "4e3c1f0caea59057dedf2581e4ee6f03924d79dd3ee9cc3a5ba32cd00d35d83d"
+      },
+      {
+        "name": "0006_volume_lifecycle.sql",
+        "sha256": "d5555bec5953a2f26da9e53fd2b623a6d8fb9bc89b1b367a59f674073dd3dd21"
+      },
+      {
+        "name": "0007_machine_tokens.sql",
+        "sha256": "a20a7c2c40d381021d91ff4a3c368d2713d484e734542f84f3c914e73b47fc99"
+      }
+    ],
+    "applicationExecution": "sha256:ec9e5b2e6a3fff0498396418e4e93fc60322107fba03ee7a7cbe86e238a086c5"
+  },
+  "sourceRuntimeTrees": {
+    "api": "f7f2c21030fa07ecc4bab8cc26f817ab7de0f6ae",
+    "broker": "241c96d7f106e46c18b02e6fda36db2d014f3961",
+    "deploy": "884e29b650c63ab2be0318ef9d2da2b1cfecf81b",
+    "dev": "2b75f582f98f0ffdc516d1a30e4c31d094555d2f",
+    "examples": "c2e0128c71a2f640a5f4f51c53283eefafd041b8",
+    "installer": "aa0578fd808692d2c6c81c25b5ed7d7b89149363",
+    "release": "5e6b3dc59eef55de8e34b0e50a75526e12c840cf",
+    "scripts": "c4902a52e721c25850f33c7a52e982a3c6a96d9c",
+    "tests/checks": "af638490ee2a17b99528cada9b960308b81d50e5",
+    "tests/e2e": "8e4c9673c3de4321fd8677289018e005620e64b1",
+    "tests/integration": "9a44149404b9aa70d135374002aa48eb400df8f0",
+    "tests/regression": "98d94eea2dccca0e7275e54edca7a2dd3d444728",
+    "tests/run.py": "5c41a1ec7238019c598ff53a0c5fafdd95c4f73c",
+    "web": "035d939038f6d91020f60a8a14fe306f3e211a57"
+  },
+  "sourceRuntimeParity": true,
+  "releaseRunID": 50122111358,
+  "releaseE2E": {
+    "tests": 45,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "stepRecords": 53,
+    "artifactID": 17152817235,
+    "artifactSHA256": "50566b155d3ad7b321eb02bb8057deb6ff4b157c1b3d38f67f9c2a8cb39580c9"
+  },
+  "reviewedHead": "31e4dadadcc54b03740924becb112c0a921abcfd",
+  "fullReviewedTreeMatches": true,
+  "unchangedFrom029": [
+    "api",
+    "broker",
+    "deploy",
+    "dev",
+    "examples",
+    "scripts",
+    "web"
+  ],
+  "privateCiReleaseCase": {
+    "step": "Private CI published a new image to the owned registry, verified v1 before admission, polled to success, served the exact source commit and rejected a revoked credential",
+    "source": "eff3bac3013190f09e2e45e717b9d3e00582648a",
+    "digest": "sha256:cb01072a0ae68c82de67bf5fb063d522d333689f91b5bfd5de0501734c2f9e15",
+    "architecture": "amd64"
+  },
+  "nativeAssessment": "compatible-inputs",
+  "freshNativeInstall": false,
+  "executableUpgrade": true
+}

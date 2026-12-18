@@ -44,6 +44,7 @@ func (h *histogram) add(duration time.Duration) {
 // Registry starts at zero on broker restart. History and audit records stay
 // in SQLite. An alert can use rate() or increase() on the histogram counts.
 type Registry struct {
+	logs       *operationLogs
 	mu         sync.Mutex
 	requests   [len(classes)]histogram
 	operations [len(actions)][len(outcomes)]histogram
@@ -67,6 +68,7 @@ func (r *Registry) ObserveOperation(action platform.OperationType, outcome platf
 	r.mu.Lock()
 	r.operations[i][j].add(elapsed)
 	r.mu.Unlock()
+	r.logs.enqueue(actions[i], outcomes[j])
 }
 
 // WritePrometheus emits the fixed Prometheus text 0.0.4 families. Only the

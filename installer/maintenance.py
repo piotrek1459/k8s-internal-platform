@@ -338,6 +338,9 @@ class Host:
                 'nodeName': run(['/bin/hostname']).decode().strip().lower(), 'installationID': installation}
 
     def inventory(self):
+        pending = STATE / monitoring.PENDING
+        require(not pending.exists() and not pending.is_symlink(),
+                'finish incomplete monitoring provisioning or removal before maintenance')
         identity = self.identity()
         nodes = self.kube('get', 'nodes', '-o', 'json')['items']
         require(len(nodes) == 1 and nodes[0]['metadata']['name'] == identity['nodeName']
@@ -913,6 +916,9 @@ class Engine:
 def main():
     parser=argparse.ArgumentParser(description=__doc__);commands=parser.add_subparsers(dest='command',required=True)
     for name in ('status','boot-check','resume','abort'):commands.add_parser(name)
+    monitor=commands.add_parser('monitoring', help='manage the private monitoring profile')
+    monitor.add_argument('action', choices=('enable', 'status', 'credentials', 'disable'))
+    monitor.add_argument('--confirm-installation', help='required for removal of both monitoring stores')
     backup=commands.add_parser('backup');backup.add_argument('--output',type=Path,required=True);backup.add_argument('--recipient',required=True)
     for name in ('verify','restore'):
         cmd=commands.add_parser(name);cmd.add_argument('--payload',type=Path,required=True);cmd.add_argument('--source-installation',required=True)
@@ -931,6 +937,17 @@ def main():
             try:identity=host.identity()
             except (OSError,ValueError,KeyError):identity=j.data['plan'].get('identity') if j.data else None
             print(json.dumps({'identity':identity,'maintenance':{k:j.data[k] for k in ('kind','phase','startedAt')} if j.data else None}));return
+        if args.command=='monitoring':
+            require(not j.data or j.data['phase']=='complete', 'finish interrupted maintenance first')
+            from monitoring_setup import Profile
+            profile = Profile(host)
+            if args.action == 'disable':
+                result = profile.disable(args.confirm_installation)
+            else:
+                require(args.confirm_installation is None, 'confirmation is only accepted for disable')
+                result = getattr(profile, args.action)()
+            print(json.dumps(result))
+            return
         if args.command=='backup':result=engine.backup(args.output,args.recipient)
         elif args.command=='restore':engine.restore(args.payload,args.source_installation,args.confirm_target,args.max_bytes);result={'state':'complete','freshLoginRequired':True}
         elif args.command=='resume':engine.resume();result={'state':'complete'}
@@ -945,6 +962,7 @@ def main():
 
 
 if __name__=='__main__':
+    sys.modules['maintenance'] = sys.modules[__name__]
     try:main()
     except (MaintenanceError,InvalidBackup,monitoring.InvalidProfile) as error:
         print('Maintenance refused: '+str(error)+'. Inspect status; resume interrupted work.',file=sys.stderr)

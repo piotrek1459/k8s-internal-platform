@@ -32,6 +32,7 @@ type Config struct {
 	PrivateIngressEnabled bool
 	PrivateNetwork        PrivateNetwork
 	Logger                *slog.Logger
+	Collector             http.Handler
 	Metrics               *metrics.Registry
 	ActiveOperations      func(context.Context) (map[platform.OperationState]int64, error)
 	Cluster               ClusterPinger // optional; nil means cluster connectivity is reported unknown
@@ -94,7 +95,18 @@ func NewRouter(cfg Config) *Router {
 
 // Handler returns the composed http.Handler with request-ID correlation applied.
 func (r *Router) Handler() http.Handler {
-	return withRequestID(r.measureAPI(r.homeBoundary(r.maintenanceBoundary(r.mux))))
+	management := r.measureAPI(r.homeBoundary(r.maintenanceBoundary(r.mux)))
+	return withRequestID(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.URL.Path == metrics.CollectorPath {
+			if r.cfg.Collector == nil {
+				http.NotFound(w, req)
+				return
+			}
+			r.cfg.Collector.ServeHTTP(w, req)
+			return
+		}
+		management.ServeHTTP(w, req)
+	}))
 }
 
 func (r *Router) registerHealth() {

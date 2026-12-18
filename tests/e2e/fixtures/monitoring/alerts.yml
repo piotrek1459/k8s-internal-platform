@@ -1,0 +1,58 @@
+# Replayed by the deployed promtool. Time advances without stressing the host.
+rule_files:
+  - /etc/kip/rules.yml
+evaluation_interval: 15s
+tests:
+  - name: repeated failures and recovery
+    interval: 1m
+    input_series:
+      - series: 'kip_operation_duration_seconds_count{action="update",outcome="failed"}'
+        values: '0 1 1 2 2+0x20'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: RepeatedDeploymentFailures
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: RepeatedDeploymentFailures
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: Repeated deployment failures. Inspect application operation history.
+      - eval_time: 20m
+        alertname: RepeatedDeploymentFailures
+        exp_alerts: []
+  - name: low disk space must persist before firing
+    interval: 1m
+    input_series:
+      - series: kip_storage_capacity_bytes
+        values: '100+0x12'
+      - series: kip_storage_available_bytes
+        values: '40 10+0x6 40+0x4'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: SustainedResourcePressure
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: SustainedResourcePressure
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: Low available memory or storage. Check host and volume capacity.
+      - eval_time: 9m
+        alertname: SustainedResourcePressure
+        exp_alerts: []
+  - name: scrape failure and recovery
+    interval: 1m
+    input_series:
+      - series: 'up{job="kip"}'
+        values: '1 0 0 0 1 1'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: PlatformScrapeDown
+        exp_alerts:
+          - exp_labels: {job: kip, severity: warning}
+            exp_annotations:
+              summary: Platform metrics unavailable. Check the broker and collector access.
+      - eval_time: 5m
+        alertname: PlatformScrapeDown
+        exp_alerts: []

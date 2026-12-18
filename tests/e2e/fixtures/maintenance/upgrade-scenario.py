@@ -92,8 +92,9 @@ class Sandbox(host.UpgradeHost):
             sql(m.SERVER / 'db/state.db', "UPDATE cluster SET value='target-cluster';")
             (m.TOOLS / 'maintenance.py').write_bytes(b'target helper')
             monitored.change_stores(data['plan'])
-            if not (m.TOOLS / 'monitoring.py').exists():
-                shutil.copyfile('/installer/monitoring.py', m.TOOLS / 'monitoring.py')
+            for name in payload.MONITORING_TOOLS:
+                if not (m.TOOLS / name).exists():
+                    shutil.copyfile('/installer/'+name, m.TOOLS / name)
             raise RuntimeError('injected target failure after real state mutation')
         self.verify_target(data)
 
@@ -185,7 +186,7 @@ def setup(migrate=False):
             'capturedAt': None, 'home': None, 'agent': None}
     if migrate:
         # Legacy source without the optional module, including failed apply.
-        (m.TOOLS / 'monitoring.py').unlink()
+        for name in payload.MONITORING_TOOLS: (m.TOOLS / name).unlink()
     else:
         monitored.add_profile(plan)
     (BASE / 'plan.json').write_text(json.dumps(plan))
@@ -270,7 +271,7 @@ def main():
         data = json.loads((m.WORK / 'journal.json').read_text())
         assert data['phase'] == 'complete' and data['outcome'] == ('source' if failure else 'target')
         assert host.business_state(plan, migrated_tokens=not failure) == before
-        if failure: assert not (m.TOOLS / 'monitoring.py').exists()
+        if failure: assert all(not (m.TOOLS/name).exists() for name in payload.MONITORING_TOOLS)
         with sqlite3.connect(plan['database']) as db:
             assert bool(db.execute("SELECT 1 FROM sqlite_master WHERE name='machine_tokens'").fetchone()) != failure
         observations.append('migrated-target-failure-full-restore' if failure else 'migrated-target-commit')

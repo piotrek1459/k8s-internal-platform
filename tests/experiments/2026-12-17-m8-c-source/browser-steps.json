@@ -1,0 +1,36 @@
+[
+  {
+    "step": "Owned test registry uses the pinned Docker Official ECR manifest",
+    "image": "public.ecr.aws/docker/library/registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
+  },
+  {
+    "step": "Built UI, broker and demos; installed a fresh isolated K3s platform"
+  },
+  {
+    "step": "Four pinned private monitoring products Ready. Repeat enable preserved the receipt."
+  },
+  {
+    "step": "Verified effective Prometheus and Loki retention settings, refused an expired log and replayed all three alerts through firing and recovery."
+  },
+  {
+    "step": "Prometheus scraped all 269 bounded series, three rules loaded and both Grafana data sources passed. Dashboard required login."
+  },
+  {
+    "step": "Chromium signed in to Grafana, located all 12 panels and received metric samples and the deployment summary."
+  },
+  {
+    "step": "A real deployment changed the ready and desired counts and reached Loki as an allowlisted action and outcome through Alloy."
+  },
+  {
+    "step": "Unrelated Pod reached the broker and resolved each service but could not connect to any private monitoring port."
+  },
+  {
+    "step": "All four real writers stopped and resumed. The pre-stop Prometheus sample, Loki operation summary, credential and two volume identities survived."
+  },
+  {
+    "step": "Refused a wrong confirmation and foreign object. UID-guarded profile removal restored lightweight operation."
+  },
+  {
+    "step": "Interrupted provisioning retained a private partial inventory and permitted explicit removal."
+  }
+]

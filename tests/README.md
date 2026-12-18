@@ -163,8 +163,21 @@ recovery and legacy helper set in Linux containers. Service control is
 modeled there. [Regression tests](regression/test_monitoring.py) exercise
 ownership, capacity, archive validation and refusal of occupied target paths.
 The [M8 B source record](experiments/2026-12-17-m8-b-source.md) distinguishes
-real K3s observations from the file sandbox. Full product deployment and
-runtime retention belong to M8 C.
+real K3s observations from the file sandbox. All 45 cases passed in the
+[v0.2.10 release](experiments/2026-12-17-v0.2.10-native.md). The published
+installer helpers were also checked independently in the Linux fixtures
+and on ARM64 k3d.
+
+M8 C adds [case 68b](e2e/monitoring_products.py), bringing the strict suite
+to 46 cases. It pulls the four pinned multi-architecture images on an owned
+K3s node. It checks private collection, a real deployment, Grafana login
+in Chromium, panel rendering, metric and log results, retention settings,
+log filtering, network isolation, a four-writer restart, partial setup
+and guarded removal. The
+[rule fixture](e2e/fixtures/monitoring/alerts.yml) replays firing and recovery
+with the deployed promtool. The [source evidence](experiments/2026-12-17-m8-c-source.md)
+records the limits of these checks. Full-day physical deletion, published
+installer behavior and paired native measurements require separate evidence.
 
 The hosted E2E job has a 75-minute limit after two previous runs took more than
 58 minutes. The nightly 02:00 UTC schedule, manual dispatch, release invocation

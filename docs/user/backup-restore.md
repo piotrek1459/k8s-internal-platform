@@ -28,8 +28,8 @@ initial implementation conservatively reserves four times the selected data plus
 copy and has a default 64 GiB payload cap (adjustable with `--max-bytes`).
 
 The [M8 B maintenance contract](../../observability/README.md#monitoring-maintenance)
-also covers two optional cold stores. The full monitoring profile remains
-disabled. A restore still starts with an unused lightweight target. A matching
+also covers two optional cold stores. The [full monitoring profile](../../observability/private-profile.md)
+is disabled by default. A restore starts with an unused lightweight target. A matching
 directory left by an earlier installation blocks replacement of a monitoring
 store. An unexpected directory must be investigated before retrying.
 
