@@ -1,8 +1,189 @@
-\chapter{Requirements and tools}
+\chapter{Requirements, tools and development method}\label{ch:requirements}
 
-\begin{itemize}
-\item functional and nonfunctional requirements
-\item use cases (UML diagrams)
-\item description of tools
-\item methodology of design and implementation
-\end{itemize} 
+\section{System boundary and use cases}
+
+The platform serves one administrator and a set of trusted applications.
+Installation requires host privileges. Subsequent application changes can
+be submitted through the browser or the API. Figure~\ref{fig:use-cases}
+uses the Unified Modeling Language (UML) to distinguish the administrator,
+a deployment client and a visitor. The platform controls reachability.
+The deployed application decides which visitors may read or modify its data.
+
+\begin{figure}[htbp]
+\centering
+\diagram{use-cases}
+\preparedfigure{UML use cases for administration, delegated deployment and use of a service}{18 December 2026}
+\label{fig:use-cases}
+\end{figure}
+
+\subsection{Creating a private service}
+
+The administrator selects an image compatible with the host, assigns a name
+and supplies the listening port, readiness path and access policy. The
+platform validates the description and records an operation. The expected
+result is a revision whose workload serves the specified image. When LAN
+access is requested, a separate client must also reach the application at
+the advertised address.
+
+Invalid settings can be rejected immediately. A syntactically valid image
+may still fail to start. The administrator must be able to identify the
+failed stage and inspect the available diagnostics. A first installation
+has no successful predecessor. Cleanup must therefore be restricted to
+resources whose ownership can be established.
+
+\subsection{Updating an application with data}
+
+An application has written a record and a file to a local volume. After an
+image change the replacement must use the original volume, the record must
+remain readable and the file must contain the same bytes. Kubernetes can
+confirm the volume binding. The application must supply the information
+needed to test the database and file contents.
+
+The profile permits one writer. An attempt to scale beyond this limit
+must fail. Removing the application retains its volume for deliberate reuse.
+A separate operation is required to destroy it. This prevents accidental
+loss during reconfiguration, although retained volumes continue to consume
+space on the host.
+
+\subsection{Delegating an update}
+
+A deployment client receives a time-limited credential for an existing
+application. Its scope permits observation or publication of an image
+digest from the authorised repository. The client reads the application
+version, submits a change and follows the resulting operation. Attempts to
+change access settings, act on another application or use a revoked
+credential must fail. A publisher remains a trusted party because its
+executable inherits access to the application's data~\cite{source}.
+
+\section{Acceptance criteria}\label{sec:criteria}
+
+Table~\ref{tab:functional} associates each function with an observable
+outcome. Table~\ref{tab:quality} specifies the conditions under which
+these outcomes are assessed. The distinction matters for recovery. A
+service can become reachable again while the intended revision remains
+unconfirmed. In that case the availability observation is favourable,
+but the consistency requirement still prevents another update.
+
+\begin{table}[htbp]
+\caption{Functional requirements and representative acceptance checks}
+\label{tab:functional}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Code & Required behaviour & Acceptance observation \\
+\midrule
+F1 & Install a selected release and initialise one administrator. & Refuse repeated setup and preserve access after a same-version check and reboot. \\
+F2 & Create a web service from a compatible image and settings. & Verify the running version through the Service and, when selected, the private route. \\
+F3 & Update, scale, restart, reapply, roll back and remove an application. & Compare workload identity, revision history and responses after each action. \\
+F4 & Record progress and recover interrupted or unhealthy changes. & Restore verified service or block further writes when the outcome is uncertain. \\
+F5 & Separate administration, application traffic and credentials. & Reject unauthorised actions and expose only permitted metadata. \\
+F6 & Preserve one writable volume per persistent application. & Check records and file bytes after replacement, retention and reuse. \\
+F7 & Prepare recovery material and coordinate platform upgrades. & Verify an encrypted copy independently and resume a deliberately interrupted upgrade. \\
+F8 & Support scoped automation and release distribution. & Check replay, application boundaries, revocation and the integrity of published bundles. \\
+F9 & Expose diagnostics and optional private monitoring. & Observe a controlled failure, its recovery and the corresponding alert transition. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Quality requirements and the limits of their interpretation}
+\label{tab:quality}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lp{3.1cm}Y@{}}
+\toprule
+Code & Property & Evaluation criterion \\
+\midrule
+Q1 & Consistency & A repeated request has one recorded effect. Conflicting writes are rejected and an unresolved operation keeps its lock. \\
+Q2 & Confidentiality & Stored credentials are excluded from ordinary responses. The private collector receives bounded summaries. \\
+Q3 & Responsiveness & Each cached deployment and healthy update in the reference comparison completes within 30 seconds. \\
+Q4 & Resource use & Measure host cost with and without collection under the same offered load. Report failures as well as latency. \\
+Q5 & Reproducibility & Relate a release to a commit, immutable images, checksums and test results. Identify interventions during native tests. \\
+Q6 & Recoverability & Distinguish application rollback, service resumption and reconstruction after complete loss of the original medium. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The time criterion applies to healthy deployments with cached images.
+A registry transfer depends on network conditions outside the installation.
+A deliberately unhealthy update is allowed a longer interval to distinguish
+a slow start from a failure~\cite{project-evaluation}. Section~\ref{sec:coverage}
+relates the requirements to the tests and identifies the remaining gaps.
+
+\section{Selection of tools}
+
+K3s combines the control plane and workloads on one
+server~\cite{k3s-architecture}. A host failure consequently affects both,
+so maintenance must remain possible when the broker is unavailable.
+For development, k3d runs K3s inside Docker. Disposable clusters can be
+interrupted repeatedly without affecting the physical installation.
+Native trials cover host networking, persistent media and reboots.
+
+The Go broker uses \texttt{client-go} for Kubernetes operations, Helm for
+chart execution and \texttt{go-containerregistry} for image inspection.
+The compiled SvelteKit interface is embedded in the broker, keeping both
+interfaces in the same release. An OpenAPI specification describes the
+requests and responses independently of the browser~\cite{source}.
+
+SQLite provides local transactions and uniqueness constraints. Write-ahead
+logging (WAL) allows readers to retain a consistent snapshot while changes
+are appended~\cite{sqlite-wal}. The broker limits its connection pool to
+one open connection. At this scale serial access simplifies coordination.
+A slow transaction can delay unrelated requests, so communication with the
+registry and cluster takes place outside the admission transaction.
+
+\section{Development and automated validation}\label{sec:method}
+
+Development proceeded in increments. Each use case defined the expected
+outcome before implementation. Internal checks then exercised the decisions
+needed to produce it. For example, a safe retry requires a uniqueness check
+in the database and an independent observation of the resulting history
+through the API.
+
+Continuous integration (CI) runs regression checks on proposed changes.
+End-to-end (E2E) tests exercise deployed workloads. A separate release
+workflow packages a selected commit. Trials with the published bundles
+then test assumptions about the host that a disposable cluster cannot
+reproduce.
+
+\newpage
+\subsection{Configuration of the development assistant}
+
+Listing~\ref{lst:codex} reproduces three defaults from the local Codex
+configuration. The file uses Tom's Obvious
+Minimal Language (TOML)~\cite{toml,codex-configuration}.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\lstinputlisting[caption={Selected settings from the local \texttt{config.toml} on 21 December 2026},label={lst:codex}]{evidence/codex-excerpt.toml}
+\end{minipage}
+
+The local \texttt{AGENTS.md} file guides technical explanations, code review
+and diagnostic work~\cite{codex-guidance}. It requires a distinction between an observed
+failure and a proposed cause, together with a record of the checks performed
+and their results. The repository tests verify the acceptance criteria.
+
+\subsection{Example of a regression check}
+
+Case 05 in \spath{tests/e2e/workflows.py} reproduces the retry that follows
+a lost response. The initial operation identifier (ID) and application
+version are retained for comparison. Table~\ref{tab:retry} gives three
+assertions from the test~\cite{source}.
+
+\begin{table}[!htbp]
+\caption{Automated checks for repeated and conflicting application requests}
+\label{tab:retry}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}YlY@{}}
+\toprule
+Submission & HTTP status & Expected effect \\
+\midrule
+Same creation request and same key & 202 & Original operation ID and exactly one revision in the history. \\
+Same key with a different replica count & 409 & Rejection of the conflicting request. \\
+New key with an obsolete version after an image change & 412 & Rejection of the stale edit. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Checking only the final application page would miss a duplicate revision
+that happened to deploy the same image. Comparing the identifiers and
+counting revisions makes that error observable. Section~\ref{sec:crashes}
+extends this method to interruption during execution.

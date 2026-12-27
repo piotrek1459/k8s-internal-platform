@@ -1,29 +1,102 @@
-\chapter{Listings}
+\chapter{Reproducibility and implementation excerpts}\label{app:reproducibility}
 
-(Put long listings here.)
+\section{Identification of the software and data}
 
-\begin{lstlisting}
-if (_nClusters < 1)
-	throw std::string ("unknown number of clusters");
-if (_nIterations < 1 and _epsilon < 0)
-	throw std::string ("You should set a maximal number of iteration or minimal difference -- epsilon.");
-if (_nIterations > 0 and _epsilon > 0)
-	throw std::string ("Both number of iterations and minimal epsilon set -- you should set either number of iterations or minimal epsilon.");
+The software archive corresponds to v0.2.11 at commit
+\path{d6cc8258e988e8b1ff597b234e09be9bc0d57a98}. The final comparison
+was conducted after publication. The evaluation archive contains the
+additional measurements and analysis tools as recorded at
+\path{b563d5b81c2cf63c14418510e15300bb169d2523}. Separating these snapshots
+avoids attributing a later test to the original release workflow. The
+reported native runs used published binaries. The retained analysis can be
+repeated without access to the original Raspberry Pi.
+
+Table~\ref{tab:evidence} locates the records used for the principal findings.
+The dated files are relative to \spath{tests/experiments} in the evaluation
+archive. The corresponding directories contain supporting records where
+available. Some early reports describe work that was pending when they were
+written. Later results are recorded independently.
+
+\begin{table}[htbp]
+\caption{Selected experiment reports and their roles in the evaluation}
+\label{tab:evidence}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{7.3cm}Y@{}}
+\toprule
+Report & Use in the thesis \\
+\midrule
+\path{2026-11-26-core-evaluation.md} & Helm timing, cache conditions and original host protocol. \\
+\path{2026-11-27-rollout-routing.md} & Controlled delay and gateway comparison. \\
+\path{2026-11-27-v0.1.12-native.md} & Published routing correction and independent traffic checks. \\
+\path{2026-12-07-v0.1.15-home-native.md} & Fresh installations and interface ownership. \\
+\path{2026-12-11-v0.1.17-native.md} & Persistence, reuse, protection and reclamation. \\
+\path{2026-12-13-v0.1.19-native.md} & Interrupted backup, reboot and payload checks. \\
+\path{2026-12-17-v0.2.7-native.md} & Retained image export, migration and interruption after commit. \\
+\path{2026-12-17-v0.2.8-validation.md} & Scoped publishing from a workstation. \\
+\path{2026-12-18-v0.2.11-native.md} & Final release, monitoring and administrator walkthrough. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The second browser scenario in Section~\ref{sec:persistence-demo} was
+recorded on 21 December 2026. The demonstration archive contains the
+input file \spath{schedule.txt} and the observations in
+\spath{persistence-demo.json}. Computing the SHA-256 digest of the input
+permits comparison with each displayed value. The record also identifies
+the bundle, both image digests, the replacement of the Pod and the
+continuity of the claim.
+
+\section{Repeating the analysis}
+
+Listing~\ref{lst:repeat} runs from the extracted evaluation archive.
+The comparison program reads the original compressed observations and checks
+inventory, order, timing and request completeness before calculating the
+differences. Successful comparison with the retained summary verifies the
+calculation from existing records. A fresh measurement on another host may
+produce different values. The recorded precision is retained for comparison
+and rounded only for presentation in Chapter~\ref{ch:verification}.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,caption={Recomputing the monitoring comparison from the six retained trials},label={lst:repeat}]
+set -eu
+data=tests/experiments/2026-12-18-v0.2.11-native
+python3 -B tests/evaluation/compare_monitoring.py "$data/paired" \
+  > recomputed.json
+cmp "$data/paired-summary.json" recomputed.json
 \end{lstlisting}
+\end{minipage}
 
+Listing~\ref{lst:suite} shows selected entry points in the software archive
+for Python 3.10 or later. A check of the extracted v0.2.11 source completed
+253 Python regression tests and the shell syntax checks. This local run
+is separate from the 46 E2E cases in the release report. The complete setup in \spath{tests/README.md}
+specifies Docker, Buildx, k3d, kubectl, Node.js and the additional dependencies
+for the test host. The full workflow uses disposable clusters and requires
+sufficient local storage and access to the configured image sources.
+The generated credentials and temporary cluster configurations are specific
+to a run. Native installation, forced interruption and volume removal should
+be reproduced only on separately prepared test infrastructure.
 
-% % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % 
-% To use the minted packages uncomment the package import in        %
-% file config/settings.tex :  \usepackage{minted}                   %
-% and compile with the shell escape                                 %
-% pdflatex -shell-escape main                                       %
-% % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % 
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,caption={Regression and isolated end-to-end entry points from the software root},label={lst:suite}]
+python3 -m venv .local/e2e-venv
+export PATH="$PWD/.local/e2e-venv/bin:$PATH"
+python3 -m pip install -r tests/e2e/requirements.txt
+python3 -B tests/run.py unit --suite python --suite syntax
+python3 -m playwright install chromium
+python3 -B tests/run.py e2e --artifacts .local/e2e/run
+\end{lstlisting}
+\end{minipage}
 
-%\begin{minted}[linenos,breaklines,frame=lines]{c++}
-%if (_nClusters < 1)
-%	throw std::string ("unknown number of clusters");
-%if (_nIterations < 1 and _epsilon < 0)
-%	throw std::string ("You should set a maximal number of iteration or minimal difference -- epsilon.");
-%if (_nIterations > 0 and _epsilon > 0)
-%	throw std::string ("Both number of iterations and minimal epsilon set -- you should set either number of iterations or minimal epsilon.");
-%\end{minted} 
+\clearpage
+\section{Verification of an interrupted release}
+
+Listing~\ref{lst:target} is reproduced from
+\spath{broker/internal/helm/snapshot.go}, lines 55--74 of the selected
+release~\cite{source}. The first guard rejects an incomplete snapshot.
+The release check compares the Helm result with the intended revision.
+The final call crosses the boundary to live resources. A missing verifier
+therefore cannot silently downgrade the recovery check to a comparison of
+stored release metadata.
+
+\lstinputlisting[caption={Target identity and live manifest checks in the Helm adapter},label={lst:target}]{evidence/target.txt}

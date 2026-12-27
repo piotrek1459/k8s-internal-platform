@@ -1,0 +1,32 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[thesisbox,text width=5.8cm] (change) at (3.4,0) {Pull request\\Scoped source change and review};
+\node[thesisbox,text width=5.8cm] (fast) at (3.4,-1.65)
+ {Fast checks on every pull request\\Go, UI, OpenAPI, Helm, regressions};
+\node[thesisbox,text width=5.8cm] (night) at (11.2,0) {Full E2E\\02:00 UTC nightly or manual dispatch};
+\node[thesisbox,text width=5.8cm] (source) at (11.2,-1.65)
+ {Independent regression report\\Nonempty JUnit report, no failures or skips};
+\node[thesisbox,text width=13.5cm] (manual) at (7.35,-3.5)
+ {Manual dispatch of the Release workflow\\The selected branch is resolved to a single source commit};
+\node[thesisbox,text width=6cm] (validation) at (3.5,-5.35)
+ {Release validation\\Fast checks and full E2E on fixed source};
+\node[thesisbox,text width=6cm] (bundles) at (11.2,-5.35)
+ {Native bundles\\ARM64 and AMD64 archives, manifest, checksums};
+\node[thesisbox,text width=13.5cm] (publish) at (7.35,-7.15)
+ {Publish GitHub Release only after required gates\\Normal release by default, optional prerelease flag};
+\node[thesisbox,text width=6cm] (native) at (3.5,-9.0)
+ {Published-asset native validation\\Installation, lifecycle, retention, reboot};
+\node[thesisbox,text width=6cm] (human) at (11.2,-9.0)
+ {Administrator acceptance\\Browser walkthrough and issue reconciliation};
+\draw[thesisarrow] (change)--(fast);
+\draw[thesisarrow] (night)--(source);
+\draw[thesisarrow] (fast)--(manual);
+\draw[thesisreturn] (source)--(manual);
+\draw[thesisarrow] (manual)--(validation);
+\draw[thesisarrow] (manual)--(bundles);
+\draw[thesisarrow] (validation)--(publish);
+\draw[thesisarrow] (bundles)--(publish);
+\draw[thesisarrow] (publish)--(native);
+\draw[thesisarrow] (native)--(human);
+\node[font=\footnotesize,align=center,text width=14cm] at (7.4,-10.25)
+ {The dashed arrow indicates an independent check. Publication precedes native testing.};
+\end{tikzpicture}

@@ -1,0 +1,15 @@
+func guardExistingApplication(ctx context.Context, tx *sql.Tx, appID string, expectVersion int64) error {
+	res, err := tx.ExecContext(ctx,
+		`UPDATE applications SET version = version + 1
+		 WHERE id = ? AND version = ? AND active_operation_id IS NULL AND deleted = 0`,
+		appID, expectVersion)
+	if err != nil {
+		return fmt.Errorf("guard application: %w", err)
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if affected == 1 {
+		return nil
+	}

@@ -1,0 +1,20 @@
+func (a *Adapter) VerifyTarget(ctx context.Context, appID string, rev platform.Revision) error {
+	if rev.Frozen == nil || rev.Frozen.ChartArtifactDigest == "" || rev.Frozen.ValuesHash == "" {
+		return platform.Errorf(platform.CodeConflict, "the revision has no complete execution snapshot")
+	}
+	cfg, err := a.actionConfigFor(a.namespace)
+	if err != nil {
+		return err
+	}
+	rel, err := action.NewGet(cfg).Run(releaseNameFor(appID))
+	if err != nil {
+		return err
+	}
+	if rel.Info.Status.String() != "deployed" || rel.Info.Description != "platform revision "+rev.ID || chartDigest(rel.Chart) != rev.Frozen.ChartArtifactDigest || valuesHash(rel.Config) != rev.Frozen.ValuesHash {
+		return platform.Errorf(platform.CodeConflict, "the deployed release does not match the target revision")
+	}
+	if a.verifyManifest == nil {
+		return platform.Errorf(platform.CodeDependencyUnavailable, "live release verification is unavailable")
+	}
+	return a.verifyManifest(ctx, rel.Manifest)
+}

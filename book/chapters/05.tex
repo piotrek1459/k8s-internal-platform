@@ -1,66 +1,304 @@
-\chapter{Internal specification}
+\chapter{Architecture and implementation}\label{ch:internal}
 
-\begin{itemize}
-\item concept of the system
-\item system architecture
-\item description of data structures (and data bases)
-\item components, modules, libraries, resume of important classes (if used)
-\item resume of important algorithms (if used)
-\item details of implementation of selected parts
-\item applied design patterns
-\item UML diagrams
-\end{itemize}
+\section{One cluster and two request paths}
 
+The platform runs as a workload in the cluster it manages.
+Figure~\ref{fig:cluster} shows the physical placement of its components.
+K3s supplies the control plane, local datastore and node services. The
+\texttt{platform-system} namespace contains the broker and private gateway.
+The chart places managed applications in \texttt{platform-apps}. Optional
+monitoring occupies a separate namespace~\cite{source,monitor}.
 
-
-% % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % 
-% To use the minted package, import the package:                    %
-% \usepackage{minted}                                               %
-% and compile with the shell escape                                 %
-% pdflatex -shell-escape main                                       %
-% % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % % 
-
-
-Use special environments for inline code, eg  \lstinline|int a;| (package \texttt{listings})% or  \mintinline{C++}|int a;| (package \texttt{minted})
-. Longer parts of code put in the figure environment, eg. code in Fig. \ref{fig:pseudocode:listings}% and Fig. \ref{fig:pseudocode:minted}
-. Very long listings–move to an appendix.
-
-
-\clearpage
-\begin{figure}
+\begin{figure}[htbp]
 \centering
-\begin{lstlisting}
-class test : public basic
-{
-    public:
-      test (int a);
-      friend std::ostream operator<<(std::ostream & s, 
-                                     const test & t);
-    protected:
-      int _a;  
-      
-};
-\end{lstlisting}
-\caption{Pseudocode in \texttt{listings}.}
-\label{fig:pseudocode:listings}
+\diagram{cluster-layout}
+\preparedfigure{Physical placement of host services, platform components and managed workloads}{18 December 2026}
+\label{fig:cluster}
 \end{figure}
 
-%\begin{figure}
-%\centering
-%\begin{minted}[linenos,frame=lines]{c++}
-%class test : public basic
-%{
-%    public:
-%      test (int a);
-%      friend std::ostream operator<<(std::ostream & s, 
-%                                     const test & t);
-%    protected:
-%      int _a;  
-%      
-%};
-%\end{minted}
-%\caption{Pseudocode in \texttt{minted}.}
-%\label{fig:pseudocode:minted}
-%\end{figure}
+A management request passes through the gateway to the broker. A request
+to an application passes from the gateway to the corresponding Service.
+The latter path can continue operating while the broker is replaced,
+provided that the gateway, network and application Pods remain available.
+The separation offers no protection against failure of the shared node.
 
+The local provisioner allocates a persistent volume (PV) in response to a
+persistent volume claim (PVC). Each has an identity independent of the Pod
+that mounts the storage~\cite{volumes}. This permits a replacement Pod to
+attach to existing data. The storage and the control plane still share the
+same physical failure domain.
 
+A host agent maintains local names and certificates. Its location keeps
+the signing key outside the broker. The host also owns the maintenance
+commands. An upgrade that stops Kubernetes must be able to resume while
+the cluster API and the management interface are unavailable.
+
+\section{Component interfaces and responsibilities}
+
+Figure~\ref{fig:components} illustrates the dependencies within the broker.
+The HTTP adapter authenticates callers and translates requests into typed
+inputs. Application services validate these inputs and construct revisions.
+Interfaces in \spath{broker/internal/platform} define the operations required
+from storage, image inspection, workload execution and observation. Their
+implementations use SQLite, registry clients, Helm and the Kubernetes API
+respectively~\cite{source}.
+
+\begin{figure}[htbp]
+\centering
+\diagram{components}
+\preparedfigure{UML component view of the browser, broker adapters and cluster interface}{18 December 2026}
+\label{fig:components}
+\end{figure}
+
+The adapter pattern separates an external action from the evidence that
+it succeeded. The \texttt{HelmInstaller} interface permits an implementation
+to report an error after a cluster change has taken effect.
+The \texttt{ReleaseVerifier} interface permits an independent comparison
+with a selected revision. Tests can therefore reproduce the loss of a
+completion response without relying on process termination at an exact
+instant. Cluster tests subsequently exercise both production adapters.
+
+A single worker processes durable operations serially. A signal wakes it
+after a commit. If the process stops before handling that signal, the
+worker can reconstruct the queue from storage. This bounds concurrent Helm
+activity on the reference host. A slow operation can also delay work for an
+unrelated application, even when the two applications have independent
+locks. Section~\ref{sec:native} quantifies the duration of a failed update.
+
+\section{Persistent identities and transaction boundaries}\label{sec:database}
+
+\subsection{Data model}
+
+An application represents a continuing service. Its version is a concurrency
+counter. A revision describes a particular configuration, and an operation
+records an attempt to apply a change. Several revisions can refer to the
+same image. A failed operation may end with the preceding revision serving
+traffic. Distinct identifiers allow both circumstances to be represented
+without rewriting the history.
+
+Figure~\ref{fig:data} shows the principal relationships. A primary key (PK)
+identifies a row and a foreign key (FK) links it to another record. A
+uniqueness constraint on the application identifier and revision number
+prevents two entries from occupying the same position in a history.
+Operation events describe technical progress. Audit records identify
+administrative decisions. Observations can be refreshed without changing
+either record.
+
+\begin{figure}[htbp]
+\centering
+\diagram{data-model}
+\preparedfigure{Selected persistent entities and the relationship between requests and application history}{18 December 2026}
+\label{fig:data}
+\end{figure}
+
+The requested configuration is stored as JSON. The resolved image and
+chart digests occupy separate columns. The selected secret versions and
+storage identity are recorded in JSON fields. Some constraints require
+application logic. For example, a LAN hostname
+may still be required by a historical revision eligible for rollback.
+Checking current routes alone would allow another application to acquire
+that name.
+
+The initial schema and six subsequent migrations are in
+\spath{broker/internal/store/migrations}. The store enables foreign key
+checks, WAL and a five-second busy timeout. Kubernetes object identifiers
+are recorded alongside local keys where ownership matters. A claim created
+under a recently deleted name has a different UID. A removal operation
+for the original claim must leave its replacement intact~\cite{source}.
+
+\subsection{Admission of a change}\label{sec:admission}
+
+Figure~\ref{fig:sequence} separates request acceptance from execution.
+After authorisation, the request key and a hash of the submitted content
+are compared with stored entries. A matching request returns the earlier
+operation. A different body under the same key is rejected. During creation
+the server may allocate a fresh candidate application identifier for each
+attempt. The client key survives these attempts and provides a stable
+basis for recognising a replay.
+
+\begin{figure}[htbp]
+\centering
+\diagram{deployment-sequence}
+\preparedfigure{UML sequence for durable acceptance, asynchronous execution and a subsequent status read}{18 December 2026}
+\label{fig:sequence}
+\end{figure}
+
+Consider two browser tabs displaying version seven. The first tab submits
+a change, the version advances to eight and the reply is lost. Repeating
+the original request must return its recorded operation. An independent
+edit from the second tab must fail because it still specifies version
+seven. Testing the application version before recognising a replay would
+reject both submissions.
+
+Listing~\ref{lst:guard} reproduces lines 248--262 of
+\spath{broker/internal/store/accept.go}~\cite{source}. A conditional
+Structured Query Language (SQL) update checks identity, version, absence
+of an active operation and the deletion flag. Exactly one changed row
+permits admission to proceed. If no row changes, the remainder of the
+function reads the conflicting state to determine the appropriate error.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\lstinputlisting[caption={Guarded version increment inside the admission transaction in Go},label={lst:guard}]{evidence/guard.txt}
+\end{minipage}
+
+The transaction also validates references, reserves storage where required
+and records the candidate revision, operation, initial event and audit
+entry. Failure of a later check reverses the version increment. On commit
+the application points to the active operation. The response can now be
+returned while external work is pending. This protocol ensures durable
+admission. An external call may still be attempted more than once.
+
+\section{Execution and reconciliation}
+
+\subsection{Recording the execution inputs}
+
+The worker loads the queued operation and its candidate revision.
+A supplied digest already identifies the image. When a tag requires
+resolution, the inspector receives a child context with a deadline.
+If inspection times out, the parent context remains available to persist
+that outcome. Sharing the expired context with the database write could
+suppress the only record explaining the failure.
+
+The stored \texttt{FrozenSpec} includes the image digest, chart version
+and content digest, a hash of the input values, selected secret versions,
+a timestamp and any storage and restart identities. A restart uses the
+operation identifier as an annotation. Retrying that operation reproduces
+the annotation. A separate restart changes it, causing Kubernetes to
+replace the Pod. The worker reads back the recorded specification and
+reuses it during recovery~\cite{source}.
+
+A newer chart could translate identical values into a different security
+context or route. The Helm adapter checks the chart and values before
+execution. An unavailable historical chart prevents reproduction of its
+revision. A stored hash permits detection of substitution, while recovery
+also requires the original content.
+
+\subsection{Rendering the workload}
+
+The application chart creates a Deployment and Service and configures
+routing when permitted. The container runs without root privileges, drops
+Linux capabilities and has a read-only root filesystem with temporary space
+at \spath{/tmp}. Automatic service account token mounting is disabled.
+Applications that write elsewhere require a supported data mount or a
+change to their filesystem layout.
+
+Listing~\ref{lst:strategy} reproduces lines 10--21 of
+\spath{deploy/helm/application/templates/deployment.yaml}~\cite{source}.
+For a stateless application, one additional Pod may start while the desired
+number remains available. A persistent application uses replacement to
+remove the previous instance before starting another. The volume manager
+also checks existing consumers. A service interruption is expected during
+this transition.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\lstinputlisting[caption={Selection of a deployment strategy from the storage setting},label={lst:strategy}]{evidence/policy.txt}
+\end{minipage}
+
+The 180-second progress deadline governs Kubernetes reporting. A separate
+five-minute timeout bounds the Helm action. This distinction explains why
+a failed update can take longer than the progress deadline. A five-second
+pre-termination hook within a 30-second grace period allows routing changes
+to propagate while the previous process can still respond. Kubernetes
+implements the delay without requiring a shell in the
+image~\cite{kubernetes-hooks}.
+
+\subsection{Completion, compensation and uncertainty}\label{sec:compensation}
+
+Routine stateless execution waits for Helm and attempts to refresh the
+observed status. Persistent execution also checks the storage binding
+and verifies the target. During recovery the broker must identify a release
+whose outcome may have been lost. The verifier compares deployed status,
+revision marker, chart digest and values hash. It then checks the live
+manifest. Listing~\ref{lst:target} in Appendix~\ref{app:reproducibility}
+gives the implementation.
+
+Figure~\ref{fig:states} shows how the point of failure affects the outcome.
+An input error may leave the predecessor untouched. A failure during a Helm
+action may already have changed several resources. Automatic atomic rollback
+in Helm is disabled so that the broker can record the failure and evaluate
+the available predecessor. A verified restoration closes the requested
+operation as failed and permits further changes. An inconclusive result
+keeps the application locked.
+
+\begin{figure}[htbp]
+\centering
+\diagram{operation-states}
+\preparedfigure{UML state view of an application operation and its recovery paths}{8 December 2026}
+\label{fig:states}
+\end{figure}
+
+At startup, queued work remains available to the worker. An interrupted
+creation with a confirmed absent release can reuse its recorded inputs.
+A deployed release matching the target can be recorded as successful.
+An interrupted deletion can resume because release absence is the intended
+outcome. A pending Helm action or an unreachable cluster provides insufficient
+evidence for automatic completion. Recovery of a blocked operation checks
+the application version and retains the operation identifier. When an
+initial creation is blocked and has no successful predecessor, an explicit
+deletion can take over the lock and preserve the history~\cite{source}.
+
+An observer normally refreshes workload status every 15 seconds. On failure
+it marks the cached result stale and preserves the timestamp of the last
+successful observation. A later loss of readiness consequently changes
+the displayed health without altering the outcome of an earlier deployment.
+
+\section{Access control and persistent data}
+
+Password verification uses a salted Argon2id hash. The session store keeps
+a hash of the identifier, expiry and revocation information. Configuration
+secrets have immutable versions. SQLite stores references, while Kubernetes
+Secrets hold the values. The installer enables encryption of Secret data
+at rest~\cite{encryption}. The selected value remains accessible to the
+authorised application.
+
+Kubernetes role-based access control (RBAC) grants the broker a Role in the
+application namespace and additional reads for nodes, volumes and storage
+classes. The Pod requires no administrator configuration. Its access to
+Secrets is nevertheless significant because Helm records and application
+credentials share the namespace. Compromise of the broker would affect the
+workloads it manages~\cite{kubernetes-rbac,kubernetes-secrets}.
+
+A volume reservation ties a claim to one application even when scaled to
+zero. Reassignment requires detachment. Reclamation waits until the
+recorded objects disappear and stops on an ownership mismatch or unknown
+consumer. These checks protect the identity of the volume. If an updated
+application removes a column required by its predecessor, restoring the old
+image leaves that column absent. Compatible schema changes or a separate
+data recovery procedure are required.
+
+\section{Host maintenance and monitoring}
+
+\subsection{Coordinated backup and upgrade}
+
+A row referring to an uploaded file can become inconsistent with a copy
+of that file taken at a different instant. Maintenance therefore blocks
+new mutations, drains accepted work, records the inventory, stops writers
+and checks for remaining processes and open files. The copy includes
+the K3s datastore and its required server token~\cite{k3s-backup}, the
+platform database, configuration, certificates, local volumes and any
+monitoring stores. The \texttt{age} utility encrypts the archive for a
+recipient whose private identity is held off the host~\cite{source}.
+
+Upgrade requires independent verification of the off-device copy. A
+journal records preparation, replacement and the decision to keep the
+target version. Once writes resume, a client can submit a new change.
+Restoring the earlier copy after a subsequent coordinator interruption
+would discard that change. The durable decision determines which state
+must survive resumption. Section~\ref{sec:defects} reports the corresponding
+interruption test.
+
+\subsection{Telemetry and its limits}
+
+The administrator reads authenticated measurements at \spath{/metrics}.
+The collector uses a separate internal endpoint. An authorised scrape
+permits forwarding selected operation summaries for 45 seconds. The
+queue holds 32 entries. A full queue or an interrupted collector can
+cause gaps. SQLite remains the source for reconstructing an operation.
+
+The Prometheus rule checks for an increase of at least two deployment
+failures in a 15-minute window. The condition must persist for 30 seconds. The counter increase function
+can extrapolate at window boundaries~\cite{increase,alerting}. A dashboard
+value can consequently differ from a direct count of stored operations.
+Alloy forwards approved summaries to Loki. Physical removal depends on
+compaction~\cite{loki}, so a configured retention period alone cannot
+establish when data disappeared.

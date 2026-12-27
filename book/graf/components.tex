@@ -1,0 +1,33 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[thesisbox,text width=3.4cm] (browser) at (1.9,0)
+ {$\langle\!\langle$component$\rangle\!\rangle$\\Administrator UI\\Svelte / SvelteKit};
+\node[thesisbox,text width=4.1cm] (http) at (7.2,0)
+ {$\langle\!\langle$component$\rangle\!\rangle$\\HTTP adapter\\Authentication and contracts};
+\node[thesisbox,text width=3.5cm] (db) at (12.5,-2.7)
+ {$\langle\!\langle$component$\rangle\!\rangle$\\SQLite adapter\\Transactions and history};
+\node[thesisbox,text width=5cm] (domain) at (6.6,-2.7)
+ {$\langle\!\langle$component$\rangle\!\rangle$\\Application/domain services\\
+ Validation, revisions and durable operations};
+\node[thesisbox,text width=3.4cm] (worker) at (1.9,-5.4)
+ {$\langle\!\langle$component$\rangle\!\rangle$\\Worker and recovery\\Execution and compensation};
+\node[thesisbox,text width=3.6cm] (helm) at (6.8,-5.4)
+ {$\langle\!\langle$component$\rangle\!\rangle$\\Helm adapter\\Embedded application chart};
+\node[thesisbox,text width=3.5cm] (observe) at (12.3,-5.4)
+ {$\langle\!\langle$component$\rangle\!\rangle$\\Observer / cluster adapter\\Live state and diagnostics};
+\node[thesisbox,text width=3.4cm] (registry) at (1.9,-2.7)
+ {$\langle\!\langle$component$\rangle\!\rangle$\\Registry adapter\\Image and architecture checks};
+\node[thesisbox,text width=9.6cm] (kube) at (9.1,-8.1)
+ {Kubernetes API\\Namespaced workload resources and restricted reads};
+\draw[thesisarrow] (browser)--node[above,font=\scriptsize]{JSON}(http);
+\draw[thesisarrow] (http)--(domain);
+\draw[thesisarrow] (domain)--node[above,font=\scriptsize]{Store}(db);
+\draw[thesisarrow] (domain)--(registry);
+\draw[thesisarrow] (domain.south)--(6.6,-4.25)--(2.7,-4.25)--(worker.north);
+\draw[thesisarrow] (worker)--(helm);
+\draw[thesisarrow] (worker.south)--(1.9,-6.8)--(14.55,-6.8)--(14.55,-2.7)--(db.east);
+\draw[thesisarrow] (helm)--(kube);
+\draw[thesisarrow] (observe)--(kube);
+\draw[thesisreturn] (observe.north)--(db.south);
+\node[font=\footnotesize,align=left,text width=4cm,anchor=north west] at (0.05,-7.05)
+ {Solid arrows show calls.\\The dashed arrow shows\\a status update.};
+\end{tikzpicture}

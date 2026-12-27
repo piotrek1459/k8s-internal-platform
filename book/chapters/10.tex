@@ -1,10 +1,33 @@
-\chapter{List of additional files in~electronic submission (if applicable)}
+\chapter{Supplementary files}\label{app:submission}
 
+The electronic material listed in Table~\ref{tab:files} separates the thesis,
+its sources, the evaluated software, the measurement records and the
+demonstration. Each archive can be unpacked independently. The executable
+Linux bundles for both architectures, installer and checksums are available
+from the published release~\cite{published-release}. Section~\ref{sec:activation}
+describes the installation procedure.
 
-Additional files uploaded to the system include:
-\begin{itemize}
-\item source code of the application,
-\item test data,
-\item a video file showing how software or hardware developed for thesis is used,
-\item etc.
-\end{itemize}
+\begin{table}[htbp]
+\caption{Electronic material accompanying the thesis}
+\label{tab:files}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{5.7cm}Y@{}}
+\toprule
+File & Contents \\
+\midrule
+\texttt{RAU-INZ-\IdAuthor-\the\year.pdf} & Complete typeset document in Portable Document Format (PDF). \\
+\path{thesis-source.zip} & LaTeX chapters, university template, bibliography, editable diagrams, captured screens, plot data and build script. \\
+\path{platform-v0.2.11.zip} & Versioned implementation, installer source, deployment charts, examples, tests, fixtures, licence and development instructions. \\
+\path{evaluation.zip} & Test protocols, measurement records, analysis programs and operator walkthroughs, including the final post-release comparison. \\
+\path{demonstration.zip} & Four-page illustrated extract, recording of deployment and rollback, screenshots, sample upload and persistence results. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The demonstrations used separate disposable installations with synthetic
+data. The 69-second Playwright recording begins after authentication and
+covers Section~\ref{sec:browser}. Reading pauses make it unsuitable for
+estimating operator time. The screenshots and observations for
+Section~\ref{sec:persistence-demo} document a second run. Private host backups, login
+sessions, administrator passwords and signing keys are excluded from the
+reproduction material.

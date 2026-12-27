@@ -1,0 +1,33 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\newcommand{\ucactor}[3]{\begin{scope}[shift={(#1,#2)}]
+\draw (0,.58) circle (.17) (0,.41)--(0,-.28)
+ (-.43,.2)--(.43,.2) (0,-.28)--(-.32,-.68) (0,-.28)--(.32,-.68);
+\node[font=\footnotesize,align=center] at (0,-1.03) {#3};
+\end{scope}}
+\draw[rounded corners] (2.40,.6) rectangle (10.4,-9.6);
+\node[font=\small] at (6.4,.28) {Deployment platform};
+\ucactor{.95}{-3.35}{Administrator}
+\foreach \name/\yy/\txt in {
+ login/-.56/{Set up and sign in},
+ image/-1.73/{Manage images and secrets},
+ deploy/-2.9/{Deploy an application},
+ change/-4.07/{Update, scale or roll back},
+ network/-5.24/{Set private access policy},
+ delete/-6.41/{Retain or remove storage},
+ status/-7.58/{Read deployment status},
+ digest/-8.75/{Deploy an authorised digest}} {
+ \node[draw,ellipse,align=center,font=\footnotesize,text width=4.5cm,
+ minimum width=6.9cm,minimum height=8mm] (\name) at (6.4,\yy) {\txt};
+ \draw (1.38,-3.15)--(2.12,-3.15)--(\name.west);
+}
+\ucactor{12.85}{-8.3}{Deployment client}
+\draw (12.42,-8.1)--(status.east) (12.42,-8.1)--(digest.east);
+\draw[rounded corners] (10.85,.6) rectangle (14.95,-2.1);
+\node[font=\footnotesize] at (12.9,.26) {Application};
+\node[draw,ellipse,align=center,font=\footnotesize,text width=2.3cm]
+ (visit) at (12.9,-1) {Use service};
+\ucactor{12.9}{-3.6}{Visitor}
+\draw (12.9,-2.85)--(visit.south);
+\node[font=\footnotesize,text width=3.45cm,align=left,anchor=north] at (12.95,-5.1)
+ {Visitor authentication belongs to the deployed service. A deployment client acts within one application.};
+\end{tikzpicture}

@@ -1,7 +1,64 @@
-\chapter{Conclusions}
-\begin{itemize}
-\item achieved results with regard to objectives of the thesis and requirements
-\item path of further development (eg functional extension …)
-\item encountered difficulties and problems
-\end{itemize}
+\chapter{Conclusions}\label{ch:conclusions}
 
+\section{Assessment of the objective}
+
+The implemented platform manages a web application from a container image
+on a single Kubernetes node. Installation, deployment, image changes,
+scaling and recovery were exercised through a common broker. The recorded
+browser scenario returned to the first image while preserving the full
+revision history. Independent client requests confirmed the version served
+through a private route. The persistent application retained its database
+record and uploaded file across replacement. Table~\ref{tab:coverage}
+summarises the scope of these findings.
+
+The central recovery decision concerns the evidence available after an
+interruption. A successful response from an application can coexist with
+a pending Helm release. In that case the broker preserved the operation
+and blocked further changes. When the deployed revision and live resources
+matched the recorded target, the same operation could be completed safely.
+The distinction also applies to maintenance. A change accepted after the
+upgrade decision survived resumption of the interrupted coordinator.
+
+On the reference Pi, the median paired increases under load were
+393.48~MiB of memory and 0.71 percentage points of CPU utilisation with
+monitoring enabled. All steady
+requests completed. The direction of the latency difference varied between
+pairs. The consistent memory cost supports offering monitoring as an
+explicit installation choice on hosts that also run application workloads.
+
+\section{Engineering implications}
+
+The comparison with scripted Helm showed that both methods completed
+healthy changes within the target interval. Both spent most of the failure
+interval waiting for readiness. The principal benefit of the broker in
+this experiment was the availability of the original request, selected
+inputs and recovery outcome after a session ended. A reduction in human
+effort has yet to be measured.
+
+Several defects arose at component boundaries. The gateway could retain
+an obsolete Pod address. Host network management could detach an interface
+needed by the provisioner. A running image could be absent from the bundle
+needed for recovery. In each case a test that changed only one component
+in isolation would have provided incomplete evidence. The upgrade test,
+for example, required an application older than the source release.
+
+The single-node installation remains dependent on one power supply, storage
+device and network path. Additional replicas on the same host can assist
+during process replacement. They share these physical dependencies.
+Persistent applications also incur an interruption while their sole writer
+is replaced. The security model assumes applications under a common owner.
+
+\section{Further work}
+
+The highest priority is restoration to replacement storage with the original
+medium unavailable. The test should recover records and files present at
+backup, exclude subsequent writes and verify credentials, certificates and
+application access. Time to the first successful client request would
+measure a recovery interval that archive creation time cannot predict.
+
+Further trials should cover a clean AMD64 installation, deployment from a
+dedicated private runner and physical retention expiry under sustained load.
+Public hosting requires an independently controlled route and an external
+test of management isolation. A separate usability study could measure how
+often operators identify the active version after an interruption and select
+a safe recovery action without assistance.

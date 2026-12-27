@@ -1,0 +1,36 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+ entity/.style={draw,align=left,font=\footnotesize,text width=4cm,
+ minimum height=2.4cm,fill=white}]
+\node[entity] (admin) at (2.1,0)
+ {\textbf{Administrator}\\id (PK)\\password hash\\timestamps};
+\node[entity] (session) at (7.2,0)
+ {\textbf{Session}\\token hash (PK)\\admin id (FK)\\expiry / revocation};
+\node[entity] (app) at (2.1,-3.5)
+ {\textbf{Application}\\id (PK), unique name\\version, active operation\\revision references};
+\node[entity] (rev) at (7.2,-3.5)
+ {\textbf{Revision}\\id (PK), app id (FK)\\requested specification\\frozen identity, result};
+\node[entity] (op) at (12.3,-3.5)
+ {\textbf{Operation}\\id (PK), app id (FK)\\target revision (FK)\\key, request hash, state};
+\node[entity] (volume) at (2.1,-7)
+ {\textbf{Volume}\\id, app association\\nonce, PVC / PV UIDs\\mount, size, state};
+\node[entity] (secret) at (7.2,-7)
+ {\textbf{Secret versions}\\secret id + version\\Kubernetes name / UID\\key names only};
+\node[entity] (events) at (12.3,-7)
+ {\textbf{Operation event}\\id (PK), operation id (FK)\\time, stage, safe message\\request correlation};
+\draw[thesisarrow] (session)--node[pos=.25,above,font=\footnotesize]{*}
+ node[pos=.75,above,font=\footnotesize]{1}(admin);
+\draw[thesisarrow] (rev)--node[pos=.25,above,font=\footnotesize]{*}
+ node[pos=.75,above,font=\footnotesize]{1}(app);
+\draw[thesisarrow] (op)--node[pos=.25,above,font=\footnotesize]{*}
+ node[pos=.75,above,font=\footnotesize]{1}(rev);
+\draw[thesisarrow] (events)--node[pos=.25,right,font=\footnotesize]{*}
+ node[pos=.75,right,font=\footnotesize]{1}(op);
+\draw[thesisreturn] (rev.south)--node[right,font=\scriptsize]{version references}(secret.north);
+\draw[thesisreturn] (volume.north)--node[left,font=\scriptsize,align=right]
+ {live\\association}(app.south);
+\node[align=left,font=\footnotesize,text width=14cm,anchor=north west] at (0.05,-8.75)
+ {Selected entities. PK denotes a primary key and FK a foreign key.
+ Solid arrows show enforced relational references (* for many, 1 for one).
+ Dashed arrows show logical associations.
+ Settings, token, audit, observation and registry tables are omitted.};
+\end{tikzpicture}

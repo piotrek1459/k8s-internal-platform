@@ -1,0 +1,31 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[circle,fill,inner sep=2pt] (initial) at (-0.6,0) {};
+\node[thesisbox,text width=2cm] (queued) at (1.5,0) {queued};
+\node[thesisbox,text width=2cm] (running) at (6.2,0) {running};
+\node[thesisbox,text width=2.5cm] (success) at (11.8,0) {succeeded};
+\node[thesisbox,text width=2.4cm] (recovering) at (6.2,-3.1) {recovering};
+\node[thesisbox,text width=2.5cm] (failed) at (11.8,-3.1) {failed};
+\node[thesisbox,text width=3cm] (attention) at (1.5,-6.5)
+ {needs\_attention\\Lock retained};
+\draw[thesisarrow] (initial)--(queued);
+\draw[thesisarrow] (queued)--node[above,font=\footnotesize]{claim}(running);
+\draw[thesisarrow] (running)--node[above,font=\footnotesize]{verified target}(success);
+\draw[thesisarrow] (running.south)--node[right,font=\scriptsize,align=left]
+ {interrupted /\\recovery required}(recovering.north);
+\draw[thesisarrow] (running.north)--(6.2,1.2)--node[above,font=\scriptsize]
+ {failure with verified safe outcome}(14,1.2)--(14,-3.1)--(failed.east);
+\draw[thesisarrow] (recovering.east)--node[above,font=\footnotesize]{restored}(failed.west);
+\draw[thesisarrow] (recovering.north east)--(9.0,-1.5)--
+ node[above,font=\scriptsize]{verified target}(11.8,-1.5)--(success.south);
+\draw[thesisarrow] (running.south west)--(4.2,-0.75)--(4.2,-1.4)--
+ node[above,font=\scriptsize,align=center]{unverified compensation}(-0.6,-1.4)--
+ (-0.6,-6.5)--(attention.west);
+\draw[thesisarrow] (recovering.south)--(6.2,-4.7)--
+ node[above,font=\scriptsize]{unresolved}(1.5,-4.7)--(attention.north);
+\draw[thesisarrow] (attention.east)--node[below,font=\scriptsize]{guarded retry}
+ (7.7,-6.5)--(7.7,-3.9)--(recovering.south east);
+\node[font=\footnotesize,align=left,text width=6.1cm,anchor=north west] at (8.3,-5.3)
+ {Only succeeded and failed are terminal. needs\_attention retains the application
+ lock. Startup recovery verifies interrupted work before deciding to complete,
+ restore or remain blocked.};
+\end{tikzpicture}

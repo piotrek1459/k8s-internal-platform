@@ -1,52 +1,50 @@
 # Engineering thesis
 
-The English title is set in `main.tex`. Author details, student ID, supervisor,
-diploma path, department and Polish title remain editable template fields.
-The thesis chapters are authored separately from the implementation docs.
+**Design and implementation of a Kubernetes platform for containerized application deployment**
 
-## Building the PDF
+The English thesis uses the supplied Silesian University of Technology template.
+It includes Polish front matter, seven main chapters, a numbered bibliography,
+an index of abbreviations and symbols, and two appendices. The native evaluation used v0.2.11 on
+18 December 2026. Both browser demonstrations used that release in separate
+isolated clusters.
 
-From the repository root:
+## Open or build
+
+[Read the thesis](https://github.com/piotrek1459/k8s-internal-platform/blob/main/book/thesis.pdf) on GitHub. From the repository root or the
+extracted thesis source package, the following command builds
+`book/build/main.pdf`.
 
 ```bash
 ./scripts/build-book.sh
 ```
 
-From this directory, you can run `make`. Both commands use the same script and
-write the result to `build/main.pdf`. The `build/` directory also contains
-auxiliary files and logs; delete it to perform a clean build. The original
-`main.pdf` remains an older preview of the template.
+Docker Desktop can be started by the script on macOS. On Linux, start the
+Docker engine first. An initial build needs network access to construct the
+LaTeX image. Compilation runs locally in the resulting image. Running
+`make pdf` in `book/` invokes the same script.
 
-The build uses pdfLaTeX and BibTeX, matching the template's active bibliography
-configuration. pdfLaTeX does not require the Calibri font used by the XeLaTeX
-variant. `latexmk` automatically repeats the passes needed for the bibliography,
-numbering, and lists. A LaTeX error stops the script with a nonzero exit code;
-details are available in `build/main.log`.
+## Demonstrations
 
-## Where to write
+Sections 4.4 and 4.5 show deployment, rollback and a persistent update in the
+browser. The first demonstration also has a 69-second recording. The second
+includes the original upload and the observations before and after the
+replacement. The demonstration archive contains a four-page extract and
+both sets of screenshots.
 
-| File / directory | Contents |
-| --- | --- |
-| `main.tex` | Thesis details, titles, and chapter order |
-| `chapters/00.tex` | Abstracts and keywords |
-| `chapters/01.tex` | Introduction, objectives, and scope |
-| `chapters/02.tex` | Problem analysis and review of existing solutions |
-| `chapters/03.tex` | Requirements and tools |
-| `chapters/04.tex` | External specification and usage |
-| `chapters/05.tex` | Design and implementation details |
-| `chapters/06.tex` | Verification, testing, and results |
-| `chapters/07.tex` | Summary and conclusions |
-| `chapters/08.tex`–`10.tex` | Template appendices |
-| `biblio/biblio.bib` | Bibliography entries |
-| `graf/` | Figures and diagrams |
-| `config/my-settings.tex` | Custom macros and additional packages |
+## Edit
 
-The template sample content and references require replacement with the authored
-thesis and its sources. Software implementation does not establish chapter or
-evaluation completion; [current status](../docs/status.md) records that boundary.
-The formatting settings in `config/settings.tex` and the title page layout in
-`config/titlepage.tex` come from the supplied template. Its front matter includes
-fields for both English and Polish abstracts, titles, and keywords.
+- `main.tex` contains the titles and university metadata.
+- `chapters/00.tex` contains the two abstracts. Chapters 01 through 07 contain
+  the main text. Files 08 through 10 contain the glossary and appendices.
+- `biblio/biblio.bib` contains the cited literature and first-party sources.
+- `graf/` contains TikZ diagrams, PGFPlots graphs, ARM64 browser captures
+  and the template logo.
+- `evidence/` contains plot inputs, excerpts from the evaluated release, the
+  three local configuration defaults in Listing 3.1, the uploaded sample file
+  and the observations for Section 4.5.
+- `config/my-settings.tex` holds the author-side LaTeX additions. The supplied
+  `config/settings.tex` and `config/titlepage.tex` are unchanged.
 
-See [docs/project-outline.md](../docs/project-outline.md) for the project concept
-and proposed implementation stages.
+See [the review checklist](WRITING-GUIDE.md) before preparing the final
+university submission. Rebuild the document after any changes and refresh the
+published PDF, source archive and checksums together.

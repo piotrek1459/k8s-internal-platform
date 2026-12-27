@@ -1,0 +1,57 @@
+{
+  "release": "v0.2.11",
+  "bundleSha256": "851685150f1dd0b58139b89cebf92d2b0160a062031dc906e96e694932721fc3",
+  "environment": "isolated ARM64 k3d",
+  "record": "Seminar in room 204",
+  "file": "schedule.txt",
+  "fileSha256": "8d727fb16887cff8b5f1771661736da02426d33c7810c64e21bcded3f066d307",
+  "observations": [
+    {
+      "version": "persistence-v1",
+      "state": {
+        "files": [
+          {
+            "name": "schedule.txt",
+            "sha256": "8d727fb16887cff8b5f1771661736da02426d33c7810c64e21bcded3f066d307"
+          }
+        ],
+        "integrity": "ok",
+        "records": [
+          {
+            "id": 1,
+            "text": "Seminar in room 204"
+          }
+        ],
+        "version": "persistence-v1"
+      },
+      "image": "platform.local/persistence-demo@sha256:cbd50deddd9ddb451745ae154dc07981be4c033db8ee75f6098172cf5c89d345",
+      "byteComparisonPassed": true,
+      "claimUnchanged": true,
+      "podReplaced": false
+    },
+    {
+      "version": "persistence-v2",
+      "state": {
+        "files": [
+          {
+            "name": "schedule.txt",
+            "sha256": "8d727fb16887cff8b5f1771661736da02426d33c7810c64e21bcded3f066d307"
+          }
+        ],
+        "integrity": "ok",
+        "records": [
+          {
+            "id": 1,
+            "text": "Seminar in room 204"
+          }
+        ],
+        "version": "persistence-v2"
+      },
+      "image": "platform.local/persistence-demo@sha256:3b69b0a16edb81b13991c194b3f59abe868aaa8cb1ad83034032aef30105f8c8",
+      "byteComparisonPassed": true,
+      "claimUnchanged": true,
+      "podReplaced": true
+    }
+  ],
+  "claimAfterApplicationDeletion": "retained"
+}

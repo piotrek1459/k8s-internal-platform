@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \name/\xx/\label in {client/0.8/{Client},api/3.65/{HTTP service},
+ store/6.5/{SQLite},worker/9.35/{Worker},kube/12.6/{Helm / Kubernetes}} {
+ \node[thesisbox,text width=2.35cm] (\name) at (\xx,0.5) {\label};
+ \draw[dashed] (\xx,0)--(\xx,-10.6);
+}
+\draw[thesisarrow] (0.8,-0.5)--node[above,font=\scriptsize]{POST app + key}(3.65,-0.5);
+\draw[thesisarrow] (3.65,-1.2)--node[above,font=\scriptsize]{Accept transaction}(6.5,-1.2);
+\draw[thesisreturn] (6.5,-1.9)--node[above,font=\scriptsize]{Reference}(3.65,-1.9);
+\draw[thesisreturn] (3.65,-2.6)--node[above,font=\scriptsize]{202 + reference}(0.8,-2.6);
+\draw[thesisarrow] (9.35,-3.35)--node[above,font=\scriptsize]{Claim work}(6.5,-3.35);
+\draw[thesisreturn] (6.5,-4.05)--node[above,font=\scriptsize]{Revision}(9.35,-4.05);
+\node[font=\scriptsize,align=center,fill=white] at (10.8,-4.65) {Resolve inputs};
+\draw[thesisarrow] (9.35,-5.25)--node[above,font=\scriptsize]{Save snapshot}(6.5,-5.25);
+\draw[thesisarrow] (9.35,-5.95)--node[above,font=\scriptsize]{Apply frozen target}(12.6,-5.95);
+\draw[thesisreturn] (12.6,-6.65)--node[above,font=\scriptsize]{Live target state}(9.35,-6.65);
+\draw[thesisarrow] (9.35,-7.35)--node[above,font=\scriptsize]{Commit result}(6.5,-7.35);
+\draw[thesisarrow] (0.8,-8.1)--node[above,font=\scriptsize]{GET operation}(3.65,-8.1);
+\draw[thesisarrow] (3.65,-8.8)--node[above,font=\scriptsize]{Read durable state}(6.5,-8.8);
+\draw[thesisreturn] (6.5,-9.5)--node[above,font=\scriptsize]{State, events}(3.65,-9.5);
+\draw[thesisreturn] (3.65,-10.2)--node[above,font=\scriptsize]{Completed outcome}(0.8,-10.2);
+\end{tikzpicture}

@@ -1,0 +1,23 @@
+\begin{tikzpicture}
+\begin{axis}[
+ width=13cm,height=7cm,ybar,bar width=14pt,
+ ymin=0,ymax=6,ylabel={Elapsed system time (s)},
+ symbolic x coords={Deploy,Update},xtick=data,
+ enlarge x limits=0.65,
+ legend style={at={(0.5,-0.17)},anchor=north,legend columns=2,draw=none,column sep=1em,font=\small},
+ ymajorgrids=true,grid style={black!15},
+ error bars/y dir=both,error bars/y explicit,
+ tick label style={font=\small},label style={font=\small}
+]
+\addplot+[forget plot,bar shift=-10pt,color=black,fill=black!65,draw=black,error bars/.cd,y dir=both,y explicit]
+ table[x=operation,y=api,y error minus=apilow,y error plus=apihigh,col sep=comma]
+ {evidence/cached-lifecycle.csv};
+\addlegendimage{area legend,fill=black!65,draw=black}
+\addlegendentry{Platform API}
+\addplot+[forget plot,bar shift=10pt,color=black,fill=white,draw=black,error bars/.cd,y dir=both,y explicit]
+ table[x=operation,y=helm,y error minus=helmlow,y error plus=helmhigh,col sep=comma]
+ {evidence/cached-lifecycle.csv};
+\addlegendimage{area legend,fill=white,draw=black}
+\addlegendentry{Scripted Helm}
+\end{axis}
+\end{tikzpicture}

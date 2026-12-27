@@ -1,0 +1,25 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[thesisbox,text width=4.5cm] (client) at (2.7,0)
+ {LAN client browser\\Device trusts private CA\\mDNS name resolution};
+\node[thesisbox,text width=6.2cm] (publicca) at (11.3,0)
+ {Device enrolment assets only\\CA certificate and fingerprint\\HTTP enrolment on port 8080};
+\node[thesisbox,text width=11.6cm] (gateway) at (7.6,-2.7)
+ {Private HTTPS gateway, normally port 8443\\Exact host names, independent management/application source policies};
+\node[thesisbox,text width=5.4cm] (management) at (3.2,-5.1)
+ {Management origin\\Platform Service and authenticated API\\Host-only session cookie, mutation checks};
+\node[thesisbox,text width=5.4cm] (app) at (11.1,-5.1)
+ {Application origin\\Application Service and Pods\\Application-defined visitor authentication};
+\node[thesisbox,text width=5.4cm] (agent) at (3.2,-8.0)
+ {Restricted host network agent\\Owned names and certificate Secrets\\No general cluster administration};
+\node[thesisbox,text width=5.4cm] (key) at (11.1,-8.0)
+ {Protected host CA signing key\\Root / dedicated agent custody\\No broker or application access};
+\draw[thesisreturn] (client)--node[above,font=\footnotesize]{initial enrolment}(publicca);
+\draw[thesisarrow] (client.south)--node[left,font=\footnotesize]{normal TLS}(gateway.north west);
+\draw[thesisarrow] (gateway)--(management);
+\draw[thesisarrow] (gateway)--(app);
+\draw[thesisreturn] (agent)--node[below,font=\footnotesize]{Key access}(key);
+\draw[thesisreturn] (agent.west)--++(-0.45,0)|-(gateway.west);
+\node[font=\footnotesize,align=center,text width=13.4cm] at (7.5,-9.5)
+ {This view describes home-https. home-http has no transport encryption.
+ Application requests bypass the Go broker. The public gateway is disabled.};
+\end{tikzpicture}

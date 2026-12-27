@@ -1,38 +1,286 @@
- 
-
-@Book{bib:book,
-  Title                    = {Title of a book},
-  Author                   = {Name Surname and Name Surname},
-  Publisher                = {Publisher},
-  Year                     = {2017},
-  Address                  = {Hong Kong},
-  ISBN                     = {83-204-3229-9-434}
+@online{kubernetes-controllers,
+  author = {{The Kubernetes Authors}},
+  title = {Controllers},
+  url = {https://kubernetes.io/docs/concepts/architecture/controller/},
+  urldate = {2026-12-18}
 }
 
-
-@Article{bib:article,
-  Title                    = {Title of an article in a journal},
-  Author                   = {Surname, Name and Name Surname},
-  Journal                  = {Journal Title},
-  Year                     = {2016},
-  Number                   = {8},
-  Pages                    = {1092--1113},
-  Volume                   = {157}
+@online{kubernetes-deployments,
+  author = {{The Kubernetes Authors}},
+  title = {Deployments},
+  url = {https://kubernetes.io/docs/concepts/workloads/controllers/deployment/},
+  urldate = {2026-12-18}
 }
 
-
-@InProceedings{bib:conference,
-  Title                    = {Title of a conference article},
-  Author                   = {Name Surname and Surname, Name and N. Surname},
-  Booktitle                = {Conference title},
-  Year                     = {2006}, 
-  Pages                    = {5346--5349}
+@online{k3s-architecture,
+  author = {{The K3s Authors}},
+  title = {Architecture},
+  url = {https://docs.k3s.io/architecture},
+  urldate = {2026-12-18}
 }
 
-@online{bib:internet,
-  author                   = {Name Surname and Surname, Name and N. Surname},
-  title                    = {Title of a web page},
-  year                     = {2021}, 
-  url                      = {http://somewhere/on/the/internet.html},
-  urldate                  = {2021-09-30}
+@online{helm-using,
+  author = {{The Helm Authors}},
+  title = {Using Helm},
+  url = {https://helm.sh/docs/v3/intro/using_helm/},
+  urldate = {2026-12-18}
+}
+
+@online{sqlite-wal,
+  author = {{The SQLite Authors}},
+  title = {Write-Ahead Logging},
+  url = {https://www.sqlite.org/wal.html},
+  urldate = {2026-12-18}
+}
+
+@online{docker-compose,
+  author = {{Docker}},
+  title = {Docker Compose},
+  url = {https://docs.docker.com/compose/},
+  urldate = {2026-12-18}
+}
+
+@online{argocd,
+  author = {{The Argo CD Authors}},
+  title = {Argo CD: Declarative GitOps CD for Kubernetes},
+  url = {https://argo-cd.readthedocs.io/en/stable/},
+  urldate = {2026-12-18}
+}
+
+@online{portainer,
+  author = {{Portainer}},
+  title = {Add a new application using a form},
+  url = {https://docs.portainer.io/user/kubernetes/applications/add},
+  urldate = {2026-12-18}
+}
+
+@online{coolify,
+  author = {{Coolify}},
+  title = {Coolify Docs: Install, deploy and self-host apps},
+  url = {https://coolify.io/docs/},
+  urldate = {2026-12-18}
+}
+
+@online{github-dispatch,
+  author = {{GitHub}},
+  title = {Manually running a workflow},
+  url = {https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow},
+  urldate = {2026-12-18}
+}
+
+@online{kubernetes-rbac,
+  author = {{The Kubernetes Authors}},
+  title = {Using RBAC Authorization},
+  url = {https://kubernetes.io/docs/reference/access-authn-authz/rbac/},
+  urldate = {2026-12-18}
+}
+
+@online{kubernetes-secrets,
+  author = {{The Kubernetes Authors}},
+  title = {Secrets},
+  url = {https://kubernetes.io/docs/concepts/configuration/secret/},
+  urldate = {2026-12-18}
+}
+
+@online{kubernetes-hooks,
+  author = {{The Kubernetes Authors}},
+  title = {Container Lifecycle Hooks},
+  url = {https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/},
+  urldate = {2026-12-18}
+}
+
+@inproceedings{borg,
+  author = {Verma, Abhishek and Pedrosa, Luis and Korupolu, Madhukar R.
+    and Oppenheimer, David and Tune, Eric and Wilkes, John},
+  title = {Large-scale cluster management at Google with {Borg}},
+  year = {2015},
+  booktitle = {Proceedings of the Tenth European Conference on Computer Systems},
+  publisher = {Association for Computing Machinery},
+  pages = {18:1--18:17},
+  doi = {10.1145/2741948.2741964},
+  url = {https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/},
+  urldate = {2026-12-18}
+}
+
+@online{mdns,
+  author = {Cheshire, Stuart and Krochmal, Marc},
+  title = {{RFC} 6762: Multicast {DNS}},
+  date = {2013-02},
+  organization = {RFC Editor},
+  url = {https://www.rfc-editor.org/rfc/rfc6762.html},
+  urldate = {2026-12-18}
+}
+
+@online{project-evaluation,
+  author = {Krupiński, Piotr},
+  title = {Reference core evaluation: retained protocol, results and evidence},
+  date = {2026-11-26},
+  note = {Project measurements for release v0.1.10},
+  url = {https://github.com/piotrek1459/k8s-internal-platform/blob/bdbc25fd244e05618ece9351302bacee1fd12a9b/tests/experiments/2026-11-26-core-evaluation.md},
+  urldate = {2026-12-18}
+}
+
+@article{burns,
+  author = {Burns, Brendan and Grant, Brian and Oppenheimer, David and Brewer, Eric and Wilkes, John},
+  title = {{Borg}, {Omega}, and {Kubernetes}},
+  journaltitle = {ACM Queue},
+  volume = {14},
+  number = {1},
+  pages = {70--93},
+  year = {2016},
+  url = {https://research.google/pubs/borg-omega-and-kubernetes/},
+  urldate = {2026-12-18}
+}
+
+@online{http,
+  author = {Fielding, Roy T. and Nottingham, Mark and Reschke, Julian},
+  title = {{RFC} 9110: {HTTP} Semantics},
+  date = {2022-06},
+  organization = {RFC Editor},
+  url = {https://www.rfc-editor.org/rfc/rfc9110.html},
+  urldate = {2026-12-18}
+}
+
+@online{probes,
+  author = {{The Kubernetes Authors}},
+  title = {Liveness, Readiness, and Startup Probes},
+  url = {https://kubernetes.io/docs/concepts/workloads/pods/probes/},
+  urldate = {2026-12-18}
+}
+
+@online{images,
+  author = {{The Kubernetes Authors}},
+  title = {Images},
+  url = {https://kubernetes.io/docs/concepts/containers/images/},
+  urldate = {2026-12-18}
+}
+
+@online{alerting,
+  author = {{Prometheus Authors}},
+  title = {Alerting rules},
+  url = {https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/},
+  urldate = {2026-12-18}
+}
+
+@online{increase,
+  author = {{Prometheus Authors}},
+  title = {Query functions},
+  url = {https://prometheus.io/docs/prometheus/latest/querying/functions/},
+  urldate = {2026-12-18}
+}
+
+@online{loki,
+  author = {{Grafana Labs}},
+  title = {Log retention},
+  url = {https://grafana.com/docs/loki/latest/operations/storage/retention/},
+  urldate = {2026-12-18}
+}
+
+@online{source,
+  author = {Krupiński, Piotr},
+  title = {Kubernetes internal platform: source code, installation and interface specifications},
+  version = {v0.2.11},
+  year = {2026},
+  url = {https://github.com/piotrek1459/k8s-internal-platform/tree/v0.2.11},
+  urldate = {2026-12-18}
+}
+
+@online{experiments,
+  author = {Krupiński, Piotr},
+  title = {Deployment platform: versioned experiment reports and test records through v0.2.10},
+  year = {2026},
+  url = {https://github.com/piotrek1459/k8s-internal-platform/tree/v0.2.11/tests/experiments},
+  urldate = {2026-12-18}
+}
+
+@online{monitor,
+  author = {Krupiński, Piotr},
+  title = {Private monitoring on the reference {Pi}: release checks, native upgrade and paired measurements},
+  date = {2026-12-18},
+  url = {https://github.com/piotrek1459/k8s-internal-platform/blob/b563d5b81c2cf63c14418510e15300bb169d2523/tests/experiments/2026-12-18-v0.2.11-native.md},
+  urldate = {2026-12-27}
+}
+
+@online{acceptance,
+  author = {Krupiński, Piotr},
+  title = {Monitoring acceptance record, issue 55},
+  year = {2026},
+  url = {https://github.com/piotrek1459/k8s-internal-platform/issues/55},
+  urldate = {2026-12-18}
+}
+
+@inproceedings{edge,
+  author = {Koziolek, Heiko and Eskandani, Nafise},
+  title = {Lightweight {Kubernetes} Distributions: A Performance Comparison of {MicroK8s}, {k3s}, {k0s}, and {MicroShift}},
+  booktitle = {Proceedings of the 2023 ACM/SPEC International Conference on Performance Engineering},
+  publisher = {Association for Computing Machinery},
+  year = {2023},
+  pages = {17--29},
+  doi = {10.1145/3578244.3583737},
+  url = {https://programming-group.com/assets/pdf/papers/2023_Lightweight-Kubernetes-Distributions.pdf},
+  urldate = {2026-12-18}
+}
+
+@online{k3s-backup,
+  author = {{The K3s Authors}},
+  title = {Backup and Restore},
+  url = {https://docs.k3s.io/datastore/backup-restore},
+  urldate = {2026-12-18}
+}
+
+@online{kernel,
+  author = {{The Linux Kernel Developers}},
+  title = {The /proc Filesystem},
+  url = {https://docs.kernel.org/filesystems/proc.html},
+  urldate = {2026-12-18}
+}
+
+@online{encryption,
+  author = {{The K3s Authors}},
+  title = {Secrets Encryption},
+  url = {https://docs.k3s.io/security/secrets-encryption},
+  urldate = {2026-12-18}
+}
+
+@online{volumes,
+  author = {{The Kubernetes Authors}},
+  title = {Persistent Volumes},
+  url = {https://kubernetes.io/docs/concepts/storage/persistent-volumes/},
+  urldate = {2026-12-18}
+}
+
+@online{services,
+  author = {{The Kubernetes Authors}},
+  title = {Service},
+  url = {https://kubernetes.io/docs/concepts/services-networking/service/},
+  urldate = {2026-12-18}
+}
+
+@online{toml,
+  author = {{TOML}},
+  title = {{TOML}: Tom's Obvious Minimal Language},
+  url = {https://toml.io/en/},
+  urldate = {2026-12-21}
+}
+
+@online{codex-configuration,
+  author = {{OpenAI}},
+  title = {Config basics},
+  url = {https://developers.openai.com/codex/config-basic/},
+  urldate = {2026-12-21}
+}
+
+@online{codex-guidance,
+  author = {{OpenAI}},
+  title = {Custom instructions with {AGENTS.md}},
+  url = {https://developers.openai.com/codex/guides/agents-md/},
+  urldate = {2026-12-21}
+}
+
+@online{published-release,
+  author = {Krupiński, Piotr},
+  title = {Kubernetes internal platform, release v0.2.11},
+  year = {2026},
+  url = {https://github.com/piotrek1459/k8s-internal-platform/releases/tag/v0.2.11},
+  urldate = {2026-12-27}
 }

@@ -1,24 +1,60 @@
-\subsubsection*{Thesis title}  
+\subsubsection*{Thesis title}
 \Title
 
-\subsubsection*{Abstract} 
-(Thesis abstract – to be copied into an appropriate field during an electronic submission – in English.)
+\subsubsection*{Abstract}
+A container image can be replaced in seconds, yet an interrupted update
+can leave an administrator uncertain about which version is running.
+This thesis presents a self-hosted Kubernetes platform for managing web
+applications on a single Linux host. A service broker written in Go accepts
+requests from a browser or a programmatic client, records the intended
+change in SQLite and applies a versioned Helm chart. It distinguishes a
+verified restoration of the previous revision from a failure that requires
+administrative intervention. The platform also supports private network
+access, persistent application data and optional monitoring.
 
-\subsubsection*{Key words}  
-(2-5 keywords, separated by commas)
+The implementation was evaluated on a Raspberry Pi 5. In a cached workload
+comparison, the median time to deploy through the broker was 4.724 seconds,
+compared with 4.551 seconds for scripted Helm. In the final monitoring experiment the broker automatically
+restored the previous working revision after each of two deliberately
+unhealthy updates. Across three paired trials the median additional memory used
+with monitoring enabled was 393.48 mebibytes under load. All 7,200 steady
+requests succeeded. The results demonstrate a repeatable application
+lifecycle under the tested conditions. Complete restoration onto replacement
+storage and public Internet deployment remain unverified.
 
+\subsubsection*{Keywords}
+Kubernetes, application deployment, self-hosting, failure recovery, monitoring
+
+\clearpage
+\begin{otherlanguage}{polish}
 \subsubsection*{Tytuł pracy}
-\begin{otherlanguage}{polish}
 \TitleAlt
-\end{otherlanguage}
 
-\subsubsection*{Streszczenie} 
-\begin{otherlanguage}{polish}
-(Streszczenie pracy – odpowiednie pole w systemie APD powinno zawierać kopię tego streszczenia.)
-\end{otherlanguage}
+\subsubsection*{Streszczenie}
+Wymiana obrazu kontenera może trwać kilka sekund, jednak po przerwaniu
+aktualizacji ustalenie, która wersja aplikacji działa, bywa trudne.
+W pracy przedstawiono platformę Kubernetes do zarządzania aplikacjami
+internetowymi na pojedynczym komputerze z systemem Linux, pozostającym
+pod kontrolą administratora. Broker usług napisany w języku Go przyjmuje
+żądania z przeglądarki lub od klienta programowego, zapisuje planowaną
+zmianę w bazie SQLite i wdraża aplikację za pomocą wersjonowanego pakietu
+Helm. Rozróżniane są dwa wyniki obsługi awarii. Pierwszym jest potwierdzone
+przywrócenie poprzedniej wersji, a drugim stan wymagający interwencji
+administratora. Platforma umożliwia również dostęp w sieci prywatnej,
+trwałe przechowywanie danych aplikacji i opcjonalne monitorowanie.
 
-\subsubsection*{Słowa kluczowe} 
-\begin{otherlanguage}{polish}
-(2-5 slow (fraz) kluczowych, oddzielonych przecinkami)
-\end{otherlanguage}
+Badania przeprowadzono na komputerze Raspberry Pi 5. W przypadku obrazów
+dostępnych lokalnie mediana czasu wdrożenia za pośrednictwem brokera
+wyniosła 4,724 sekundy, a przy użyciu skryptu wywołującego narzędzie Helm
+wyniosła 4,551 sekundy. W końcowym badaniu monitorowania dwukrotnie
+przywrócono działającą wersję po celowym wdrożeniu wadliwej aktualizacji.
+W trzech parach prób pod obciążeniem mediana wzrostu zużycia pamięci
+po włączeniu monitorowania wyniosła 393,48 mebibajta. Wszystkie
+7\,200 żądań w fazie stałego obciążenia zakończyło się powodzeniem.
+Wyniki potwierdzają powtarzalność obsługi cyklu życia aplikacji w badanych
+warunkach. Do zweryfikowania pozostają pełne odtworzenie systemu na nowym
+nośniku i publiczne udostępnienie aplikacji w Internecie.
 
+\subsubsection*{Słowa kluczowe}
+Kubernetes, wdrażanie aplikacji, własna infrastruktura, odtwarzanie po awarii, monitorowanie
+\end{otherlanguage}

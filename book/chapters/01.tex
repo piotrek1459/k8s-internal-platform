@@ -1,10 +1,74 @@
-\chapter{Introduction}
+\chapter{Introduction}\label{ch:introduction}
 
-\begin{itemize}
-\item introduction into the problem domain
-\item settling of the problem in the domain
-\item objective of the thesis 
-\item scope of the thesis
-\item short description of chapters
-\item clear description of contribution of the thesis's author – in case of more authors table with enumeration of contribution of authors
-\end{itemize}
+\section{Motivation}\label{sec:motivation}
+
+During an update, the previous version of a web application can continue
+serving requests while its replacement fails a readiness check. If the
+browser session ends at this point, a successful response from the service
+leaves two questions unanswered. Which revision handled the request, and
+can the update be repeated safely? Answering both requires a record of the
+intended change and an independent observation of the running workload.
+
+This problem arises even on a single server. A household may need to share
+an application on a local area network (LAN). An institution may require
+an internal service whose administration is restricted to designated
+workstations. Both installations need a repeatable way to update applications,
+preserve their data and recover from failure. The project addresses these
+requirements on hardware controlled by one administrator.
+
+\section{Objective and scope}\label{sec:objective}
+
+The objective is to design, implement and evaluate a self-hosted Kubernetes
+platform that manages the lifecycle of a containerised web application from
+a description of its image, port, readiness condition and access policy.
+A browser user interface (UI) and an application programming interface (API)
+submit changes to a common service broker. The broker records each request,
+applies a Helm chart and reports the outcome~\cite{source}.
+
+The evaluation addresses three questions. First, can the same application
+be deployed, updated and restored through both interfaces? Second, what
+evidence permits automatic recovery when an update fails or the broker
+stops during execution? Third, how much additional host capacity is required
+to monitor these operations? The first two questions concern observable
+service behaviour. The third is examined by comparing operating profiles
+on the same Raspberry Pi.
+
+The evaluated release, v0.2.11, runs the platform and applications in one
+K3s cluster on a prepared Linux host. K3s supports a single server that
+also runs workloads~\cite{k3s-architecture}. Each application contains one
+container serving the Hypertext Transfer Protocol (HTTP). Stateless
+applications can have multiple replicas. A persistent application has one
+writer and can store a SQLite database and uploaded files on a local volume.
+The evaluation covers private access, application recovery, platform upgrades
+and monitoring. Provisioning external infrastructure, supporting mutually
+untrusted tenants and hosting a public service are outside the validated
+scope.
+
+\section{Author's contribution}\label{sec:scope}
+
+The author defined the application contract, selected the reference
+environment and specified the access and storage policies. Most of the
+platform implementation outside the test suites was written or revised
+by the author. The author also integrated changes, managed releases and
+performed acceptance checks on the physical installation. The principal
+engineering contribution is the coordination of durable application history
+with Helm execution and verification against Kubernetes~\cite{source,experiments,monitor}.
+
+OpenAI Codex was used as an artificial intelligence (AI) tutor and code
+reviewer to explain Kubernetes behaviour, assess proposed changes and
+investigate failures. It also suggested implementation changes and generated
+automated tests. Generated test routines retained without modification in
+\spath{tests/regression} and \spath{tests/e2e} are attributed to Codex.
+The tool also assisted with drafting and editing the thesis and preparing
+the diagrams and plots. The screenshots show the running software.
+Section~\ref{sec:method} describes the configuration and validation procedure.
+
+\section{Organisation of the thesis}
+
+Chapter~\ref{ch:background} examines existing deployment mechanisms.
+Chapter~\ref{ch:requirements} defines the requirements, tools and development
+method. Chapter~\ref{ch:external} presents installation and two illustrated
+application scenarios. Chapter~\ref{ch:internal} describes the data model
+and recovery algorithm. Chapter~\ref{ch:verification} reports the functional
+tests, defects and measurements. Chapter~\ref{ch:conclusions} assesses the
+objective and identifies the remaining validation work.

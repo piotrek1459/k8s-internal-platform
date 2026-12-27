@@ -1,33 +1,122 @@
-\chapter{[Problem analysis]}
+\chapter{Application deployment and existing solutions}\label{ch:background}
 
-\begin{itemize}
-\item  problem analysis
-\item state of the art, problem statement
-\item  literature research (all sources in the thesis have to be referenced \cite{bib:article,bib:book,bib:conference,bib:internet})
-\item description of existing solutions (also scientific ones, if the problem is scientifically researched), algorithms,  location of the thesis in the scientific domain
-\end{itemize}
+\section{Deployment on a single server}
 
+A web service has several identities with different lifetimes. An image
+identifies the executable and its dependencies. A network address identifies
+the service to its clients. A database may remain in use across many releases
+of the executable. A deployment mechanism has to specify which of these
+objects may be replaced together. Recreating the executable on each update
+is desirable. Recreating its database would destroy the information that
+the service was intended to maintain.
 
+The literature on cluster management separates the description of work
+from admission and placement. Verma and colleagues describe how Borg admits jobs,
+assigns resources and recovers failed tasks~\cite{borg}. On a single server
+the choice of placement is trivial, yet admission remains important. An
+application that requires more than half of the available memory can run
+alone while leaving insufficient space for a second copy during an update. The choice of update algorithm therefore affects the maximum
+size of the application that can be supported.
 
-Mathematical formulae  
-\begin{align}
-y = \frac{\partial x}{\partial t}
-\end{align}
-and single math symbols $x$ and $y$ are typeset in the mathematical mode.
+Burns and colleagues trace the separation of reusable infrastructure and application
+logic through Borg, Omega and Kubernetes~\cite{burns}. A consequence of this
+separation concerns storage. A scheduler can determine whether two processes
+fit on a host. Whether both processes may safely write to the same database
+depends on the application. In the proposed platform, the decision to request
+writable storage also selects a deployment strategy.
 
+\subsection{Evidence from lightweight distributions}
 
-%\begin{Definition}\label{def:definition}
-body of the definitions
-%\end{Definition}
-%
-%\begin{Theorem}[optional name]\label{t:theorem}
-%body of the theorem
-%\end{Theorem}
-%
-%\begin{Example}[optional name]\label{ex:example}
-%body of the example
-%\end{Example}
+Koziolek and Eskandani compared MicroK8s, K3s, k0s and MicroShift under
+separate control plane and data plane workloads. K3s and k0s performed well
+in the control plane experiments. MicroShift achieved the highest throughput
+in the data plane experiment~\cite{edge}. These results distinguish the cost
+of changing a workload from that of serving its clients.
 
-%%%%%%%%%%%%%%%%%%%%%%%%
+On a private server, updates may occur only a few times per week, while the
+application receives requests throughout the day. The evaluation therefore
+measures the time required to complete a change and independently samples
+requests reaching the application. The same distribution is retained
+throughout so that observed differences can be related to the deployment
+method and monitoring profile.
 
+\section{Reconciliation and rollout decisions}\label{sec:reconciliation}
 
+Kubernetes controllers repeatedly compare a desired state with the state
+reported by the cluster~\cite{kubernetes-controllers}. A Deployment
+describes a Pod template and the required replica count. A change to the
+template can create a new ReplicaSet. The controller increases the new
+replica count and reduces the old one subject to the configured limits on
+additional and unavailable replicas. A previous ReplicaSet with zero
+replicas may remain in the history of a healthy Deployment~\cite{kubernetes-deployments}.
+
+A Service gives clients a stable destination as Pods change~\cite{services}.
+A readiness probe determines whether a Pod is eligible to receive ordinary
+traffic. A liveness probe can trigger a container restart~\cite{probes}.
+If a replacement fails readiness, the previous version can continue to
+answer requests. A check of the response code alone can therefore report
+success for an update that has made no progress. The Deployment controller
+reports an exceeded progress deadline. Choosing a predecessor and restoring
+it requires a separate policy~\cite{kubernetes-deployments}.
+
+\section{Packaging, automation and self-service}
+
+Table~\ref{tab:alternatives} compares approaches by the input supplied by
+the operator and the location of authority over a change. Compose offers a
+compact description for a group of containers. Helm packages Kubernetes
+resources into a chart whose values can be supplied for each release.
+The latter permits the same workload definition to be applied directly
+from the command line and through the broker. This property makes Helm a
+suitable experimental baseline.
+
+\begin{table}[htbp]
+\caption{Deployment approaches considered for a single-owner installation}
+\label{tab:alternatives}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}YY@{}}
+\toprule
+Approach & Principal input & Consequence for the design \\
+\midrule
+Compose~\cite{docker-compose} & Description of a group of containers & Useful model for compact input. Kubernetes-specific recovery would require separate integration. \\
+Helm~\cite{helm-using} & Chart, release name and values & Reusable workload definition and an executable baseline for comparison. \\
+Argo CD~\cite{argocd} & Repository and target environment & Strong fit for reviewed desired state. Concurrent local edits need an ownership policy. \\
+Portainer~\cite{portainer} & Application form and selected environment & Demonstrates graphical configuration. The project fixes the cluster and chart. \\
+Coolify~\cite{coolify} & Application source and destination & Broadens the possible inputs. An existing image keeps builds outside the reference host. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In repository-driven continuous delivery (CD), a tool such as Argo CD
+compares the cluster with a selected repository revision. A change made
+directly through a form could then be reversed during synchronisation.
+A compatible form would need to update the repository or confine its
+changes to fields under separate ownership. For the single administrator
+considered here, a successful submission creates a local operation whose
+history is available immediately.
+
+Portainer and Coolify illustrate how forms can replace hand-written
+resource definitions. Supporting source repositories also requires decisions
+about build environments and credentials. The proposed platform accepts a
+built image and one chart. This limits the inputs required for recovery
+and excludes workloads that need arbitrary additional resources.
+
+\section{Identity and repeatability}
+
+An image tag can be reassigned. A digest identifies specific
+content~\cite{images}. If a publisher moves the tag \texttt{stable} during
+an interruption, resolving it again may select a different executable.
+Recording the digest prevents substitution, provided that the content
+remains available. A rotated credential poses a similar problem.
+
+A client that loses an HTTP 202 response cannot tell whether the server
+accepted its request~\cite{http}. A request key identifies a repeated
+submission. An application version identifies an edit based on an outdated
+state. Together they permit a retry to recover the earlier response while
+a conflicting edit is rejected.
+
+A database transaction can record these identities together. It cannot
+determine whether Helm finished immediately before the broker stopped.
+Recovery therefore requires an independent comparison of the recorded target
+with the release and the live workload. The algorithm in
+Chapter~\ref{ch:internal} specifies when this comparison permits completion,
+restoration of a predecessor or suspension of further changes.

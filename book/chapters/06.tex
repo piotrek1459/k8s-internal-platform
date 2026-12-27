@@ -1,36 +1,390 @@
-\chapter{Verification and validation}
-\begin{itemize}
-\item testing paradigm (eg V model)
-\item test cases, testing scope (full / partial)
-\item detected and fixed bugs
-\item results of experiments (optional)
-\end{itemize}
+\chapter{Verification and validation}\label{ch:verification}
 
- 
-\begin{table}
+\section{Evidence and test organisation}
+
+Verification examined the software contracts. Validation examined the
+operating scenarios on the reference installation. For example, a cluster
+test can establish that a broker deploys an application correctly. A fresh
+installation is required to determine whether the installer prepares a
+host on which that broker can run.
+
+The experiments cover several releases. The v0.1.10 series compares the
+broker with Helm. Subsequent trials isolate defects in routing, installation,
+storage and upgrade. The final v0.2.11 series measures monitoring cost.
+Each result retains its original version and measurement conditions.
+The reports and supporting observations are included in the evaluation
+archive~\cite{project-evaluation,experiments,monitor}.
+
+Figure~\ref{fig:verification} relates the checks to publication. Proposed
+changes undergo checks of the Go implementation, web interface, API,
+charts and regression suite. The full workflow runs daily at 02:00
+Coordinated Universal Time (UTC) and on manual request. Publication
+requires a separate manual GitHub Actions run. It resolves the selected
+branch to a commit and performs its own checks against that
+revision~\cite{github-dispatch,source}.
+
+\begin{figure}[htbp]
 \centering
-\caption{A caption of a table is \textbf{above} it.}
-\label{id:tab:wyniki}
-\begin{tabular}{rrrrrrrr}
-\toprule
-	         &                                     \multicolumn{7}{c}{method}                                      \\
-	         \cmidrule{2-8}
-	         &         &         &        \multicolumn{3}{c}{alg. 3}        & \multicolumn{2}{c}{alg. 4, $\gamma = 2$} \\
-	         \cmidrule(r){4-6}\cmidrule(r){7-8}
-	$\zeta$ &     alg. 1 &   alg. 2 & $\alpha= 1.5$ & $\alpha= 2$ & $\alpha= 3$ &   $\beta = 0.1$  &   $\beta = -0.1$ \\
-\midrule
-	       0 &  8.3250 & 1.45305 &       7.5791 &    14.8517 &    20.0028 & 1.16396 &                       1.1365 \\
-	       5 &  0.6111 & 2.27126 &       6.9952 &    13.8560 &    18.6064 & 1.18659 &                       1.1630 \\
-	      10 & 11.6126 & 2.69218 &       6.2520 &    12.5202 &    16.8278 & 1.23180 &                       1.2045 \\
-	      15 &  0.5665 & 2.95046 &       5.7753 &    11.4588 &    15.4837 & 1.25131 &                       1.2614 \\
-	      20 & 15.8728 & 3.07225 &       5.3071 &    10.3935 &    13.8738 & 1.25307 &                       1.2217 \\
-	      25 &  0.9791 & 3.19034 &       5.4575 &     9.9533 &    13.0721 & 1.27104 &                       1.2640 \\
-	      30 &  2.0228 & 3.27474 &       5.7461 &     9.7164 &    12.2637 & 1.33404 &                       1.3209 \\
-	      35 & 13.4210 & 3.36086 &       6.6735 &    10.0442 &    12.0270 & 1.35385 &                       1.3059 \\
-	      40 & 13.2226 & 3.36420 &       7.7248 &    10.4495 &    12.0379 & 1.34919 &                       1.2768 \\
-	      45 & 12.8445 & 3.47436 &       8.5539 &    10.8552 &    12.2773 & 1.42303 &                       1.4362 \\
-	      50 & 12.9245 & 3.58228 &       9.2702 &    11.2183 &    12.3990 & 1.40922 &                       1.3724 \\
-\bottomrule
-\end{tabular}
-\end{table}  
+\diagram{verification-release}
+\preparedfigure{Relationship between development checks, publication of a fixed source revision and acceptance}{18 December 2026}
+\label{fig:verification}
+\end{figure}
 
+All six jobs in the v0.2.11 release workflow succeeded. The archived JUnit
+report contains 46 distinct cases with no failures, errors or skips.
+Independent checks covered seven downloads and twelve image manifests.
+Each architecture bundle contains the broker, three HTTP fixtures and two
+persistent application images in Open Container Initiative (OCI) format.
+An isolated ARM64 installation subsequently exercised the published
+bundle. A Linux sandbox covered thirteen upgrade scenarios using simulated
+service control~\cite{monitor}.
+
+The expected outcome in each case includes an observation independent
+of the submitted action. An image update requires a version check through
+the application. A storage test examines both database contents and file
+bytes. A rejected request must leave the protected state unchanged.
+This approach detects cases in which the operation status appears correct
+while a different revision or volume is in use.
+
+\subsection{Testing the point of interruption}\label{sec:crashes}
+
+Cases 32--35 in \spath{tests/e2e/workflows.py} use the external controls
+in \spath{tests/e2e/recovery_matrix.py}. Selected writes are delayed until
+the intended state is observed in a disposable cluster. This places the
+interruption at a reproducible boundary without adding test branches to
+the released broker~\cite{source,monitor}.
+
+In case 32 the execution inputs had been recorded, but neither a Helm
+release nor workload resources existed. The test moved the supplied tag,
+created a newer version of a referenced secret and interrupted the broker.
+After recovery the original image served requests. The test required
+exactly one release and one revision. Pod readiness alone would have
+missed an unintended second resolution of the tag.
+
+Cases 33 and 34 left the Helm installation pending. In case 34 a client
+could already obtain the correct application response. Both operations
+entered \texttt{needs\_attention}, retained the pending release and rejected
+a scale request with HTTP 409. Replacing the broker again confirmed that
+the block survived process replacement.
+
+In case 35 Helm had recorded a deployed release, but the final database
+transition was delayed. The broker verified the target and completed
+the existing operation. Work queued for another application also completed
+once. Cases 34 and 35 answer the question raised in
+Chapter~\ref{ch:introduction}. The same response from the application
+was consistent with two different release states, only one of which
+permitted automatic completion.
+
+\section{Reference experiments and decision criteria}
+
+\subsection{Lifecycle comparison with Helm}\label{sec:baseline}
+
+The reference Pi ran K3s v1.36.5+k3s1 and Helm v3.22.0. One script used
+the platform API and another invoked Helm directly. Both used the same
+released images, chart and equivalent workload values. Separate release
+names prevented overlap in ownership. Authentication and preparation
+preceded the measured interval. Completion included a successful HTTP
+response through the Service. Each method was exercised three times with
+alternating order~\cite{project-evaluation}.
+
+Figure~\ref{fig:lifecycle} presents the cached results. Median deployment
+time was 4.724 seconds through the platform and 4.551 seconds through Helm.
+The respective update medians were 4.955 and 4.547 seconds. Every healthy
+observation satisfied the 30-second criterion. The measurements include
+storage, polling, communication and scheduling. Their individual
+contributions cannot be isolated from the aggregate durations.
+
+\begin{figure}[htbp]
+\centering
+\input{graf/cached-lifecycle.tex}
+\preparedfigure{Cached lifecycle time on v0.1.10. Bars show medians and whiskers show the observed ranges of three runs per method}{18 December 2026}
+\label{fig:lifecycle}
+\end{figure}
+
+An intentionally unready image tested the failure path. Both methods used
+a 300-second timeout. Median time to detect failure and verify restoration
+was 301.902 seconds through the platform and 302.837 seconds through the
+Helm script. The script explicitly requested rollback. The platform selected
+the predecessor from the operation history. The shared waiting policy
+dominated the elapsed time. The difference in responsibility for initiating
+recovery is therefore more significant to the design than the observed
+difference in duration.
+
+The comparison measures elapsed system time with prepared inputs. It
+provides no measurement of human diagnosis, data entry or decision time.
+A comparison of operator effort would require equivalent tasks and
+observations of multiple participants with comparable prior experience.
+
+\subsection{Image cache and endpoint selection}
+
+A separate Nginx experiment checked image content and local snapshots
+before each trial. The absence of a tag alone cannot exclude shared
+cached content. The private HTTPS endpoint responded after 8.628, 8.712
+and 8.650 seconds in the three confirmed cold trials. The corresponding
+cached times were 7.181, 5.570 and 5.001 seconds~\cite{project-evaluation}.
+
+In the first cached trial the Pod became Ready after 4.478 seconds.
+The external response followed 2.703 seconds later. Ending the measurement
+at Pod readiness would have omitted this interval. The result justifies
+separate observations of workload readiness and client access. It cannot
+determine how much of the delay arose from routing or client behaviour.
+
+\section{Defects discovered through validation}\label{sec:defects}
+
+\subsection{Requests reaching a terminating Pod}
+
+The v0.1.11 continuity test recorded 373 successful requests in 375 attempts.
+A gateway error and a timeout occurred before the planned interruption of
+the broker. This timing challenged the initial attribution to management
+downtime. In a subsequent instrumented run, the proxy took approximately
+4.682 seconds to reflect endpoint removal. Only about 0.210 seconds
+separated that observation from the start of process termination~\cite{experiments}.
+
+A controlled test delayed proxy endpoint refresh by 15 seconds while
+holding the workload, termination hook and request timeout constant.
+With Pod addresses as upstreams, 460 of 550 requests succeeded. Access
+records associated all 90 failures with the stopped Pod. With the Service
+as the upstream, all 550 succeeded under the same delay. The test reproduced
+a mechanism capable of explaining the original failures. Those two requests
+lacked the simultaneous observations needed for retrospective attribution.
+
+The corrected gateway used the stable Service address. The published
+v0.1.12 trials recorded 2,400 successful application requests across four
+routing cases, with no failures. Management readiness succeeded in 367
+of 375 attempts during intentional broker replacement~\cite{experiments}.
+These results support the separation of the two paths in
+Figure~\ref{fig:cluster} for the tested workload.
+
+\subsection{Fresh installation and network ownership}
+
+On the first fresh v0.1.14 installation a volume failed to become available.
+The local provisioner could not reach the Kubernetes API. Inspection showed
+that NetworkManager had detached a virtual interface from the bridge managed
+by the Container Network Interface (CNI) implementation. The installer was
+changed to establish ownership of those virtual interfaces before starting
+K3s while preserving physical network profiles.
+
+For v0.1.15 the configuration was absent both before and after the
+read-only check. Installation created it. Fresh HTTP and HTTPS installations
+on the retained operating system then completed on the first attempt in
+129.972 and 145.691 seconds respectively~\cite{experiments}. Repeating
+the test on a manually corrected host would have concealed the defect.
+
+\subsection{Retained images during upgrade}
+
+Preparation for an upgrade from v0.2.5 to v0.2.6 failed on an application
+image imported from an older bundle. The local runtime still held it.
+The source bundle omitted it and the local repository name had no remote
+registry. The corrected exporter retrieves such content by digest from
+the runtime and verifies it before shutdown~\cite{experiments}.
+
+The v0.2.7 rehearsal resumed from v0.2.5 and retained both older images.
+After migration and the decision to keep the target, the coordinator
+was terminated as writes resumed. A temporary application was scaled from
+one replica to two before resumption of the maintenance command. Afterwards
+both replicas were Ready. The application version, successful revision and
+Deployment generation matched the post-change state. Replaying the earlier
+one-replica configuration would have failed this test even if the application
+had remained reachable.
+
+\section{Persistence, recovery and access boundaries}\label{sec:storage-tests}
+
+The v0.1.17 native tests compared ordered SQLite records, integrity results,
+uploaded bytes and hashes for two independent datasets. Application deletion
+retained the claim. A foreign controller scaled to zero still prevented
+reuse because its template referenced the claim. The absence of a running
+Pod would have been an insufficient ownership check~\cite{experiments}.
+
+A controlled finalizer then delayed removal of a disposable volume. The
+broker was terminated during deletion. Its replacement retained the pending
+reservation until the finalizer was removed and the claim and volume
+disappeared. A host check confirmed removal of the corresponding directory.
+The other dataset remained intact.
+
+The first backup procedure rejected a runtime socket and directories with
+group inheritance. The correction excluded the specific transient socket
+and preserved permitted directory modes. On v0.1.19 an interruption during
+copying was followed by a reboot from the original medium. The journal
+kept writers stopped. Resumption completed in 36.59 seconds and preserved
+application data. A separately supervised backup took 46.761 seconds and
+produced 15,251,272 encrypted bytes. Independent decryption on the workstation
+verified the release, node and three volumes~\cite{experiments}.
+
+An earlier attempt with an unobserved exit status was excluded from timing.
+The verified copy has yet to be restored to replacement storage with the
+source removed. A record and file created after backup provide a negative
+control. Successful reconstruction must exclude these later writes.
+
+The v0.2.8 deployment client ran on a workstation against the v0.2.7 Pi.
+Publishing an image left v1 running. An authorised deployment changed the
+served version, and revocation caused a subsequent request to return HTTP
+401. A dedicated private GitHub Actions runner using GitHub Container
+Registry (GHCR) remains untested. The gateway exercise used controlled
+cluster routes. Public Internet access was outside the trial~\cite{experiments}.
+
+\section{Monitoring on the reference installation}\label{sec:native}
+
+\subsection{Native upgrade and functional observations}
+
+Before the v0.2.10 to v0.2.11 upgrade a workstation verified the encrypted
+archive of 180,339,896 bytes. The installation retained both applications,
+the administrator, seven recorded migrations, both claims, database contents,
+uploaded files and the private CA. All seven Pods were Ready. The broker
+exposed 260 authenticated time series. The private collector later received
+269, including nine aggregate series for the host and workloads~\cite{monitor}.
+
+Name resolution failed during the first downloads of Alloy and Grafana.
+Alloy recovered on retry. A verified copy of the pinned Grafana content
+was imported while the kubelet also reported a successful pull. The
+intervention prevents a conclusion about unattended first activation on
+that network. Later trials used cached images.
+
+All four components became Ready. Anonymous Grafana access returned HTTP
+401. The authenticated browser obtained results for all twelve panels
+during a controlled fault. A disposable application was updated from v1
+to v2 and then twice submitted for an update to an intentionally unhealthy
+v3. Automatic recovery was observed after approximately 305.62 and 304.85
+seconds. In both attempts v2 continued to respond and the earlier successful
+revision was restored. The original applications retained their
+versions~\cite{monitor}.
+
+On 18 December 2026 the repeated-failure alert was observed firing at
+09:41:11 UTC and inactive at 09:50:16 UTC. The estimated increase fell
+from approximately 2.008 to 1.017 as the older failure left the rolling
+window. The fractional values follow from the estimation procedure in
+Chapter~\ref{ch:internal}. Scrape health remained one at each observation.
+The installed rule evaluator also processed synthetic resource pressure
+and collection loss without exhausting the host.
+
+The administrator confirmed the manual walkthrough covering replica count,
+deployment, update at the same private address, deletion and dashboard
+summaries~\cite{monitor,acceptance}. This confirmation establishes completion of
+the scenario. The measurements in Section~\ref{sec:paired} use automated trials.
+
+\subsection{Paired comparison design}\label{sec:paired}
+
+The two existing applications remained present alongside a disposable LAN
+service. Six trials shared the same eight baseline containers, application
+images, resource settings and release. The full profile ran first in pairs
+one and three. The lightweight profile ran first in pair two. Alternation
+limits a simple ordering effect, although background and thermal variation
+remain possible~\cite{monitor}.
+
+Each trial included 30 seconds of idle observation and an 85-second recording
+around the load interval. A workstation sent 20 HTTPS requests per second
+for 70 seconds, verifying the certificate and served version. The first ten
+seconds constituted warmup. A fixed address mapping preserved server name
+verification while excluding discovery delays. The result applies to a
+previously resolved service.
+
+Host observations were aligned with the steady interval using the midpoint
+of a round trip between machines. The maximum absolute estimated clock
+offset was 8.43 milliseconds (ms). The largest half round-trip time was
+12.10~ms. Of 702 host readings, 360 fell within the aligned intervals.
+The client measured response time locally.
+
+For a metric \(x\), let \(x_{i,F}\) and \(x_{i,L}\) denote the full and
+lightweight observations in pair \(i\). Equation~\eqref{eq:paired} defines
+the reported effect \(D_x\) as the median difference within pairs. Subtracting
+independent profile medians could combine values collected at different
+stages of the experiment.
+
+\begin{equation}\label{eq:paired}
+ d_i = x_{i,F} - x_{i,L}, \qquad
+ D_x = \operatorname{median}(d_1,d_2,d_3), \qquad i\in\{1,2,3\}.
+\end{equation}
+
+Central processing unit (CPU) utilisation is the host busy fraction computed
+from Linux counter changes, excluding idle time and time waiting for input
+or output~\cite{kernel}. Memory use is total memory less available memory.
+The empirical 95th percentile of response time, \(p_{95}\), uses nearest
+rank among successful steady requests. With 1,200 successes this is the
+1,140th value in ascending order. Missing requests and errors are checked
+separately.
+
+\subsection{Observed cost and interpretation}
+
+All 1,200 warmup and 7,200 steady requests succeeded. Each trial sustained
+the offered rate. Table~\ref{tab:cost} shows the signed host differences.
+Memory use increased in every pair. Under load, the median additional
+memory was 393.48~MiB and the median change in CPU utilisation was
+0.71 percentage points. Both measurements cover the entire host.
+
+\begin{table}[htbp]
+\caption{Host measurements for v0.2.11, full profile minus lightweight profile within each pair}
+\label{tab:cost}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+Measurement & Minimum & Median & Maximum \\
+\midrule
+Idle CPU busy fraction (percentage points) & 0.42 & 0.62 & 0.66 \\
+Loaded CPU busy fraction (percentage points) & 0.55 & 0.71 & 0.99 \\
+Idle median memory (MiB) & 390.28 & 397.09 & 413.81 \\
+Loaded median memory (MiB) & 390.27 & 393.48 & 414.80 \\
+Loaded minimum free disk (MiB) & $-3.63$ & $-2.99$ & $-2.88$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:latency} presents the individual latency observations.
+The full profile had the larger \(p_{95}\) in the first pair. The ordering
+reversed in the second. The median paired difference was 4.19~ms with a
+range from \(-4.25\) to \(5.54\)~ms. The reversal and the small sample
+prevent a conclusion about a consistent latency penalty. A successful
+rate of 20 requests per second also leaves the saturation point unknown.
+
+\begin{figure}[htbp]
+\centering
+\input{graf/monitoring.tex}
+\preparedfigure{Steady response times for the same application with the two monitoring profiles}{18 December 2026}
+\label{fig:latency}
+\end{figure}
+
+Each monitoring store requested 1~GiB. Prometheus had one day of retention
+and a 512~MiB block budget. Loki had 24 hours of retention with compaction
+enabled. The trials did not span a complete retention cycle. Local storage
+requests impose no hard filesystem quota. The short-term free space
+differences therefore cannot predict daily writes or memory card lifetime.
+At the final check eleven Pods were Ready, four claims were bound and the
+original data remained intact with monitoring enabled~\cite{monitor}.
+
+\section{Coverage and limits of validity}\label{sec:coverage}
+
+Table~\ref{tab:coverage} links each requirement to an observation and its
+principal limitation. Coverage refers to the specified behaviours. The
+release report counts executed scenarios and supplies no percentage of
+program statements exercised.
+
+\begin{table}[htbp]
+\caption{Traceability from requirements to observations and remaining limitations}
+\label{tab:coverage}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2.1cm}YY@{}}
+\toprule
+Criteria & Observed result & Boundary of the result \\
+\midrule
+F1, Q5 & Fresh Pi installations, reboot and release asset checks passed. & Native installation on a clean AMD64 server remains untested. \\
+F2, F3, Q3 & Version checks, revision history and cached time target passed. & Timing refers to three repetitions per method on v0.1.10. \\
+F4, Q1 & Request replay, interruption and verified restoration were exercised. & Ambiguous external state can require operator intervention. \\
+F5, Q2 & Credential refusal, private routing and restricted collection were exercised. & The shared namespace assumes trusted workloads. \\
+F6 & Independent databases and uploads survived retention and reuse. & One writable instance per volume. No schema reversal. \\
+F7, Q6 & Independent backup verification and upgrade resumption passed. & Complete replacement-medium recovery remains unverified. \\
+F8 & A private publisher deployed from a workstation. Revocation was enforced. & A dedicated private GitHub runner with GHCR remains untested. \\
+F9, Q4 & Real alert transition, dashboard review and paired cost measurements passed. & Initial pull assistance and physical retention expiry remain open. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The experimental unit for the monitoring comparison is a pair of trials.
+Requests in one trial share the same node, client, caches and network.
+Treating individual requests as independent repetitions of the profile
+change would overstate the evidence. The reported ranges describe three
+pairs on a single installation.
+
+The load generator targeted only the disposable application. The original
+applications were checked at profile transitions without continuous probing
+during measured intervals. Background writes, cache state and the age of
+the monitoring stores can also affect the readings. Broader claims about
+usability, institutional security and long-term operation require separate
+evidence.

@@ -1,88 +1,285 @@
-\chapter{External specification}
-\begin{itemize}
-\item hardware and software requirements
-\item installation procedure
-\item activation procedure
-\item types of users
-\item user manual
-\item system administration
-\item security issues
-\item example of usage
-\item working scenarios (with screenshots or output files)
-\end{itemize}
+\chapter{Installation and operation}\label{ch:external}
 
+\section{Host and client requirements}
 
+The reference host is a Raspberry Pi 5 with 8 gibibytes (GiB) of
+random-access memory (RAM) and a micro Secure Digital (microSD) card
+rated at 32 gigabytes (GB). The 64-bit operating system (OS) identified
+itself as Debian GNU/Linux 13. Native tests used the 64-bit Arm architecture
+(ARM64). A second bundle targets the 64-bit x86 architecture
+(AMD64)~\cite{source,monitor}.
 
- 
-\begin{figure}
+The installer requires a dedicated 64-bit Linux host with systemd, memory
+control groups, at least 2~GiB of RAM and 6~GiB free under \spath{/var/lib}.
+Application images, volumes and recovery copies consume additional space.
+Enabling monitoring requires a separate check for 2~GiB of available
+memory and 8~GiB of free space~\cite{source}.
+
+A home installation needs a stable private Internet Protocol version 4
+(IPv4) address on the selected interface. An address reservation in the
+router preserves this association across reboots. Network access is
+required to obtain K3s, Helm and the private gateway image. The target
+requires neither a development toolchain nor a Docker daemon.
+
+\section{Installation and activation}\label{sec:activation}
+
+The \texttt{ssh-only} profile provides a local endpoint accessible through
+Secure Shell (SSH). The \texttt{home-http} profile allows direct access
+over an unencrypted private network. Passwords and sessions are exposed
+to interception on that network, and bearer authentication is disabled.
+The evaluated \texttt{home-https} profile uses Hypertext Transfer Protocol
+Secure (HTTPS) with Transport Layer Security (TLS)~\cite{source,monitor}.
+
+Listing~\ref{lst:install} shows the procedure for a clean, prepared host.
+The checksum detects a mismatch with the published file list. The origin
+of that list must also be trusted. After inspection of the script, the
+preflight check detects conflicts such as an existing cluster or ambiguous
+interface selection. Installation configures K3s, imports the images for
+the host architecture and installs the platform chart.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=bash,caption={Checking and installing release v0.2.11 on a dedicated host},label={lst:install}]
+set -eu
+project=https://github.com/piotrek1459/k8s-internal-platform
+version=v0.2.11
+base="$project/releases/download/$version"
+mkdir -p "$HOME/platform-$version"
+cd "$HOME/platform-$version"
+curl --proto '=https' --tlsv1.2 -fLO "$base/install.sh"
+curl --proto '=https' --tlsv1.2 -fLO "$base/SHA256SUMS"
+awk '$2 == "install.sh"' SHA256SUMS | sha256sum -c -
+less install.sh
+sudo bash install.sh --version "$version" --profile home-https --check
+sudo bash install.sh --version "$version" --profile home-https
+\end{lstlisting}
+\end{minipage}
+
+The installer creates a local certificate authority (CA). Each client
+opens \spath{http://HOST:8080/connect} using the printed host address.
+Before trust is granted, the certificate fingerprint must be compared
+with the value displayed in the trusted installation terminal. The
+connection page itself uses plain HTTP. Once trust is established, the
+secure connection test opens the printed platform address on port 8443.
+
+The setup view accepts a single-use code and a new administrator password.
+The code expires after one hour. Repeating the installation command with
+\texttt{--renew-setup} renews an unused code. After activation, sign-in
+requires the administrator password. Setup credentials are excluded from
+the demonstration material.
+
+\section{Application and management access}
+
+The Domain Name System (DNS) maps names to addresses. For local discovery
+the home profile uses multicast DNS (mDNS). Its queries have link-local
+scope~\cite{mdns}. A phone
+may reach the numeric connection address while failing to resolve a
+\texttt{.local} name. Client permission to use the LAN, name resolution and
+certificate trust must be checked before diagnosing an authentication error.
+
+Figure~\ref{fig:lan} shows the separate application and management names.
+In the \emph{Network} view, management access can be limited to a single
+workstation by specifying its IPv4 address with a prefix length of 32 while applications remain accessible
+to the selected subnet. After the gateway confirms the change, an allowed
+and an excluded device are required to check both policies. An application
+visitor needs a trusted connection and any credentials required by the
+application. Platform administration remains independent.
+
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-    y tick label style={
-        /pgf/number format/.cd,
-            fixed,    
-            fixed zerofill, % 1.0 zamiast 1
-            precision=1,
-        /tikz/.cd
-    },
-    x tick label style={
-        /pgf/number format/.cd,
-            fixed,
-            fixed zerofill,
-            precision=2,
-        /tikz/.cd
-    }
-]
-\addplot [domain=0.0:0.1] {rnd};
-\end{axis} 
-\end{tikzpicture}
-\caption{Figure caption (below the figure).}
-\label{fig:2}
+\diagram{lan-trust}
+\preparedfigure{Device enrolment, private routing and custody of the signing key in the home HTTPS profile}{18 December 2026}
+\label{fig:lan}
 \end{figure}
 
-%%%%%%%%%%%%%%%%%%%%%
-% FIGURE FROM FILE
-%
-%\begin{figure}
-%\centering
-%\includegraphics[width=0.5\textwidth]{./graf/politechnika_sl_logo_bw_pion_en.pdf}
-%\caption{Caption of a figure is always below the figure.}
-%\label{fig:label}
-%\end{figure}
-%Fig. \ref{fig:label} presents …
-%%%%%%%%%%%%%%%%%%%%%
-%
-%%%%%%%%%%%%%%%%%%%%
-%% SUBFIGURES
-%
-%\begin{figure}
-%\centering
-%\begin{subfigure}{0.4\textwidth}
-%    \includegraphics[width=\textwidth]{./graf/politechnika_sl_logo_bw_pion_en.pdf}
-%    \caption{Upper left figure.}
-%    \label{fig:upper-left}
-%\end{subfigure}
-%\hfill
-%\begin{subfigure}{0.4\textwidth}
-%    \includegraphics[width=\textwidth]{./graf/politechnika_sl_logo_bw_pion_en.pdf}
-%    \caption{Upper right figure.}
-%    \label{fig:upper-right}
-%\end{subfigure}
-%
-%\begin{subfigure}{0.4\textwidth}
-%    \includegraphics[width=\textwidth]{./graf/politechnika_sl_logo_bw_pion_en.pdf}
-%    \caption{Lower left figure.}
-%    \label{fig:lower-left}
-%\end{subfigure}
-%\hfill
-%\begin{subfigure}{0.4\textwidth}
-%    \includegraphics[width=\textwidth]{./graf/politechnika_sl_logo_bw_pion_en.pdf}
-%    \caption{Lower right figure.}
-%    \label{fig:lower-right}
-%\end{subfigure}
-%        
-%\caption{Common caption for all subfigures.}
-%\label{fig:subfigures}
-%\end{figure}
-%Fig. \ref{fig:subfigures} presents very important information, eg. Fig. \ref{fig:upper-right} is an upper right subfigure.
-%%%%%%%%%%%%%%%%%%%%%
+\section{Demonstration 1. Deployment and rollback}\label{sec:browser}
+
+Each demonstration used a separate ARM64 k3d cluster with the published
+v0.2.11 bundle. The browser was authenticated before capture. The selected
+\emph{Internal} mode keeps the service inside the cluster. A temporary
+loopback connection provided access to the application during the test.
+Section~\ref{sec:native} reports the separate native network trial.
+
+\subsection{Creating a service}
+
+The release manifest \spath{release.json} is a JavaScript Object Notation
+(JSON) document. Its \spath{targets.arm64.images} entries identify the
+demonstration images by a digest produced with the 256-bit Secure Hash
+Algorithm (SHA-256). The corresponding references are also available as
+\texttt{DEMO\_V1\_IMAGE} and \texttt{DEMO\_V2\_IMAGE} in the extracted
+\spath{release.env}. A complete local reference can be entered directly.
+The \emph{Inspect image} action queries a registry and is intended for
+remote images.
+
+In \emph{Applications}, the administrator selects \emph{New application},
+enters the first image reference and advances to the settings.
+Figure~\ref{fig:wizard} shows the name \texttt{campus-demo}, container
+port 8080 and readiness path \spath{/readyz}. These values describe the
+process inside the container. The gateway has its own listening port.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,trim=0 422bp 575bp 0,clip]{graf/wizard.png}
+\caption{Application settings for the demonstration service in the deployment wizard}
+\label{fig:wizard}
+\end{figure}
+
+The wizard continues through access and configuration to review.
+For a home deployment, \emph{Local network (automatic address)} creates
+a private route. The recorded internal service requires no additional
+settings. Selecting \emph{Deploy} opens the operation view in
+Figure~\ref{fig:operation}. Once the operation succeeds, the application
+details show the observed replica count. A request to \spath{/version}
+identifies the executable serving traffic.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,trim=0 515bp 580bp 0,clip]{graf/operation.png}
+\caption{Recorded progress and final state of the initial deployment}
+\label{fig:operation}
+\end{figure}
+
+\subsection{Changing the image}
+
+The \emph{Update} action accepts the second image reference. Once v2
+is available, selecting \emph{History} and \emph{Roll back} on the first
+revision creates a third revision. In Figure~\ref{fig:history} the first
+and third revisions share an image digest prefix. The intervening row
+preserves the evidence that v2 ran on the host.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,trim=0 494bp 0 0,clip]{graf/rollback.png}
+\caption{History after a successful update and explicit rollback to the first image}
+\label{fig:history}
+\end{figure}
+
+Scaling a stateless application to two replicas permits parallel service.
+Scaling to zero suspends service while retaining the application record.
+A restart replaces the running Pod. Reapplication restores the selected
+configuration after drift. If an operation ends in
+\texttt{needs\_attention}, the event sequence, observed state and bounded
+logs in \emph{Diagnostics} provide the basis for investigating recovery.
+
+\section{Demonstration 2. Persistent storage}\label{sec:persistence-demo}
+
+The second example tests whether application data survives an image
+change. The administrator creates \texttt{campus-notes} using the
+\texttt{PERSISTENCE\_V1\_IMAGE} reference from the same bundle, port 8080
+and readiness path \spath{/healthz}. In \emph{Configuration}, enabling
+\emph{Persistent storage} reveals the settings in Figure~\ref{fig:storage}.
+The requested size is 64 mebibytes (MiB), entered as \texttt{64Mi}, and
+the application writes to \spath{/data}. Both the database and the upload
+directory must be under this mount for the test to cover both data types.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.91\linewidth,trim=0 148bp 0 0,clip]{graf/storage.png}
+\caption{Storage requested for the single writable instance of \texttt{campus-notes}}
+\label{fig:storage}
+\end{figure}
+
+After deployment, the visitor enters \emph{Seminar in room 204} and selects
+\emph{Save note}. Selecting \spath{schedule.txt} and \emph{Upload file}
+adds a 40-byte file. The application reports the database integrity result,
+record identifier and file digest. The administrator then selects
+\emph{Update}, enters the value of \texttt{PERSISTENCE\_V2\_IMAGE} and confirms
+\emph{Apply update}. The application is reopened without submitting
+either item again.
+
+\clearpage
+\begin{figure}[!htbp]
+\centering
+\small\textbf{(a) Original Pod after the note and file were saved}\par
+\includegraphics[width=.97\linewidth,trim=0 378bp 170bp 0,clip]{graf/state-v1.png}\par
+\medskip
+\textbf{(b) Replacement Pod after the image update}\par\smallskip
+\includegraphics[width=.97\linewidth,trim=0 378bp 170bp 405bp,clip]{graf/state-v2.png}
+\caption{SQLite record and uploaded file before and after the image update}
+\label{fig:persistence}
+\end{figure}
+
+Figure~\ref{fig:persistence} shows that the version changed while the
+record, file digest and integrity result remained identical. The test
+also compared both downloads byte for byte with the original. The Pod's
+unique identifier (UID) changed and the storage claim retained its UID.
+The replacement therefore read the data from the existing volume.
+Deleting the application left the volume in the retained state.
+The input file and observations are included in the demonstration archive
+described in Appendix~\ref{app:submission}.
+
+\clearpage
+\section{The programmatic interface}\label{sec:programmatic}
+
+An administrator session starts with \texttt{POST} at
+\spath{/api/v1/auth/session}. The client retains the cookie. Browser
+mutations require the header \texttt{X-Requested-With} with the value
+\texttt{XMLHttpRequest}. Table~\ref{tab:api} lists selected operations
+relative to \spath{/api/v1}. The OpenAPI specification defines the full
+contract~\cite{source}.
+
+\begin{table}[htbp]
+\caption{Selected routes and the evidence returned to an authorised caller}
+\label{tab:api}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Method and path & Purpose \\
+\midrule
+\texttt{POST /images/inspect} & Resolve remote image metadata before deployment. \\
+\texttt{POST /apps} & Accept a description and issue application and operation identifiers. \\
+\texttt{GET /apps/\{id\}} & Read version, active operation and observed state. \\
+\texttt{PATCH /apps/\{id\}} & Submit a versioned change to selected fields. \\
+\texttt{GET /operations/\{id\}} & Inspect progress and the recovery outcome. \\
+\texttt{GET /apps/\{id\}/revisions} & Locate eligible revisions and identify the initiating actor. \\
+\texttt{POST /apps/\{id\}/rollback} & Request an earlier successful specification. \\
+\texttt{DELETE /apps/\{id\}} & Retire the workload while preserving the history. \\
+\texttt{GET /volumes} & Inspect the attachment and retention state of local volumes. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Listing~\ref{lst:request} gives the creation body for an additional service.
+The request carries the session, a JSON content type and a new
+\texttt{Idempotency-Key}. Status 202 supplies \texttt{applicationId} and
+\texttt{operationId}. The client polls the operation and reuses the original
+key and body after a lost response. A new decision requires a new key.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[caption={Creation body using the preloaded ARM64 v1 demonstration image},label={lst:request}]
+{
+  "name": "campus-api",
+  "image": "platform.local/http-demo@sha256:5dce07c6220b22690295a557096aa3f5c2ad96fa8bc8bf13c29dd9ac5608c4a4",
+  "containerPort": 8080,
+  "profile": "http",
+  "health": {"readinessPath": "/readyz"},
+  "exposure": {"mode": "internal"}
+}
+\end{lstlisting}
+\end{minipage}
+
+An edit includes the current version. A conflict or stale version requires
+comparison with the latest state before resubmission. During maintenance
+the service may return status 503 with \texttt{Retry-After} or become
+temporarily unreachable. A deployment client uses a scoped bearer token
+and submits a version and digest to \spath{/automation/apps/{id}/deployments}.
+The token is displayed once and can be revoked independently.
+
+\section{Administration}\label{sec:administration}
+
+The \emph{Volumes} view offers \emph{Deploy with this volume} once the
+previous application and its consumers have been removed. Permanent
+removal requires \emph{Delete data}, the volume identifier and explicit
+confirmation. Logical reclamation provides no guarantee of physical
+erasure~\cite{source}.
+
+A platform upgrade requires a compatibility check, both release bundles
+and an encrypted recovery copy verified on another machine. Application
+writes are suspended during maintenance. After interruption the maintenance
+journal determines the next recovery action.
+
+The command \texttt{platform-maintenance monitoring enable} requires
+host privileges. A temporary port forward and SSH tunnel provide
+private access to Grafana using separate credentials. The collection
+indicator on the \emph{Platform operations} dashboard distinguishes a
+quiet application from a failed collection path. Removing the profile
+deletes its monitoring history. The broker retains its own operation history.
