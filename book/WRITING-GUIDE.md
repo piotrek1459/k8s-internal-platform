@@ -12,7 +12,7 @@ released platform.
   is set by `\Specialisation`. The template prepends the department label to
   `\Departament`. The [advisor's affiliation](https://research.polsl.pl/en/persons/micha%C5%82-ma%C4%87kowski/)
   is listed as RAU8 in the [faculty directory](https://www.polsl.pl/rau/en/departments/).
-- Verify Section 1.3, the figure credits and the distinction between personal
+- Verify the disclosure in Section 1.3 covering the diagrams, plots, personal
   contributions and generated code retained unchanged. Confirm that the scope
   of assistance has been discussed with the supervisor under the
   [faculty guidance](https://www.polsl.pl/rau/wykorzystanie-narzedzi-ai-w-realizacji-prac-dyplomowych/).

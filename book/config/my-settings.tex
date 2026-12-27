@@ -16,10 +16,6 @@
 \hypersetup{pdftitle={\Title},pdfauthor={\FirstNameAuthor\space\SurnameAuthor}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\diagram}[1]{\resizebox{\linewidth}{!}{\input{graf/#1.tex}}}
-% Preserve concise titles in the list of figures and credit the preparation
-% of the diagram or plot in the printed caption.
-\newcommand{\preparedfigure}[2]{%
-  \caption[#1]{#1. This figure was created using OpenAI Codex (#2).}}
 \newcommand{\spath}[1]{\path{#1}}
 \tikzset{
   thesisbox/.style={draw,rounded corners=2pt,align=center,
