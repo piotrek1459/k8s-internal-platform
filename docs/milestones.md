@@ -52,7 +52,7 @@ Older dated reports remain evidence only for their recorded source and scope.
 | M5 | Accepted A/B persistent deployment and retained-volume lifecycle; published v0.1.19 native backup/off-device copy and interruption/reboot/resume evidence. | AC01–09 accepted in [issue #31](https://github.com/piotrek1459/k8s-internal-platform/issues/31); physical restore and final AC10–12 acceptance deferred to final project validation. |
 | M6 | Increment A source: optional isolated public gateway and maintenance compatibility, disabled by default; [39-case source verification](../tests/experiments/2026-12-13-m6-a-source.md), [published v0.2.1 assets/release E2E](../tests/experiments/2026-12-14-v0.2.1-publication.md), [native A validation](../tests/experiments/2026-12-14-v0.2.1-native.md) and [implementation plan](m6-implementation-plan.md). | [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40): A validated; B/C guarded app publication, internet mode, public TLS and external isolation deferred to a subsequent iteration. No complete M6 acceptance criterion is yet accepted. |
 | M7 | Manual ARM64/AMD64 release packaging, published installer and reference-Pi fresh/reinstall/reboot acceptance; A1 compatibility metadata/read-only assessment accepted through v0.2.3. | Active in [issue #44](https://github.com/piotrek1459/k8s-internal-platform/issues/44): AC01–05 and AC07 accepted through v0.2.7. [v0.2.8](../tests/experiments/2026-12-17-v0.2.8-validation.md) passed 43 release cases and a private deployment to the Pi. The clean AMD64 host and private GitHub runner are [deferred to final validation](../tests/manual/final-validation.md). |
-| M8 | [Private metrics and sampling](../tests/experiments/2026-12-17-v0.2.9-native.md) accepted on v0.2.9 (AC01–03). [Maintenance safeguards](../tests/experiments/2026-12-17-v0.2.10-native.md) accepted on v0.2.10 (AC04). | [v0.2.11 monitoring and evaluation](../tests/experiments/2026-12-18-v0.2.11-native.md) include native and synthetic checks. [#55](https://github.com/piotrek1459/k8s-internal-platform/issues/55) tracks the operator walkthrough. |
+| M8 | [Private metrics and sampling](../tests/experiments/2026-12-17-v0.2.9-native.md) accepted on v0.2.9 (AC01–03). [Maintenance safeguards](../tests/experiments/2026-12-17-v0.2.10-native.md) accepted on v0.2.10 (AC04). | [v0.2.11 monitoring and evaluation](../tests/experiments/2026-12-18-v0.2.11-native.md) include native and synthetic checks. [Operator acceptance](../tests/experiments/2026-12-18-v0.2.11-native.md#operator-acceptance) completed all ten criteria on 2026-12-18. |
 
 The two former status/restart E2E skips are removed: both are required assertions.
 Current E2E acceptance requires a non-empty run with zero failures and zero skips.
@@ -381,10 +381,10 @@ tested platform upgrade and recovery, and scoped deployment automation.
 
 ## M8 — Extended evaluation and observability (extension)
 
-[Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
-tracks AC01–10. Follow the [delivery order](../observability/README.md#m8-delivery-order)
-and keep [source checks](../tests/experiments/2026-12-17-m8-a-source.md),
-published-release checks and native acceptance separate.
+**Accepted on 2026-12-18.** [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55)
+records AC01–10 across four [increments](../observability/README.md#m8-delivery-order).
+The evidence distinguishes source checks, published releases, native validation
+and administrator confirmation.
 
 **Objective:** configuration and measurement of the full observability profile,
 evaluation of the implemented extensions, and assessment of the final user
@@ -403,7 +403,7 @@ evaluated against the lightweight core profile.
 - [x] **M8 C · AC06.** [All 12 dashboard panels](../tests/experiments/2026-12-18-v0.2.11-native/dashboard-firing.json) returned data. The Pi produced allowlisted log summaries. Release E2E checked filtering and rejection of expired entries. Full-day physical expiry remains unobserved.
 - [x] **M8 C · AC07.** Two failed live updates triggered [firing and natural recovery](../tests/experiments/2026-12-18-v0.2.11-native/alert-observed.json). The installed rule engine covered sustained pressure and scrape loss with [synthetic data](../tests/experiments/2026-12-18-v0.2.11-native/rule-replay.json).
 - [x] **M8 D · AC08.** [Three matched pairs](../tests/experiments/2026-12-18-v0.2.11-native/paired-summary.json) compare idle and loaded CPU, RAM, disk, throughput, latency and errors. The [protocol](../tests/evaluation/README.md#paired-monitoring-comparison) supports offline recomputation.
-- [ ] **M8 D · AC09.** Record actual operator observations from the [current walkthrough](../tests/manual/m8-monitoring.md). Keep [deferred validation](../tests/manual/final-validation.md) separate.
+- [x] **M8 D · AC09.** The administrator [confirmed the v0.2.11 walkthrough](../tests/experiments/2026-12-18-v0.2.11-native.md#operator-acceptance), covering private Grafana access, deployment, update and cleanup.
 - [x] **M8 D · AC10.** The [evidence record](../tests/experiments/2026-12-18-v0.2.11-native.md) links release checks, the reference environment, filtered raw observations, runbooks and limitations. [Issue #55](https://github.com/piotrek1459/k8s-internal-platform/issues/55) tracks PR verification.
 
 **Completion evidence:** reproducible extension results and measured
@@ -432,15 +432,14 @@ compatibility passed in v0.1.3.
 5. M6 A passed source, v0.2.1 publication and [native Pi validation](../tests/experiments/2026-12-14-v0.2.1-native.md).
    The optional gateway remains disabled. [Issue #40](https://github.com/piotrek1459/k8s-internal-platform/issues/40)
    defers B/C publication and internet access to a later iteration.
-6. Complete M8 observability and evaluation in sequence.
+6. [M8 observability and evaluation](../tests/experiments/2026-12-18-v0.2.11-native.md#operator-acceptance) passed on 2026-12-18.
    [Final validation](../tests/manual/final-validation.md)
    includes M5 physical recovery, M7 clean AMD64 installation and the private
    GitHub Actions deployment. The baseline demo and summary remain separately
    planned.
 
-The demo, charts, API, queue, UI and release tooling already exist. This order
-does not require recreating that foundation. M5–M8 remain separate extensions;
-their future implementation is separate from the completed core baseline.
+The M0–M4 core and the M8 monitoring extension are complete. Remaining
+M5–M7 work builds on the existing charts, API, queue, UI and release tooling.
 
 ## Example end-to-end workflows
 
